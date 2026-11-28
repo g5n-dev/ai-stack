@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T10:24:56Z",
+  "generated_at": "2026-11-28T18:57:07Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1032,
+      "article_count": 1033,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -643,7 +643,7 @@
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1301,
+      "article_count": 1302,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
