@@ -15,7 +15,7 @@ observation_id: obs_bb18cbf717771ba45551aa076885ee39cc9a1b8d500cc976a3b44ead0143
 event_id: evt_480b0ab179f4de6ed969ba2efb42e6d49f0e307bfef11bf69bba9550eeec3023
 revision_id: rev_28dfd8cfc16f255930cb96f29db9d78b57edf80b088ba2207dcd4d2f8bbee620
 source_published_at: 2026-11-25T18:58:53Z
-first_seen_at: 2026-11-28T10:23:41.440318Z
+first_seen_at: 2026-11-28T10:35:29Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:48ea261b67e6a5c022efb2436189c757c6a7aab2aeb1f943f
 description: "Mixture-of-Loops Transformer（MoLT）重新设计循环 Transformer 中相邻循环之间的信息传递方式，以键值作为跨深度、跨循环选择的记忆。其 U-MoLT 变体将记忆构建与预测读取分离，在保持模型质量的同时减少不必要的解码遍历。"
 external_url: http://arxiv.org/abs/2611.34923v1
 parent_observation_id: null
-last_seen_at: 2026-11-28T10:23:41.440318Z
+last_seen_at: 2026-11-29T00:00:00Z
 ---
 
 ## 基本信息
