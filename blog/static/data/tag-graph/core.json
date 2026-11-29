@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T00:36:54Z",
+  "generated_at": "2026-11-29T17:49:51Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1033,
+      "article_count": 1034,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -643,7 +643,7 @@
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1302,
+      "article_count": 1303,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -847,7 +847,7 @@
       "weighted_degree": 0.6
     },
     {
-      "article_count": 83,
+      "article_count": 84,
       "category": "vision",
       "color": "#d97706",
       "community_id": null,
@@ -864,7 +864,7 @@
       "weighted_degree": 3.1
     },
     {
-      "article_count": 83,
+      "article_count": 84,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
