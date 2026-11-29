@@ -1,8 +1,8 @@
 {
-  "active_count": 3284,
+  "active_count": 3286,
   "archived_count": 276,
   "complete_count": 113,
-  "interpreted_brief_count": 378,
+  "interpreted_brief_count": 379,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24289,6 +24289,18 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261129-arxiv-μ-bench-benchmarking-multi-user-task-completion-in-3-2477e7048e.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261129-hacker_news-does-task-framing-change-how-claude-code-works-a-p-4-82d791fb8b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24323,10 +24335,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2793,
-  "source_file_count": 3560,
-  "source_tree_sha256": "cf0e651701f5c71d4056fb2f2e7a261e4ff06a37974c466c6c8763ea8c63a0df",
-  "verified_provenance_count": 3284,
+  "source_brief_count": 2794,
+  "source_file_count": 3562,
+  "source_tree_sha256": "7fe8aacd9a4abcf1c0c216d5dcdf529119b99e7aad865048cd692f91e55584b1",
+  "verified_provenance_count": 3286,
   "warning_counts": {
     "source_excerpt_truncated": 833
   }
