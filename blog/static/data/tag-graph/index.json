@@ -23,11 +23,11 @@
       "focus-shards/000-a2cf835b15a3.json",
       "focus-shards/001-555b7d0762cc.json",
       "focus-shards/002-1f6580b97e6b.json",
-      "focus-shards/003-813abc09d780.json",
+      "focus-shards/003-abf2f3517ec2.json",
       "focus-shards/004-08a9b1380f4a.json",
       "focus-shards/005-730d1a52eb3d.json",
       "focus-shards/006-e9aa663a2df2.json",
-      "focus-shards/007-4fa4f1febe70.json",
+      "focus-shards/007-49d0957c664a.json",
       "focus-shards/008-04bb1de327fc.json",
       "focus-shards/009-8192c91e5b3e.json",
       "focus-shards/010-82102f585f91.json",
@@ -41,7 +41,7 @@
       "focus-shards/018-04e77c322533.json",
       "focus-shards/019-2051f0ef6ebd.json",
       "focus-shards/020-3f0a0ca6d686.json",
-      "focus-shards/021-4a988ff0fa21.json",
+      "focus-shards/021-49c976332870.json",
       "focus-shards/022-f03f00395ef3.json",
       "focus-shards/023-d4888b50b662.json",
       "focus-shards/024-0b965f78b4aa.json",
@@ -72,7 +72,7 @@
       "focus-shards/049-4c558c4808f8.json",
       "focus-shards/050-7b3d7e73151e.json",
       "focus-shards/051-dd06ef569872.json",
-      "focus-shards/052-3cbc13abf00d.json",
+      "focus-shards/052-1c89862b4b39.json",
       "focus-shards/053-72ddc5fc97f1.json",
       "focus-shards/054-2e86b824d218.json",
       "focus-shards/055-41eb6b1a8d22.json",
@@ -96,7 +96,7 @@
       "focus-shards/073-cf1c0d9ca09c.json",
       "focus-shards/074-9d5103f231ff.json",
       "focus-shards/075-458af6b4d34e.json",
-      "focus-shards/076-23f4c27b8dac.json",
+      "focus-shards/076-54fb9ff34623.json",
       "focus-shards/077-3f439a90d1b0.json",
       "focus-shards/078-0269085fbd08.json",
       "focus-shards/079-3f9052b8e1f6.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-11-29T00:36:54Z",
+  "generated_at": "2026-11-29T08:45:37Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.917833231892879,
+      "avg_tags_per_article": 2.9181873479318736,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -242,7 +242,7 @@
         [
           "来源快报",
           {
-            "article_count": 996,
+            "article_count": 998,
             "category": "article_tag",
             "description": "文章标签: 来源快报",
             "id": "来源快报",
@@ -266,7 +266,7 @@
         [
           "ArXiv",
           {
-            "article_count": 927,
+            "article_count": 928,
             "category": "article_tag",
             "description": "文章标签: ArXiv",
             "id": "ArXiv",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 3286,
+      "total_articles": 3288,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1551,
       "total_tags": 226
     },
-    "total_articles": 3286,
+    "total_articles": 3288,
     "total_communities": 12,
     "total_links": 1662,
     "total_nodes": 295

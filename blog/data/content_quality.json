@@ -1,5 +1,5 @@
 {
-  "active_count": 3286,
+  "active_count": 3288,
   "archived_count": 276,
   "complete_count": 113,
   "interpreted_brief_count": 379,
@@ -24290,6 +24290,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261129-arxiv-enhancing-maritime-domain-awareness-using-latent-s-3-c3a3b40450.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261129-arxiv-μ-bench-benchmarking-multi-user-task-completion-in-3-2477e7048e.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24301,6 +24307,15 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261129-juejin-有了ai你多久没有亲自写代码了-1-7f74039682.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24335,11 +24350,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2794,
-  "source_file_count": 3562,
-  "source_tree_sha256": "7fe8aacd9a4abcf1c0c216d5dcdf529119b99e7aad865048cd692f91e55584b1",
-  "verified_provenance_count": 3286,
+  "source_brief_count": 2796,
+  "source_file_count": 3564,
+  "source_tree_sha256": "b42255059c58da44a95a4403a48e343dead441c84a6e9c0df1e1048db0702dcb",
+  "verified_provenance_count": 3288,
   "warning_counts": {
-    "source_excerpt_truncated": 833
+    "source_excerpt_truncated": 834
   }
 }
