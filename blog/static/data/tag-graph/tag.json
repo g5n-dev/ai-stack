@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T00:12:19Z",
+  "generated_at": "2026-11-30T08:16:53Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -877,7 +877,7 @@
       "strength": 1,
       "target": "tag:ArXiv",
       "type": "cooccurrence",
-      "weight": 230
+      "weight": 231
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Artificial Intelligence",
@@ -890,10 +890,10 @@
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Artificial intelligence",
       "source": "tag:AI Agent",
-      "strength": 0.5,
+      "strength": 1,
       "target": "tag:Artificial intelligence",
       "type": "cooccurrence",
-      "weight": 1
+      "weight": 2
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Best Practices",
@@ -916,6 +916,14 @@
       "source": "tag:AI Agent",
       "strength": 0.5,
       "target": "tag:Computer chips",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:AI Agent->tag:Computer science and technology",
+      "source": "tag:AI Agent",
+      "strength": 0.5,
+      "target": "tag:Computer science and technology",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -1040,6 +1048,14 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:AI Agent->tag:Human-computer interaction",
+      "source": "tag:AI Agent",
+      "strength": 0.5,
+      "target": "tag:Human-computer interaction",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Intermediate (200)",
       "source": "tag:AI Agent",
       "strength": 1,
@@ -1096,6 +1112,14 @@
       "weight": 100
     },
     {
+      "id": "edge:cooccurrence:tag:AI Agent->tag:Machine learning",
+      "source": "tag:AI Agent",
+      "strength": 0.5,
+      "target": "tag:Machine learning",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Open Interpreter",
       "source": "tag:AI Agent",
       "strength": 0.5,
@@ -1117,7 +1141,7 @@
       "strength": 1,
       "target": "tag:Prompt 工程",
       "type": "cooccurrence",
-      "weight": 107
+      "weight": 108
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Publication",
@@ -1149,7 +1173,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Rust",
@@ -1229,7 +1253,7 @@
       "strength": 1,
       "target": "tag:cs.AI",
       "type": "cooccurrence",
-      "weight": 50
+      "weight": 51
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:cs.CL",
@@ -1389,7 +1413,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 78
+      "weight": 79
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:来源快报",
@@ -1397,7 +1421,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 314
+      "weight": 315
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:深度学习",
@@ -5213,7 +5237,7 @@
       "strength": 1,
       "target": "tag:cs.AI",
       "type": "cooccurrence",
-      "weight": 100
+      "weight": 101
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:cs.CC",
@@ -5501,7 +5525,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 375
+      "weight": 376
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:深度学习",
@@ -5749,7 +5773,7 @@
       "strength": 1,
       "target": "tag:Computer science and technology",
       "type": "cooccurrence",
-      "weight": 6
+      "weight": 7
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Design",
@@ -5805,7 +5829,7 @@
       "strength": 1,
       "target": "tag:Human-computer interaction",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Interview",
@@ -5829,7 +5853,7 @@
       "strength": 1,
       "target": "tag:Machine learning",
       "type": "cooccurrence",
-      "weight": 11
+      "weight": 12
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Materials science and engineering",
@@ -5856,6 +5880,14 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Prompt 工程",
+      "source": "tag:Artificial intelligence",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Proteins",
       "source": "tag:Artificial intelligence",
       "strength": 0.5,
@@ -5877,7 +5909,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 10
+      "weight": 11
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:STEM education",
@@ -5957,7 +5989,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 11
+      "weight": 12
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:生成式 AI",
@@ -6781,7 +6813,7 @@
       "strength": 1,
       "target": "tag:Human-computer interaction",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Computer science and technology->tag:Machine learning",
@@ -6789,13 +6821,21 @@
       "strength": 1,
       "target": "tag:Machine learning",
       "type": "cooccurrence",
-      "weight": 6
+      "weight": 7
     },
     {
       "id": "edge:cooccurrence:tag:Computer science and technology->tag:Mechanical engineering",
       "source": "tag:Computer science and technology",
       "strength": 0.5,
       "target": "tag:Mechanical engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer science and technology->tag:Prompt 工程",
+      "source": "tag:Computer science and technology",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -6813,7 +6853,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:Computer science and technology->tag:STEM education",
@@ -6861,7 +6901,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:Computer science and technology->tag:生成式 AI",
@@ -8797,7 +8837,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 176
+      "weight": 177
     },
     {
       "id": "edge:cooccurrence:tag:Hacker News->tag:数据库",
@@ -8821,7 +8861,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 329
+      "weight": 330
     },
     {
       "id": "edge:cooccurrence:tag:Hacker News->tag:深度学习",
@@ -8965,7 +9005,15 @@
       "strength": 1,
       "target": "tag:Machine learning",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Human-computer interaction->tag:Prompt 工程",
+      "source": "tag:Human-computer interaction",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 1
     },
     {
       "id": "edge:cooccurrence:tag:Human-computer interaction->tag:Research",
@@ -8973,7 +9021,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Human-computer interaction->tag:Technology and society",
@@ -8997,7 +9045,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Human-computer interaction->tag:生成式 AI",
@@ -9840,6 +9888,14 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Machine learning->tag:Prompt 工程",
+      "source": "tag:Machine learning",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Machine learning->tag:Proteins",
       "source": "tag:Machine learning",
       "strength": 0.5,
@@ -9853,7 +9909,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 9
+      "weight": 10
     },
     {
       "id": "edge:cooccurrence:tag:Machine learning->tag:STEM education",
@@ -9925,7 +9981,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 9
+      "weight": 10
     },
     {
       "id": "edge:cooccurrence:tag:Machine learning->tag:生成式 AI",
@@ -10330,10 +10386,10 @@
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:Research",
       "source": "tag:Prompt 工程",
-      "strength": 0.5,
+      "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 1
+      "weight": 2
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:Technical How-to",
@@ -10389,7 +10445,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 31
+      "weight": 32
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:来源快报",
@@ -10797,7 +10853,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 10
+      "weight": 11
     },
     {
       "id": "edge:cooccurrence:tag:Research->tag:来源快报",
@@ -11621,7 +11677,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 100
+      "weight": 101
     },
     {
       "id": "edge:cooccurrence:tag:cs.AI->tag:深度学习",
@@ -12437,7 +12493,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 373
+      "weight": 374
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:深度学习",
@@ -12855,11 +12911,11 @@
       "weighted_degree": 8.6
     },
     {
-      "article_count": 1034,
+      "article_count": 1036,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
-      "degree": 104,
+      "degree": 107,
       "description": "文章标签: AI Agent",
       "id": "tag:AI Agent",
       "layer": "tag",
@@ -12868,8 +12924,8 @@
       "level": 6,
       "name": "AI Agent",
       "rank": 1,
-      "related_count": 102,
-      "weighted_degree": 3237.2
+      "related_count": 105,
+      "weighted_degree": 3247.2
     },
     {
       "article_count": 2,
@@ -12918,7 +12974,7 @@
       "legacy_id": "ainews: weekday roundups",
       "level": 6,
       "name": "ainews: weekday roundups",
-      "rank": 83,
+      "rank": 84,
       "related_count": 6,
       "weighted_degree": 14
     },
@@ -13071,7 +13127,7 @@
       "legacy_id": "Amazon Bedrock Knowledge Bases",
       "level": 6,
       "name": "Amazon Bedrock Knowledge Bases",
-      "rank": 50,
+      "rank": 51,
       "related_count": 17,
       "weighted_degree": 46
     },
@@ -13258,7 +13314,7 @@
       "legacy_id": "Amazon Nova",
       "level": 6,
       "name": "Amazon Nova",
-      "rank": 76,
+      "rank": 77,
       "related_count": 15,
       "weighted_degree": 18
     },
@@ -13309,7 +13365,7 @@
       "legacy_id": "Amazon Quick Suite",
       "level": 6,
       "name": "Amazon Quick Suite",
-      "rank": 41,
+      "rank": 42,
       "related_count": 24,
       "weighted_degree": 91
     },
@@ -13632,16 +13688,16 @@
       "legacy_id": "Artificial Intelligence",
       "level": 6,
       "name": "Artificial Intelligence",
-      "rank": 52,
+      "rank": 53,
       "related_count": 19,
       "weighted_degree": 43
     },
     {
-      "article_count": 13,
+      "article_count": 14,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
-      "degree": 41,
+      "degree": 42,
       "description": "文章标签: Artificial intelligence",
       "id": "tag:Artificial intelligence",
       "layer": "tag",
@@ -13649,12 +13705,12 @@
       "legacy_id": "Artificial intelligence",
       "level": 6,
       "name": "Artificial intelligence",
-      "rank": 42,
-      "related_count": 41,
-      "weighted_degree": 91
+      "rank": 41,
+      "related_count": 42,
+      "weighted_degree": 98
     },
     {
-      "article_count": 929,
+      "article_count": 930,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -13668,7 +13724,7 @@
       "name": "ArXiv",
       "rank": 5,
       "related_count": 51,
-      "weighted_degree": 1648
+      "weighted_degree": 1651
     },
     {
       "article_count": 1,
@@ -13904,7 +13960,7 @@
       "legacy_id": "Brain and cognitive sciences",
       "level": 6,
       "name": "Brain and cognitive sciences",
-      "rank": 84,
+      "rank": 85,
       "related_count": 13,
       "weighted_degree": 14
     },
@@ -13972,7 +14028,7 @@
       "legacy_id": "Chemistry",
       "level": 6,
       "name": "Chemistry",
-      "rank": 88,
+      "rank": 89,
       "related_count": 10,
       "weighted_degree": 14
     },
@@ -14096,11 +14152,11 @@
       "weighted_degree": 21
     },
     {
-      "article_count": 6,
+      "article_count": 7,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
-      "degree": 21,
+      "degree": 23,
       "description": "文章标签: Computer science and technology",
       "id": "tag:Computer science and technology",
       "layer": "tag",
@@ -14108,9 +14164,9 @@
       "legacy_id": "Computer science and technology",
       "level": 6,
       "name": "Computer science and technology",
-      "rank": 53,
-      "related_count": 20,
-      "weighted_degree": 42.6
+      "rank": 50,
+      "related_count": 22,
+      "weighted_degree": 49.6
     },
     {
       "article_count": 1,
@@ -14130,7 +14186,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 100,
+      "article_count": 101,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -14144,7 +14200,7 @@
       "name": "cs.AI",
       "rank": 21,
       "related_count": 10,
-      "weighted_degree": 328
+      "weighted_degree": 331
     },
     {
       "article_count": 2,
@@ -14363,7 +14419,7 @@
       "legacy_id": "cs.MA",
       "level": 6,
       "name": "cs.MA",
-      "rank": 79,
+      "rank": 80,
       "related_count": 5,
       "weighted_degree": 15
     },
@@ -14431,7 +14487,7 @@
       "legacy_id": "cs.RO",
       "level": 6,
       "name": "cs.RO",
-      "rank": 51,
+      "rank": 52,
       "related_count": 7,
       "weighted_degree": 45
     },
@@ -14550,7 +14606,7 @@
       "legacy_id": "Design",
       "level": 6,
       "name": "Design",
-      "rank": 81,
+      "rank": 82,
       "related_count": 9,
       "weighted_degree": 14.6
     },
@@ -14567,7 +14623,7 @@
       "legacy_id": "Developer tools",
       "level": 6,
       "name": "Developer tools",
-      "rank": 75,
+      "rank": 76,
       "related_count": 9,
       "weighted_degree": 19
     },
@@ -14686,7 +14742,7 @@
       "legacy_id": "Education, teaching, academics",
       "level": 6,
       "name": "Education, teaching, academics",
-      "rank": 86,
+      "rank": 87,
       "related_count": 12,
       "weighted_degree": 14
     },
@@ -14958,7 +15014,7 @@
       "legacy_id": "GitHub",
       "level": 6,
       "name": "GitHub",
-      "rank": 44,
+      "rank": 45,
       "related_count": 23,
       "weighted_degree": 82
     },
@@ -14975,7 +15031,7 @@
       "legacy_id": "Global Affairs",
       "level": 6,
       "name": "Global Affairs",
-      "rank": 78,
+      "rank": 79,
       "related_count": 3,
       "weighted_degree": 15
     },
@@ -15026,7 +15082,7 @@
       "legacy_id": "Google Cloud",
       "level": 6,
       "name": "Google Cloud",
-      "rank": 80,
+      "rank": 81,
       "related_count": 11,
       "weighted_degree": 14.6
     },
@@ -15128,7 +15184,7 @@
       "legacy_id": "Google Workspace",
       "level": 6,
       "name": "Google Workspace",
-      "rank": 77,
+      "rank": 78,
       "related_count": 11,
       "weighted_degree": 16
     },
@@ -15150,7 +15206,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 1082,
+      "article_count": 1083,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -15164,7 +15220,7 @@
       "name": "Hacker News",
       "rank": 8,
       "related_count": 21,
-      "weighted_degree": 900
+      "weighted_degree": 902
     },
     {
       "article_count": 1,
@@ -15286,11 +15342,11 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 2,
+      "article_count": 3,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
-      "degree": 9,
+      "degree": 11,
       "description": "文章标签: Human-computer interaction",
       "id": "tag:Human-computer interaction",
       "layer": "tag",
@@ -15298,9 +15354,9 @@
       "legacy_id": "Human-computer interaction",
       "level": 6,
       "name": "Human-computer interaction",
-      "rank": 89,
-      "related_count": 9,
-      "weighted_degree": 14
+      "rank": 75,
+      "related_count": 11,
+      "weighted_degree": 21
     },
     {
       "article_count": 41,
@@ -15451,7 +15507,7 @@
       "legacy_id": "Leadership",
       "level": 6,
       "name": "Leadership",
-      "rank": 87,
+      "rank": 88,
       "related_count": 12,
       "weighted_degree": 14
     },
@@ -15473,11 +15529,11 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 11,
+      "article_count": 12,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
-      "degree": 34,
+      "degree": 36,
       "description": "文章标签: Machine learning",
       "id": "tag:Machine learning",
       "layer": "tag",
@@ -15485,9 +15541,9 @@
       "legacy_id": "Machine learning",
       "level": 6,
       "name": "Machine learning",
-      "rank": 45,
-      "related_count": 34,
-      "weighted_degree": 77
+      "rank": 44,
+      "related_count": 36,
+      "weighted_degree": 84
     },
     {
       "article_count": 1,
@@ -15570,7 +15626,7 @@
       "legacy_id": "Mental health",
       "level": 6,
       "name": "Mental health",
-      "rank": 85,
+      "rank": 86,
       "related_count": 13,
       "weighted_degree": 14
     },
@@ -15745,11 +15801,11 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 152,
+      "article_count": 153,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Technical How-to",
-      "degree": 60,
+      "degree": 64,
       "description": "文章标签: Prompt 工程",
       "id": "tag:Prompt 工程",
       "layer": "tag",
@@ -15758,8 +15814,8 @@
       "level": 6,
       "name": "Prompt 工程",
       "rank": 9,
-      "related_count": 60,
-      "weighted_degree": 860
+      "related_count": 64,
+      "weighted_degree": 867
     },
     {
       "article_count": 1,
@@ -15898,7 +15954,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 15,
+      "article_count": 16,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
@@ -15912,7 +15968,7 @@
       "name": "Research",
       "rank": 40,
       "related_count": 41,
-      "weighted_degree": 93
+      "weighted_degree": 100
     },
     {
       "article_count": 1,
@@ -15961,7 +16017,7 @@
       "legacy_id": "Safety",
       "level": 6,
       "name": "Safety",
-      "rank": 82,
+      "rank": 83,
       "related_count": 10,
       "weighted_degree": 14
     },
@@ -16425,7 +16481,7 @@
       "weighted_degree": 507.6
     },
     {
-      "article_count": 964,
+      "article_count": 965,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -16439,7 +16495,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 112,
-      "weighted_degree": 2996.2
+      "weighted_degree": 2998.2
     },
     {
       "article_count": 115,
@@ -16493,7 +16549,7 @@
       "weighted_degree": 526.6
     },
     {
-      "article_count": 188,
+      "article_count": 189,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Technical How-to",
@@ -16507,10 +16563,10 @@
       "name": "机器学习",
       "rank": 10,
       "related_count": 106,
-      "weighted_degree": 778
+      "weighted_degree": 785
     },
     {
-      "article_count": 1000,
+      "article_count": 1002,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -16524,7 +16580,7 @@
       "name": "来源快报",
       "rank": 3,
       "related_count": 134,
-      "weighted_degree": 2986
+      "weighted_degree": 2991
     },
     {
       "article_count": 114,
@@ -16614,13 +16670,13 @@
   ],
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1551,
+      "cooccurrence": 1558,
       "semantic": 40
     },
     "nodes_by_layer": {
       "tag": 226
     },
-    "total_links": 1591,
+    "total_links": 1598,
     "total_nodes": 226
   },
   "version": 2
