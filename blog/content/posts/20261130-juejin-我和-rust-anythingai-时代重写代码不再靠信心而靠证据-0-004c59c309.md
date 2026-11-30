@@ -23,12 +23,12 @@ source_title_chars_original: 41
 description: "核心结论 rust-anything 将 AI 辅助重写的重点放在验证，而非代码生成。它支持把应用中的函数、模块、CLI 或服务逐块迁移到 Rust，并围绕迁移单元建立测量、桥接、行为录制、差异比对、性能测试、门禁和回退流程。"
 external_url: https://juejin.cn/post/7713510606993571875
 observation_id: obs_004c59c3099a1b7eceba28f02c3d4b7542a10b55f8f9ba6650f70921200b4492
-revision_id: rev_74dcc69d5c0d67a35814a836b0e28b11ab91313b0f3da1a7ab43a73589fe1292
+revision_id: rev_66c2ee9d1906bdb442afe84aab0b10e9b4dce36ead2941554dae7e3e2bd33c53
 event_id: evt_be2655be5b45e5f174160726cd443951a18065f512f6e4efe75eaff8f5a067e8
 lineage_relation: original
 parent_observation_id: null
-first_seen_at: 2026-11-29T17:48:18.443071Z
-last_seen_at: 2026-11-29T17:49:51Z
+first_seen_at: 2026-11-30T00:10:30.294459Z
+last_seen_at: 2026-11-30T00:00:00Z
 ---
 
 ## 转写说明

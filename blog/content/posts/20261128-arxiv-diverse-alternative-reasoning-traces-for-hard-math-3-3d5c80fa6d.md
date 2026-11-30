@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:068d5269d95f3096a9882504fcd451eb328afc5abb6685b74
 description: "DART 从被拒绝的数学推理轨迹中拆解步骤，按位置加权的不确定性排序，再借助参考答案和元思考生成多样化替代步骤。它扩大了高难度数学问题的可解覆盖面，并可生成用于大语言模型后训练的推理数据。"
 external_url: http://arxiv.org/abs/2611.34928v1
 parent_observation_id: null
-last_seen_at: 2026-11-29T00:00:00Z
+last_seen_at: 2026-11-30T00:00:00Z
 ---
 
 ## 基本信息
