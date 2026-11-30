@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:48ea261b67e6a5c022efb2436189c757c6a7aab2aeb1f943f
 description: "Mixture-of-Loops Transformer（MoLT）重新设计循环 Transformer 中相邻循环之间的信息传递方式，以键值作为跨深度、跨循环选择的记忆。其 U-MoLT 变体将记忆构建与预测读取分离，在保持模型质量的同时减少不必要的解码遍历。"
 external_url: http://arxiv.org/abs/2611.34923v1
 parent_observation_id: null
-last_seen_at: 2026-11-29T00:00:00Z
+last_seen_at: 2026-11-30T00:00:00Z
 ---
 
 ## 基本信息

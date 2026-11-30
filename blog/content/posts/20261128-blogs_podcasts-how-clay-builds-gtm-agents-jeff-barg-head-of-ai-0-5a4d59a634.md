@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:87e1186f82d2f4865f4335402e46864e2cb943b7a694bc748
 description: "Clay 负责人 Jeff Barg 分享其如何构建面向市场运营的智能代理基础设施，涵盖 Sculptor 编码代理、模型路由、潜客筛选、工作流编排、代理评测与成本控制，以及为何采用 BullMQ 等自建技术栈。"
 external_url: https://latent.space/p/how-clay-builds-gtm-agents-jeff-barg-head-of-ai
 parent_observation_id: null
-last_seen_at: 2026-11-29T00:00:00Z
+last_seen_at: 2026-11-30T00:00:00Z
 ---
 
 ## 基本信息

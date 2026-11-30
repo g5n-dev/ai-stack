@@ -15,7 +15,7 @@ observation_id: obs_2477e7048eea6d9384d1e2c8574b1e5e8ca061b9391a74a9eb243edfa442
 event_id: evt_bd9b3bcc00ea5604dc7b707ac62cca2be7ed666daf8249d2d6edfd9667a74d03
 revision_id: rev_9722ede72bf5e7c96aaa79b1314cfe419f56535d37f5a3e48886d02ded092628
 source_published_at: 2026-11-25T18:58:42Z
-first_seen_at: 2026-11-29T17:48:18.019284Z
+first_seen_at: 2026-11-30T00:10:29.405946Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:bc67a8309ad9717c6137b3485125a43e11cb52f5e6ce96d7e
 description: "μ-Bench 是一个面向共享交互场景的多用户语音智能体评测基准，通过闭环、全双工模拟考察多人联合任务能否完成。它同时检查任务结果、用户权限、隐私边界，并诊断任务归属、对话线程与协作中的失败。"
 external_url: http://arxiv.org/abs/2611.34920v1
 parent_observation_id: null
-last_seen_at: 2026-11-29T00:35:47.250440Z
+last_seen_at: 2026-11-30T00:00:00Z
 ---
 
 ## 基本信息

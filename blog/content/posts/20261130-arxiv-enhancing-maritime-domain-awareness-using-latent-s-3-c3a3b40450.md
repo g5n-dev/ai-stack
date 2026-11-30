@@ -15,7 +15,7 @@ observation_id: obs_c3a3b404508cdbaf1b47d868adf04b94db7ca3753b60c8538251c465b4a7
 event_id: evt_10bafcf1ab2e7605edf82ff700ee4316f9541de0c000c8bbc17adb394e977038
 revision_id: rev_94dd26a0ff216b5b75d33abc91d5b931222eee6a0292d25fb5c1b6dda346852e
 source_published_at: 2026-11-25T18:51:36Z
-first_seen_at: 2026-11-29T17:48:18.019407Z
+first_seen_at: 2026-11-29T17:57:58Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 70
 description: "当前保存的是来源摘要，不代表论文全文。请以原始来源为准。"
 external_url: http://arxiv.org/abs/2611.34899v1
 parent_observation_id: null
-last_seen_at: 2026-11-29T17:48:18.019407Z
+last_seen_at: 2026-11-30T00:00:00Z
 ---
 
 ## 基本信息

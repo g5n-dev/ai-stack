@@ -1,8 +1,8 @@
 {
-  "active_count": 3289,
+  "active_count": 3292,
   "archived_count": 276,
-  "complete_count": 114,
-  "interpreted_brief_count": 379,
+  "complete_count": 115,
+  "interpreted_brief_count": 380,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24308,7 +24308,19 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261130-arxiv-what-a-drop-reveals-sim-to-real-material-estimatio-3-9f395f5e84.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261130-hacker_news-google-antigravity-acp-using-custom-agent-consumes-3-5e3b6c9f20.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261130-hacker_news-mit-cryptography-workshop-had-a-panel-on-understan-0-2288960192.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24347,10 +24359,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2796,
-  "source_file_count": 3565,
-  "source_tree_sha256": "4daf40284ce88454d2ddd281f11612c567bd8ce52fd7b2de4a1978f1593a5975",
-  "verified_provenance_count": 3289,
+  "source_brief_count": 2797,
+  "source_file_count": 3568,
+  "source_tree_sha256": "36adb76fb81bb08cdf7b1d2e539db1fbf384ccc88bae7a88eba03757c5091889",
+  "verified_provenance_count": 3292,
   "warning_counts": {
     "source_excerpt_truncated": 833
   }
