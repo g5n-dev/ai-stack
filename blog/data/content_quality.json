@@ -1,8 +1,8 @@
 {
-  "active_count": 3292,
+  "active_count": 3295,
   "archived_count": 276,
   "complete_count": 115,
-  "interpreted_brief_count": 380,
+  "interpreted_brief_count": 382,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24308,11 +24308,29 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261130-arxiv-multiverse-a-trustworthy-tool-use-benchmark-for-re-0-a192836d7c.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261130-arxiv-what-a-drop-reveals-sim-to-real-material-estimatio-3-9f395f5e84.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261130-blogs_podcasts-a-new-model-helps-ai-and-humans-team-up-effectivel-0-8d9145221f.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261130-hacker_news-claude-and-i-found-a-dwarf-planet-candidate-2-cc17298759.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261130-hacker_news-google-antigravity-acp-using-custom-agent-consumes-3-5e3b6c9f20.md": {
       "reasons": [
@@ -24359,10 +24377,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2797,
-  "source_file_count": 3568,
-  "source_tree_sha256": "36adb76fb81bb08cdf7b1d2e539db1fbf384ccc88bae7a88eba03757c5091889",
-  "verified_provenance_count": 3292,
+  "source_brief_count": 2798,
+  "source_file_count": 3571,
+  "source_tree_sha256": "93c535d5d05facde2638b3b66637c69b3ed011eead842da14f342c68c27eb833",
+  "verified_provenance_count": 3295,
   "warning_counts": {
     "source_excerpt_truncated": 833
   }
