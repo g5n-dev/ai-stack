@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:d072479599ff37fcbcf09b13bce42e3d260a06b1dd991d524
 description: "这项研究提出一个建模框架，分析人类与 AI 协作时为何有时提升决策准确率、有时反而降低表现。它重点关注人类重复计算已有信息，以及对 AI 过度信任或信任不足这两类偏差。"
 external_url: https://news.mit.edu/2026/new-model-helps-ai-and-humans-team-up-effectively-1130
 parent_observation_id: null
-last_seen_at: 2026-11-30T08:15:45.704699Z
+last_seen_at: 2026-12-01T00:00:00Z
 ---
 
 ## 基本信息

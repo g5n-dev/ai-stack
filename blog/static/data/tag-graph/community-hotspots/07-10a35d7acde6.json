@@ -1,0 +1,302 @@
+{
+  "community_id": "community:tag:School of Engineering",
+  "generated_at": "2026-12-01T10:54:27Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Chemical engineering->tag:School of Engineering",
+      "source": "tag:Chemical engineering",
+      "strength": 1,
+      "target": "tag:School of Engineering",
+      "type": "cooccurrence",
+      "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Biology->tag:Chemical engineering",
+      "source": "tag:Biology",
+      "strength": 0.5,
+      "target": "tag:Chemical engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Biology->tag:Civil and environmental engineering",
+      "source": "tag:Biology",
+      "strength": 0.5,
+      "target": "tag:Civil and environmental engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Biology->tag:Electrical engineering and computer science (EECS)",
+      "source": "tag:Biology",
+      "strength": 0.5,
+      "target": "tag:Electrical engineering and computer science (EECS)",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Biology->tag:MIT Schwarzman College of Computing",
+      "source": "tag:Biology",
+      "strength": 0.5,
+      "target": "tag:MIT Schwarzman College of Computing",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Biology->tag:School of Engineering",
+      "source": "tag:Biology",
+      "strength": 0.5,
+      "target": "tag:School of Engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Biology->tag:School of Science",
+      "source": "tag:Biology",
+      "strength": 0.5,
+      "target": "tag:School of Science",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Chemical engineering->tag:Civil and environmental engineering",
+      "source": "tag:Chemical engineering",
+      "strength": 0.5,
+      "target": "tag:Civil and environmental engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Chemical engineering->tag:Electrical engineering and computer science (EECS)",
+      "source": "tag:Chemical engineering",
+      "strength": 0.5,
+      "target": "tag:Electrical engineering and computer science (EECS)",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Chemical engineering->tag:MIT Schwarzman College of Computing",
+      "source": "tag:Chemical engineering",
+      "strength": 0.5,
+      "target": "tag:MIT Schwarzman College of Computing",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Chemical engineering->tag:School of Science",
+      "source": "tag:Chemical engineering",
+      "strength": 0.5,
+      "target": "tag:School of Science",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Civil and environmental engineering->tag:Electrical engineering and computer science (EECS)",
+      "source": "tag:Civil and environmental engineering",
+      "strength": 0.5,
+      "target": "tag:Electrical engineering and computer science (EECS)",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Civil and environmental engineering->tag:MIT Schwarzman College of Computing",
+      "source": "tag:Civil and environmental engineering",
+      "strength": 0.5,
+      "target": "tag:MIT Schwarzman College of Computing",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Civil and environmental engineering->tag:School of Engineering",
+      "source": "tag:Civil and environmental engineering",
+      "strength": 0.5,
+      "target": "tag:School of Engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Civil and environmental engineering->tag:School of Science",
+      "source": "tag:Civil and environmental engineering",
+      "strength": 0.5,
+      "target": "tag:School of Science",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Electrical engineering and computer science (EECS)->tag:MIT Schwarzman College of Computing",
+      "source": "tag:Electrical engineering and computer science (EECS)",
+      "strength": 0.5,
+      "target": "tag:MIT Schwarzman College of Computing",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Electrical engineering and computer science (EECS)->tag:School of Engineering",
+      "source": "tag:Electrical engineering and computer science (EECS)",
+      "strength": 0.5,
+      "target": "tag:School of Engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Electrical engineering and computer science (EECS)->tag:School of Science",
+      "source": "tag:Electrical engineering and computer science (EECS)",
+      "strength": 0.5,
+      "target": "tag:School of Science",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:MIT Schwarzman College of Computing->tag:School of Engineering",
+      "source": "tag:MIT Schwarzman College of Computing",
+      "strength": 0.5,
+      "target": "tag:School of Engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:MIT Schwarzman College of Computing->tag:School of Science",
+      "source": "tag:MIT Schwarzman College of Computing",
+      "strength": 0.5,
+      "target": "tag:School of Science",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:School of Engineering->tag:School of Science",
+      "source": "tag:School of Engineering",
+      "strength": 0.5,
+      "target": "tag:School of Science",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 2,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 13,
+      "description": "文章标签: Biology",
+      "id": "tag:Biology",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Biology",
+      "level": 6,
+      "name": "Biology",
+      "rank": 85,
+      "related_count": 13,
+      "weighted_degree": 14
+    },
+    {
+      "article_count": 2,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 13,
+      "description": "文章标签: Civil and environmental engineering",
+      "id": "tag:Civil and environmental engineering",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Civil and environmental engineering",
+      "level": 6,
+      "name": "Civil and environmental engineering",
+      "rank": 87,
+      "related_count": 13,
+      "weighted_degree": 14
+    },
+    {
+      "article_count": 2,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 12,
+      "description": "文章标签: Chemical engineering",
+      "id": "tag:Chemical engineering",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Chemical engineering",
+      "level": 6,
+      "name": "Chemical engineering",
+      "rank": 89,
+      "related_count": 12,
+      "weighted_degree": 14
+    },
+    {
+      "article_count": 2,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 12,
+      "description": "文章标签: School of Engineering",
+      "id": "tag:School of Engineering",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "School of Engineering",
+      "level": 6,
+      "name": "School of Engineering",
+      "rank": 92,
+      "related_count": 12,
+      "weighted_degree": 14
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 8,
+      "description": "文章标签: Electrical engineering and computer science (EECS)",
+      "id": "tag:Electrical engineering and computer science (EECS)",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Electrical engineering and computer science (EECS)",
+      "level": 6,
+      "name": "Electrical engineering and computer science (EECS)",
+      "rank": 121,
+      "related_count": 7,
+      "weighted_degree": 7.6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 8,
+      "description": "文章标签: School of Science",
+      "id": "tag:School of Science",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "School of Science",
+      "level": 6,
+      "name": "School of Science",
+      "rank": 123,
+      "related_count": 7,
+      "weighted_degree": 7.6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:School of Engineering",
+      "degree": 7,
+      "description": "文章标签: MIT Schwarzman College of Computing",
+      "id": "tag:MIT Schwarzman College of Computing",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "MIT Schwarzman College of Computing",
+      "level": 6,
+      "name": "MIT Schwarzman College of Computing",
+      "rank": 170,
+      "related_count": 7,
+      "weighted_degree": 7
+    }
+  ],
+  "stats": {
+    "total_links": 21,
+    "total_nodes": 7
+  },
+  "version": 2
+}
