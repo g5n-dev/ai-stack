@@ -1,5 +1,5 @@
 {
-  "active_count": 3299,
+  "active_count": 3302,
   "archived_count": 276,
   "complete_count": 116,
   "interpreted_brief_count": 384,
@@ -24350,6 +24350,21 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261201-arxiv-selfguard-self-supervised-deviation-modeling-for-m-0-acb4d6a3f0.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261201-blogs_podcasts-ainews-situational-awareness-2-years-in-to-the-dec-0-fa677352e6.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20261201-blogs_podcasts-at-mit-darío-gil-sm-00-phd-03-says-we-are-in-the-m-0-b38afe7441.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24357,6 +24372,12 @@
       "status": "interpreted_brief"
     },
     "posts/20261201-hacker_news-cryptanalytic-result-from-anthropic-paper-title-le-1-7e71db0ab7.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261201-hacker_news-initial-assessment-of-anthropics-findings-on-latti-0-35b3e4ba83.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24395,11 +24416,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2799,
-  "source_file_count": 3575,
-  "source_tree_sha256": "43f359d54cb0936460118086cc9d046647a75eeb550952d20fd20318bf8f1645",
-  "verified_provenance_count": 3299,
+  "source_brief_count": 2802,
+  "source_file_count": 3578,
+  "source_tree_sha256": "27a07787853aad3dead8f9c459a9a91afdd5ffcd5b72dbedba0d06687d23178b",
+  "verified_provenance_count": 3302,
   "warning_counts": {
-    "source_excerpt_truncated": 833
+    "source_excerpt_truncated": 834
   }
 }
