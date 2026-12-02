@@ -15,7 +15,7 @@ observation_id: obs_fa677352e65f0c863b342ca1afc2accb27c0823dedc24fb583f4c209a6fd
 event_id: evt_75be5ab5bf886b13f69fa1c263b6a727f42e876dae16fa67517e0862cf43fadf
 revision_id: rev_9427c8be55fe1b08063b062832023e95c8b38de9133f53ab175a6e55c6109791
 source_published_at: 2026-11-30T22:02:40Z
-first_seen_at: 2026-12-01T10:53:13.110845Z
+first_seen_at: 2026-12-01T11:05:38Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ source_title_chars_original: 64
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://latent.space/p/ainews-situational-awareness-2-years-in-to-the-decade-ahead
 parent_observation_id: null
-last_seen_at: 2026-12-01T10:53:13.110845Z
+last_seen_at: 2026-12-02T00:00:00Z
 ---
 
 ## 基本信息

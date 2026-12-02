@@ -1,5 +1,5 @@
 {
-  "active_count": 3302,
+  "active_count": 3303,
   "archived_count": 276,
   "complete_count": 116,
   "interpreted_brief_count": 384,
@@ -24382,6 +24382,12 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261202-hacker_news-code-driven-ai-illustrations-are-more-useful-than--3-e9d4642a1f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24416,10 +24422,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2802,
-  "source_file_count": 3578,
-  "source_tree_sha256": "27a07787853aad3dead8f9c459a9a91afdd5ffcd5b72dbedba0d06687d23178b",
-  "verified_provenance_count": 3302,
+  "source_brief_count": 2803,
+  "source_file_count": 3579,
+  "source_tree_sha256": "03553555e9ac02ad752435eb6f08c708e6097140ba97bd6d264bd1e66ea3cf75",
+  "verified_provenance_count": 3303,
   "warning_counts": {
     "source_excerpt_truncated": 834
   }

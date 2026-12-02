@@ -15,7 +15,7 @@ observation_id: obs_b38afe7441a14290bdf787f959a5f04669535f3348e561a27b01d119b8ba
 event_id: evt_916441a03b926cc99958ad9375cb0f5f4d8483329fd45e07df13c75e560c7443
 revision_id: rev_890a92b07f56b87fccb4b4cb9e66a886c0b4f1520560cb9171d7e99875abdc66
 source_published_at: 2026-11-30T21:00:00Z
-first_seen_at: 2026-12-01T10:53:17.296457Z
+first_seen_at: 2026-12-02T09:00:02.120207Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:dc0829f6eda1aa6f11187844de0bb81075d93e9da0762d031
 description: "MIT 在 2026 年 Nano Summit 上讨论了美国“Genesis Mission”如何借助人工智能推进能源、基础科学和国家安全研究，并涉及材料发现、自主实验室、开放模型与共享实验设施。"
 external_url: https://news.mit.edu/2026/mit-dario-gil-says-we-are-middle-computing-revolution-1130
 parent_observation_id: null
-last_seen_at: 2026-12-01T00:00:00Z
+last_seen_at: 2026-12-02T00:00:00Z
 ---
 
 ## 基本信息

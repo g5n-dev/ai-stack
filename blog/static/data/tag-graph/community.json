@@ -2,21 +2,21 @@
   "algorithm": "deterministic-weighted-label-propagation",
   "communities": [
     {
-      "article_count": 3192,
+      "article_count": 3193,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-46c714544c67.json",
+      "hotspot_file": "community-hotspots/01-25a71bd0424f.json",
       "id": "community:tag:大语言模型",
       "leader_id": "tag:Hacker News",
       "name": "Hacker News",
       "node_count": 74,
       "rank": 1,
-      "tag_occurrences": 7368,
-      "weighted_degree": 19355
+      "tag_occurrences": 7371,
+      "weighted_degree": 19361
     },
     {
       "article_count": 818,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/02-ed262879905e.json",
+      "hotspot_file": "community-hotspots/02-ef56442acb03.json",
       "id": "community:tag:Technical How-to",
       "leader_id": "tag:博客与播客",
       "name": "博客与播客",
@@ -28,7 +28,7 @@
     {
       "article_count": 15,
       "hotspot_count": 14,
-      "hotspot_file": "community-hotspots/03-738b6bf3cf2c.json",
+      "hotspot_file": "community-hotspots/03-19e6764babdf.json",
       "id": "community:tag:Gemini Notebook",
       "leader_id": "tag:Search",
       "name": "Search",
@@ -40,7 +40,7 @@
     {
       "article_count": 19,
       "hotspot_count": 12,
-      "hotspot_file": "community-hotspots/04-fed67ae25fea.json",
+      "hotspot_file": "community-hotspots/04-99be47fbaf91.json",
       "id": "community:tag:Machine learning",
       "leader_id": "tag:Research",
       "name": "Research",
@@ -52,7 +52,7 @@
     {
       "article_count": 5,
       "hotspot_count": 8,
-      "hotspot_file": "community-hotspots/05-3e00958c36b9.json",
+      "hotspot_file": "community-hotspots/05-ca6d7a525b9a.json",
       "id": "community:tag:ML Applications",
       "leader_id": "tag:Data Infrastructure",
       "name": "Data Infrastructure",
@@ -64,7 +64,7 @@
     {
       "article_count": 5,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/06-f2b887827533.json",
+      "hotspot_file": "community-hotspots/06-b8dbeda400ed.json",
       "id": "community:tag:Computer modeling",
       "leader_id": "tag:Algorithms",
       "name": "Algorithms",
@@ -76,7 +76,7 @@
     {
       "article_count": 4,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/07-10a35d7acde6.json",
+      "hotspot_file": "community-hotspots/07-ac985e7be13d.json",
       "id": "community:tag:School of Engineering",
       "leader_id": "tag:Biology",
       "name": "Biology",
@@ -88,7 +88,7 @@
     {
       "article_count": 3,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/08-3a3981d71c41.json",
+      "hotspot_file": "community-hotspots/08-af7c54181b86.json",
       "id": "community:tag:Logistics",
       "leader_id": "tag:Faculty",
       "name": "Faculty",
@@ -100,7 +100,7 @@
     {
       "article_count": 4,
       "hotspot_count": 6,
-      "hotspot_file": "community-hotspots/09-71c4e2537a07.json",
+      "hotspot_file": "community-hotspots/09-17c05da303d7.json",
       "id": "community:tag:Amazon RDS",
       "leader_id": "tag:Amazon Elastic Kubernetes Service",
       "name": "Amazon Elastic Kubernetes Service",
@@ -112,7 +112,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/10-87b1a10b25f4.json",
+      "hotspot_file": "community-hotspots/10-c46108a58dc0.json",
       "id": "community:tag:Medicine",
       "leader_id": "tag:Brain and cognitive sciences",
       "name": "Brain and cognitive sciences",
@@ -124,7 +124,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/11-c0012203897c.json",
+      "hotspot_file": "community-hotspots/11-deb3a62cd9b3.json",
       "id": "community:tag:Real estate",
       "leader_id": "tag:Education, teaching, academics",
       "name": "Education, teaching, academics",
@@ -145,7 +145,7 @@
       "weighted_degree": 1178.8
     }
   ],
-  "generated_at": "2026-12-01T10:54:27Z",
+  "generated_at": "2026-12-02T09:01:05Z",
   "iterations": 7,
   "limit": 11,
   "links": [
