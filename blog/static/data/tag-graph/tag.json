@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T10:54:27Z",
+  "generated_at": "2026-12-02T09:01:05Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -357,7 +357,7 @@
       "strength": 1,
       "target": "tag:Hacker News",
       "type": "cooccurrence",
-      "weight": 144
+      "weight": 145
     },
     {
       "id": "edge:cooccurrence:tag:AI->tag:Health",
@@ -613,7 +613,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 262
+      "weight": 263
     },
     {
       "id": "edge:semantic:tag:AI->tech:ai_ml",
@@ -9013,7 +9013,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 332
+      "weight": 333
     },
     {
       "id": "edge:cooccurrence:tag:Hacker News->tag:深度学习",
@@ -13060,7 +13060,7 @@
       "weighted_degree": 395
     },
     {
-      "article_count": 264,
+      "article_count": 265,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -13074,7 +13074,7 @@
       "name": "AI",
       "rank": 11,
       "related_count": 66,
-      "weighted_degree": 661.6
+      "weighted_degree": 663.6
     },
     {
       "article_count": 4,
@@ -15423,7 +15423,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 1085,
+      "article_count": 1086,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -15437,7 +15437,7 @@
       "name": "Hacker News",
       "rank": 8,
       "related_count": 21,
-      "weighted_degree": 906
+      "weighted_degree": 908
     },
     {
       "article_count": 1,
@@ -16744,7 +16744,7 @@
       "legacy_id": "大语言模型",
       "level": 6,
       "name": "大语言模型",
-      "rank": 2,
+      "rank": 3,
       "related_count": 112,
       "weighted_degree": 3005.2
     },
@@ -16817,7 +16817,7 @@
       "weighted_degree": 792
     },
     {
-      "article_count": 1007,
+      "article_count": 1008,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -16829,9 +16829,9 @@
       "legacy_id": "来源快报",
       "level": 6,
       "name": "来源快报",
-      "rank": 3,
+      "rank": 2,
       "related_count": 134,
-      "weighted_degree": 3005
+      "weighted_degree": 3007
     },
     {
       "article_count": 115,
