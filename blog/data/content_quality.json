@@ -1,5 +1,5 @@
 {
-  "active_count": 3305,
+  "active_count": 3307,
   "archived_count": 276,
   "complete_count": 116,
   "interpreted_brief_count": 384,
@@ -24400,6 +24400,21 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261204-blogs_podcasts-ainews-bots-drive-cognition-to-78b-baseten-at-30b--0-58b1abc712.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261204-hacker_news-i-quit-big-tech-to-build-with-ai-1-7e2258c27f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24434,11 +24449,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2805,
-  "source_file_count": 3581,
-  "source_tree_sha256": "186020fe2341e563a2a4b3f28933b23b69a38383e403a370c26f835e82a9e1ea",
-  "verified_provenance_count": 3305,
+  "source_brief_count": 2807,
+  "source_file_count": 3583,
+  "source_tree_sha256": "9000f0b07d209a5b88a54a93b74ba83b888071eca67855201bcdc7d8edee48c3",
+  "verified_provenance_count": 3307,
   "warning_counts": {
-    "source_excerpt_truncated": 834
+    "source_excerpt_truncated": 835
   }
 }
