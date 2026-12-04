@@ -23,11 +23,11 @@
       "focus-shards/000-a2cf835b15a3.json",
       "focus-shards/001-555b7d0762cc.json",
       "focus-shards/002-1f6580b97e6b.json",
-      "focus-shards/003-cba75c8e2695.json",
+      "focus-shards/003-32cbd1adfc34.json",
       "focus-shards/004-08a9b1380f4a.json",
       "focus-shards/005-730d1a52eb3d.json",
       "focus-shards/006-612b25848522.json",
-      "focus-shards/007-53edb966c472.json",
+      "focus-shards/007-027f69a63f7a.json",
       "focus-shards/008-04bb1de327fc.json",
       "focus-shards/009-65ba352f5928.json",
       "focus-shards/010-82102f585f91.json",
@@ -41,7 +41,7 @@
       "focus-shards/018-04e77c322533.json",
       "focus-shards/019-2051f0ef6ebd.json",
       "focus-shards/020-3f0a0ca6d686.json",
-      "focus-shards/021-0f503a66da81.json",
+      "focus-shards/021-f0c91cee9f43.json",
       "focus-shards/022-f03f00395ef3.json",
       "focus-shards/023-d4888b50b662.json",
       "focus-shards/024-0b965f78b4aa.json",
@@ -70,9 +70,9 @@
       "focus-shards/047-eeff05888414.json",
       "focus-shards/048-3c5f00718fd5.json",
       "focus-shards/049-4c558c4808f8.json",
-      "focus-shards/050-b15ee72a8042.json",
+      "focus-shards/050-72ea12a70faa.json",
       "focus-shards/051-dd06ef569872.json",
-      "focus-shards/052-d482688a87d3.json",
+      "focus-shards/052-830059e17b36.json",
       "focus-shards/053-72ddc5fc97f1.json",
       "focus-shards/054-2e86b824d218.json",
       "focus-shards/055-4e1c3d54b4ec.json",
@@ -80,7 +80,7 @@
       "focus-shards/057-6fb23ad7ec16.json",
       "focus-shards/058-b62ec82aac39.json",
       "focus-shards/059-7621eb5f1505.json",
-      "focus-shards/060-81f549a2801b.json",
+      "focus-shards/060-2a3387deaed5.json",
       "focus-shards/061-8a3cfe7d370f.json",
       "focus-shards/062-ed52f43f74ba.json",
       "focus-shards/063-fd0439bf9417.json",
@@ -92,7 +92,7 @@
       "focus-shards/069-eac25151e0b4.json",
       "focus-shards/070-d5c9ca6d0405.json",
       "focus-shards/071-18b1500e044a.json",
-      "focus-shards/072-3e29aba2c059.json",
+      "focus-shards/072-332a351c110c.json",
       "focus-shards/073-cf1c0d9ca09c.json",
       "focus-shards/074-9d5103f231ff.json",
       "focus-shards/075-282eff56434b.json",
@@ -104,7 +104,7 @@
       "focus-shards/081-faaec18fb2cf.json",
       "focus-shards/082-9902c116ddef.json",
       "focus-shards/083-8be09ecda047.json",
-      "focus-shards/084-5c1548228af3.json",
+      "focus-shards/084-5df38d7e7f61.json",
       "focus-shards/085-17048dad84f9.json",
       "focus-shards/086-a75594d75494.json",
       "focus-shards/087-ee86bdeb80ad.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-04T07:55:54Z",
+  "generated_at": "2026-12-04T17:00:48Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.9244027819776233,
+      "avg_tags_per_article": 2.9253776435045316,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "Hacker News",
           {
-            "article_count": 1088,
+            "article_count": 1089,
             "category": "article_tag",
             "description": "文章标签: Hacker News",
             "id": "Hacker News",
@@ -230,7 +230,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1040,
+            "article_count": 1041,
             "category": "article_tag",
             "description": "文章标签: AI Agent",
             "id": "AI Agent",
@@ -242,7 +242,7 @@
         [
           "来源快报",
           {
-            "article_count": 1012,
+            "article_count": 1015,
             "category": "article_tag",
             "description": "文章标签: 来源快报",
             "id": "来源快报",
@@ -266,7 +266,7 @@
         [
           "ArXiv",
           {
-            "article_count": 933,
+            "article_count": 934,
             "category": "article_tag",
             "description": "文章标签: ArXiv",
             "id": "ArXiv",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 3307,
+      "total_articles": 3310,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1581,
       "total_tags": 229
     },
-    "total_articles": 3307,
+    "total_articles": 3310,
     "total_communities": 12,
     "total_links": 1694,
     "total_nodes": 298

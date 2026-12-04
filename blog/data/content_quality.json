@@ -1,8 +1,8 @@
 {
-  "active_count": 3307,
+  "active_count": 3310,
   "archived_count": 276,
   "complete_count": 116,
-  "interpreted_brief_count": 384,
+  "interpreted_brief_count": 385,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24415,6 +24415,24 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261205-arxiv-agentic-geometric-perception-0-c494770c88.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261205-blogs_podcasts-expanding-ai-access-for-californias-public-servant-0-7dd96501f2.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261205-hacker_news-did-ai-rediscover-a-cryptographic-attack-nsa-had-k-0-98356b0beb.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24449,10 +24467,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2807,
-  "source_file_count": 3583,
-  "source_tree_sha256": "9000f0b07d209a5b88a54a93b74ba83b888071eca67855201bcdc7d8edee48c3",
-  "verified_provenance_count": 3307,
+  "source_brief_count": 2809,
+  "source_file_count": 3586,
+  "source_tree_sha256": "55987cd9068093a78d9254d9825cf05e5c7e21f1ef1cf744d3ff66e38b59b80c",
+  "verified_provenance_count": 3310,
   "warning_counts": {
     "source_excerpt_truncated": 835
   }

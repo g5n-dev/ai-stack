@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-04T07:55:54Z",
+  "generated_at": "2026-12-04T17:00:48Z",
   "items": [
     {
-      "article_count": 1040,
+      "article_count": 1041,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 107,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 3261.2
+      "weighted_degree": 3265.2
     },
     {
-      "article_count": 1012,
+      "article_count": 1015,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 134,
@@ -38,7 +38,7 @@
       "legacy_id": "来源快报",
       "name": "来源快报",
       "rank": 2,
-      "weighted_degree": 3018
+      "weighted_degree": 3027
     },
     {
       "article_count": 968,
@@ -54,7 +54,7 @@
       "weighted_degree": 3009.2
     },
     {
-      "article_count": 593,
+      "article_count": 594,
       "category": "article_tag",
       "community_id": "community:tag:Technical How-to",
       "degree": 115,
@@ -64,10 +64,10 @@
       "legacy_id": "博客与播客",
       "name": "博客与播客",
       "rank": 4,
-      "weighted_degree": 1851
+      "weighted_degree": 1854
     },
     {
-      "article_count": 933,
+      "article_count": 934,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 51,
@@ -77,7 +77,7 @@
       "legacy_id": "ArXiv",
       "name": "ArXiv",
       "rank": 5,
-      "weighted_degree": 1661
+      "weighted_degree": 1665
     },
     {
       "article_count": 585,
@@ -106,7 +106,7 @@
       "weighted_degree": 1011
     },
     {
-      "article_count": 1088,
+      "article_count": 1089,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 21,
@@ -116,7 +116,7 @@
       "legacy_id": "Hacker News",
       "name": "Hacker News",
       "rank": 8,
-      "weighted_degree": 912
+      "weighted_degree": 914
     },
     {
       "article_count": 154,
@@ -145,7 +145,7 @@
       "weighted_degree": 792
     },
     {
-      "article_count": 267,
+      "article_count": 269,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 67,
@@ -155,7 +155,7 @@
       "legacy_id": "AI",
       "name": "AI",
       "rank": 11,
-      "weighted_degree": 667.6
+      "weighted_degree": 672.6
     },
     {
       "article_count": 139,
@@ -301,7 +301,7 @@
       "weighted_degree": 325
     },
     {
-      "article_count": 85,
+      "article_count": 86,
       "category": "article_tag",
       "community_id": "community:other",
       "degree": 20,
@@ -311,7 +311,7 @@
       "legacy_id": "计算机视觉",
       "name": "计算机视觉",
       "rank": 23,
-      "weighted_degree": 292.2
+      "weighted_degree": 296.2
     },
     {
       "article_count": 69,
@@ -366,7 +366,7 @@
       "weighted_degree": 263
     },
     {
-      "article_count": 74,
+      "article_count": 75,
       "category": "article_tag",
       "community_id": "community:other",
       "degree": 9,
@@ -376,7 +376,7 @@
       "legacy_id": "cs.CV",
       "name": "cs.CV",
       "rank": 28,
-      "weighted_degree": 257
+      "weighted_degree": 261
     },
     {
       "article_count": 73,
@@ -1003,6 +1003,19 @@
       "weighted_degree": 19
     },
     {
+      "article_count": 7,
+      "category": "article_tag",
+      "community_id": "community:tag:大语言模型",
+      "degree": 3,
+      "description": "文章标签: Global Affairs",
+      "id": "tag:Global Affairs",
+      "layer": "tag",
+      "legacy_id": "Global Affairs",
+      "name": "Global Affairs",
+      "rank": 77,
+      "weighted_degree": 18
+    },
+    {
       "article_count": 3,
       "category": "article_tag",
       "community_id": "community:tag:Technical How-to",
@@ -1012,7 +1025,7 @@
       "layer": "tag",
       "legacy_id": "Amazon Nova",
       "name": "Amazon Nova",
-      "rank": 77,
+      "rank": 78,
       "weighted_degree": 18
     },
     {
@@ -1025,21 +1038,8 @@
       "layer": "tag",
       "legacy_id": "Google Workspace",
       "name": "Google Workspace",
-      "rank": 78,
-      "weighted_degree": 16
-    },
-    {
-      "article_count": 6,
-      "category": "article_tag",
-      "community_id": "community:tag:大语言模型",
-      "degree": 3,
-      "description": "文章标签: Global Affairs",
-      "id": "tag:Global Affairs",
-      "layer": "tag",
-      "legacy_id": "Global Affairs",
-      "name": "Global Affairs",
       "rank": 79,
-      "weighted_degree": 15
+      "weighted_degree": 16
     },
     {
       "article_count": 4,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 1316,
+      "article_count": 1319,
       "category": "ai",
       "community_id": null,
       "degree": 10,
@@ -2719,7 +2719,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1040,
+      "article_count": 1041,
       "category": "ai",
       "community_id": null,
       "degree": 5,
@@ -2914,7 +2914,7 @@
       "weighted_degree": 3.6
     },
     {
-      "article_count": 85,
+      "article_count": 86,
       "category": "vision",
       "community_id": null,
       "degree": 4,
@@ -3681,7 +3681,7 @@
       "weighted_degree": 0.6
     },
     {
-      "article_count": 85,
+      "article_count": 86,
       "category": "ai",
       "community_id": null,
       "degree": 1,
