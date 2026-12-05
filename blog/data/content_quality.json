@@ -1,8 +1,8 @@
 {
-  "active_count": 3314,
+  "active_count": 3318,
   "archived_count": 276,
-  "complete_count": 117,
-  "interpreted_brief_count": 385,
+  "complete_count": 118,
+  "interpreted_brief_count": 386,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24428,11 +24428,23 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261205-arxiv-training-expressive-video-diffusion-world-models-f-2-9100404ece.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261205-blogs_podcasts-expanding-ai-access-for-californias-public-servant-0-7dd96501f2.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261205-blogs_podcasts-fantastic-ml-discoveries-and-where-to-find-them-0-d2d724b155.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
     },
     "posts/20261205-blogs_podcasts-inside-ode-with-anthropics-15b-ai-services-bet-edd-0-18685a0cdc.md": {
       "reasons": [
@@ -24450,6 +24462,12 @@
       "status": "source_brief"
     },
     "posts/20261205-hacker_news-did-ai-rediscover-a-cryptographic-attack-nsa-had-k-0-98356b0beb.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261205-hacker_news-my-openai-dot-made-a-discovery-without-me-asking-0-cb84aa9c14.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24488,10 +24506,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2812,
-  "source_file_count": 3590,
-  "source_tree_sha256": "c9b7fd32e2cb38258f4527f9fe917b6a60794f5064a12f8c8558d49264ccb2cf",
-  "verified_provenance_count": 3314,
+  "source_brief_count": 2814,
+  "source_file_count": 3594,
+  "source_tree_sha256": "7ac76f3320f3614021cd721bd4b34306dd2fc0b43eafadd15a6bfcadcf172600",
+  "verified_provenance_count": 3318,
   "warning_counts": {
     "source_excerpt_truncated": 836
   }

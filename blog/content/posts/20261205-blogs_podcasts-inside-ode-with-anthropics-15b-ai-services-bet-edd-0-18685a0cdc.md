@@ -15,7 +15,7 @@ observation_id: obs_18685a0cdcbc3d5a9859cdc5ab795fefed991e9fa7d60869cd2db8632493
 event_id: evt_e6720f7992c3ef351a2d1b330089826b13a4601e4789c9ca5fcc56723f199b22
 revision_id: rev_439a978c145544f7ed7cb437c43d427e8440902cad1122147df8eef8ce3b16a5
 source_published_at: 2026-12-04T19:48:56Z
-first_seen_at: 2026-12-04T23:55:10.654290Z
+first_seen_at: 2026-12-05T00:06:32Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ source_title_chars_original: 80
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://latent.space/p/inside-ode-with-anthropic-s-1-5b-ai-services-bet-eddie-siegel-hugh-wimberly
 parent_observation_id: null
-last_seen_at: 2026-12-04T23:55:10.654290Z
+last_seen_at: 2026-12-05T00:00:00Z
 ---
 
 ## 基本信息

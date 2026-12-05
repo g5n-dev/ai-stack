@@ -27,7 +27,7 @@ source_title_chars_original: 52
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://openai.com/index/expanding-ai-access-california-government
 parent_observation_id: null
-last_seen_at: 2026-12-04T16:59:14.358286Z
+last_seen_at: 2026-12-05T00:00:00Z
 ---
 
 ## 基本信息
