@@ -13,7 +13,7 @@ source_snapshot_sha256: "sha256:a346f7e007470509e6ca87646716ced577cdad4809df2d82
 source_payload_sha256: "sha256:0abf4f7a19978a3e9098fc5a40c8d0fa97b18ba955030eecb98f761509391e26"
 observation_id: obs_98356b0beb3c783ee027c7928856a3827d654b45566fe110fb84b438ab9f0f05
 event_id: evt_fb8dfb0dce1339bf898e5a7c6772f8dddeb13c6eb6e1e1ad9e8f883f97f55574
-revision_id: rev_c353259338b947b814bb32bd0b7a2edc76ce26a7038198b83a4fd9d69b378636
+revision_id: rev_66bed0389cb9da745eba5f5e96dd5073781aac1235263e78f7a665a795e85bec
 source_published_at: 2026-12-04T16:00:11Z
 first_seen_at: 2026-12-04T17:11:28Z
 timestamp_confidence: platform
@@ -27,7 +27,7 @@ source_title_chars_original: 66
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://an.dywa.ng/ecc.html
 parent_observation_id: null
-last_seen_at: 2026-12-04T16:59:08.302229Z
+last_seen_at: 2026-12-05T00:00:00Z
 ---
 
 ## 基本信息

@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:fdf09b478762ed74c4a1d01264d15cd7fddd2c016a93a5e40
 description: "该研究提出一种“智能体式几何感知”框架：让 AI 智能体在测试时组合现有方法、检查中间结果，并针对每个样本编写和执行专用程序，以搜索更合适的推理流程。"
 external_url: http://arxiv.org/abs/2612.06322v1
 parent_observation_id: null
-last_seen_at: 2026-12-04T16:59:11.559009Z
+last_seen_at: 2026-12-05T00:00:00Z
 ---
 
 ## 基本信息

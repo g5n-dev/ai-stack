@@ -28,7 +28,7 @@ source_title_chars_original: 70
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://latent.space/p/ainews-bots-drive-cognition-to-78b-baseten-at-30b-bots-are-hot
 parent_observation_id: null
-last_seen_at: 2026-12-04T07:54:49.806729Z
+last_seen_at: 2026-12-05T00:00:00Z
 ---
 
 ## 基本信息
