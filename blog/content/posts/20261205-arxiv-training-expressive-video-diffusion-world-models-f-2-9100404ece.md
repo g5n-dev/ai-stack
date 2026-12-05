@@ -15,7 +15,7 @@ observation_id: obs_9100404ecee323893e523c5bbb56d72d5f3b058444c96207a7a965f97895
 event_id: evt_0d7a0506cce2d303a965908da65dcb8d678ae722fa4bcae87589975d2b9f5639
 revision_id: rev_66d52c4e22a0beb462353c30fb713ddf4005f38329a966b2aed5eb7046e8b42e
 source_published_at: 2026-12-03T18:59:23Z
-first_seen_at: 2026-12-05T07:42:08.391984Z
+first_seen_at: 2026-12-05T07:53:20Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
