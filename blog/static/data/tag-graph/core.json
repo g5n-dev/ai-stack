@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T17:13:38Z",
+  "generated_at": "2026-12-05T23:16:10Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1045,
+      "article_count": 1046,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -643,7 +643,7 @@
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1324,
+      "article_count": 1327,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -690,7 +690,7 @@
       "legacy_id": "api",
       "level": 4,
       "name": "API服务",
-      "rank": 111,
+      "rank": 112,
       "weighted_degree": 9.6
     },
     {
@@ -847,7 +847,7 @@
       "weighted_degree": 0.6
     },
     {
-      "article_count": 89,
+      "article_count": 90,
       "category": "vision",
       "color": "#d97706",
       "community_id": null,
@@ -864,7 +864,7 @@
       "weighted_degree": 3.1
     },
     {
-      "article_count": 89,
+      "article_count": 90,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1595,7 +1595,7 @@
       "weighted_degree": 2.6
     },
     {
-      "article_count": 5,
+      "article_count": 6,
       "category": "infra",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1778,7 +1778,7 @@
       "legacy_id": "webapp",
       "level": 4,
       "name": "Web应用",
-      "rank": 106,
+      "rank": 107,
       "weighted_degree": 11
     }
   ],

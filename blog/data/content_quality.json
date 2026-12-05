@@ -1,8 +1,8 @@
 {
-  "active_count": 3321,
+  "active_count": 3325,
   "archived_count": 276,
   "complete_count": 118,
-  "interpreted_brief_count": 388,
+  "interpreted_brief_count": 389,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24473,6 +24473,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261206-arxiv-mindi-the-missing-instance-dimension-in-visual-fou-5-30ed6e256f.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261206-arxiv-sphere-encoders-for-one-step-text-to-image-generat-2-540b94edbd.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24488,11 +24494,32 @@
         "source_excerpt_truncated"
       ]
     },
+    "posts/20261206-blogs_podcasts-joint-statement-from-openai-and-anthropic-on-recen-0-4f74d0be62.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261206-hacker_news-joint-statement-from-anthropic-and-openai-on-recen-1-4dc1b7a8c0.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261206-hacker_news-mistral-vibe-the-coding-agent-for-chonky-codebases-2-4153339251.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261206-juejin-workbuddy-医学科研全流程实战指南从临床数据清洗选题检索到审稿投稿的-ai-agent-工作-0-c8a05e3cf5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24527,11 +24554,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2815,
-  "source_file_count": 3597,
-  "source_tree_sha256": "7f20f938269268ab4f4111aca85da6f949f6dcb19be779a2d6f8a8a69f36f8b9",
-  "verified_provenance_count": 3321,
+  "source_brief_count": 2818,
+  "source_file_count": 3601,
+  "source_tree_sha256": "d19bee8a00bb33d584eb2574d51d495765015bfbf993b6bff55ee62002017e18",
+  "verified_provenance_count": 3325,
   "warning_counts": {
-    "source_excerpt_truncated": 837
+    "source_excerpt_truncated": 838
   }
 }
