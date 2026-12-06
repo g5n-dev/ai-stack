@@ -15,7 +15,7 @@ observation_id: obs_4f74d0be62886077cb1d859622bdec2c22b9832b418ad52b8cde67587f0e
 event_id: evt_9174f1fdba7280034e27b8c784a0ee1d27e046619fd0927227cca2fbcbb2149b
 revision_id: rev_924e588c9ab5cdcad7aeb93237e463b610343e9d7c2a1e12ad0ac069aca1e1c2
 source_published_at: 2026-12-05T09:00:00Z
-first_seen_at: 2026-12-05T23:15:08.286159Z
+first_seen_at: 2026-12-05T23:25:43Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 76
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://openai.com/index/joint-statement-recent-advances-cryptography
 parent_observation_id: null
-last_seen_at: 2026-12-05T23:15:08.286159Z
+last_seen_at: 2026-12-06T00:00:00Z
 ---
 
 ## 基本信息

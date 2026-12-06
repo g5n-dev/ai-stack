@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:22314413518237067246368e25b14d0dd1b8ca539974e7d62
 description: "该研究提出一种面向文生图的球面编码器，通过新的自压缩损失进行从零训练，使模型在单次前向传播中生成高质量图像，并支持无反演的图像编辑。"
 external_url: http://arxiv.org/abs/2612.06311v1
 parent_observation_id: null
-last_seen_at: 2026-12-05T17:12:06.265772Z
+last_seen_at: 2026-12-06T00:00:00Z
 ---
 
 ## 基本信息
