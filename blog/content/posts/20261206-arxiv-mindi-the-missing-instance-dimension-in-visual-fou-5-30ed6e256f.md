@@ -15,7 +15,7 @@ observation_id: obs_30ed6e256f3fcc9bf9490b68bbf1a03d41e111fac0a251d2d0d81b2caee8
 event_id: evt_84b15df2fa8d57c48a8e105dc329dbc79864c0de943212f4ddf3ff3f30156025
 revision_id: rev_0a5c3a847e33d38f43c8b59e370d230f816098d9e1525ed371f9e14ea022b8ca
 source_published_at: 2026-12-03T18:59:00Z
-first_seen_at: 2026-12-05T23:15:05.260251Z
+first_seen_at: 2026-12-05T23:25:43Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:50d5baab2cd11e509ce46bc511b121ca520ab1a6c676fef1c
 description: "MINDI 是一个表示学习框架，把「类别无关的实例区分」能力直接注入视觉基础模型的骨干网络，同时通过语义知识蒸馏保住原有的语义表征，让同一套冻结特征既懂物体类别又能分清同类中的不同个体。"
 external_url: http://arxiv.org/abs/2612.06304v1
 parent_observation_id: null
-last_seen_at: 2026-12-05T23:15:05.260251Z
+last_seen_at: 2026-12-06T00:00:00Z
 ---
 
 ## 基本信息

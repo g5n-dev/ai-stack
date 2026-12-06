@@ -27,7 +27,7 @@ source_title_chars_original: 67
 description: "当前保存的是来源摘要，不代表论文全文。请以原始来源为准。"
 external_url: http://arxiv.org/abs/2612.06318v1
 parent_observation_id: null
-last_seen_at: 2026-12-05T00:00:00Z
+last_seen_at: 2026-12-06T00:00:00Z
 ---
 
 ## 基本信息

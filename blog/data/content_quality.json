@@ -1,8 +1,8 @@
 {
-  "active_count": 3325,
+  "active_count": 3329,
   "archived_count": 276,
-  "complete_count": 118,
-  "interpreted_brief_count": 389,
+  "complete_count": 119,
+  "interpreted_brief_count": 391,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24485,6 +24485,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261206-arxiv-what-extra-euler-steps-reveal-about-residual-netwo-5-c126a4acf8.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261206-blogs_podcasts-ainews-anthropic-joins-openai-and-mai-to-shows-its-0-9a5232a51b.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24500,6 +24506,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261206-blogs_podcasts-meta-long-memory-search-modeling-how-meta-is-scali-0-5b5bc2018c.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261206-hacker_news-joint-statement-from-anthropic-and-openai-on-recen-1-4dc1b7a8c0.md": {
       "reasons": [
         "concise_source_card"
@@ -24507,6 +24519,12 @@
       "status": "source_brief"
     },
     "posts/20261206-hacker_news-mistral-vibe-the-coding-agent-for-chonky-codebases-2-4153339251.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261206-hacker_news-the-bitter-lesson-for-agent-memory-1-9d0b38f897.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24554,10 +24572,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2818,
-  "source_file_count": 3601,
-  "source_tree_sha256": "d19bee8a00bb33d584eb2574d51d495765015bfbf993b6bff55ee62002017e18",
-  "verified_provenance_count": 3325,
+  "source_brief_count": 2819,
+  "source_file_count": 3605,
+  "source_tree_sha256": "8f8c9c99e813d7e04efb8ca1bb023d0061833eb92ec81ad481713f25747d4a0b",
+  "verified_provenance_count": 3329,
   "warning_counts": {
     "source_excerpt_truncated": 838
   }
