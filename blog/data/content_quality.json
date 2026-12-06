@@ -1,8 +1,8 @@
 {
-  "active_count": 3329,
+  "active_count": 3333,
   "archived_count": 276,
-  "complete_count": 119,
-  "interpreted_brief_count": 391,
+  "complete_count": 120,
+  "interpreted_brief_count": 393,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24538,6 +24538,24 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261207-arxiv-self-reinforcing-creativity-in-diffusion-generativ-5-e765f39302.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261207-blogs_podcasts-neurips-2026-preview-alphaxivs-top-100-papers-of-2-0-b8e046f8f1.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261207-hacker_news-learnings-from-running-an-llm-honeypot-network-5-a589910bee.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24572,10 +24590,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2819,
-  "source_file_count": 3605,
-  "source_tree_sha256": "8f8c9c99e813d7e04efb8ca1bb023d0061833eb92ec81ad481713f25747d4a0b",
-  "verified_provenance_count": 3329,
+  "source_brief_count": 2820,
+  "source_file_count": 3609,
+  "source_tree_sha256": "29af4fbd3f0c9b6a7b596ad63416f8ab9c67a0368e000c23e4383fe73d1cd128",
+  "verified_provenance_count": 3333,
   "warning_counts": {
     "source_excerpt_truncated": 838
   }
