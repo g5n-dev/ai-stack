@@ -1,8 +1,8 @@
 {
-  "active_count": 3329,
+  "active_count": 3333,
   "archived_count": 276,
-  "complete_count": 119,
-  "interpreted_brief_count": 391,
+  "complete_count": 120,
+  "interpreted_brief_count": 393,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24479,6 +24479,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261206-arxiv-self-reinforcing-creativity-in-diffusion-generativ-5-e765f39302.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261206-arxiv-sphere-encoders-for-one-step-text-to-image-generat-2-540b94edbd.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24512,6 +24518,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261206-blogs_podcasts-top-100-papers-of-2026-neurips-2026-preview-with-a-0-4eb518c870.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261206-hacker_news-joint-statement-from-anthropic-and-openai-on-recen-1-4dc1b7a8c0.md": {
       "reasons": [
         "concise_source_card"
@@ -24519,6 +24531,12 @@
       "status": "source_brief"
     },
     "posts/20261206-hacker_news-mistral-vibe-the-coding-agent-for-chonky-codebases-2-4153339251.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261206-hacker_news-stanford-lecture-dr-don-knuth-claude-and-the-art-o-10-06a4a9685f.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24572,10 +24590,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2819,
-  "source_file_count": 3605,
-  "source_tree_sha256": "8f8c9c99e813d7e04efb8ca1bb023d0061833eb92ec81ad481713f25747d4a0b",
-  "verified_provenance_count": 3329,
+  "source_brief_count": 2820,
+  "source_file_count": 3609,
+  "source_tree_sha256": "3aa70b7b244a0accaa146556e80fd198ec7063e72410d56255d3b26346bd07cb",
+  "verified_provenance_count": 3333,
   "warning_counts": {
     "source_excerpt_truncated": 838
   }
