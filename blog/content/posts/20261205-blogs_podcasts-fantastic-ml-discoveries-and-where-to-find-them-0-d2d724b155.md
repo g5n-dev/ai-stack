@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:82f86b3ddadef1b9d911dd58ccbcbd11326a86cca12ba1744
 description: "FantasticML 是一个面向机器学习研究的、由专家验证的基准集合，包含 48 个覆盖多个子领域活跃前沿的任务。它通过复现竞争方法、设置多种模型与数据规模，检验 AI 研究代理能否提出超越现有方法的方案。"
 external_url: https://bair.berkeley.edu/blog/2026/12/05/fantasticml
 parent_observation_id: null
-last_seen_at: 2026-12-06T00:00:00Z
+last_seen_at: 2026-12-07T00:00:00Z
 ---
 
 ## 基本信息

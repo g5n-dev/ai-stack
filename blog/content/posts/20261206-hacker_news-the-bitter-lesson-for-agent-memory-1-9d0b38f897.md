@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:f5b9b2a4f87458f486f63b92898cb63bce14967e3d6f270a
 source_payload_sha256: "sha256:7b17a1ba3f1460140e2d38aa2541e06474227a7a2d4b806ffd64f29d7079602d"
 observation_id: obs_9d0b38f8973162846bfd2e5742ff4a367eb7b44f24718f85be19d81733d0c550
 event_id: evt_146b37e58126d32471d1b7fc028b7ea754748fe1a936f359ce68b3c12f5f48ca
-revision_id: rev_1a10c642abc5439cdddb48652e604315ea3ff99c7be61650506ba2422bf4a8d5
+revision_id: rev_3c6193b491867391a2020b7687aa6b48292a43b3af00d1a2aea55e280c2d34ff
 source_published_at: 2026-12-06T00:06:28Z
-first_seen_at: 2026-12-06T03:57:54.241061Z
+first_seen_at: 2026-12-06T04:10:12Z
 timestamp_confidence: platform
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 34
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://hatchery.build/blog/the-bitter-lesson-for-agent-memory
 parent_observation_id: null
-last_seen_at: 2026-12-06T03:57:54.241061Z
+last_seen_at: 2026-12-07T00:00:00Z
 ---
 
 ## 基本信息

@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:245cd00924fc25b2f94cfb835a03b989fe92a79f99825076c
 description: "Anthropic 公布了从 Claude 1 到三款未发布内部模型的预训练损失曲线，延续了业界对预训练效率的讨论。由于测试集不同，其曲线不能与 OpenAI 的结果直接按同一尺度比较。"
 external_url: https://latent.space/p/ainews-anthropic-joins-openai-and-mai-to-shows-its-pretraining-curve
 parent_observation_id: null
-last_seen_at: 2026-12-06T00:00:00Z
+last_seen_at: 2026-12-07T00:00:00Z
 ---
 
 ## 基本信息
