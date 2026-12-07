@@ -1,8 +1,8 @@
 {
-  "active_count": 3336,
+  "active_count": 3340,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 395,
+  "interpreted_brief_count": 396,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24539,6 +24539,12 @@
         "source_excerpt_truncated"
       ]
     },
+    "posts/20261207-arxiv-predicting-final-model-behavior-with-function-coor-0-1eba72a309.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261207-arxiv-self-reinforcing-creativity-in-diffusion-generativ-5-e765f39302.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24550,6 +24556,12 @@
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261207-blogs_podcasts-import-ai-484-semi-autonomous-ai-research-googles--0-b214ccdcbf.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261207-blogs_podcasts-neurips-2026-preview-alphaxivs-top-100-papers-of-2-0-b8e046f8f1.md": {
       "reasons": [
@@ -24574,6 +24586,21 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261207-hacker_news-what-ai-math-is-like-a-look-into-the-sub-n-log-n-m-12-dd70f690ea.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261207-juejin-程序员的我还有多久会被ai完全替代-0-415bf325ce.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24608,11 +24635,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2821,
-  "source_file_count": 3612,
-  "source_tree_sha256": "d648b803f774ea12fc13ef8a7fb13d1cb28392961ef540e3dd866994441185d6",
-  "verified_provenance_count": 3336,
+  "source_brief_count": 2824,
+  "source_file_count": 3616,
+  "source_tree_sha256": "39692b047a67e73a684e475666d2d3ac55406259daaf57ca45533fff84f06e2f",
+  "verified_provenance_count": 3340,
   "warning_counts": {
-    "source_excerpt_truncated": 838
+    "source_excerpt_truncated": 839
   }
 }
