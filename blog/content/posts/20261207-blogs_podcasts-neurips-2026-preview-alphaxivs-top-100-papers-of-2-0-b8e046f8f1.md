@@ -15,7 +15,7 @@ observation_id: obs_b8e046f8f19eeeee3e1acdabb0d5f0958059a5c4e5798cdc1defa5914ec0
 event_id: evt_0915fb1151c8e655b595e9da7783d72731703333cbbc3e57fb0711ea6ca7ab5c
 revision_id: rev_2e5dccb6beaa727ace5144e4327dccf135df65e96a39aab69a6a1b3c6d14c05d
 source_published_at: 2026-12-06T05:37:01Z
-first_seen_at: 2026-12-06T21:51:58.271622Z
+first_seen_at: 2026-12-06T22:04:17Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:41c8ab7e650dc3069fd3c0de335f67bfe61bf3764471f7794
 description: "这是 alphaXiv 团队对 NeurIPS 2026 候选论文的盘点，内容依据读者选择与研究者反馈，介绍年度关注的 100 篇论文及其筛选方法。重点涵盖递归智能体、后训练、推理加速、模型架构、可解释性、扩散模型与机器人世界模型。"
 external_url: https://latent.space/p/neurips_2026_preview_alphaxiv_s_top_100_papers_of_2026
 parent_observation_id: null
-last_seen_at: 2026-12-06T21:51:58.271622Z
+last_seen_at: 2026-12-07T00:00:00Z
 ---
 
 ## 基本信息

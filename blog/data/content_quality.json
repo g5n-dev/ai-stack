@@ -1,8 +1,8 @@
 {
-  "active_count": 3333,
+  "active_count": 3336,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 393,
+  "interpreted_brief_count": 395,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24545,13 +24545,31 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261207-arxiv-urbanatlas-an-agentic-vision-language-model-for-sp-0-de6cbeebed.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261207-blogs_podcasts-neurips-2026-preview-alphaxivs-top-100-papers-of-2-0-b8e046f8f1.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261207-blogs_podcasts-the-case-for-ai-systems-engineering-0-261e674bd0.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261207-hacker_news-learnings-from-running-an-llm-honeypot-network-5-a589910bee.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261207-hacker_news-nsa-weighing-restrictions-on-ai-powered-cryptograp-3-7f1bf5dc9e.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24590,10 +24608,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2820,
-  "source_file_count": 3609,
-  "source_tree_sha256": "29af4fbd3f0c9b6a7b596ad63416f8ab9c67a0368e000c23e4383fe73d1cd128",
-  "verified_provenance_count": 3333,
+  "source_brief_count": 2821,
+  "source_file_count": 3612,
+  "source_tree_sha256": "d648b803f774ea12fc13ef8a7fb13d1cb28392961ef540e3dd866994441185d6",
+  "verified_provenance_count": 3336,
   "warning_counts": {
     "source_excerpt_truncated": 838
   }

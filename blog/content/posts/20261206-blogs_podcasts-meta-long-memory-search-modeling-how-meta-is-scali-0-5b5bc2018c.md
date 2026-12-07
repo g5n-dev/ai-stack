@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:a5ee578d4fede357385c4077b7ef7005bc8b2c06b1728b8f4
 description: "Meta Long Memory Search Modeling 将广告请求转化为查询，从用户长期互动历史中检索相关且多样的信号，再把这些历史信息加入广告排序模型，以弥补短历史窗口的不足。"
 external_url: https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search
 parent_observation_id: null
-last_seen_at: 2026-12-06T03:58:03.381072Z
+last_seen_at: 2026-12-07T00:00:00Z
 ---
 
 ## 基本信息
