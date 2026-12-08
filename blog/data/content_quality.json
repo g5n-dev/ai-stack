@@ -1,8 +1,8 @@
 {
-  "active_count": 3340,
+  "active_count": 3344,
   "archived_count": 276,
-  "complete_count": 120,
-  "interpreted_brief_count": 396,
+  "complete_count": 121,
+  "interpreted_brief_count": 398,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24601,6 +24601,24 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261209-arxiv-evatalk-accurate-and-diverse-speech-driven-3d-faci-0-06d14270e2.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261209-blogs_podcasts-the-state-of-agentic-commerce-jan-čurn-ceo-of-apif-0-b79e12ae96.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261209-hacker_news-anthropic-makes-first-payment-in-record-11b-settle-9-4cdc1f8925.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24635,10 +24653,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2824,
-  "source_file_count": 3616,
-  "source_tree_sha256": "39692b047a67e73a684e475666d2d3ac55406259daaf57ca45533fff84f06e2f",
-  "verified_provenance_count": 3340,
+  "source_brief_count": 2825,
+  "source_file_count": 3620,
+  "source_tree_sha256": "7189a018231393281a81adf1cbb9648050ae4cf0c31f157550fe9432559e8ba4",
+  "verified_provenance_count": 3344,
   "warning_counts": {
     "source_excerpt_truncated": 839
   }
