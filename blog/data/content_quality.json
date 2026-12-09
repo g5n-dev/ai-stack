@@ -1,8 +1,8 @@
 {
-  "active_count": 3340,
+  "active_count": 3344,
   "archived_count": 276,
-  "complete_count": 120,
-  "interpreted_brief_count": 396,
+  "complete_count": 121,
+  "interpreted_brief_count": 398,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24601,6 +24601,24 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261209-arxiv-geocodebench-a-real-world-benchmark-for-geospatial-0-e99290dc1e.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261209-blogs_podcasts-odysseys-path-to-real-time-world-model-inference-o-0-aa09e48301.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261209-hacker_news-un-cri-de-cœur-chiffré-restricting-llm-usage-for-c-1-c065b1239f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24635,10 +24653,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2824,
-  "source_file_count": 3616,
-  "source_tree_sha256": "39692b047a67e73a684e475666d2d3ac55406259daaf57ca45533fff84f06e2f",
-  "verified_provenance_count": 3340,
+  "source_brief_count": 2825,
+  "source_file_count": 3620,
+  "source_tree_sha256": "2668bb95363546647ee5ff06bfd5578ebbab352bc93a464f8d0306d555f042df",
+  "verified_provenance_count": 3344,
   "warning_counts": {
     "source_excerpt_truncated": 839
   }
