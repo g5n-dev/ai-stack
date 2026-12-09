@@ -1,8 +1,8 @@
 {
-  "active_count": 3340,
+  "active_count": 3344,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 396,
+  "interpreted_brief_count": 397,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24601,6 +24601,33 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261210-arxiv-amphionlive-an-open-source-full-duplex-voice-inter-0-f05233fd11.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261210-blogs_podcasts-were-co-designing-an-ai-research-assistant-for-pol-0-ab54aee8fe.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261210-hacker_news-on-donald-knuths-lecture-claude-and-the-art-of-com-9-ec6fc739f6.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261210-juejin-ai下第一个消失的岗位或许来了-0-02bca61a97.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24635,11 +24662,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2824,
-  "source_file_count": 3616,
-  "source_tree_sha256": "39692b047a67e73a684e475666d2d3ac55406259daaf57ca45533fff84f06e2f",
-  "verified_provenance_count": 3340,
+  "source_brief_count": 2827,
+  "source_file_count": 3620,
+  "source_tree_sha256": "892cc060295ffce678be3a5ec9b21c11a4b6f17283f85f7e98f2a41627883dbb",
+  "verified_provenance_count": 3344,
   "warning_counts": {
-    "source_excerpt_truncated": 839
+    "source_excerpt_truncated": 840
   }
 }
