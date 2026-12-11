@@ -1,8 +1,8 @@
 {
-  "active_count": 3346,
+  "active_count": 3350,
   "archived_count": 276,
-  "complete_count": 120,
-  "interpreted_brief_count": 396,
+  "complete_count": 121,
+  "interpreted_brief_count": 398,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24626,7 +24626,25 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261211-arxiv-mi-mmsearch-multi-image-vision-centric-benchmark-f-0-4ed6f40103.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261211-blogs_podcasts-how-jamf-built-an-agentic-ai-assistant-with-amazon-0-f1ced45513.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261211-blogs_podcasts-inside-lovable-engineering-the-13b-vibe-coding-mac-1-9e23a0f69e.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261211-hacker_news-anthropic-ceo-dario-amodei-wants-to-destroy-open-l-0-0e6525780b.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24671,10 +24689,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2830,
-  "source_file_count": 3622,
-  "source_tree_sha256": "005ce74d60d9602003ff0906c85b17a65b1d4bb8da2c03441d51d192df918780",
-  "verified_provenance_count": 3346,
+  "source_brief_count": 2831,
+  "source_file_count": 3626,
+  "source_tree_sha256": "ffb748456d9f9259c69cec77d6b6812a0568abd576503d6b264c9b8020cf5b3a",
+  "verified_provenance_count": 3350,
   "warning_counts": {
     "source_excerpt_truncated": 839
   }
