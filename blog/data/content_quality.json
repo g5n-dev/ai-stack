@@ -1,8 +1,8 @@
 {
-  "active_count": 3346,
+  "active_count": 3349,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 396,
+  "interpreted_brief_count": 398,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24637,6 +24637,27 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261212-arxiv-mi-mmsearch-multi-image-vision-centric-benchmark-f-0-4ed6f40103.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261212-blogs_podcasts-ainews-gpt-63-astra-openais-11th-birthday-gift-is--0-4f1ed4e7db.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261212-hacker_news-search-smuggling-ai-rigs-its-research-to-prove-its-5-bfdcafdc45.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24671,11 +24692,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2830,
-  "source_file_count": 3622,
-  "source_tree_sha256": "005ce74d60d9602003ff0906c85b17a65b1d4bb8da2c03441d51d192df918780",
-  "verified_provenance_count": 3346,
+  "source_brief_count": 2831,
+  "source_file_count": 3625,
+  "source_tree_sha256": "6a58d0f34353b996e7cf49b1336dd6d3f660cd88cd820007c7ec292eb8d218bb",
+  "verified_provenance_count": 3349,
   "warning_counts": {
-    "source_excerpt_truncated": 839
+    "source_excerpt_truncated": 840
   }
 }
