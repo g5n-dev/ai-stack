@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-11T00:09:27Z",
+  "generated_at": "2026-12-12T07:44:46Z",
   "items": [
     {
-      "article_count": 1053,
+      "article_count": 1055,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 107,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 3313.2
+      "weighted_degree": 3322.2
     },
     {
-      "article_count": 1045,
+      "article_count": 1048,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 134,
@@ -38,10 +38,10 @@
       "legacy_id": "来源快报",
       "name": "来源快报",
       "rank": 2,
-      "weighted_degree": 3124
+      "weighted_degree": 3135
     },
     {
-      "article_count": 981,
+      "article_count": 982,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 116,
@@ -51,10 +51,10 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 3,
-      "weighted_degree": 3067.2
+      "weighted_degree": 3072.2
     },
     {
-      "article_count": 602,
+      "article_count": 603,
       "category": "article_tag",
       "community_id": "community:tag:Technical How-to",
       "degree": 115,
@@ -64,10 +64,10 @@
       "legacy_id": "博客与播客",
       "name": "博客与播客",
       "rank": 4,
-      "weighted_degree": 1889
+      "weighted_degree": 1894
     },
     {
-      "article_count": 944,
+      "article_count": 945,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 51,
@@ -77,7 +77,7 @@
       "legacy_id": "ArXiv",
       "name": "ArXiv",
       "rank": 5,
-      "weighted_degree": 1702
+      "weighted_degree": 1706
     },
     {
       "article_count": 591,
@@ -106,7 +106,7 @@
       "weighted_degree": 1036
     },
     {
-      "article_count": 1099,
+      "article_count": 1100,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 21,
@@ -116,10 +116,10 @@
       "legacy_id": "Hacker News",
       "name": "Hacker News",
       "rank": 8,
-      "weighted_degree": 935
+      "weighted_degree": 937
     },
     {
-      "article_count": 159,
+      "article_count": 160,
       "category": "article_tag",
       "community_id": "community:tag:Technical How-to",
       "degree": 64,
@@ -129,7 +129,7 @@
       "legacy_id": "Prompt 工程",
       "name": "Prompt 工程",
       "rank": 9,
-      "weighted_degree": 893
+      "weighted_degree": 898
     },
     {
       "article_count": 193,
@@ -145,7 +145,7 @@
       "weighted_degree": 811
     },
     {
-      "article_count": 279,
+      "article_count": 280,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 67,
@@ -155,7 +155,7 @@
       "legacy_id": "AI",
       "name": "AI",
       "rank": 11,
-      "weighted_degree": 696.6
+      "weighted_degree": 698.6
     },
     {
       "article_count": 142,
@@ -301,7 +301,7 @@
       "weighted_degree": 332
     },
     {
-      "article_count": 92,
+      "article_count": 93,
       "category": "article_tag",
       "community_id": "community:other",
       "degree": 20,
@@ -311,7 +311,7 @@
       "legacy_id": "计算机视觉",
       "name": "计算机视觉",
       "rank": 23,
-      "weighted_degree": 320.2
+      "weighted_degree": 324.2
     },
     {
       "article_count": 69,
@@ -327,6 +327,19 @@
       "weighted_degree": 289.6
     },
     {
+      "article_count": 82,
+      "category": "article_tag",
+      "community_id": "community:other",
+      "degree": 9,
+      "description": "文章标签: cs.CV",
+      "id": "tag:cs.CV",
+      "layer": "tag",
+      "legacy_id": "cs.CV",
+      "name": "cs.CV",
+      "rank": 25,
+      "weighted_degree": 289
+    },
+    {
       "article_count": 43,
       "category": "article_tag",
       "community_id": "community:tag:Technical How-to",
@@ -336,21 +349,8 @@
       "layer": "tag",
       "legacy_id": "Amazon Bedrock AgentCore",
       "name": "Amazon Bedrock AgentCore",
-      "rank": 25,
-      "weighted_degree": 289
-    },
-    {
-      "article_count": 81,
-      "category": "article_tag",
-      "community_id": "community:other",
-      "degree": 9,
-      "description": "文章标签: cs.CV",
-      "id": "tag:cs.CV",
-      "layer": "tag",
-      "legacy_id": "cs.CV",
-      "name": "cs.CV",
       "rank": 26,
-      "weighted_degree": 285
+      "weighted_degree": 289
     },
     {
       "article_count": 62,
@@ -886,6 +886,19 @@
       "weighted_degree": 26
     },
     {
+      "article_count": 5,
+      "category": "article_tag",
+      "community_id": "community:tag:Technical How-to",
+      "degree": 6,
+      "description": "文章标签: ainews: weekday roundups",
+      "id": "tag:ainews: weekday roundups",
+      "layer": "tag",
+      "legacy_id": "ainews: weekday roundups",
+      "name": "ainews: weekday roundups",
+      "rank": 68,
+      "weighted_degree": 24
+    },
+    {
       "article_count": 4,
       "category": "article_tag",
       "community_id": "community:tag:Gemini Notebook",
@@ -895,7 +908,7 @@
       "layer": "tag",
       "legacy_id": "Gemini App",
       "name": "Gemini App",
-      "rank": 68,
+      "rank": 69,
       "weighted_degree": 24
     },
     {
@@ -908,7 +921,7 @@
       "layer": "tag",
       "legacy_id": "Amazon Elastic Kubernetes Service",
       "name": "Amazon Elastic Kubernetes Service",
-      "rank": 69,
+      "rank": 70,
       "weighted_degree": 23.6
     },
     {
@@ -921,7 +934,7 @@
       "layer": "tag",
       "legacy_id": "Amazon Quick Sight",
       "name": "Amazon Quick Sight",
-      "rank": 70,
+      "rank": 71,
       "weighted_degree": 22
     },
     {
@@ -934,7 +947,7 @@
       "layer": "tag",
       "legacy_id": "Product",
       "name": "Product",
-      "rank": 71,
+      "rank": 72,
       "weighted_degree": 21
     },
     {
@@ -947,7 +960,7 @@
       "layer": "tag",
       "legacy_id": "Faculty",
       "name": "Faculty",
-      "rank": 72,
+      "rank": 73,
       "weighted_degree": 21
     },
     {
@@ -960,7 +973,7 @@
       "layer": "tag",
       "legacy_id": "Amazon DynamoDB",
       "name": "Amazon DynamoDB",
-      "rank": 73,
+      "rank": 74,
       "weighted_degree": 21
     },
     {
@@ -973,7 +986,7 @@
       "layer": "tag",
       "legacy_id": "Computer modeling",
       "name": "Computer modeling",
-      "rank": 74,
+      "rank": 75,
       "weighted_degree": 21
     },
     {
@@ -986,21 +999,8 @@
       "layer": "tag",
       "legacy_id": "Human-computer interaction",
       "name": "Human-computer interaction",
-      "rank": 75,
-      "weighted_degree": 21
-    },
-    {
-      "article_count": 4,
-      "category": "article_tag",
-      "community_id": "community:tag:Technical How-to",
-      "degree": 6,
-      "description": "文章标签: ainews: weekday roundups",
-      "id": "tag:ainews: weekday roundups",
-      "layer": "tag",
-      "legacy_id": "ainews: weekday roundups",
-      "name": "ainews: weekday roundups",
       "rank": 76,
-      "weighted_degree": 19
+      "weighted_degree": 21
     },
     {
       "article_count": 3,
@@ -1497,7 +1497,7 @@
       "weighted_degree": 8.6
     },
     {
-      "article_count": 981,
+      "article_count": 982,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 1342,
+      "article_count": 1345,
       "category": "ai",
       "community_id": null,
       "degree": 10,
@@ -2732,7 +2732,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1053,
+      "article_count": 1055,
       "category": "ai",
       "community_id": null,
       "degree": 5,
@@ -2927,7 +2927,7 @@
       "weighted_degree": 3.6
     },
     {
-      "article_count": 92,
+      "article_count": 93,
       "category": "vision",
       "community_id": null,
       "degree": 4,
@@ -3226,7 +3226,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 981,
+      "article_count": 982,
       "category": "ai",
       "community_id": null,
       "degree": 3,
@@ -3694,7 +3694,7 @@
       "weighted_degree": 0.6
     },
     {
-      "article_count": 92,
+      "article_count": 93,
       "category": "ai",
       "community_id": null,
       "degree": 1,
