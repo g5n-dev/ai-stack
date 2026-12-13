@@ -1,5 +1,5 @@
 {
-  "active_count": 3349,
+  "active_count": 3352,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 398,
@@ -24658,6 +24658,27 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261213-arxiv-sophy-physically-plausible-video-generation-via-se-0-8b64a72aeb.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261213-blogs_podcasts-ainews-trace-act-tracks-open-weights-downloads-0-240177be74.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261213-hacker_news-openais-proof-of-the-extended-riemann-hypothesis-p-2-78abf4bc5c.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24692,11 +24713,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2831,
-  "source_file_count": 3625,
-  "source_tree_sha256": "6a58d0f34353b996e7cf49b1336dd6d3f660cd88cd820007c7ec292eb8d218bb",
-  "verified_provenance_count": 3349,
+  "source_brief_count": 2834,
+  "source_file_count": 3628,
+  "source_tree_sha256": "52246f9a214493326a91b730b8934859ee67624f1640fb02f33193c8d10e0d59",
+  "verified_provenance_count": 3352,
   "warning_counts": {
-    "source_excerpt_truncated": 840
+    "source_excerpt_truncated": 841
   }
 }
