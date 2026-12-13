@@ -15,7 +15,7 @@ observation_id: obs_4f1ed4e7db7bfd1e87eb657c3e634e8dac20a4dcfd7e3f71a8abe3359a9d
 event_id: evt_8a7d370472d3345839c96e2de54d8c519f9b57d3cd6bb5e2f7f35c96f684f9ad
 revision_id: rev_7ff3972ab47b242577bc5af2ad74828e212751d531cc50e6fbbb7282e35558ee
 source_published_at: 2026-12-12T04:30:34Z
-first_seen_at: 2026-12-12T07:43:17.291210Z
+first_seen_at: 2026-12-12T07:54:07Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:97ab925e525d2ff719b1b77cbd1624ff0b0015475cfe22679
 description: "这是一份 GPT-6.3 Astra 的发布与评测汇总，涵盖其定价、上下文长度、音视频理解、最长 24 小时的持久推理模式，以及官方和第三方基准表现。"
 external_url: https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07
 parent_observation_id: null
-last_seen_at: 2026-12-12T07:43:17.291210Z
+last_seen_at: 2026-12-13T00:00:00Z
 ---
 
 ## 基本信息

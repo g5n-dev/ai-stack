@@ -15,7 +15,7 @@ observation_id: obs_4ed6f401031787eb73a2184b0385d8f7c7bf5e90f188f70059009a53fff2
 event_id: evt_6bf50a47d69fe78175c130f808fe7dc50c3a9d6cf4bedf720abdfbfa594c2339
 revision_id: rev_f3f59f9a358499fd06efa2e9d5898eebf598153ec7e3cb64e3e910158522084f
 source_published_at: 2026-12-10T18:59:59Z
-first_seen_at: 2026-12-12T07:43:11.872715Z
+first_seen_at: 2026-12-12T07:54:07Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:3873177445ba9270f147431ac1614881ff01b31ffa9db7a66
 description: "MI-MMSearch 是面向多模态智能体搜索的视觉中心基准，包含 339 个问题，覆盖单图、双图和三图场景，要求模型联合处理跨图像的视觉与文本证据及外部知识。"
 external_url: http://arxiv.org/abs/2612.17347v1
 parent_observation_id: null
-last_seen_at: 2026-12-12T07:43:11.872715Z
+last_seen_at: 2026-12-13T00:00:00Z
 ---
 
 ## 基本信息
