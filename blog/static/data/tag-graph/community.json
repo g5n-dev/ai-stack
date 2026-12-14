@@ -2,33 +2,33 @@
   "algorithm": "deterministic-weighted-label-propagation",
   "communities": [
     {
-      "article_count": 3248,
+      "article_count": 3252,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-ae280a10eb95.json",
+      "hotspot_file": "community-hotspots/01-607a39888a68.json",
       "id": "community:tag:大语言模型",
       "leader_id": "tag:Hacker News",
       "name": "Hacker News",
       "node_count": 73,
       "rank": 1,
-      "tag_occurrences": 7522,
-      "weighted_degree": 19859
+      "tag_occurrences": 7535,
+      "weighted_degree": 19899
     },
     {
-      "article_count": 841,
+      "article_count": 842,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/02-524944335f59.json",
+      "hotspot_file": "community-hotspots/02-f94bd7b65f4b.json",
       "id": "community:tag:Technical How-to",
       "leader_id": "tag:博客与播客",
       "name": "博客与播客",
       "node_count": 59,
       "rank": 2,
-      "tag_occurrences": 1749,
-      "weighted_degree": 8156.2
+      "tag_occurrences": 1753,
+      "weighted_degree": 8176.2
     },
     {
       "article_count": 20,
       "hotspot_count": 17,
-      "hotspot_file": "community-hotspots/03-8874dd2ffed4.json",
+      "hotspot_file": "community-hotspots/03-c56181ad60f7.json",
       "id": "community:tag:Machine learning",
       "leader_id": "tag:Research",
       "name": "Research",
@@ -40,7 +40,7 @@
     {
       "article_count": 15,
       "hotspot_count": 14,
-      "hotspot_file": "community-hotspots/04-7907c1c61948.json",
+      "hotspot_file": "community-hotspots/04-d4c7e748f2d2.json",
       "id": "community:tag:Gemini Notebook",
       "leader_id": "tag:Search",
       "name": "Search",
@@ -52,7 +52,7 @@
     {
       "article_count": 6,
       "hotspot_count": 8,
-      "hotspot_file": "community-hotspots/05-e1c3e7e129a8.json",
+      "hotspot_file": "community-hotspots/05-80c4d1340545.json",
       "id": "community:tag:ML Applications",
       "leader_id": "tag:Data Infrastructure",
       "name": "Data Infrastructure",
@@ -64,7 +64,7 @@
     {
       "article_count": 4,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/06-29422500090b.json",
+      "hotspot_file": "community-hotspots/06-76758ca1c29f.json",
       "id": "community:tag:School of Engineering",
       "leader_id": "tag:Biology",
       "name": "Biology",
@@ -76,7 +76,7 @@
     {
       "article_count": 3,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/07-d1c79686b595.json",
+      "hotspot_file": "community-hotspots/07-0415c60c033b.json",
       "id": "community:tag:Logistics",
       "leader_id": "tag:Faculty",
       "name": "Faculty",
@@ -88,7 +88,7 @@
     {
       "article_count": 4,
       "hotspot_count": 6,
-      "hotspot_file": "community-hotspots/08-0e96cca880f1.json",
+      "hotspot_file": "community-hotspots/08-33fff971d98a.json",
       "id": "community:tag:Amazon RDS",
       "leader_id": "tag:Amazon Elastic Kubernetes Service",
       "name": "Amazon Elastic Kubernetes Service",
@@ -100,7 +100,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/09-0b3234fefdcd.json",
+      "hotspot_file": "community-hotspots/09-ff25587525a5.json",
       "id": "community:tag:Medicine",
       "leader_id": "tag:Brain and cognitive sciences",
       "name": "Brain and cognitive sciences",
@@ -112,7 +112,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/10-7ba643076ddd.json",
+      "hotspot_file": "community-hotspots/10-a9d73bb93dec.json",
       "id": "community:tag:Real estate",
       "leader_id": "tag:Education, teaching, academics",
       "name": "Education, teaching, academics",
@@ -124,7 +124,7 @@
     {
       "article_count": 1,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/11-c54e2720cc0f.json",
+      "hotspot_file": "community-hotspots/11-2d462b19c873.json",
       "id": "community:tag:Codex",
       "leader_id": "tag:ACP",
       "name": "ACP",
@@ -145,7 +145,7 @@
       "weighted_degree": 1260.8
     }
   ],
-  "generated_at": "2026-12-14T05:05:11Z",
+  "generated_at": "2026-12-14T22:35:35Z",
   "iterations": 7,
   "limit": 11,
   "links": [
@@ -387,7 +387,7 @@
       "strength": 1,
       "target": "community:tag:大语言模型",
       "type": "community",
-      "weight": 3490
+      "weight": 3498
     }
   ],
   "stats": {
