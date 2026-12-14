@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:97ab925e525d2ff719b1b77cbd1624ff0b0015475cfe22679
 description: "这是一份 GPT-6.3 Astra 的发布与评测汇总，涵盖其定价、上下文长度、音视频理解、最长 24 小时的持久推理模式，以及官方和第三方基准表现。"
 external_url: https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07
 parent_observation_id: null
-last_seen_at: 2026-12-13T00:00:00Z
+last_seen_at: 2026-12-14T00:00:00Z
 ---
 
 ## 基本信息

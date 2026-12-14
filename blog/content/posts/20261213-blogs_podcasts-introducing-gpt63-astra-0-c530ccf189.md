@@ -15,7 +15,7 @@ observation_id: obs_c530ccf1893932c2fbedac9b46a0d4f901a4378a2b857fe3e29a786adbda
 event_id: evt_4737d95f64a7acab539fd01be5131ea2f44dbc1c88e133e7fde7f3df6f421e07
 revision_id: rev_5e82e922acbd5fd4e7f08cb181bdb8495d05b8a10a3ae5054b0f84bd7ea45ca2
 source_published_at: 2026-12-11T19:00:00Z
-first_seen_at: 2026-12-13T13:25:16.667283Z
+first_seen_at: 2026-12-13T13:35:59Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 25
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://openai.com/index/introducing-gpt-6-3-astra
 parent_observation_id: null
-last_seen_at: 2026-12-13T13:25:16.667283Z
+last_seen_at: 2026-12-14T00:00:00Z
 ---
 
 ## 基本信息

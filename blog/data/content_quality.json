@@ -1,8 +1,8 @@
 {
-  "active_count": 3354,
+  "active_count": 3358,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 398,
+  "interpreted_brief_count": 399,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24691,6 +24691,33 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261214-arxiv-schetch-benchmarking-vlms-for-verifiable-pcb-schem-0-bcde0d8740.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261214-blogs_podcasts-introducing-claude-managed-agents-for-amazon-bedro-0-e27a1dbbe2.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261214-hacker_news-young-viewers-are-losing-interest-in-ai-made-conte-0-2626265893.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261214-juejin-告别紫粉-ai-味与寡淡静态页一套写出顶级科技官网动效的完整工程实践-0-2920de2245.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24725,11 +24752,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2836,
-  "source_file_count": 3630,
-  "source_tree_sha256": "a89679ab1f9d63432cabc8c8dcc348e871419a3ed44ef1e9d4578fea8ebf5954",
-  "verified_provenance_count": 3354,
+  "source_brief_count": 2839,
+  "source_file_count": 3634,
+  "source_tree_sha256": "16466f022d789ddf48d882bc8b0b343f3019d5dccca1b1612401a0449b270f4a",
+  "verified_provenance_count": 3358,
   "warning_counts": {
-    "source_excerpt_truncated": 841
+    "source_excerpt_truncated": 842
   }
 }
