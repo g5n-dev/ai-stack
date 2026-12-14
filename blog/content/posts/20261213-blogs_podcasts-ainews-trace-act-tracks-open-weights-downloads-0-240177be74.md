@@ -28,7 +28,7 @@ source_title_chars_original: 48
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://latent.space/p/ainews-template-substack-style-02ee96225573512b
 parent_observation_id: null
-last_seen_at: 2026-12-13T00:05:18.024893Z
+last_seen_at: 2026-12-14T00:00:00Z
 ---
 
 ## 基本信息
