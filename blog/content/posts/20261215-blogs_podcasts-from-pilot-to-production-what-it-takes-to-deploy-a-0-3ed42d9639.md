@@ -15,7 +15,7 @@ observation_id: obs_3ed42d96398929bee573cd40d7fcab12a14aaef231b254051bafd5b950b9
 event_id: evt_f64fda25cfecbb53b0b3229b747c739422881287d172fa0e55cb02d0f20eae12
 revision_id: rev_309db2d25f6170e3354b72c5a1560f9b1625ef9e3937bb1ef3d7b376d7a91962
 source_published_at: 2026-12-14T20:02:11Z
-first_seen_at: 2026-12-14T22:34:24.223468Z
+first_seen_at: 2026-12-14T22:45:48Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ source_title_chars_original: 79
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/from-pilot-to-production-what-it-takes-to-deploy-aws-quick-at-enterprise-scale
 parent_observation_id: null
-last_seen_at: 2026-12-14T22:34:24.223468Z
+last_seen_at: 2026-12-15T00:00:00Z
 ---
 
 ## 基本信息

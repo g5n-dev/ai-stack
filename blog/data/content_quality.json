@@ -1,8 +1,8 @@
 {
-  "active_count": 3362,
+  "active_count": 3365,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 399,
+  "interpreted_brief_count": 401,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24748,6 +24748,24 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261216-arxiv-atomharness-atomic-level-harnessing-for-efficient--2-f07b869709.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261216-blogs_podcasts-when-answering-isnt-enough-moving-from-qa-to-chat--0-440fecda3a.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261216-hacker_news-perplexity-the-browser-in-the-agent-api-2-494ff3fa69.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -24782,10 +24800,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2843,
-  "source_file_count": 3638,
-  "source_tree_sha256": "133389f2381f41ec63c4ff49426cfedf5c61ebf88b26142603e00d8d2c2da293",
-  "verified_provenance_count": 3362,
+  "source_brief_count": 2844,
+  "source_file_count": 3641,
+  "source_tree_sha256": "4eec7708e79d520d28112056d6578993029da0b37e6906274995d3dc727c546b",
+  "verified_provenance_count": 3365,
   "warning_counts": {
     "source_excerpt_truncated": 844
   }
