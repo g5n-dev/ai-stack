@@ -15,7 +15,7 @@ observation_id: obs_440fecda3ab782e1f8408c1308027d260d9267304883b2f0e9800408e3e5
 event_id: evt_39605a5b283130e2f561ef3b0e93aa9fb180e707e15183c761257784b95a2a44
 revision_id: rev_e87a967f7a245826932d904265e823b47a5ff21832eb8d56f3e4e217f8a738f3
 source_published_at: 2026-12-15T16:39:10Z
-first_seen_at: 2026-12-15T16:47:34.398965Z
+first_seen_at: 2026-12-15T16:58:51Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:c2d91337fd3bdaec18763f5adbd980f61500e97ac0dc3fb25
 description: "AWS Quick 介绍了如何从知识库问答升级为聊天智能体：除回答问题外，还能保留多轮上下文、跨知识库与业务系统检索信息，并通过 API 或 AWS Lambda 执行操作。"
 external_url: https://aws.amazon.com/blogs/machine-learning/when-answering-isnt-enough-moving-from-qa-to-chat-agents-in-aws-quick
 parent_observation_id: null
-last_seen_at: 2026-12-15T16:47:34.398965Z
+last_seen_at: 2026-12-16T00:00:00Z
 ---
 
 ## 基本信息
