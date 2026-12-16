@@ -1,8 +1,8 @@
 {
-  "active_count": 3365,
+  "active_count": 3369,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 401,
+  "interpreted_brief_count": 402,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24755,17 +24755,47 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261216-arxiv-resight-agentic-tracking-for-referring-video-objec-0-e914ce16b4.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261216-blogs_podcasts-ainews-gpt-63-unshreds-paper-and-shreds-minds-0-f37ec12bed.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20261216-blogs_podcasts-when-answering-isnt-enough-moving-from-qa-to-chat--0-440fecda3a.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261216-hacker_news-ai-attack-tools-are-making-margin-calls-on-tech-de-3-54c3429390.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261216-hacker_news-perplexity-the-browser-in-the-agent-api-2-494ff3fa69.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261216-juejin-persistent-持久模式model-和-harness-再次交汇-0-9a7d9a4f1c.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24800,11 +24830,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2844,
-  "source_file_count": 3641,
-  "source_tree_sha256": "4eec7708e79d520d28112056d6578993029da0b37e6906274995d3dc727c546b",
-  "verified_provenance_count": 3365,
+  "source_brief_count": 2847,
+  "source_file_count": 3645,
+  "source_tree_sha256": "d6d74ec248de84d7535bc9869d93739cc9cb094c50c86223f2aedbf5a315c222",
+  "verified_provenance_count": 3369,
   "warning_counts": {
-    "source_excerpt_truncated": 844
+    "source_excerpt_truncated": 846
   }
 }
