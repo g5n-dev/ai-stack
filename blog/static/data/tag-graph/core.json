@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T07:18:29Z",
+  "generated_at": "2026-12-17T14:26:51Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1067,
+      "article_count": 1068,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -639,11 +639,11 @@
       "legacy_id": "agent",
       "level": 4,
       "name": "AI Agent",
-      "rank": 210,
+      "rank": 211,
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1362,
+      "article_count": 1366,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -792,7 +792,7 @@
       "legacy_id": "chatbot",
       "level": 4,
       "name": "聊天机器人",
-      "rank": 220,
+      "rank": 221,
       "weighted_degree": 4
     },
     {
@@ -826,11 +826,11 @@
       "legacy_id": "cloud",
       "level": 5,
       "name": "云原生/容器",
-      "rank": 288,
+      "rank": 289,
       "weighted_degree": 0.6
     },
     {
-      "article_count": 2,
+      "article_count": 3,
       "category": "language",
       "color": "#4db6ac",
       "community_id": null,
@@ -843,7 +843,7 @@
       "legacy_id": "cpp",
       "level": 1,
       "name": "C++",
-      "rank": 289,
+      "rank": 288,
       "weighted_degree": 0.6
     },
     {
@@ -911,7 +911,7 @@
       "legacy_id": "data_science",
       "level": 5,
       "name": "数据科学",
-      "rank": 205,
+      "rank": 206,
       "weighted_degree": 5.2
     },
     {
@@ -1438,7 +1438,7 @@
       "legacy_id": "nlp",
       "level": 3,
       "name": "自然语言处理",
-      "rank": 204,
+      "rank": 205,
       "weighted_degree": 5.6
     },
     {
@@ -1659,7 +1659,7 @@
       "legacy_id": "tensorflow",
       "level": 2,
       "name": "TensorFlow",
-      "rank": 221,
+      "rank": 222,
       "weighted_degree": 4
     },
     {
@@ -1693,7 +1693,7 @@
       "legacy_id": "transformers",
       "level": 2,
       "name": "Transformers",
-      "rank": 222,
+      "rank": 223,
       "weighted_degree": 4
     },
     {
@@ -1710,7 +1710,7 @@
       "legacy_id": "typescript",
       "level": 1,
       "name": "TypeScript",
-      "rank": 223,
+      "rank": 224,
       "weighted_degree": 3.6
     },
     {

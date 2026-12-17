@@ -1,5 +1,5 @@
 {
-  "active_count": 3374,
+  "active_count": 3379,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 402,
@@ -24785,6 +24785,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261217-arxiv-sampling-a-language-model-by-perturbing-its-weight-0-62c7c10fa2.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261217-blogs_podcasts-a-framework-for-anonymizing-unstructured-data-0-4cf0417858.md": {
       "reasons": [
         "concise_source_card"
@@ -24800,7 +24806,19 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261217-blogs_podcasts-the-state-of-agent-engineering-harrison-chase-juli-0-1fad00c95f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261217-blogs_podcasts-trust-in-depth-at-work-let-agents-do-more-on-your--0-653d71324f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261217-github_trending-paddlepaddle-paddle-lite-4-46b8e0ce50.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24823,6 +24841,21 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261217-hacker_news-show-hn-im-80-and-built-a-wisdom-playground-with-a-12-0779379bd8.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261217-juejin-嘚ai你真把自己当人了-0-d2433417ed.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -24857,11 +24890,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2852,
-  "source_file_count": 3650,
-  "source_tree_sha256": "112b800611ad53c79e2be3ea66aac8afff9ba9edc92fde069c508c8db85799e7",
-  "verified_provenance_count": 3374,
+  "source_brief_count": 2857,
+  "source_file_count": 3655,
+  "source_tree_sha256": "c282b246d59845e4d0e56373b43522bf5ee8b2feb6f18e960464846929f33944",
+  "verified_provenance_count": 3379,
   "warning_counts": {
-    "source_excerpt_truncated": 845
+    "source_excerpt_truncated": 846
   }
 }
