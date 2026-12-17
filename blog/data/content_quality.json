@@ -1,5 +1,5 @@
 {
-  "active_count": 3368,
+  "active_count": 3371,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 401,
@@ -24773,6 +24773,21 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261217-arxiv-safeumm-safety-alignment-of-unified-multimodal-mod-1-e6350b09f6.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261217-blogs_podcasts-a-framework-for-anonymizing-unstructured-data-0-4cf0417858.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20261217-blogs_podcasts-trust-in-depth-at-work-let-agents-do-more-on-your--0-653d71324f.md": {
       "reasons": [
         "concise_source_card"
@@ -24780,6 +24795,12 @@
       "status": "source_brief"
     },
     "posts/20261217-hacker_news-allstate-has-been-attacked-almost-continuously-by--0-137ac44639.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261217-hacker_news-gemini-live-1-and-gemini-live-duplex-1-3-aca19848d6.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24818,11 +24839,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2847,
-  "source_file_count": 3644,
-  "source_tree_sha256": "ccd5267246f90698813daadadee64d0478d26f6af6a07fb14b0c5cac85255969",
-  "verified_provenance_count": 3368,
+  "source_brief_count": 2850,
+  "source_file_count": 3647,
+  "source_tree_sha256": "8ab1210766250e958a9c21a353c9b26a30f28613cb0091c276b31ec842b841ed",
+  "verified_provenance_count": 3371,
   "warning_counts": {
-    "source_excerpt_truncated": 844
+    "source_excerpt_truncated": 845
   }
 }

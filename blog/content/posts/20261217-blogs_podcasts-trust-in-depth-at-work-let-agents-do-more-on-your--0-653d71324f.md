@@ -15,7 +15,7 @@ observation_id: obs_653d71324fd85fc9536e35ceccb795dd1a93ab0da5c1b15353a9d17fab0f
 event_id: evt_1ac258d8956b6b06556ea54a8445fd1434c2ed8fe37c91c3dd59ea2975a47761
 revision_id: rev_8599763a1986dc17b93d06a54b7ca64c418c8b5a31041a9c838f3cb1fe4f7563
 source_published_at: 2026-12-16T16:43:51Z
-first_seen_at: 2026-12-16T18:56:29.985450Z
+first_seen_at: 2026-12-16T19:09:04Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 57
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/trust-in-depth-at-work-let-agents-do-more-on-your-terms
 parent_observation_id: null
-last_seen_at: 2026-12-16T18:56:29.985450Z
+last_seen_at: 2026-12-17T00:00:00Z
 ---
 
 ## 基本信息
