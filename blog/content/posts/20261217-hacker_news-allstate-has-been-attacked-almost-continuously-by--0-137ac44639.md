@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:457f1f8baf42f8c5ac6afd03dfa2bfa46e696fd8f350bea8
 source_payload_sha256: "sha256:db9e0d8f045652b2458eb4bbb1eb34c7295d67f26bdc03135bb01e8e931c7007"
 observation_id: obs_137ac446390a37cd3bee39af174c3399ff7381b0c040774d66cfaea67443f27d
 event_id: evt_984d055df9d1cf3e9ad2e8c51a6924a19785a2bbc654f0b96b59426d5b19b974
-revision_id: rev_9c511f9d857e0af4fd09d38b844854ba3886b5cd97dee6887053550900f2ff67
+revision_id: rev_1987bc32b99e535da2e951d30d727a8bc0d8afd1ea7d7dbe5721441c4bbb7ca6
 source_published_at: 2026-12-16T16:22:03Z
-first_seen_at: 2026-12-16T18:56:17.755570Z
+first_seen_at: 2026-12-16T19:09:04Z
 timestamp_confidence: platform
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 58
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://www.allstate.com/serviceupdate
 parent_observation_id: null
-last_seen_at: 2026-12-16T18:56:17.755570Z
+last_seen_at: 2026-12-17T00:00:00Z
 ---
 
 ## 基本信息

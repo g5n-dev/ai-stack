@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T18:58:08Z",
+  "generated_at": "2026-12-17T00:57:56Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1065,
+      "article_count": 1066,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -643,7 +643,7 @@
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1359,
+      "article_count": 1360,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -690,7 +690,7 @@
       "legacy_id": "api",
       "level": 4,
       "name": "API服务",
-      "rank": 113,
+      "rank": 115,
       "weighted_degree": 9.6
     },
     {
@@ -847,7 +847,7 @@
       "weighted_degree": 0.6
     },
     {
-      "article_count": 96,
+      "article_count": 97,
       "category": "vision",
       "color": "#d97706",
       "community_id": null,
@@ -864,7 +864,7 @@
       "weighted_degree": 3.1
     },
     {
-      "article_count": 96,
+      "article_count": 97,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1306,7 +1306,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 989,
+      "article_count": 991,
       "category": "nlp",
       "color": "#d97706",
       "community_id": null,
@@ -1319,11 +1319,11 @@
       "legacy_id": "llm",
       "level": 3,
       "name": "大语言模型",
-      "rank": 116,
+      "rank": 118,
       "weighted_degree": 7.6
     },
     {
-      "article_count": 989,
+      "article_count": 991,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1506,7 +1506,7 @@
       "legacy_id": "python",
       "level": 1,
       "name": "Python",
-      "rank": 117,
+      "rank": 119,
       "weighted_degree": 7.6
     },
     {
@@ -1595,7 +1595,7 @@
       "weighted_degree": 2.6
     },
     {
-      "article_count": 6,
+      "article_count": 7,
       "category": "infra",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1778,7 +1778,7 @@
       "legacy_id": "webapp",
       "level": 4,
       "name": "Web应用",
-      "rank": 109,
+      "rank": 111,
       "weighted_degree": 11
     }
   ],
