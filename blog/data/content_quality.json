@@ -1,8 +1,8 @@
 {
-  "active_count": 3385,
+  "active_count": 3388,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 402,
+  "interpreted_brief_count": 404,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24869,6 +24869,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261218-arxiv-self-sparsifying-representations-in-joint-embeddin-0-8b6ae744b9.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261218-blogs_podcasts-ainews-claude-conjectures-up-to-100m-to-test-hypot-0-52b6042a70.md": {
       "reasons": [
         "concise_source_card"
@@ -24884,7 +24890,19 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261218-blogs_podcasts-to-adapt-an-ai-model-to-a-small-device-keep-its-tr-0-b1fba7af95.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261218-hacker_news-claude-conjectures-9-699859a80f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261218-hacker_news-lies-damned-lies-and-ai-benchmarks-1-259b49d0f8.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24929,10 +24947,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2863,
-  "source_file_count": 3661,
-  "source_tree_sha256": "9d7d156cf345c394505003f9ca515a94662af4ec2e15b577af35a529fbd151bd",
-  "verified_provenance_count": 3385,
+  "source_brief_count": 2864,
+  "source_file_count": 3664,
+  "source_tree_sha256": "82739b5cfb2956a4cbcaaa1ac4c78bb8509bfc5e7a0ed568b0fed73536773061",
+  "verified_provenance_count": 3388,
   "warning_counts": {
     "source_excerpt_truncated": 847
   }

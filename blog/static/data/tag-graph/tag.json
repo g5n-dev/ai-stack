@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T05:19:01Z",
+  "generated_at": "2026-12-18T12:42:03Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -357,7 +357,7 @@
       "strength": 1,
       "target": "tag:Hacker News",
       "type": "cooccurrence",
-      "weight": 159
+      "weight": 160
     },
     {
       "id": "edge:cooccurrence:tag:AI->tag:Health",
@@ -613,7 +613,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 286
+      "weight": 287
     },
     {
       "id": "edge:semantic:tag:AI->tech:ai_ml",
@@ -5349,7 +5349,7 @@
       "strength": 1,
       "target": "tag:cs.CV",
       "type": "cooccurrence",
-      "weight": 87
+      "weight": 88
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:cs.CY",
@@ -5613,7 +5613,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 402
+      "weight": 403
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:深度学习",
@@ -5645,7 +5645,7 @@
       "strength": 1,
       "target": "tag:计算机视觉",
       "type": "cooccurrence",
-      "weight": 86
+      "weight": 87
     },
     {
       "id": "edge:cooccurrence:tag:Architecture->tag:Artificial intelligence",
@@ -5864,6 +5864,14 @@
       "weight": 8
     },
     {
+      "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Computing",
+      "source": "tag:Artificial intelligence",
+      "strength": 0.5,
+      "target": "tag:Computing",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Design",
       "source": "tag:Artificial intelligence",
       "strength": 1,
@@ -5892,6 +5900,14 @@
       "source": "tag:Artificial intelligence",
       "strength": 0.5,
       "target": "tag:Electronics",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Energy",
+      "source": "tag:Artificial intelligence",
+      "strength": 0.5,
+      "target": "tag:Energy",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -5976,12 +5992,20 @@
       "weight": 1
     },
     {
-      "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Prompt 工程",
+      "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Mobile devices",
       "source": "tag:Artificial intelligence",
       "strength": 0.5,
-      "target": "tag:Prompt 工程",
+      "target": "tag:Mobile devices",
       "type": "cooccurrence",
       "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Prompt 工程",
+      "source": "tag:Artificial intelligence",
+      "strength": 1,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 2
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:Proteins",
@@ -6005,7 +6029,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 12
+      "weight": 13
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:STEM education",
@@ -6077,7 +6101,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 4
+      "weight": 5
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:机器学习",
@@ -6085,7 +6109,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 13
+      "weight": 14
     },
     {
       "id": "edge:cooccurrence:tag:Artificial intelligence->tag:生成式 AI",
@@ -7160,6 +7184,54 @@
       "weight": 0.6
     },
     {
+      "id": "edge:cooccurrence:tag:Computing->tag:Energy",
+      "source": "tag:Computing",
+      "strength": 0.5,
+      "target": "tag:Energy",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computing->tag:Mobile devices",
+      "source": "tag:Computing",
+      "strength": 0.5,
+      "target": "tag:Mobile devices",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computing->tag:Prompt 工程",
+      "source": "tag:Computing",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computing->tag:Research",
+      "source": "tag:Computing",
+      "strength": 0.5,
+      "target": "tag:Research",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computing->tag:大语言模型",
+      "source": "tag:Computing",
+      "strength": 0.5,
+      "target": "tag:大语言模型",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computing->tag:机器学习",
+      "source": "tag:Computing",
+      "strength": 0.5,
+      "target": "tag:机器学习",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Customer Solutions->tag:Intermediate (200)",
       "source": "tag:Customer Solutions",
       "strength": 1,
@@ -7908,6 +7980,46 @@
       "source": "tag:Electronics",
       "strength": 0.5,
       "target": "tag:生成式 AI",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Mobile devices",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Mobile devices",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Prompt 工程",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Research",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Research",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:大语言模型",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:大语言模型",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:机器学习",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:机器学习",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -9181,7 +9293,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 357
+      "weight": 358
     },
     {
       "id": "edge:cooccurrence:tag:Hacker News->tag:深度学习",
@@ -10536,6 +10648,46 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Mobile devices->tag:Prompt 工程",
+      "source": "tag:Mobile devices",
+      "strength": 0.5,
+      "target": "tag:Prompt 工程",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Mobile devices->tag:Research",
+      "source": "tag:Mobile devices",
+      "strength": 0.5,
+      "target": "tag:Research",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Mobile devices->tag:大语言模型",
+      "source": "tag:Mobile devices",
+      "strength": 0.5,
+      "target": "tag:大语言模型",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Mobile devices->tag:机器学习",
+      "source": "tag:Mobile devices",
+      "strength": 0.5,
+      "target": "tag:机器学习",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:semantic:tag:Mobile devices->tech:mobile",
+      "source": "tag:Mobile devices",
+      "strength": 0.6,
+      "target": "tech:mobile",
+      "type": "semantic",
+      "weight": 0.6
+    },
+    {
       "id": "edge:cooccurrence:tag:Natural disasters->tag:Prompt 工程",
       "source": "tag:Natural disasters",
       "strength": 0.5,
@@ -10805,7 +10957,7 @@
       "strength": 1,
       "target": "tag:Research",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:Technical How-to",
@@ -10853,7 +11005,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 123
+      "weight": 124
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:机器学习",
@@ -10861,7 +11013,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 32
+      "weight": 33
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:来源快报",
@@ -11261,7 +11413,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:Research->tag:机器学习",
@@ -11269,7 +11421,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 12
+      "weight": 13
     },
     {
       "id": "edge:cooccurrence:tag:Research->tag:来源快报",
@@ -12269,7 +12421,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 87
+      "weight": 88
     },
     {
       "id": "edge:cooccurrence:tag:cs.CV->tag:深度学习",
@@ -12293,7 +12445,7 @@
       "strength": 1,
       "target": "tag:计算机视觉",
       "type": "cooccurrence",
-      "weight": 82
+      "weight": 83
     },
     {
       "id": "edge:cooccurrence:tag:cs.CY->tag:来源快报",
@@ -12957,7 +13109,7 @@
       "strength": 1,
       "target": "tag:机器学习",
       "type": "cooccurrence",
-      "weight": 81
+      "weight": 82
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:来源快报",
@@ -13213,7 +13365,7 @@
       "strength": 1,
       "target": "tag:计算机视觉",
       "type": "cooccurrence",
-      "weight": 82
+      "weight": 83
     },
     {
       "id": "edge:cooccurrence:tag:深度学习->tag:生成式 AI",
@@ -13310,7 +13462,7 @@
       "legacy_id": "ACP",
       "level": 6,
       "name": "ACP",
-      "rank": 130,
+      "rank": 131,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13332,7 +13484,7 @@
       "weighted_degree": 402
     },
     {
-      "article_count": 288,
+      "article_count": 289,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -13346,7 +13498,7 @@
       "name": "AI",
       "rank": 11,
       "related_count": 66,
-      "weighted_degree": 715.6
+      "weighted_degree": 717.6
     },
     {
       "article_count": 4,
@@ -13480,7 +13632,7 @@
       "legacy_id": "Alumni/ae",
       "level": 6,
       "name": "Alumni/ae",
-      "rank": 131,
+      "rank": 132,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13514,7 +13666,7 @@
       "legacy_id": "Amazon Athena",
       "level": 6,
       "name": "Amazon Athena",
-      "rank": 132,
+      "rank": 133,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13565,7 +13717,7 @@
       "legacy_id": "Amazon Bedrock Agents",
       "level": 6,
       "name": "Amazon Bedrock Agents",
-      "rank": 201,
+      "rank": 204,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -13616,7 +13768,7 @@
       "legacy_id": "Amazon CloudWatch",
       "level": 6,
       "name": "Amazon CloudWatch",
-      "rank": 133,
+      "rank": 134,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13684,7 +13836,7 @@
       "legacy_id": "Amazon Elastic File System (EFS)",
       "level": 6,
       "name": "Amazon Elastic File System (EFS)",
-      "rank": 134,
+      "rank": 135,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13718,7 +13870,7 @@
       "legacy_id": "Amazon ElastiCache",
       "level": 6,
       "name": "Amazon ElastiCache",
-      "rank": 135,
+      "rank": 136,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13735,7 +13887,7 @@
       "legacy_id": "Amazon EventBridge",
       "level": 6,
       "name": "Amazon EventBridge",
-      "rank": 136,
+      "rank": 137,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13752,7 +13904,7 @@
       "legacy_id": "Amazon FSx for NetApp ONTAP",
       "level": 6,
       "name": "Amazon FSx for NetApp ONTAP",
-      "rank": 137,
+      "rank": 138,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13803,7 +13955,7 @@
       "legacy_id": "Amazon OpenSearch Service",
       "level": 6,
       "name": "Amazon OpenSearch Service",
-      "rank": 138,
+      "rank": 139,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13854,7 +14006,7 @@
       "legacy_id": "Amazon RDS",
       "level": 6,
       "name": "Amazon RDS",
-      "rank": 139,
+      "rank": 140,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13871,7 +14023,7 @@
       "legacy_id": "Amazon Rekognition",
       "level": 6,
       "name": "Amazon Rekognition",
-      "rank": 212,
+      "rank": 215,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -13922,7 +14074,7 @@
       "legacy_id": "Amazon SageMaker Canvas",
       "level": 6,
       "name": "Amazon SageMaker Canvas",
-      "rank": 140,
+      "rank": 141,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13956,7 +14108,7 @@
       "legacy_id": "Amazon SageMaker Studio",
       "level": 6,
       "name": "Amazon SageMaker Studio",
-      "rank": 141,
+      "rank": 142,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13973,7 +14125,7 @@
       "legacy_id": "Amazon SageMaker Unified Studio",
       "level": 6,
       "name": "Amazon SageMaker Unified Studio",
-      "rank": 142,
+      "rank": 143,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -13990,7 +14142,7 @@
       "legacy_id": "Amazon Simple Notification Service (SNS)",
       "level": 6,
       "name": "Amazon Simple Notification Service (SNS)",
-      "rank": 143,
+      "rank": 144,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14007,7 +14159,7 @@
       "legacy_id": "Amazon Simple Queue Service (SQS)",
       "level": 6,
       "name": "Amazon Simple Queue Service (SQS)",
-      "rank": 144,
+      "rank": 145,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14041,7 +14193,7 @@
       "legacy_id": "Amazon Textract",
       "level": 6,
       "name": "Amazon Textract",
-      "rank": 145,
+      "rank": 146,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14058,7 +14210,7 @@
       "legacy_id": "Amazon VPC",
       "level": 6,
       "name": "Amazon VPC",
-      "rank": 207,
+      "rank": 210,
       "related_count": 5,
       "weighted_degree": 5
     },
@@ -14075,7 +14227,7 @@
       "legacy_id": "Analytics",
       "level": 6,
       "name": "Analytics",
-      "rank": 213,
+      "rank": 216,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -14126,7 +14278,7 @@
       "legacy_id": "Applied AI",
       "level": 6,
       "name": "Applied AI",
-      "rank": 214,
+      "rank": 217,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -14143,7 +14295,7 @@
       "legacy_id": "Architecture",
       "level": 6,
       "name": "Architecture",
-      "rank": 146,
+      "rank": 147,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14165,11 +14317,11 @@
       "weighted_degree": 43
     },
     {
-      "article_count": 15,
+      "article_count": 16,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
-      "degree": 43,
+      "degree": 46,
       "description": "文章标签: Artificial intelligence",
       "id": "tag:Artificial intelligence",
       "layer": "tag",
@@ -14177,12 +14329,12 @@
       "legacy_id": "Artificial intelligence",
       "level": 6,
       "name": "Artificial intelligence",
-      "rank": 41,
-      "related_count": 43,
-      "weighted_degree": 105
+      "rank": 40,
+      "related_count": 46,
+      "weighted_degree": 112
     },
     {
-      "article_count": 956,
+      "article_count": 957,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -14196,7 +14348,7 @@
       "name": "ArXiv",
       "rank": 5,
       "related_count": 52,
-      "weighted_degree": 1745
+      "weighted_degree": 1748
     },
     {
       "article_count": 1,
@@ -14211,7 +14363,7 @@
       "legacy_id": "Autonomous vehicles",
       "level": 6,
       "name": "Autonomous vehicles",
-      "rank": 147,
+      "rank": 148,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14228,7 +14380,7 @@
       "legacy_id": "AWS DeepRacer",
       "level": 6,
       "name": "AWS DeepRacer",
-      "rank": 215,
+      "rank": 218,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -14262,7 +14414,7 @@
       "legacy_id": "AWS Glue",
       "level": 6,
       "name": "AWS Glue",
-      "rank": 208,
+      "rank": 211,
       "related_count": 5,
       "weighted_degree": 5
     },
@@ -14279,7 +14431,7 @@
       "legacy_id": "AWS Identity and Access Management (IAM)",
       "level": 6,
       "name": "AWS Identity and Access Management (IAM)",
-      "rank": 148,
+      "rank": 149,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14313,7 +14465,7 @@
       "legacy_id": "AWS Marketplace",
       "level": 6,
       "name": "AWS Marketplace",
-      "rank": 149,
+      "rank": 150,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14330,7 +14482,7 @@
       "legacy_id": "AWS ParallelCluster",
       "level": 6,
       "name": "AWS ParallelCluster",
-      "rank": 150,
+      "rank": 151,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14364,7 +14516,7 @@
       "legacy_id": "AWS Secrets Manager",
       "level": 6,
       "name": "AWS Secrets Manager",
-      "rank": 151,
+      "rank": 152,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14398,7 +14550,7 @@
       "legacy_id": "Biological engineering",
       "level": 6,
       "name": "Biological engineering",
-      "rank": 152,
+      "rank": 153,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14449,7 +14601,7 @@
       "legacy_id": "C#",
       "level": 6,
       "name": "C#",
-      "rank": 226,
+      "rank": 229,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -14466,7 +14618,7 @@
       "legacy_id": "C++",
       "level": 6,
       "name": "C++",
-      "rank": 190,
+      "rank": 193,
       "related_count": 4,
       "weighted_degree": 6.6
     },
@@ -14534,7 +14686,7 @@
       "legacy_id": "Classes and programs",
       "level": 6,
       "name": "Classes and programs",
-      "rank": 153,
+      "rank": 154,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14551,7 +14703,7 @@
       "legacy_id": "Climate",
       "level": 6,
       "name": "Climate",
-      "rank": 154,
+      "rank": 155,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14568,7 +14720,7 @@
       "legacy_id": "Codex",
       "level": 6,
       "name": "Codex",
-      "rank": 155,
+      "rank": 156,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14602,7 +14754,7 @@
       "legacy_id": "Computer chips",
       "level": 6,
       "name": "Computer chips",
-      "rank": 156,
+      "rank": 157,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -14644,6 +14796,23 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
+      "community_id": "community:other",
+      "degree": 7,
+      "description": "文章标签: Computing",
+      "id": "tag:Computing",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Computing",
+      "level": 6,
+      "name": "Computing",
+      "rank": 158,
+      "related_count": 7,
+      "weighted_degree": 7
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
       "degree": 3,
       "description": "文章标签: cond-mat.dis-nn",
@@ -14653,7 +14822,7 @@
       "legacy_id": "cond-mat.dis-nn",
       "level": 6,
       "name": "cond-mat.dis-nn",
-      "rank": 227,
+      "rank": 230,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -14687,7 +14856,7 @@
       "legacy_id": "cs.CC",
       "level": 6,
       "name": "cs.CC",
-      "rank": 193,
+      "rank": 196,
       "related_count": 4,
       "weighted_degree": 6
     },
@@ -14726,7 +14895,7 @@
       "weighted_degree": 36
     },
     {
-      "article_count": 87,
+      "article_count": 88,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:other",
@@ -14740,7 +14909,7 @@
       "name": "cs.CV",
       "rank": 24,
       "related_count": 9,
-      "weighted_degree": 309
+      "weighted_degree": 312
     },
     {
       "article_count": 2,
@@ -14755,7 +14924,7 @@
       "legacy_id": "cs.CY",
       "level": 6,
       "name": "cs.CY",
-      "rank": 199,
+      "rank": 202,
       "related_count": 3,
       "weighted_degree": 6
     },
@@ -14772,7 +14941,7 @@
       "legacy_id": "cs.DB",
       "level": 6,
       "name": "cs.DB",
-      "rank": 228,
+      "rank": 231,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -14789,7 +14958,7 @@
       "legacy_id": "cs.DC",
       "level": 6,
       "name": "cs.DC",
-      "rank": 127,
+      "rank": 128,
       "related_count": 4,
       "weighted_degree": 7
     },
@@ -14806,7 +14975,7 @@
       "legacy_id": "cs.DS",
       "level": 6,
       "name": "cs.DS",
-      "rank": 194,
+      "rank": 197,
       "related_count": 4,
       "weighted_degree": 6
     },
@@ -14823,7 +14992,7 @@
       "legacy_id": "cs.GT",
       "level": 6,
       "name": "cs.GT",
-      "rank": 128,
+      "rank": 129,
       "related_count": 4,
       "weighted_degree": 7
     },
@@ -14857,7 +15026,7 @@
       "legacy_id": "cs.IR",
       "level": 6,
       "name": "cs.IR",
-      "rank": 229,
+      "rank": 232,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -14908,7 +15077,7 @@
       "legacy_id": "cs.NE",
       "level": 6,
       "name": "cs.NE",
-      "rank": 216,
+      "rank": 219,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -14925,7 +15094,7 @@
       "legacy_id": "cs.NI",
       "level": 6,
       "name": "cs.NI",
-      "rank": 230,
+      "rank": 233,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -14942,7 +15111,7 @@
       "legacy_id": "cs.PL",
       "level": 6,
       "name": "cs.PL",
-      "rank": 231,
+      "rank": 234,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -14976,7 +15145,7 @@
       "legacy_id": "cs.SD",
       "level": 6,
       "name": "cs.SD",
-      "rank": 129,
+      "rank": 130,
       "related_count": 4,
       "weighted_degree": 7
     },
@@ -15027,7 +15196,7 @@
       "legacy_id": "Customers",
       "level": 6,
       "name": "Customers",
-      "rank": 232,
+      "rank": 235,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15044,7 +15213,7 @@
       "legacy_id": "Data Center Engineering",
       "level": 6,
       "name": "Data Center Engineering",
-      "rank": 192,
+      "rank": 195,
       "related_count": 6,
       "weighted_degree": 6.6
     },
@@ -15112,7 +15281,7 @@
       "legacy_id": "DevInfra",
       "level": 6,
       "name": "DevInfra",
-      "rank": 202,
+      "rank": 205,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -15163,7 +15332,7 @@
       "legacy_id": "Drug discovery",
       "level": 6,
       "name": "Drug discovery",
-      "rank": 157,
+      "rank": 159,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15180,7 +15349,7 @@
       "legacy_id": "econ.EM",
       "level": 6,
       "name": "econ.EM",
-      "rank": 254,
+      "rank": 257,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -15197,7 +15366,7 @@
       "legacy_id": "econ.GN",
       "level": 6,
       "name": "econ.GN",
-      "rank": 233,
+      "rank": 236,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15231,7 +15400,7 @@
       "legacy_id": "eess.AS",
       "level": 6,
       "name": "eess.AS",
-      "rank": 234,
+      "rank": 237,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15248,7 +15417,7 @@
       "legacy_id": "eess.SP",
       "level": 6,
       "name": "eess.SP",
-      "rank": 200,
+      "rank": 203,
       "related_count": 3,
       "weighted_degree": 6
     },
@@ -15265,7 +15434,7 @@
       "legacy_id": "eess.SY",
       "level": 6,
       "name": "eess.SY",
-      "rank": 235,
+      "rank": 238,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15282,7 +15451,7 @@
       "legacy_id": "Elastic Load Balancing",
       "level": 6,
       "name": "Elastic Load Balancing",
-      "rank": 158,
+      "rank": 160,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15316,7 +15485,24 @@
       "legacy_id": "Electronics",
       "level": 6,
       "name": "Electronics",
-      "rank": 159,
+      "rank": 161,
+      "related_count": 7,
+      "weighted_degree": 7
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:other",
+      "degree": 7,
+      "description": "文章标签: Energy",
+      "id": "tag:Energy",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Energy",
+      "level": 6,
+      "name": "Energy",
+      "rank": 162,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15333,7 +15519,7 @@
       "legacy_id": "Engineering",
       "level": 6,
       "name": "Engineering",
-      "rank": 195,
+      "rank": 198,
       "related_count": 4,
       "weighted_degree": 6
     },
@@ -15350,7 +15536,7 @@
       "legacy_id": "Ethics",
       "level": 6,
       "name": "Ethics",
-      "rank": 160,
+      "rank": 163,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15367,7 +15553,7 @@
       "legacy_id": "Expert (400)",
       "level": 6,
       "name": "Expert (400)",
-      "rank": 40,
+      "rank": 41,
       "related_count": 27,
       "weighted_degree": 107
     },
@@ -15469,7 +15655,7 @@
       "legacy_id": "Gemini Notebook",
       "level": 6,
       "name": "Gemini Notebook",
-      "rank": 209,
+      "rank": 212,
       "related_count": 5,
       "weighted_degree": 5
     },
@@ -15554,7 +15740,7 @@
       "legacy_id": "Google Ads",
       "level": 6,
       "name": "Google Ads",
-      "rank": 217,
+      "rank": 220,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -15605,7 +15791,7 @@
       "legacy_id": "Google Health",
       "level": 6,
       "name": "Google Health",
-      "rank": 210,
+      "rank": 213,
       "related_count": 5,
       "weighted_degree": 5
     },
@@ -15639,7 +15825,7 @@
       "legacy_id": "Google Play",
       "level": 6,
       "name": "Google Play",
-      "rank": 203,
+      "rank": 206,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -15690,12 +15876,12 @@
       "legacy_id": "Googlebook",
       "level": 6,
       "name": "Googlebook",
-      "rank": 161,
+      "rank": 164,
       "related_count": 7,
       "weighted_degree": 7
     },
     {
-      "article_count": 1110,
+      "article_count": 1111,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -15709,7 +15895,7 @@
       "name": "Hacker News",
       "rank": 8,
       "related_count": 21,
-      "weighted_degree": 958
+      "weighted_degree": 960
     },
     {
       "article_count": 1,
@@ -15724,7 +15910,7 @@
       "legacy_id": "Harness",
       "level": 6,
       "name": "Harness",
-      "rank": 162,
+      "rank": 165,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15741,7 +15927,7 @@
       "legacy_id": "Health",
       "level": 6,
       "name": "Health",
-      "rank": 236,
+      "rank": 239,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15758,7 +15944,7 @@
       "legacy_id": "Health care",
       "level": 6,
       "name": "Health care",
-      "rank": 163,
+      "rank": 166,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15775,7 +15961,7 @@
       "legacy_id": "hep-ph",
       "level": 6,
       "name": "hep-ph",
-      "rank": 255,
+      "rank": 258,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -15792,7 +15978,7 @@
       "legacy_id": "hep-th",
       "level": 6,
       "name": "hep-th",
-      "rank": 237,
+      "rank": 240,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15809,7 +15995,7 @@
       "legacy_id": "How-To",
       "level": 6,
       "name": "How-To",
-      "rank": 164,
+      "rank": 167,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15826,7 +16012,7 @@
       "legacy_id": "HTML",
       "level": 6,
       "name": "HTML",
-      "rank": 238,
+      "rank": 241,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -15877,7 +16063,7 @@
       "legacy_id": "Interview",
       "level": 6,
       "name": "Interview",
-      "rank": 165,
+      "rank": 168,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15928,7 +16114,7 @@
       "legacy_id": "Jupyter Notebook",
       "level": 6,
       "name": "Jupyter Notebook",
-      "rank": 256,
+      "rank": 259,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -15945,7 +16131,7 @@
       "legacy_id": "Kimi K3",
       "level": 6,
       "name": "Kimi K3",
-      "rank": 166,
+      "rank": 169,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -15996,7 +16182,7 @@
       "legacy_id": "Laboratory for Information and Decision Systems (LIDS)",
       "level": 6,
       "name": "Laboratory for Information and Decision Systems (LIDS)",
-      "rank": 167,
+      "rank": 170,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16030,7 +16216,7 @@
       "legacy_id": "Logistics",
       "level": 6,
       "name": "Logistics",
-      "rank": 168,
+      "rank": 171,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16098,7 +16284,7 @@
       "legacy_id": "Mechanical engineering",
       "level": 6,
       "name": "Mechanical engineering",
-      "rank": 169,
+      "rank": 172,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16115,7 +16301,7 @@
       "legacy_id": "Medicine",
       "level": 6,
       "name": "Medicine",
-      "rank": 170,
+      "rank": 173,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16149,7 +16335,7 @@
       "legacy_id": "MIT Schwarzman College of Computing",
       "level": 6,
       "name": "MIT Schwarzman College of Computing",
-      "rank": 171,
+      "rank": 174,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16175,6 +16361,23 @@
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:other",
+      "degree": 8,
+      "description": "文章标签: Mobile devices",
+      "id": "tag:Mobile devices",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Mobile devices",
+      "level": 6,
+      "name": "Mobile devices",
+      "rank": 124,
+      "related_count": 7,
+      "weighted_degree": 7.6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:other",
       "degree": 7,
       "description": "文章标签: Natural disasters",
       "id": "tag:Natural disasters",
@@ -16183,7 +16386,7 @@
       "legacy_id": "Natural disasters",
       "level": 6,
       "name": "Natural disasters",
-      "rank": 172,
+      "rank": 175,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16217,7 +16420,7 @@
       "legacy_id": "Neuroscience",
       "level": 6,
       "name": "Neuroscience",
-      "rank": 173,
+      "rank": 176,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16234,7 +16437,7 @@
       "legacy_id": "Open Interpreter",
       "level": 6,
       "name": "Open Interpreter",
-      "rank": 174,
+      "rank": 177,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16251,7 +16454,7 @@
       "legacy_id": "Open Source",
       "level": 6,
       "name": "Open Source",
-      "rank": 204,
+      "rank": 207,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -16285,7 +16488,7 @@
       "legacy_id": "physics.chem-ph",
       "level": 6,
       "name": "physics.chem-ph",
-      "rank": 239,
+      "rank": 242,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -16336,16 +16539,16 @@
       "legacy_id": "Profile",
       "level": 6,
       "name": "Profile",
-      "rank": 175,
+      "rank": 178,
       "related_count": 7,
       "weighted_degree": 7
     },
     {
-      "article_count": 167,
+      "article_count": 168,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Intermediate (200)",
-      "degree": 65,
+      "degree": 68,
       "description": "文章标签: Prompt 工程",
       "id": "tag:Prompt 工程",
       "layer": "tag",
@@ -16354,8 +16557,8 @@
       "level": 6,
       "name": "Prompt 工程",
       "rank": 9,
-      "related_count": 65,
-      "weighted_degree": 940
+      "related_count": 68,
+      "weighted_degree": 947
     },
     {
       "article_count": 1,
@@ -16370,7 +16573,7 @@
       "legacy_id": "Proteins",
       "level": 6,
       "name": "Proteins",
-      "rank": 176,
+      "rank": 179,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16387,7 +16590,7 @@
       "legacy_id": "Publication",
       "level": 6,
       "name": "Publication",
-      "rank": 196,
+      "rank": 199,
       "related_count": 4,
       "weighted_degree": 6
     },
@@ -16421,7 +16624,7 @@
       "legacy_id": "q-bio.GN",
       "level": 6,
       "name": "q-bio.GN",
-      "rank": 257,
+      "rank": 260,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -16438,7 +16641,7 @@
       "legacy_id": "q-fin.PM",
       "level": 6,
       "name": "q-fin.PM",
-      "rank": 240,
+      "rank": 243,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -16455,7 +16658,7 @@
       "legacy_id": "quant-ph",
       "level": 6,
       "name": "quant-ph",
-      "rank": 197,
+      "rank": 200,
       "related_count": 4,
       "weighted_degree": 6
     },
@@ -16489,16 +16692,16 @@
       "legacy_id": "Real estate",
       "level": 6,
       "name": "Real estate",
-      "rank": 177,
+      "rank": 180,
       "related_count": 7,
       "weighted_degree": 7
     },
     {
-      "article_count": 17,
+      "article_count": 18,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Machine learning",
-      "degree": 42,
+      "degree": 45,
       "description": "文章标签: Research",
       "id": "tag:Research",
       "layer": "tag",
@@ -16507,8 +16710,8 @@
       "level": 6,
       "name": "Research",
       "rank": 39,
-      "related_count": 42,
-      "weighted_degree": 107
+      "related_count": 45,
+      "weighted_degree": 114
     },
     {
       "article_count": 1,
@@ -16523,7 +16726,7 @@
       "legacy_id": "Robotics",
       "level": 6,
       "name": "Robotics",
-      "rank": 178,
+      "rank": 181,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16591,7 +16794,7 @@
       "legacy_id": "School of Science",
       "level": 6,
       "name": "School of Science",
-      "rank": 124,
+      "rank": 125,
       "related_count": 7,
       "weighted_degree": 7.6
     },
@@ -16608,7 +16811,7 @@
       "legacy_id": "Science",
       "level": 6,
       "name": "Science",
-      "rank": 191,
+      "rank": 194,
       "related_count": 4,
       "weighted_degree": 6.6
     },
@@ -16676,7 +16879,7 @@
       "legacy_id": "Special events and guest speakers",
       "level": 6,
       "name": "Special events and guest speakers",
-      "rank": 179,
+      "rank": 182,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16693,7 +16896,7 @@
       "legacy_id": "Startup",
       "level": 6,
       "name": "Startup",
-      "rank": 241,
+      "rank": 244,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -16710,7 +16913,7 @@
       "legacy_id": "stat.ME",
       "level": 6,
       "name": "stat.ME",
-      "rank": 242,
+      "rank": 245,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -16727,7 +16930,7 @@
       "legacy_id": "stat.ML",
       "level": 6,
       "name": "stat.ML",
-      "rank": 198,
+      "rank": 201,
       "related_count": 4,
       "weighted_degree": 6
     },
@@ -16744,7 +16947,7 @@
       "legacy_id": "Statistics",
       "level": 6,
       "name": "Statistics",
-      "rank": 180,
+      "rank": 183,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16761,7 +16964,7 @@
       "legacy_id": "STEM education",
       "level": 6,
       "name": "STEM education",
-      "rank": 181,
+      "rank": 184,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16795,7 +16998,7 @@
       "legacy_id": "Systems design",
       "level": 6,
       "name": "Systems design",
-      "rank": 125,
+      "rank": 126,
       "related_count": 7,
       "weighted_degree": 7.6
     },
@@ -16829,7 +17032,7 @@
       "legacy_id": "Technology and society",
       "level": 6,
       "name": "Technology and society",
-      "rank": 182,
+      "rank": 185,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16863,7 +17066,7 @@
       "legacy_id": "Traffic management",
       "level": 6,
       "name": "Traffic management",
-      "rank": 183,
+      "rank": 186,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16880,7 +17083,7 @@
       "legacy_id": "Transportation",
       "level": 6,
       "name": "Transportation",
-      "rank": 184,
+      "rank": 187,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16897,7 +17100,7 @@
       "legacy_id": "Travel",
       "level": 6,
       "name": "Travel",
-      "rank": 218,
+      "rank": 221,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -16931,7 +17134,7 @@
       "legacy_id": "Uncategorized",
       "level": 6,
       "name": "Uncategorized",
-      "rank": 185,
+      "rank": 188,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16948,7 +17151,7 @@
       "legacy_id": "Urban studies and planning",
       "level": 6,
       "name": "Urban studies and planning",
-      "rank": 186,
+      "rank": 189,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16965,7 +17168,7 @@
       "legacy_id": "Weather",
       "level": 6,
       "name": "Weather",
-      "rank": 187,
+      "rank": 190,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -16982,7 +17185,7 @@
       "legacy_id": "WhatsApp",
       "level": 6,
       "name": "WhatsApp",
-      "rank": 219,
+      "rank": 222,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -16999,7 +17202,7 @@
       "legacy_id": "Work & Life",
       "level": 6,
       "name": "Work & Life",
-      "rank": 220,
+      "rank": 223,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -17038,11 +17241,11 @@
       "weighted_degree": 507.6
     },
     {
-      "article_count": 994,
+      "article_count": 995,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
-      "degree": 117,
+      "degree": 120,
       "description": "文章标签: 大语言模型",
       "id": "tag:大语言模型",
       "layer": "tag",
@@ -17051,8 +17254,8 @@
       "level": 6,
       "name": "大语言模型",
       "rank": 3,
-      "related_count": 115,
-      "weighted_degree": 3119.2
+      "related_count": 118,
+      "weighted_degree": 3126.2
     },
     {
       "article_count": 120,
@@ -17106,11 +17309,11 @@
       "weighted_degree": 526.6
     },
     {
-      "article_count": 196,
+      "article_count": 197,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Intermediate (200)",
-      "degree": 115,
+      "degree": 118,
       "description": "文章标签: 机器学习",
       "id": "tag:机器学习",
       "layer": "tag",
@@ -17119,11 +17322,11 @@
       "level": 6,
       "name": "机器学习",
       "rank": 10,
-      "related_count": 115,
-      "weighted_degree": 824
+      "related_count": 118,
+      "weighted_degree": 831
     },
     {
-      "article_count": 1082,
+      "article_count": 1084,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -17137,7 +17340,7 @@
       "name": "来源快报",
       "rank": 2,
       "related_count": 136,
-      "weighted_degree": 3248
+      "weighted_degree": 3253
     },
     {
       "article_count": 119,
@@ -17208,7 +17411,7 @@
       "weighted_degree": 132.2
     },
     {
-      "article_count": 98,
+      "article_count": 99,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:other",
@@ -17222,19 +17425,19 @@
       "name": "计算机视觉",
       "rank": 20,
       "related_count": 18,
-      "weighted_degree": 344.2
+      "weighted_degree": 347.2
     }
   ],
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1615,
-      "semantic": 42
+      "cooccurrence": 1633,
+      "semantic": 43
     },
     "nodes_by_layer": {
-      "tag": 231
+      "tag": 234
     },
-    "total_links": 1657,
-    "total_nodes": 231
+    "total_links": 1676,
+    "total_nodes": 234
   },
   "version": 2
 }
