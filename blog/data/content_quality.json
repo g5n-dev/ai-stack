@@ -1,5 +1,5 @@
 {
-  "active_count": 3392,
+  "active_count": 3394,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 406,
@@ -24920,6 +24920,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261219-arxiv-joint-discrete-diffusion-0-f047182102.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261219-blogs_podcasts-the-battle-for-the-context-layer-why-databricks-op-0-9ea9505149.md": {
       "reasons": [
         "interpreted_source_card"
@@ -24927,6 +24933,12 @@
       "status": "interpreted_brief"
     },
     "posts/20261219-hacker_news-gemini-helium-1-bbc9f70e77.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261219-hacker_news-show-hn-1079-toks-on-one-rtx-3090-with-mistral-5-n-2-f6de8fae77.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24974,10 +24986,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2866,
-  "source_file_count": 3668,
-  "source_tree_sha256": "3713e60207ee956a2fa34b5ab944734ea0fd8910043bc8378bdc3cc2bb496d0e",
-  "verified_provenance_count": 3392,
+  "source_brief_count": 2868,
+  "source_file_count": 3670,
+  "source_tree_sha256": "ed232ff2615ca711cfb8340244b8182397d5a2c57d54690ba0caa21aa7ec1b63",
+  "verified_provenance_count": 3394,
   "warning_counts": {
     "source_excerpt_truncated": 848
   }
