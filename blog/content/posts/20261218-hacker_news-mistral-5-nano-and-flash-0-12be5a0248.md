@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:7a2c4f2634d9c5d266e8e9a88066531e4d2c369ff66d4227
 source_payload_sha256: "sha256:2bd7fc7c87892a0a43cbdbaa5ba86cd43eb848172dc99769cac2affb7b2ab4c8"
 observation_id: obs_12be5a024826a8201fa215efd8ce9b8349d6c85f3f253f22ad163477164c3958
 event_id: evt_87e793c77513449d7256c997397b8e5a87b171891f8899b82871f8283f5bda1c
-revision_id: rev_e3b92cd09f134421f4226cd9c0c790d33d45e74a2daec5cd676fd1ccbb25a675
+revision_id: rev_3184c6606f1e61e6bba50f0a563a9e81d8a371c7a51a292dc25221c95d6f3ae7
 source_published_at: 2026-12-17T18:33:57Z
-first_seen_at: 2026-12-17T23:37:49.981514Z
+first_seen_at: 2026-12-17T23:48:15Z
 timestamp_confidence: platform
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 24
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://mistral.ai/news/mistral-5
 parent_observation_id: null
-last_seen_at: 2026-12-17T23:37:49.981514Z
+last_seen_at: 2026-12-18T00:00:00Z
 ---
 
 ## 基本信息
