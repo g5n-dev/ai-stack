@@ -1,5 +1,5 @@
 {
-  "active_count": 3382,
+  "active_count": 3385,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 402,
@@ -24863,7 +24863,28 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261218-arxiv-on-post-hoc-dimensionality-reduction-of-text-embed-0-590b0d71ea.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261218-blogs_podcasts-ainews-claude-conjectures-up-to-100m-to-test-hypot-0-52b6042a70.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20261218-blogs_podcasts-build-and-refine-dashboards-through-conversation-i-0-2065b295ec.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261218-hacker_news-claude-conjectures-9-699859a80f.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24908,11 +24929,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2860,
-  "source_file_count": 3658,
-  "source_tree_sha256": "c9bddedfd787d80b58bfc0d289ae12d8947af133d6d54126dd0a672f22bb8042",
-  "verified_provenance_count": 3382,
+  "source_brief_count": 2863,
+  "source_file_count": 3661,
+  "source_tree_sha256": "9d7d156cf345c394505003f9ca515a94662af4ec2e15b577af35a529fbd151bd",
+  "verified_provenance_count": 3385,
   "warning_counts": {
-    "source_excerpt_truncated": 846
+    "source_excerpt_truncated": 847
   }
 }

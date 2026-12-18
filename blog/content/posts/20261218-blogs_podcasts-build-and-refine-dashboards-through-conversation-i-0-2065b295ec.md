@@ -15,7 +15,7 @@ observation_id: obs_2065b295ecbd951f65050d02fb2c99b34952ea0d189f98935f3c3f28c60d
 event_id: evt_b1b9262fec8cdd088ba23d21f3f8d6e0823a19a8277907f6edbe94969b34ca8c
 revision_id: rev_79a6a641e64187d2c8c8c697ac9bb5e8d9e9c78bb4e045bf6c2d80fd78511219
 source_published_at: 2026-12-17T21:02:54Z
-first_seen_at: 2026-12-17T23:38:01.452601Z
+first_seen_at: 2026-12-17T23:48:15Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 61
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/build-and-refine-dashboards-through-conversation-in-aws-quick
 parent_observation_id: null
-last_seen_at: 2026-12-17T23:38:01.452601Z
+last_seen_at: 2026-12-18T00:00:00Z
 ---
 
 ## 基本信息

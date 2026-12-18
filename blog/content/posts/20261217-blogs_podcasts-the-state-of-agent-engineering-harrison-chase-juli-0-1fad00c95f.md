@@ -27,7 +27,7 @@ source_title_chars_original: 80
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://latent.space/p/langchain-agents
 parent_observation_id: null
-last_seen_at: 2026-12-17T14:25:36.939048Z
+last_seen_at: 2026-12-18T00:00:00Z
 ---
 
 ## 基本信息
