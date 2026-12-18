@@ -23,11 +23,11 @@
       "focus-shards/000-651450f7ce94.json",
       "focus-shards/001-555b7d0762cc.json",
       "focus-shards/002-1f6580b97e6b.json",
-      "focus-shards/003-3576c259a968.json",
+      "focus-shards/003-560e009fb57a.json",
       "focus-shards/004-08a9b1380f4a.json",
       "focus-shards/005-730d1a52eb3d.json",
-      "focus-shards/006-c220f14432bb.json",
-      "focus-shards/007-cced9202352a.json",
+      "focus-shards/006-bb8ac8b181b6.json",
+      "focus-shards/007-814e46e9a5e0.json",
       "focus-shards/008-04bb1de327fc.json",
       "focus-shards/009-65ba352f5928.json",
       "focus-shards/010-82102f585f91.json",
@@ -41,7 +41,7 @@
       "focus-shards/018-6c8e4235d148.json",
       "focus-shards/019-2051f0ef6ebd.json",
       "focus-shards/020-3f0a0ca6d686.json",
-      "focus-shards/021-b352acf513aa.json",
+      "focus-shards/021-e0c74297c5ef.json",
       "focus-shards/022-f03f00395ef3.json",
       "focus-shards/023-4fa6ca2501af.json",
       "focus-shards/024-05f8932f989c.json",
@@ -64,7 +64,7 @@
       "focus-shards/041-dd22baf07836.json",
       "focus-shards/042-fe186731b614.json",
       "focus-shards/043-bd09ebfec2f1.json",
-      "focus-shards/044-f7978d50f7b3.json",
+      "focus-shards/044-41149f71157a.json",
       "focus-shards/045-44e37f9e90f5.json",
       "focus-shards/046-b9176519b1b4.json",
       "focus-shards/047-925ab387c1b7.json",
@@ -72,7 +72,7 @@
       "focus-shards/049-e3624f2bd989.json",
       "focus-shards/050-5153f033d3cd.json",
       "focus-shards/051-dd06ef569872.json",
-      "focus-shards/052-890ed32615ae.json",
+      "focus-shards/052-be871eff900c.json",
       "focus-shards/053-f6a542d43081.json",
       "focus-shards/054-2e86b824d218.json",
       "focus-shards/055-f244e2553f74.json",
@@ -82,17 +82,17 @@
       "focus-shards/059-7621eb5f1505.json",
       "focus-shards/060-8e5525c257a6.json",
       "focus-shards/061-8a3cfe7d370f.json",
-      "focus-shards/062-39bce17186de.json",
+      "focus-shards/062-5cac750655c8.json",
       "focus-shards/063-fd0439bf9417.json",
       "focus-shards/064-ee6be01f98b2.json",
       "focus-shards/065-ec8837379f8c.json",
       "focus-shards/066-ee07153614fa.json",
-      "focus-shards/067-ca54374feaef.json",
+      "focus-shards/067-969fd054bf0e.json",
       "focus-shards/068-1b61dd4791d8.json",
       "focus-shards/069-eac25151e0b4.json",
       "focus-shards/070-9f4cb6d2cb3c.json",
       "focus-shards/071-18b1500e044a.json",
-      "focus-shards/072-296607f230d8.json",
+      "focus-shards/072-36bf25bedb2b.json",
       "focus-shards/073-cf1c0d9ca09c.json",
       "focus-shards/074-9d5103f231ff.json",
       "focus-shards/075-d192fd246bca.json",
@@ -102,12 +102,12 @@
       "focus-shards/079-3f9052b8e1f6.json",
       "focus-shards/080-61d32e81de3e.json",
       "focus-shards/081-faaec18fb2cf.json",
-      "focus-shards/082-f39e16fdea92.json",
+      "focus-shards/082-ea082b9e1741.json",
       "focus-shards/083-8be09ecda047.json",
       "focus-shards/084-ef4fee2af8bf.json",
       "focus-shards/085-17048dad84f9.json",
       "focus-shards/086-a75594d75494.json",
-      "focus-shards/087-ee86bdeb80ad.json",
+      "focus-shards/087-04a4f3cdbb71.json",
       "focus-shards/088-d9afe34a3215.json",
       "focus-shards/089-a2bb5a9b5062.json",
       "focus-shards/090-0e32b7b2c856.json",
@@ -136,13 +136,13 @@
       "focus-shards/113-9b517bb5a1c6.json",
       "focus-shards/114-ead2a4ff6d2e.json",
       "focus-shards/115-bc6debb94823.json",
-      "focus-shards/116-ffa92b658013.json",
+      "focus-shards/116-18f9dc21e11a.json",
       "focus-shards/117-d04703bdef0d.json",
       "focus-shards/118-3e8d0e283be3.json",
-      "focus-shards/119-ffe1a3860164.json",
+      "focus-shards/119-729e89382a00.json",
       "focus-shards/120-03710c464200.json",
       "focus-shards/121-f7f2234bd017.json",
-      "focus-shards/122-741729e6ec70.json",
+      "focus-shards/122-aa98eb9e3f8b.json",
       "focus-shards/123-4d1dce57f0b1.json",
       "focus-shards/124-fe8174a216b7.json",
       "focus-shards/125-b4378fa208b2.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-18T05:19:01Z",
+  "generated_at": "2026-12-18T12:42:03Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -193,9 +193,9 @@
   },
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1615,
+      "cooccurrence": 1633,
       "relation": 71,
-      "semantic": 42
+      "semantic": 43
     },
     "nodes_by_layer": {
       "application": 8,
@@ -203,13 +203,13 @@
       "language": 8,
       "model": 6,
       "scenario": 31,
-      "tag": 231
+      "tag": 234
     },
     "tag_stats": {
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.95864106351551,
+      "avg_tags_per_article": 2.960448642266824,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "Hacker News",
           {
-            "article_count": 1110,
+            "article_count": 1111,
             "category": "article_tag",
             "description": "文章标签: Hacker News",
             "id": "Hacker News",
@@ -230,7 +230,7 @@
         [
           "来源快报",
           {
-            "article_count": 1082,
+            "article_count": 1084,
             "category": "article_tag",
             "description": "文章标签: 来源快报",
             "id": "来源快报",
@@ -254,19 +254,19 @@
         [
           "大语言模型",
           {
-            "article_count": 994,
+            "article_count": 995,
             "category": "article_tag",
             "description": "文章标签: 大语言模型",
             "id": "大语言模型",
             "layer": "tag",
             "name": "大语言模型",
-            "related_count": 115
+            "related_count": 118
           }
         ],
         [
           "ArXiv",
           {
-            "article_count": 956,
+            "article_count": 957,
             "category": "article_tag",
             "description": "文章标签: ArXiv",
             "id": "ArXiv",
@@ -278,16 +278,16 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 3385,
+      "total_articles": 3388,
       "total_concept_links": 0,
       "total_concepts": 0,
-      "total_tag_links": 1615,
-      "total_tags": 231
+      "total_tag_links": 1633,
+      "total_tags": 234
     },
-    "total_articles": 3385,
+    "total_articles": 3388,
     "total_communities": 12,
-    "total_links": 1728,
-    "total_nodes": 300
+    "total_links": 1747,
+    "total_nodes": 303
   },
   "version": 2
 }
