@@ -15,7 +15,7 @@ observation_id: obs_f85fd114b6cfb71932e289dc336635f91fb101bd0f89d485920989304ff0
 event_id: evt_0cc2e1371f3f320f73c4810d011cc2b7b5fe79f41f111833838556f527f7f056
 revision_id: rev_0ccc699e5216f93468c7168be781ea62433132b8f7e68e3f9eafae274fc184cf
 source_published_at: 2026-12-18T14:18:59Z
-first_seen_at: 2026-12-18T18:06:04.399060Z
+first_seen_at: 2026-12-19T01:16:28.563149Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ source_title_chars_original: 30
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://juejin.cn/post/7720484966560579593
 parent_observation_id: null
-last_seen_at: 2026-12-18T18:06:04.399060Z
+last_seen_at: 2026-12-19T00:00:00Z
 ---
 
 ## 基本信息

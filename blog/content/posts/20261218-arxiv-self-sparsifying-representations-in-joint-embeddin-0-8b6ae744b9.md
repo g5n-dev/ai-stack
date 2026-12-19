@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:55047782b12db186dd5fd723714af64d83cc5fab20cc5e37d
 description: "论文提出自稀疏化的联合嵌入预测架构 S²-JEPA，通过根据损失曲率和编码密度动态调整稀疏化与优化强度，缓解极高稀疏表示下因梯度变小、特征形成受阻而导致的性能下降。该方法无需标签或参考训练运行。"
 external_url: http://arxiv.org/abs/2612.29447v1
 parent_observation_id: null
-last_seen_at: 2026-12-18T12:40:56.727789Z
+last_seen_at: 2026-12-19T00:00:00Z
 ---
 
 ## 基本信息

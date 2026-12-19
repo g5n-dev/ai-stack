@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:83fe0bfef1a099d7cdf5a6d156f6a73f3c263ec00fdb93164
 description: "MIT CSAIL 与哈佛大学团队提出低内存激活秩子空间方法 LARS，通过压缩模型训练中的中间激活存储，减少参数高效微调（PEFT）的内存占用。其相较领先的 PEFT 方法，在 GPU 上使用约 77% 的内存，在 CPU 上约为 53%，但精度可能略低于 LoRA。"
 external_url: https://news.mit.edu/2026/to-adapt-ai-model-to-small-device-keep-training-notes-concise-1217
 parent_observation_id: null
-last_seen_at: 2026-12-18T12:41:04.520897Z
+last_seen_at: 2026-12-19T00:00:00Z
 ---
 
 ## 基本信息

@@ -1,5 +1,5 @@
 {
-  "active_count": 3394,
+  "active_count": 3396,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 406,
@@ -24920,6 +24920,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261219-arxiv-inside-a-visual-token-modeling-bit-dependencies-wi-0-ecf5921f9f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261219-arxiv-joint-discrete-diffusion-0-f047182102.md": {
       "reasons": [
         "concise_source_card"
@@ -24939,6 +24945,12 @@
       "status": "source_brief"
     },
     "posts/20261219-hacker_news-show-hn-1079-toks-on-one-rtx-3090-with-mistral-5-n-2-f6de8fae77.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261219-hacker_news-three-bugs-in-anthropics-verified-rattle-parser-0-316b1e8d86.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -24986,10 +24998,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2868,
-  "source_file_count": 3670,
-  "source_tree_sha256": "ed232ff2615ca711cfb8340244b8182397d5a2c57d54690ba0caa21aa7ec1b63",
-  "verified_provenance_count": 3394,
+  "source_brief_count": 2870,
+  "source_file_count": 3672,
+  "source_tree_sha256": "1b0e54772c4a5271dce4723ffd909fd3b0559c94558b4974f08658ac70a8e6be",
+  "verified_provenance_count": 3396,
   "warning_counts": {
     "source_excerpt_truncated": 848
   }
