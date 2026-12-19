@@ -1,8 +1,8 @@
 {
-  "active_count": 3396,
+  "active_count": 3399,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 406,
+  "interpreted_brief_count": 407,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24920,6 +24920,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261219-arxiv-frontiercutbench-benchmarking-ai-agents-for-profes-1-5bb7e1516f.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261219-arxiv-inside-a-visual-token-modeling-bit-dependencies-wi-0-ecf5921f9f.md": {
       "reasons": [
         "concise_source_card"
@@ -24938,6 +24944,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261219-hacker_news-expanding-our-safeguards-on-ai-research-0-d6aa18c5f0.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261219-hacker_news-gemini-helium-1-bbc9f70e77.md": {
       "reasons": [
         "concise_source_card"
@@ -24955,6 +24967,15 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261219-juejin-ai-日刊每天自动更新的-ai-与开源资讯站-0-ace5a27588.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     },
     "posts/20261219-juejin-skydive把智能体带入实时语音时代背后的原理是什么-0-f85fd114b6.md": {
       "reasons": [
@@ -24998,11 +25019,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2870,
-  "source_file_count": 3672,
-  "source_tree_sha256": "1b0e54772c4a5271dce4723ffd909fd3b0559c94558b4974f08658ac70a8e6be",
-  "verified_provenance_count": 3396,
+  "source_brief_count": 2872,
+  "source_file_count": 3675,
+  "source_tree_sha256": "10568a4ef125cef5a7247329f526995d5aa95a7c9ff071cb87b90b73c4883d5d",
+  "verified_provenance_count": 3399,
   "warning_counts": {
-    "source_excerpt_truncated": 848
+    "source_excerpt_truncated": 849
   }
 }
