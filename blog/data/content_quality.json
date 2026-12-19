@@ -1,5 +1,5 @@
 {
-  "active_count": 3406,
+  "active_count": 3408,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 410,
@@ -25007,6 +25007,12 @@
         "source_excerpt_truncated"
       ]
     },
+    "posts/20261220-arxiv-ask-twice-bidirectional-cross-encoder-scoring-for--2-c46b6abb6b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261220-arxiv-duplexkv-understanding-and-learning-kv-cache-evict-1-a87fb56b92.md": {
       "reasons": [
         "concise_source_card"
@@ -25020,6 +25026,12 @@
       "status": "interpreted_brief"
     },
     "posts/20261220-hacker_news-anthropic-is-becoming-one-of-the-greatest-threats--1-5e63ddd64e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261220-hacker_news-dont-pay-claude-api-rates-0-c26f7d3e68.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25064,10 +25076,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2876,
-  "source_file_count": 3682,
-  "source_tree_sha256": "4bd6f33c30ed0588364b65b624e392566d161fe50d8348cd2e68f0efce4eb74f",
-  "verified_provenance_count": 3406,
+  "source_brief_count": 2878,
+  "source_file_count": 3684,
+  "source_tree_sha256": "f0e4f690658535276826256ad511e5f7e77cea258abb05eb64a96f091ed9b67e",
+  "verified_provenance_count": 3408,
   "warning_counts": {
     "source_excerpt_truncated": 850
   }
