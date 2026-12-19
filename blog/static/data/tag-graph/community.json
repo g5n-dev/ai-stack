@@ -2,33 +2,33 @@
   "algorithm": "deterministic-weighted-label-propagation",
   "communities": [
     {
-      "article_count": 3284,
+      "article_count": 3286,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-d5946fc3cbf7.json",
+      "hotspot_file": "community-hotspots/01-f2d5454de0f8.json",
       "id": "community:tag:大语言模型",
       "leader_id": "tag:Hacker News",
       "name": "Hacker News",
       "node_count": 73,
       "rank": 1,
-      "tag_occurrences": 7623,
-      "weighted_degree": 20175
+      "tag_occurrences": 7628,
+      "weighted_degree": 20189
     },
     {
-      "article_count": 855,
+      "article_count": 856,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/02-068957edfb52.json",
+      "hotspot_file": "community-hotspots/02-c9483998c0d6.json",
       "id": "community:tag:Intermediate (200)",
       "leader_id": "tag:博客与播客",
       "name": "博客与播客",
       "node_count": 59,
       "rank": 2,
-      "tag_occurrences": 1787,
-      "weighted_degree": 8371.2
+      "tag_occurrences": 1788,
+      "weighted_degree": 8375.2
     },
     {
       "article_count": 21,
       "hotspot_count": 17,
-      "hotspot_file": "community-hotspots/03-10c2bb5fbb05.json",
+      "hotspot_file": "community-hotspots/03-f8c0b665d757.json",
       "id": "community:tag:Machine learning",
       "leader_id": "tag:Research",
       "name": "Research",
@@ -40,7 +40,7 @@
     {
       "article_count": 15,
       "hotspot_count": 14,
-      "hotspot_file": "community-hotspots/04-1c6d92932031.json",
+      "hotspot_file": "community-hotspots/04-11e4dc4ac63f.json",
       "id": "community:tag:Gemini Notebook",
       "leader_id": "tag:Search",
       "name": "Search",
@@ -52,7 +52,7 @@
     {
       "article_count": 7,
       "hotspot_count": 8,
-      "hotspot_file": "community-hotspots/05-951b73834160.json",
+      "hotspot_file": "community-hotspots/05-6a9518b30902.json",
       "id": "community:tag:ML Applications",
       "leader_id": "tag:Data Infrastructure",
       "name": "Data Infrastructure",
@@ -64,7 +64,7 @@
     {
       "article_count": 4,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/06-45dbef4bc254.json",
+      "hotspot_file": "community-hotspots/06-2a4c72e318c4.json",
       "id": "community:tag:School of Engineering",
       "leader_id": "tag:Biology",
       "name": "Biology",
@@ -76,7 +76,7 @@
     {
       "article_count": 3,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/07-55a5e6700d03.json",
+      "hotspot_file": "community-hotspots/07-15635ba053dd.json",
       "id": "community:tag:Logistics",
       "leader_id": "tag:Faculty",
       "name": "Faculty",
@@ -88,7 +88,7 @@
     {
       "article_count": 4,
       "hotspot_count": 6,
-      "hotspot_file": "community-hotspots/08-ca0b1f0630f3.json",
+      "hotspot_file": "community-hotspots/08-f64b3fa085ca.json",
       "id": "community:tag:Amazon RDS",
       "leader_id": "tag:Amazon Elastic Kubernetes Service",
       "name": "Amazon Elastic Kubernetes Service",
@@ -100,7 +100,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/09-656295933cd1.json",
+      "hotspot_file": "community-hotspots/09-d4fe7dacf0a0.json",
       "id": "community:tag:Medicine",
       "leader_id": "tag:Brain and cognitive sciences",
       "name": "Brain and cognitive sciences",
@@ -112,7 +112,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/10-7b119b0289a2.json",
+      "hotspot_file": "community-hotspots/10-cfd67ab53a36.json",
       "id": "community:tag:Real estate",
       "leader_id": "tag:Education, teaching, academics",
       "name": "Education, teaching, academics",
@@ -124,7 +124,7 @@
     {
       "article_count": 1,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/11-520e796c7e0a.json",
+      "hotspot_file": "community-hotspots/11-cdbf32bf67fd.json",
       "id": "community:tag:Codex",
       "leader_id": "tag:ACP",
       "name": "ACP",
@@ -134,18 +134,18 @@
       "weighted_degree": 35
     },
     {
-      "article_count": 241,
+      "article_count": 242,
       "hotspot_count": 0,
       "id": "community:other",
       "leader_id": null,
       "name": "其他",
       "node_count": 28,
       "rank": 12,
-      "tag_occurrences": 458,
-      "weighted_degree": 1325.4
+      "tag_occurrences": 460,
+      "weighted_degree": 1333.4
     }
   ],
-  "generated_at": "2026-12-18T21:59:04Z",
+  "generated_at": "2026-12-19T01:17:53Z",
   "iterations": 7,
   "limit": 11,
   "links": [
@@ -171,7 +171,7 @@
       "strength": 1,
       "target": "community:tag:Intermediate (200)",
       "type": "community",
-      "weight": 128
+      "weight": 130
     },
     {
       "id": "edge:community:community:other->community:tag:Logistics",
@@ -219,7 +219,7 @@
       "strength": 1,
       "target": "community:tag:大语言模型",
       "type": "community",
-      "weight": 688
+      "weight": 692
     },
     {
       "id": "edge:community:community:tag:Amazon RDS->community:tag:Intermediate (200)",
@@ -315,7 +315,7 @@
       "strength": 1,
       "target": "community:tag:大语言模型",
       "type": "community",
-      "weight": 3565
+      "weight": 3567
     },
     {
       "id": "edge:community:community:tag:Logistics->community:tag:Machine learning",

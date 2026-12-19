@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:fe39f32a58bc12bdbb96e213e3d232371b2816d3819187a7
 source_payload_sha256: "sha256:267c01c972d6b7ffdccfba7baa33d301c0394542384e39e60ca0031c13e91121"
 observation_id: obs_f6de8fae77277eeded1f943c51a40faa9f8fcdf6406bb617423875b71601aa9b
 event_id: evt_423a2acba83a7dd248b1716632deac7f921b8e41dc61553af84039bdbd2fec0f
-revision_id: rev_21a8c3aa88b4aee3d2b0a204e45ed5f42d60e6726072d1422a17dfea825f1caf
+revision_id: rev_c432b13a0b637272543b8bd1ba69eaef5c9d5a8822dddb27ec392a34632be95b
 source_published_at: 2026-12-18T19:57:18Z
-first_seen_at: 2026-12-18T21:57:22.424729Z
+first_seen_at: 2026-12-18T22:09:10Z
 timestamp_confidence: platform
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 74
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://github.com/V3sr/chonk.cpp
 parent_observation_id: null
-last_seen_at: 2026-12-18T21:57:22.424729Z
+last_seen_at: 2026-12-19T00:00:00Z
 ---
 
 ## 基本信息
