@@ -1,5 +1,5 @@
 {
-  "active_count": 3404,
+  "active_count": 3406,
   "archived_count": 276,
   "complete_count": 120,
   "interpreted_brief_count": 410,
@@ -25007,11 +25007,23 @@
         "source_excerpt_truncated"
       ]
     },
+    "posts/20261220-arxiv-duplexkv-understanding-and-learning-kv-cache-evict-1-a87fb56b92.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261220-arxiv-executable-annotations-of-sae-features-1-5f96d05462.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261220-hacker_news-anthropic-is-becoming-one-of-the-greatest-threats--1-5e63ddd64e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261220-hacker_news-mitnc-mit-for-everyone-except-anthropic-license-0-da8a37e0b4.md": {
       "reasons": [
@@ -25052,10 +25064,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2874,
-  "source_file_count": 3680,
-  "source_tree_sha256": "e4cd58965b747f3182677fd51c14ad927af6ad2f63dce14561638a191a250760",
-  "verified_provenance_count": 3404,
+  "source_brief_count": 2876,
+  "source_file_count": 3682,
+  "source_tree_sha256": "4bd6f33c30ed0588364b65b624e392566d161fe50d8348cd2e68f0efce4eb74f",
+  "verified_provenance_count": 3406,
   "warning_counts": {
     "source_excerpt_truncated": 850
   }

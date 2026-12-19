@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T17:39:14Z",
+  "generated_at": "2026-12-19T21:16:06Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -357,7 +357,7 @@
       "strength": 1,
       "target": "tag:Hacker News",
       "type": "cooccurrence",
-      "weight": 164
+      "weight": 165
     },
     {
       "id": "edge:cooccurrence:tag:AI->tag:Health",
@@ -613,7 +613,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 293
+      "weight": 294
     },
     {
       "id": "edge:semantic:tag:AI->tech:ai_ml",
@@ -885,7 +885,7 @@
       "strength": 1,
       "target": "tag:ArXiv",
       "type": "cooccurrence",
-      "weight": 242
+      "weight": 243
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Artificial Intelligence",
@@ -1269,7 +1269,7 @@
       "strength": 1,
       "target": "tag:cs.CL",
       "type": "cooccurrence",
-      "weight": 24
+      "weight": 25
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:cs.CR",
@@ -1389,7 +1389,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 443
+      "weight": 444
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:工程实践",
@@ -1429,7 +1429,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 350
+      "weight": 351
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:深度学习",
@@ -5333,7 +5333,7 @@
       "strength": 1,
       "target": "tag:cs.CL",
       "type": "cooccurrence",
-      "weight": 74
+      "weight": 75
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:cs.CR",
@@ -5589,7 +5589,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 379
+      "weight": 380
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:数据库",
@@ -5613,7 +5613,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 409
+      "weight": 410
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:深度学习",
@@ -9293,7 +9293,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 364
+      "weight": 365
     },
     {
       "id": "edge:cooccurrence:tag:Hacker News->tag:深度学习",
@@ -12341,7 +12341,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 48
+      "weight": 49
     },
     {
       "id": "edge:cooccurrence:tag:cs.CL->tag:来源快报",
@@ -12349,7 +12349,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 74
+      "weight": 75
     },
     {
       "id": "edge:cooccurrence:tag:cs.CL->tag:生成式 AI",
@@ -13117,7 +13117,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 405
+      "weight": 406
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:深度学习",
@@ -13484,7 +13484,7 @@
       "weighted_degree": 402
     },
     {
-      "article_count": 295,
+      "article_count": 296,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -13498,7 +13498,7 @@
       "name": "AI",
       "rank": 11,
       "related_count": 66,
-      "weighted_degree": 729.6
+      "weighted_degree": 731.6
     },
     {
       "article_count": 4,
@@ -13535,7 +13535,7 @@
       "weighted_degree": 8.6
     },
     {
-      "article_count": 1074,
+      "article_count": 1075,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -13549,7 +13549,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 106,
-      "weighted_degree": 3409.2
+      "weighted_degree": 3413.2
     },
     {
       "article_count": 3,
@@ -14334,7 +14334,7 @@
       "weighted_degree": 112
     },
     {
-      "article_count": 963,
+      "article_count": 964,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -14348,7 +14348,7 @@
       "name": "ArXiv",
       "rank": 5,
       "related_count": 52,
-      "weighted_degree": 1769
+      "weighted_degree": 1773
     },
     {
       "article_count": 1,
@@ -14861,7 +14861,7 @@
       "weighted_degree": 6
     },
     {
-      "article_count": 74,
+      "article_count": 75,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -14873,9 +14873,9 @@
       "legacy_id": "cs.CL",
       "level": 6,
       "name": "cs.CL",
-      "rank": 30,
+      "rank": 29,
       "related_count": 9,
-      "weighted_degree": 242
+      "weighted_degree": 246
     },
     {
       "article_count": 10,
@@ -15881,7 +15881,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 1117,
+      "article_count": 1118,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -15895,7 +15895,7 @@
       "name": "Hacker News",
       "rank": 8,
       "related_count": 21,
-      "weighted_degree": 972
+      "weighted_degree": 974
     },
     {
       "article_count": 1,
@@ -17241,7 +17241,7 @@
       "weighted_degree": 507.6
     },
     {
-      "article_count": 1000,
+      "article_count": 1001,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -17255,7 +17255,7 @@
       "name": "大语言模型",
       "rank": 3,
       "related_count": 118,
-      "weighted_degree": 3144.2
+      "weighted_degree": 3148.2
     },
     {
       "article_count": 120,
@@ -17270,7 +17270,7 @@
       "legacy_id": "工程实践",
       "level": 6,
       "name": "工程实践",
-      "rank": 29,
+      "rank": 30,
       "related_count": 9,
       "weighted_degree": 245
     },
@@ -17326,7 +17326,7 @@
       "weighted_degree": 831
     },
     {
-      "article_count": 1100,
+      "article_count": 1102,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -17340,7 +17340,7 @@
       "name": "来源快报",
       "rank": 2,
       "related_count": 136,
-      "weighted_degree": 3298
+      "weighted_degree": 3304
     },
     {
       "article_count": 119,
