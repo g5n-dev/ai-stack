@@ -1,8 +1,8 @@
 {
-  "active_count": 3399,
+  "active_count": 3402,
   "archived_count": 276,
   "complete_count": 120,
-  "interpreted_brief_count": 407,
+  "interpreted_brief_count": 409,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -24938,11 +24938,32 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261219-arxiv-tokens-where-it-matters-surprise-driven-adaptive-t-1-564e1a1584.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261219-blogs_podcasts-ainews-live-duplex-ai-from-openai-google-and-think-0-cf7ad45758.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20261219-blogs_podcasts-the-battle-for-the-context-layer-why-databricks-op-0-9ea9505149.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261219-hacker_news-anthropics-rattle-language-10-496e24f305.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261219-hacker_news-expanding-our-safeguards-on-ai-research-0-d6aa18c5f0.md": {
       "reasons": [
@@ -25019,11 +25040,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2872,
-  "source_file_count": 3675,
-  "source_tree_sha256": "10568a4ef125cef5a7247329f526995d5aa95a7c9ff071cb87b90b73c4883d5d",
-  "verified_provenance_count": 3399,
+  "source_brief_count": 2873,
+  "source_file_count": 3678,
+  "source_tree_sha256": "5b6c267eb744c9b9660dcad5a219650b3b01ad4f5d64dd104643f30ba48221ba",
+  "verified_provenance_count": 3402,
   "warning_counts": {
-    "source_excerpt_truncated": 849
+    "source_excerpt_truncated": 850
   }
 }
