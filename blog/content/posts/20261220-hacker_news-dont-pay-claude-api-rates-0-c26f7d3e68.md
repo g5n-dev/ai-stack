@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:e04e40a0e9a08595582966f7ec8eea8fad3c52965d98c55a
 source_payload_sha256: "sha256:175f0ef6a0e17c06a3e34009e38d49d0202b6f8b435b79b53c1d5ec37af4ccff"
 observation_id: obs_c26f7d3e6897d4dc0687ade74583e26ded589366be5a73d321993251c0054382
 event_id: evt_d193fac128bb58930c15f12448eb5deb0ca62b6d58e7d475096fae246b1b109b
-revision_id: rev_8531853e7422f9136d98a1e3ac6e68281579718e3153ca14dbe20814494571ca
+revision_id: rev_164c6a348b850446f0b09a278ceeaee83fb9ca27fde1cc30751be80f8f42817c
 source_published_at: 2026-12-19T22:47:07Z
-first_seen_at: 2026-12-19T23:53:08.884501Z
+first_seen_at: 2026-12-20T00:05:07Z
 timestamp_confidence: platform
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 26
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html
 parent_observation_id: null
-last_seen_at: 2026-12-19T23:53:08.884501Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息

@@ -1,7 +1,7 @@
 {
-  "active_count": 3408,
+  "active_count": 3411,
   "archived_count": 276,
-  "complete_count": 120,
+  "complete_count": 121,
   "interpreted_brief_count": 410,
   "legacy_analysis_count": 0,
   "pages": {
@@ -25025,7 +25025,19 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261220-arxiv-minimal-front-door-adjustment-sets-fast-algorithms-2-e8108c47e3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261220-hacker_news-anthropic-is-becoming-one-of-the-greatest-threats--1-5e63ddd64e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261220-hacker_news-claudnt-a-chatbot-that-refuses-every-request-8-0d088d3d71.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25076,10 +25088,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2878,
-  "source_file_count": 3684,
-  "source_tree_sha256": "f0e4f690658535276826256ad511e5f7e77cea258abb05eb64a96f091ed9b67e",
-  "verified_provenance_count": 3408,
+  "source_brief_count": 2880,
+  "source_file_count": 3687,
+  "source_tree_sha256": "abed239623e2e208463826a2427123d0f1f862b8477ee0c19280f3a15f463f11",
+  "verified_provenance_count": 3411,
   "warning_counts": {
     "source_excerpt_truncated": 850
   }

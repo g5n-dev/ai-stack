@@ -13,7 +13,7 @@ source_snapshot_sha256: "sha256:688993cb9652f48f05701cd3cd3db251f4e26d7fad9df245
 source_payload_sha256: "sha256:85c1ea19723d6c5e4aadebc5a1f29b7aef56b1dcf1cc6b0c0677eb0f1c3454da"
 observation_id: obs_5e63ddd64ea6a6dd7f0b0cce0c5fe1528e939dd0c5f16abce64695bad99ef745
 event_id: evt_528434fd9f777c825707039065f7640a600abf92068a40d6d01f8e451be7227e
-revision_id: rev_1bff995d5863b9c3b6dfca224908d9a26b6d095982c981892bd821a805146644
+revision_id: rev_e8ccf168a25461f3a560cfd65977ff226e9aa384fc1a501993cd0f34d0d7ef01
 source_published_at: 2026-12-19T14:06:24Z
 first_seen_at: 2026-12-19T21:27:59Z
 timestamp_confidence: platform
@@ -27,7 +27,7 @@ source_title_chars_original: 71
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://twitter.com/mark_k/status/2134189805395120497
 parent_observation_id: null
-last_seen_at: 2026-12-19T21:15:02.761306Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息

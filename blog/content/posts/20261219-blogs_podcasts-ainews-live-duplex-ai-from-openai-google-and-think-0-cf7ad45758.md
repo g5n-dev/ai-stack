@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:1a3b1de75a7e69be9a325f17ca907dc8077fc63afc8c2d8f2
 description: "这是一期 AI 新闻汇总，聚焦 GPT-Live-1.2、Gemini Live Duplex 1、Gemini Live 1 和 Inkling Interaction 等实时多模态模型，比较其延迟、交互能力与调用成本。"
 external_url: https://latent.space/p/ainews-gpt-live-1-2
 parent_observation_id: null
-last_seen_at: 2026-12-19T12:20:09.998208Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息

@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:126e306499c793dabd034879cae6494926b3f111ee4dd5623
 description: "DARC 是一种无需训练的视频世界模型加速方法，通过复用近期锚点预测模型输出，并在误差风险过高时重新锚定，从而减少昂贵的神经网络评估。"
 external_url: http://arxiv.org/abs/2612.29444v1
 parent_observation_id: null
-last_seen_at: 2026-12-19T00:00:00Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息
