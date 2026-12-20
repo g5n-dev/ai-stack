@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:f01af014d8a844fcd34072222ee2cee02fca1de7e58f10030
 description: "这项工作把稀疏自编码器（SAE）特征的描述转化为可执行标注：用单调线性阈值函数学习 token 及其上下文中的触发条件，并在真实文本上直接检测。标注结果优于大语言模型生成的特征描述，在自然低频触发条件下优势更明显。"
 external_url: http://arxiv.org/abs/2612.29416v1
 parent_observation_id: null
-last_seen_at: 2026-12-19T17:37:29.665421Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息

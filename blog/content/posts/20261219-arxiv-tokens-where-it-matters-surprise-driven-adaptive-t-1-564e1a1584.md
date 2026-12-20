@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:544daf73ce082e604a464828104ec9adcd0709ee32ee11b00
 description: "ATOM 是一种面向 3D 场景的自适应 tokenization 方法：依据模型对被遮挡点的预测变化来划分 token，使简单区域使用较少 token、细节丰富区域使用更多 token。"
 external_url: http://arxiv.org/abs/2612.29421v1
 parent_observation_id: null
-last_seen_at: 2026-12-19T12:20:06.533993Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息

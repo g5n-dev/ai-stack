@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:9c9b86858757b84aef3d654336a8cc41c122a65c58bccb794
 description: "FrontierCutBench 是一个面向专业视频编辑与创作的端到端基准，覆盖 225 项真实任务和 9 类场景，考察智能体理解素材、规划剪辑、调用工具并完成渲染的全流程能力。任务按结果确定性分为程序化校验、参考引导和开放式评分三个层级。"
 external_url: http://arxiv.org/abs/2612.29424v1
 parent_observation_id: null
-last_seen_at: 2026-12-19T06:17:04.576175Z
+last_seen_at: 2026-12-20T00:00:00Z
 ---
 
 ## 基本信息
