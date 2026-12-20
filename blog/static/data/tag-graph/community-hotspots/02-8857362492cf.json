@@ -1,6 +1,6 @@
 {
   "community_id": "community:tag:Intermediate (200)",
-  "generated_at": "2026-12-20T04:58:01Z",
+  "generated_at": "2026-12-20T10:50:32Z",
   "hotspot_limit": 24,
   "link_limit": 32,
   "links": [
@@ -360,7 +360,7 @@
       "legacy_id": "Announcements",
       "level": 6,
       "name": "Announcements",
-      "rank": 18,
+      "rank": 19,
       "related_count": 34,
       "weighted_degree": 362
     },

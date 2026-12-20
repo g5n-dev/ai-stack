@@ -1,6 +1,6 @@
 {
   "community_id": "community:tag:大语言模型",
-  "generated_at": "2026-12-20T04:58:01Z",
+  "generated_at": "2026-12-20T10:50:32Z",
   "hotspot_limit": 24,
   "link_limit": 32,
   "links": [
@@ -18,7 +18,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 412
+      "weight": 413
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:来源快报",
@@ -58,7 +58,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 295
+      "weight": 296
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:掘金",
@@ -122,7 +122,7 @@
       "strength": 1,
       "target": "tag:cs.AI",
       "type": "cooccurrence",
-      "weight": 109
+      "weight": 110
     },
     {
       "id": "edge:cooccurrence:tag:cs.AI->tag:来源快报",
@@ -130,7 +130,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 109
+      "weight": 110
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Python",
@@ -280,7 +280,7 @@
       "weighted_degree": 3413.2
     },
     {
-      "article_count": 1106,
+      "article_count": 1107,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -294,7 +294,7 @@
       "name": "来源快报",
       "rank": 2,
       "related_count": 136,
-      "weighted_degree": 3314
+      "weighted_degree": 3317
     },
     {
       "article_count": 1004,
@@ -314,7 +314,7 @@
       "weighted_degree": 3155.2
     },
     {
-      "article_count": 966,
+      "article_count": 967,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -328,7 +328,7 @@
       "name": "ArXiv",
       "rank": 5,
       "related_count": 52,
-      "weighted_degree": 1779
+      "weighted_degree": 1782
     },
     {
       "article_count": 597,
@@ -365,7 +365,7 @@
       "weighted_degree": 978
     },
     {
-      "article_count": 297,
+      "article_count": 298,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -379,7 +379,7 @@
       "name": "AI",
       "rank": 11,
       "related_count": 66,
-      "weighted_degree": 734.6
+      "weighted_degree": 737.6
     },
     {
       "article_count": 142,
@@ -467,7 +467,7 @@
       "weighted_degree": 470
     },
     {
-      "article_count": 109,
+      "article_count": 110,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -479,9 +479,9 @@
       "legacy_id": "cs.AI",
       "level": 6,
       "name": "cs.AI",
-      "rank": 19,
+      "rank": 18,
       "related_count": 10,
-      "weighted_degree": 359
+      "weighted_degree": 362
     },
     {
       "article_count": 86,

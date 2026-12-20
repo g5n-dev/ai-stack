@@ -1,5 +1,5 @@
 {
-  "active_count": 3411,
+  "active_count": 3412,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 410,
@@ -25013,6 +25013,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261220-arxiv-curse-of-corpus-do-models-reason-beyond-counting-a-2-9dea53d968.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261220-arxiv-duplexkv-understanding-and-learning-kv-cache-evict-1-a87fb56b92.md": {
       "reasons": [
         "concise_source_card"
@@ -25088,10 +25094,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2880,
-  "source_file_count": 3687,
-  "source_tree_sha256": "abed239623e2e208463826a2427123d0f1f862b8477ee0c19280f3a15f463f11",
-  "verified_provenance_count": 3411,
+  "source_brief_count": 2881,
+  "source_file_count": 3688,
+  "source_tree_sha256": "0e39413a4e6f188d35163d17c3000e443df1d62f17e729b4a0054d9972f0fe41",
+  "verified_provenance_count": 3412,
   "warning_counts": {
     "source_excerpt_truncated": 850
   }
