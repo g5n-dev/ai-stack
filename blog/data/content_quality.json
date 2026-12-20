@@ -1,5 +1,5 @@
 {
-  "active_count": 3414,
+  "active_count": 3418,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 411,
@@ -25061,13 +25061,40 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261221-arxiv-teaming-without-capitulation-measuring-how-human-a-3-725a12c32b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261221-blogs_podcasts-507-anthropic-claude-claude-code-ai-agents-the-fut-0-283f1330a4.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261221-hacker_news-block-anthropic-traffic-from-your-websites-0-964a644768.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
     },
+    "posts/20261221-hacker_news-i-got-a-live-feed-of-everyones-gemini-chat-titles-0-cfe41e9e26.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261221-juejin-研究谷歌ai大脑三年的人辞职自家模型一半概率骗过监控-0-d9f3ae3447.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261221-juejin-轻量化复刻大模型-π072项目总体架构-1-d25ed102d9.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25109,11 +25136,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2882,
-  "source_file_count": 3690,
-  "source_tree_sha256": "345a2b248bf7466f7915a36242490e8702ddedae8237925459dcf0cd3d3814f1",
-  "verified_provenance_count": 3414,
+  "source_brief_count": 2886,
+  "source_file_count": 3694,
+  "source_tree_sha256": "8446aabad83631ae71662c0f3f1152fa73060cf4e6f115a51efcd4939d4c1103",
+  "verified_provenance_count": 3418,
   "warning_counts": {
-    "source_excerpt_truncated": 851
+    "source_excerpt_truncated": 852
   }
 }
