@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-20T16:09:56Z",
+  "generated_at": "2026-12-20T20:04:12Z",
   "items": [
     {
-      "article_count": 1075,
+      "article_count": 1076,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 108,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 3413.2
+      "weighted_degree": 3416.2
     },
     {
-      "article_count": 1109,
+      "article_count": 1112,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 136,
@@ -38,10 +38,10 @@
       "legacy_id": "来源快报",
       "name": "来源快报",
       "rank": 2,
-      "weighted_degree": 3321
+      "weighted_degree": 3328
     },
     {
-      "article_count": 1004,
+      "article_count": 1005,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 120,
@@ -51,7 +51,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 3,
-      "weighted_degree": 3155.2
+      "weighted_degree": 3157.2
     },
     {
       "article_count": 616,
@@ -67,7 +67,7 @@
       "weighted_degree": 1960
     },
     {
-      "article_count": 967,
+      "article_count": 968,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 52,
@@ -77,10 +77,10 @@
       "legacy_id": "ArXiv",
       "name": "ArXiv",
       "rank": 5,
-      "weighted_degree": 1782
+      "weighted_degree": 1785
     },
     {
-      "article_count": 598,
+      "article_count": 599,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 26,
@@ -90,7 +90,7 @@
       "legacy_id": "掘金",
       "name": "掘金",
       "rank": 6,
-      "weighted_degree": 1484
+      "weighted_degree": 1486
     },
     {
       "article_count": 238,
@@ -106,7 +106,7 @@
       "weighted_degree": 1096
     },
     {
-      "article_count": 1121,
+      "article_count": 1122,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 21,
@@ -116,7 +116,7 @@
       "legacy_id": "Hacker News",
       "name": "Hacker News",
       "rank": 8,
-      "weighted_degree": 980
+      "weighted_degree": 982
     },
     {
       "article_count": 169,
@@ -145,7 +145,7 @@
       "weighted_degree": 831
     },
     {
-      "article_count": 300,
+      "article_count": 301,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 67,
@@ -155,7 +155,7 @@
       "legacy_id": "AI",
       "name": "AI",
       "rank": 11,
-      "weighted_degree": 741.6
+      "weighted_degree": 743.6
     },
     {
       "article_count": 142,
@@ -236,7 +236,7 @@
       "weighted_degree": 402
     },
     {
-      "article_count": 110,
+      "article_count": 111,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 10,
@@ -246,7 +246,7 @@
       "legacy_id": "cs.AI",
       "name": "cs.AI",
       "rank": 18,
-      "weighted_degree": 362
+      "weighted_degree": 365
     },
     {
       "article_count": 57,
@@ -1536,7 +1536,7 @@
       "weighted_degree": 8.6
     },
     {
-      "article_count": 1004,
+      "article_count": 1005,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1653,7 +1653,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 1385,
+      "article_count": 1387,
       "category": "ai",
       "community_id": null,
       "degree": 10,
@@ -2784,7 +2784,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1075,
+      "article_count": 1076,
       "category": "ai",
       "community_id": null,
       "degree": 5,
@@ -3278,7 +3278,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 1004,
+      "article_count": 1005,
       "category": "ai",
       "community_id": null,
       "degree": 3,
