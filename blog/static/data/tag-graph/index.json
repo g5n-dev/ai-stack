@@ -23,11 +23,11 @@
       "focus-shards/000-651450f7ce94.json",
       "focus-shards/001-555b7d0762cc.json",
       "focus-shards/002-1f6580b97e6b.json",
-      "focus-shards/003-ba97a19e9797.json",
+      "focus-shards/003-7412a4ad0870.json",
       "focus-shards/004-08a9b1380f4a.json",
       "focus-shards/005-730d1a52eb3d.json",
-      "focus-shards/006-bb8ac8b181b6.json",
-      "focus-shards/007-23a692b1899e.json",
+      "focus-shards/006-d78db63f2d46.json",
+      "focus-shards/007-352a79f21b4d.json",
       "focus-shards/008-04bb1de327fc.json",
       "focus-shards/009-65ba352f5928.json",
       "focus-shards/010-82102f585f91.json",
@@ -41,10 +41,10 @@
       "focus-shards/018-eafb6ff69eab.json",
       "focus-shards/019-2051f0ef6ebd.json",
       "focus-shards/020-3f0a0ca6d686.json",
-      "focus-shards/021-ae14c75f2b5f.json",
+      "focus-shards/021-123df3c699bc.json",
       "focus-shards/022-f03f00395ef3.json",
       "focus-shards/023-4fa6ca2501af.json",
-      "focus-shards/024-96a51ac5dc40.json",
+      "focus-shards/024-39daea0f0dee.json",
       "focus-shards/025-42afa223fcb4.json",
       "focus-shards/026-dc4713be8688.json",
       "focus-shards/027-44522ac71342.json",
@@ -80,7 +80,7 @@
       "focus-shards/057-6fb23ad7ec16.json",
       "focus-shards/058-966ddd9075aa.json",
       "focus-shards/059-7621eb5f1505.json",
-      "focus-shards/060-5f0b68d0dbb1.json",
+      "focus-shards/060-fe1684528681.json",
       "focus-shards/061-8a3cfe7d370f.json",
       "focus-shards/062-af78ee0bfb7c.json",
       "focus-shards/063-fd0439bf9417.json",
@@ -92,7 +92,7 @@
       "focus-shards/069-eac25151e0b4.json",
       "focus-shards/070-9f4cb6d2cb3c.json",
       "focus-shards/071-18b1500e044a.json",
-      "focus-shards/072-7ecadefcdbb6.json",
+      "focus-shards/072-745e34d8be73.json",
       "focus-shards/073-cf1c0d9ca09c.json",
       "focus-shards/074-9d5103f231ff.json",
       "focus-shards/075-446c0ecb3309.json",
@@ -104,7 +104,7 @@
       "focus-shards/081-faaec18fb2cf.json",
       "focus-shards/082-ea082b9e1741.json",
       "focus-shards/083-8be09ecda047.json",
-      "focus-shards/084-800bd210d90d.json",
+      "focus-shards/084-c816b50f9728.json",
       "focus-shards/085-17048dad84f9.json",
       "focus-shards/086-a75594d75494.json",
       "focus-shards/087-04a4f3cdbb71.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-21T05:36:40Z",
+  "generated_at": "2026-12-21T15:13:11Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -193,7 +193,7 @@
   },
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1637,
+      "cooccurrence": 1640,
       "relation": 71,
       "semantic": 43
     },
@@ -203,13 +203,13 @@
       "language": 8,
       "model": 6,
       "scenario": 31,
-      "tag": 235
+      "tag": 236
     },
     "tag_stats": {
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.967251461988304,
+      "avg_tags_per_article": 2.9678644463920536,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "Hacker News",
           {
-            "article_count": 1123,
+            "article_count": 1124,
             "category": "article_tag",
             "description": "文章标签: Hacker News",
             "id": "Hacker News",
@@ -230,19 +230,19 @@
         [
           "来源快报",
           {
-            "article_count": 1115,
+            "article_count": 1118,
             "category": "article_tag",
             "description": "文章标签: 来源快报",
             "id": "来源快报",
             "layer": "tag",
             "name": "来源快报",
-            "related_count": 137
+            "related_count": 138
           }
         ],
         [
           "AI Agent",
           {
-            "article_count": 1077,
+            "article_count": 1078,
             "category": "article_tag",
             "description": "文章标签: AI Agent",
             "id": "AI Agent",
@@ -266,7 +266,7 @@
         [
           "ArXiv",
           {
-            "article_count": 969,
+            "article_count": 970,
             "category": "article_tag",
             "description": "文章标签: ArXiv",
             "id": "ArXiv",
@@ -278,16 +278,16 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 3420,
+      "total_articles": 3423,
       "total_concept_links": 0,
       "total_concepts": 0,
-      "total_tag_links": 1637,
-      "total_tags": 235
+      "total_tag_links": 1640,
+      "total_tags": 236
     },
-    "total_articles": 3420,
+    "total_articles": 3423,
     "total_communities": 12,
-    "total_links": 1751,
-    "total_nodes": 304
+    "total_links": 1754,
+    "total_nodes": 305
   },
   "version": 2
 }
