@@ -8,6 +8,7 @@
         "Page" .
         "Title" (printf "%s - %s" .Title .Site.Title)
         "Description" (.Description | default .Site.Params.description)
+        "Robots" "noindex, follow"
         "Styles" $searchStyles
     ) }}
 </head>

@@ -3,6 +3,17 @@
 
 <head>
     {{ partial "site-head.html" (dict "Page" . "Title" .Site.Title "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{- $ldLogo := (.Site.Params.default_og_image | default .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
+    {{- $ldSite := dict
+        "@context" "https://schema.org"
+        "@type" "WebSite"
+        "name" .Site.Title
+        "url" .Permalink
+        "description" .Site.Params.description
+        "inLanguage" .Site.LanguageCode
+        "publisher" (dict "@type" "Organization" "name" .Site.Title "url" .Permalink "logo" (dict "@type" "ImageObject" "url" $ldLogo))
+    -}}
+    <script type="application/ld+json">{{ $ldSite }}</script>
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">

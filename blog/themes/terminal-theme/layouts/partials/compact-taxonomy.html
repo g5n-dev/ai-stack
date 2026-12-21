@@ -8,11 +8,17 @@
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 <head>
+    {{- $prevURL := "" -}}
+    {{- with $paginator.Prev }}{{- $prevURL = .URL | absURL -}}{{- end -}}
+    {{- $nextURL := "" -}}
+    {{- with $paginator.Next }}{{- $nextURL = .URL | absURL -}}{{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .
         "Title" (printf "%s - %s" $pageTitle .Site.Title)
         "Description" (.Description | default (printf "按%s浏览 AI Stack 情报归档。" $itemLabel))
         "Canonical" ($paginator.URL | absURL)
+        "PrevURL" $prevURL
+        "NextURL" $nextURL
         "Scripts" (slice ("js/terminal.js" | relURL))
     ) }}
 </head>

@@ -1,13 +1,50 @@
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+{{- $qualityPages := dict -}}
+{{- with .Site.Data.content_quality -}}
+  {{- with .pages -}}{{- $qualityPages = . -}}{{- end -}}
+{{- end -}}
+{{- $latestPostTime := time.AsTime "0001-01-01T00:00:00Z" -}}
+{{- $regularPosts := (where .Site.RegularPages "Type" "posts").ByLastmod.Reverse -}}
+{{- if gt (len $regularPosts) 0 -}}
+  {{- $latestPostTime = (index $regularPosts 0).Lastmod -}}
+{{- end -}}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   {{ range sort (where .Pages "Sitemap.Disable" "ne" true) "Permalink" }}
-    {{- if .Permalink -}}
+    {{- $qualityStatus := "" -}}
+    {{- with .File -}}
+      {{- $record := index $qualityPages .Path | default dict -}}
+      {{- $qualityStatus = index $record "status" | default "" -}}
+    {{- end -}}
+    {{- $excluded := or (.Params.lineage_noindex | default false) (.Params.archived | default false) (.Params.noindex | default false) (eq $qualityStatus "quarantined") (eq $qualityStatus "archived") -}}
+    {{- if and .Permalink (not $excluded) -}}
+      {{- $lastmod := .Lastmod -}}
+      {{- if and $lastmod.IsZero (not $latestPostTime.IsZero) (or (eq .Section "trends") (eq .Section "archive") (eq .Section "scenarios")) -}}
+        {{- $lastmod = $latestPostTime -}}
+      {{- end -}}
+      {{- $changefreq := .Sitemap.ChangeFreq -}}
+      {{- $priority := .Sitemap.Priority -}}
+      {{- if .IsHome -}}
+        {{- $changefreq = "hourly" -}}
+        {{- $priority = 1.0 -}}
+      {{- else if and .IsPage (eq .Section "posts") -}}
+        {{- $changefreq = "weekly" -}}
+        {{- $priority = 0.8 -}}
+      {{- else if or (eq .Section "posts") (eq .Section "trends") (eq .Section "scenarios") (eq .Section "archive") -}}
+        {{- $changefreq = "daily" -}}
+        {{- $priority = 0.8 -}}
+      {{- else if or (eq .Kind "taxonomy") (eq .Kind "term") -}}
+        {{- $changefreq = "weekly" -}}
+        {{- $priority = 0.4 -}}
+      {{- else if eq .Section "about" -}}
+        {{- $changefreq = "monthly" -}}
+        {{- $priority = 0.5 -}}
+      {{- end -}}
   <url>
-    <loc>{{ .Permalink }}</loc>{{ if not .Lastmod.IsZero }}
-    <lastmod>{{ safeHTML ( .Lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}
-    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge .Sitemap.Priority 0.0 }}
-    <priority>{{ .Sitemap.Priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range sort .Translations "Permalink" }}
+    <loc>{{ .Permalink }}</loc>{{ if not $lastmod.IsZero }}
+    <lastmod>{{ safeHTML ( $lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ with $changefreq }}
+    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge $priority 0.0 }}
+    <priority>{{ $priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range sort .Translations "Permalink" }}
     <xhtml:link
                 rel="alternate"
                 hreflang="{{ .Language.LanguageCode }}"

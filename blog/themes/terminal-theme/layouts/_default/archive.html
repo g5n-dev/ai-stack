@@ -8,7 +8,11 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Title" (printf "时间线归档 - %s" .Site.Title) "Canonical" ($paginator.URL | absURL) "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{- $prevURL := "" -}}
+    {{- with $paginator.Prev }}{{- $prevURL = .URL | absURL -}}{{- end -}}
+    {{- $nextURL := "" -}}
+    {{- with $paginator.Next }}{{- $nextURL = .URL | absURL -}}{{- end -}}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "时间线归档 - %s" .Site.Title) "Canonical" ($paginator.URL | absURL) "PrevURL" $prevURL "NextURL" $nextURL "Scripts" (slice ("js/terminal.js" | relURL))) }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">

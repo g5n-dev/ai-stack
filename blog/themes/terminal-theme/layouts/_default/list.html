@@ -6,7 +6,11 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Canonical" ($paginator.URL | absURL) "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{- $prevURL := "" -}}
+    {{- with $paginator.Prev }}{{- $prevURL = .URL | absURL -}}{{- end -}}
+    {{- $nextURL := "" -}}
+    {{- with $paginator.Next }}{{- $nextURL = .URL | absURL -}}{{- end -}}
+    {{ partial "site-head.html" (dict "Page" . "Canonical" ($paginator.URL | absURL) "PrevURL" $prevURL "NextURL" $nextURL "Scripts" (slice ("js/terminal.js" | relURL))) }}
 
     {{- $ldHomeItem := dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL) -}}
     {{- $ldBreadcrumbItems := slice $ldHomeItem -}}
@@ -23,7 +27,7 @@
     {{- end -}}
     {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement"
     $ldBreadcrumbItems -}}
-    <script type="application/ld+json">{{ $ldBreadcrumb | jsonify }}</script>
+    <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
 
 </head>
 
