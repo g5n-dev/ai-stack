@@ -1,5 +1,5 @@
 {
-  "active_count": 3420,
+  "active_count": 3423,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 412,
@@ -25055,6 +25055,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261221-arxiv-aurorua-training-vlms-into-open-source-robot-use-a-3-6897bcce69.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261221-arxiv-curse-of-corpus-do-models-reason-beyond-counting-a-2-9dea53d968.md": {
       "reasons": [
         "interpreted_source_card"
@@ -25079,6 +25085,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261221-blogs_podcasts-introducing-openai-voyager-0-9935b53850.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261221-hacker_news-block-anthropic-traffic-from-your-websites-0-964a644768.md": {
       "reasons": [
         "concise_source_card"
@@ -25092,6 +25104,12 @@
       "status": "source_brief"
     },
     "posts/20261221-hacker_news-i-got-a-live-feed-of-everyones-gemini-chat-titles-0-cfe41e9e26.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261221-hacker_news-to-anthropic-not-a-great-way-for-paying-back-what--5-965b4a0a42.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25148,10 +25166,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2887,
-  "source_file_count": 3696,
-  "source_tree_sha256": "2185c058f04f2c0ec826b69b50d0cc36c298ff4da13b40a029dbed233ea74824",
-  "verified_provenance_count": 3420,
+  "source_brief_count": 2890,
+  "source_file_count": 3699,
+  "source_tree_sha256": "31004e134aa8d2fe43a72a7fe83d7e2132f209b44541bb4f666d6a22ac489f2f",
+  "verified_provenance_count": 3423,
   "warning_counts": {
     "source_excerpt_truncated": 852
   }
