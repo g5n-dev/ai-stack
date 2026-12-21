@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:2062bcde98dbcb4a1bde75255aa4d4e86faddb3435acbe17
 source_payload_sha256: "sha256:287bd00c66bdd4c0247e5e876a6d2836820cab986d7296ceab6b6cc3114428f1"
 observation_id: obs_cfe41e9e26c3a7774de3b25488f159f6e5569c23a3ea6922043e77ecdbc80c13
 event_id: evt_9bfab3e7539bef9861e8847e42741459b1e40ec8ae013847f3805d27d9cca310
-revision_id: rev_87c9ab7b677d1c6a21930fbf27ba8cc94b5d4f8ef0731f0159ada8e63d972846
+revision_id: rev_63c3879f4ba3369fb57c815beaeda87269f264800bba0d92fbba233607024ae9
 source_published_at: 2026-12-20T19:52:05Z
-first_seen_at: 2026-12-20T23:31:59.763294Z
+first_seen_at: 2026-12-20T23:44:37Z
 timestamp_confidence: platform
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 50
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://paul.koeck.dev/writeups/gemini-chat-titles
 parent_observation_id: null
-last_seen_at: 2026-12-20T23:31:59.763294Z
+last_seen_at: 2026-12-21T00:00:00Z
 ---
 
 ## 基本信息

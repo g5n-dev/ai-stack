@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:fe80db27fec13c124a0d66d113b3c8140776d2d165518d84c
 description: "Databricks 开源了 Unity Ontology，将其定位为面向企业数据的开放、可治理上下文层，并计划与 Genie、Unity Catalog OSS、Ontology Manager、MCP 及相关 API 协同工作。它通过组织结构、知识引用关系等信息，帮助智能体理解企业业务语境。"
 external_url: https://latent.space/p/databricks-unity-ontology
 parent_observation_id: null
-last_seen_at: 2026-12-20T00:00:00Z
+last_seen_at: 2026-12-21T00:00:00Z
 ---
 
 ## 基本信息

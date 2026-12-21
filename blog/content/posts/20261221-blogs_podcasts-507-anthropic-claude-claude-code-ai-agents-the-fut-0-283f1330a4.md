@@ -15,7 +15,7 @@ observation_id: obs_283f1330a408c3f435eb2ffed3697c405c30b39cea09c39319245c311e64
 event_id: evt_95d8df41eaab987bd69d2e77712f48b5876cab39ca496122021f2cf52fe9d1eb
 revision_id: rev_3dc6e90bf59ff08c805b02da82e8f3ca393c1869cf406651a771d4943d936a66
 source_published_at: 2026-12-20T22:41:25Z
-first_seen_at: 2026-12-20T23:32:11.092991Z
+first_seen_at: 2026-12-20T23:44:37Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 76
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://lexfridman.com/boris-cherny-katelyn-lesse
 parent_observation_id: null
-last_seen_at: 2026-12-20T23:32:11.092991Z
+last_seen_at: 2026-12-21T00:00:00Z
 ---
 
 ## 基本信息
