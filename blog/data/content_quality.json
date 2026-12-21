@@ -1,8 +1,8 @@
 {
-  "active_count": 3418,
+  "active_count": 3420,
   "archived_count": 276,
   "complete_count": 121,
-  "interpreted_brief_count": 411,
+  "interpreted_brief_count": 412,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25067,6 +25067,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261221-arxiv-weave-warp-every-angle-via-3d-geometry-for-referen-1-ea6af28237.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261221-blogs_podcasts-507-anthropic-claude-claude-code-ai-agents-the-fut-0-283f1330a4.md": {
       "reasons": [
         "concise_source_card"
@@ -25074,6 +25080,12 @@
       "status": "source_brief"
     },
     "posts/20261221-hacker_news-block-anthropic-traffic-from-your-websites-0-964a644768.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261221-hacker_news-goodbye-anthropic-0-2b167a3b8c.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25136,10 +25148,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2886,
-  "source_file_count": 3694,
-  "source_tree_sha256": "8446aabad83631ae71662c0f3f1152fa73060cf4e6f115a51efcd4939d4c1103",
-  "verified_provenance_count": 3418,
+  "source_brief_count": 2887,
+  "source_file_count": 3696,
+  "source_tree_sha256": "2185c058f04f2c0ec826b69b50d0cc36c298ff4da13b40a029dbed233ea74824",
+  "verified_provenance_count": 3420,
   "warning_counts": {
     "source_excerpt_truncated": 852
   }
