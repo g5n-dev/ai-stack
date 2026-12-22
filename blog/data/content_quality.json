@@ -1,5 +1,5 @@
 {
-  "active_count": 3429,
+  "active_count": 3432,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 414,
@@ -25171,6 +25171,24 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261223-arxiv-omegaloop-towards-scalable-deep-looping-in-languag-1-88f44214fe.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-blogs_podcasts-the-new-chatgpt-for-financial-services-gets-smarte-0-485b3725f8.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-hacker_news-mistral-discovery-frontier-ai-in-the-hands-of-scie-0-2a519ed88f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25205,10 +25223,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2894,
-  "source_file_count": 3705,
-  "source_tree_sha256": "da53f98d0ffce9a2fd8ba20d40475d9e0e34a628fcb694df51bedbc5b5c84d9d",
-  "verified_provenance_count": 3429,
+  "source_brief_count": 2897,
+  "source_file_count": 3708,
+  "source_tree_sha256": "09acf1e1507f512501d295614d1b0fbf4f3fcf33e31ec55c0d10ae6fd9617a00",
+  "verified_provenance_count": 3432,
   "warning_counts": {
     "source_excerpt_truncated": 853
   }
