@@ -1,5 +1,5 @@
 {
-  "active_count": 3426,
+  "active_count": 3429,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 414,
@@ -25139,6 +25139,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261222-arxiv-atlas-persistent-spatial-memory-for-map-grounded-w-0-952f137460.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261222-blogs_podcasts-ainews-claude-opus-56-and-sonnet-56-deliver-sota-l-0-45befbe68c.md": {
       "reasons": [
         "interpreted_source_card"
@@ -25147,6 +25153,18 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261222-blogs_podcasts-hardening-neural-networks-for-space-0-c816698899.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261222-hacker_news-claude-wont-finish-an-xss-audit-on-my-own-website--0-c29f4b23a5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261222-hacker_news-deepseek-prices-may-be-causing-anthropic-to-influe-2-768fca9ff4.md": {
       "reasons": [
@@ -25187,10 +25205,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2891,
-  "source_file_count": 3702,
-  "source_tree_sha256": "849015a851827cfd414242526898f249830d69faf708603fa25258a66d02503c",
-  "verified_provenance_count": 3426,
+  "source_brief_count": 2894,
+  "source_file_count": 3705,
+  "source_tree_sha256": "da53f98d0ffce9a2fd8ba20d40475d9e0e34a628fcb694df51bedbc5b5c84d9d",
+  "verified_provenance_count": 3429,
   "warning_counts": {
     "source_excerpt_truncated": 853
   }
