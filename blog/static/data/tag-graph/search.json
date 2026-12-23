@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-22T11:35:08Z",
+  "generated_at": "2026-12-23T00:29:55Z",
   "items": [
     {
-      "article_count": 1080,
+      "article_count": 1081,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 109,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 3431.2
+      "weighted_degree": 3438.2
     },
     {
-      "article_count": 1124,
+      "article_count": 1126,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 138,
@@ -38,10 +38,10 @@
       "legacy_id": "来源快报",
       "name": "来源快报",
       "rank": 2,
-      "weighted_degree": 3363
+      "weighted_degree": 3368
     },
     {
-      "article_count": 1009,
+      "article_count": 1012,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 121,
@@ -51,7 +51,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 3,
-      "weighted_degree": 3171.2
+      "weighted_degree": 3183.2
     },
     {
       "article_count": 620,
@@ -67,7 +67,7 @@
       "weighted_degree": 1975
     },
     {
-      "article_count": 972,
+      "article_count": 973,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 52,
@@ -77,7 +77,7 @@
       "legacy_id": "ArXiv",
       "name": "ArXiv",
       "rank": 5,
-      "weighted_degree": 1797
+      "weighted_degree": 1800
     },
     {
       "article_count": 599,
@@ -93,7 +93,7 @@
       "weighted_degree": 1486
     },
     {
-      "article_count": 238,
+      "article_count": 239,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 81,
@@ -103,10 +103,10 @@
       "legacy_id": "生成式 AI",
       "name": "生成式 AI",
       "rank": 7,
-      "weighted_degree": 1096
+      "weighted_degree": 1103
     },
     {
-      "article_count": 1126,
+      "article_count": 1127,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 21,
@@ -116,10 +116,10 @@
       "legacy_id": "Hacker News",
       "name": "Hacker News",
       "rank": 8,
-      "weighted_degree": 990
+      "weighted_degree": 992
     },
     {
-      "article_count": 170,
+      "article_count": 171,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 68,
@@ -129,10 +129,10 @@
       "legacy_id": "Prompt 工程",
       "name": "Prompt 工程",
       "rank": 9,
-      "weighted_degree": 958
+      "weighted_degree": 965
     },
     {
-      "article_count": 197,
+      "article_count": 198,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 118,
@@ -142,7 +142,7 @@
       "legacy_id": "机器学习",
       "name": "机器学习",
       "rank": 10,
-      "weighted_degree": 831
+      "weighted_degree": 838
     },
     {
       "article_count": 305,
@@ -327,6 +327,19 @@
       "weighted_degree": 328
     },
     {
+      "article_count": 44,
+      "category": "article_tag",
+      "community_id": "community:tag:大语言模型",
+      "degree": 31,
+      "description": "文章标签: Amazon Bedrock AgentCore",
+      "id": "tag:Amazon Bedrock AgentCore",
+      "layer": "tag",
+      "legacy_id": "Amazon Bedrock AgentCore",
+      "name": "Amazon Bedrock AgentCore",
+      "rank": 25,
+      "weighted_degree": 296
+    },
+    {
       "article_count": 46,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
@@ -336,7 +349,7 @@
       "layer": "tag",
       "legacy_id": "Intermediate (200)",
       "name": "Intermediate (200)",
-      "rank": 25,
+      "rank": 26,
       "weighted_degree": 295
     },
     {
@@ -349,21 +362,8 @@
       "layer": "tag",
       "legacy_id": "TypeScript",
       "name": "TypeScript",
-      "rank": 26,
-      "weighted_degree": 289.6
-    },
-    {
-      "article_count": 43,
-      "category": "article_tag",
-      "community_id": "community:tag:大语言模型",
-      "degree": 30,
-      "description": "文章标签: Amazon Bedrock AgentCore",
-      "id": "tag:Amazon Bedrock AgentCore",
-      "layer": "tag",
-      "legacy_id": "Amazon Bedrock AgentCore",
-      "name": "Amazon Bedrock AgentCore",
       "rank": 27,
-      "weighted_degree": 289
+      "weighted_degree": 289.6
     },
     {
       "article_count": 64,
@@ -418,7 +418,7 @@
       "weighted_degree": 240
     },
     {
-      "article_count": 57,
+      "article_count": 58,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 10,
@@ -428,10 +428,10 @@
       "legacy_id": "cs.LG",
       "name": "cs.LG",
       "rank": 32,
-      "weighted_degree": 180
+      "weighted_degree": 183
     },
     {
-      "article_count": 28,
+      "article_count": 29,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 35,
@@ -441,7 +441,7 @@
       "legacy_id": "Customer Solutions",
       "name": "Customer Solutions",
       "rank": 33,
-      "weighted_degree": 171
+      "weighted_degree": 178
     },
     {
       "article_count": 43,
@@ -483,6 +483,19 @@
       "weighted_degree": 136.6
     },
     {
+      "article_count": 20,
+      "category": "article_tag",
+      "community_id": "community:tag:大语言模型",
+      "degree": 23,
+      "description": "文章标签: Amazon SageMaker AI",
+      "id": "tag:Amazon SageMaker AI",
+      "layer": "tag",
+      "legacy_id": "Amazon SageMaker AI",
+      "name": "Amazon SageMaker AI",
+      "rank": 37,
+      "weighted_degree": 136
+    },
+    {
       "article_count": 36,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
@@ -492,21 +505,8 @@
       "layer": "tag",
       "legacy_id": "自然语言处理",
       "name": "自然语言处理",
-      "rank": 37,
-      "weighted_degree": 132.2
-    },
-    {
-      "article_count": 19,
-      "category": "article_tag",
-      "community_id": "community:tag:大语言模型",
-      "degree": 22,
-      "description": "文章标签: Amazon SageMaker AI",
-      "id": "tag:Amazon SageMaker AI",
-      "layer": "tag",
-      "legacy_id": "Amazon SageMaker AI",
-      "name": "Amazon SageMaker AI",
       "rank": 38,
-      "weighted_degree": 129
+      "weighted_degree": 132.2
     },
     {
       "article_count": 18,
@@ -1536,7 +1536,7 @@
       "weighted_degree": 8.6
     },
     {
-      "article_count": 1009,
+      "article_count": 1012,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1653,7 +1653,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 1395,
+      "article_count": 1396,
       "category": "ai",
       "community_id": null,
       "degree": 10,
@@ -2784,7 +2784,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1080,
+      "article_count": 1081,
       "category": "ai",
       "community_id": null,
       "degree": 5,
@@ -3304,7 +3304,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 1009,
+      "article_count": 1012,
       "category": "ai",
       "community_id": null,
       "degree": 3,
