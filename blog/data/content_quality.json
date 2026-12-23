@@ -1,8 +1,8 @@
 {
-  "active_count": 3432,
+  "active_count": 3436,
   "archived_count": 276,
   "complete_count": 121,
-  "interpreted_brief_count": 414,
+  "interpreted_brief_count": 416,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25172,13 +25172,31 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261223-arxiv-nested-moe-learning-a-model-family-across-memory-b-0-f6bc087c4b.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261223-arxiv-omegaloop-towards-scalable-deep-looping-in-languag-1-88f44214fe.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
     },
+    "posts/20261223-blogs_podcasts-from-keywords-to-intent-how-nice-one-built-ai-powe-0-216f30a3fa.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261223-blogs_podcasts-zuora-closes-the-agent-optimization-loop-turning-p-0-68528b694e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-hacker_news-metr-independent-assessment-of-anthropics-agent-co-2-e60c249c3f.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25189,6 +25207,15 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261223-juejin-我和-ai-为识典古籍做校对-1-f83ce3a856.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -25223,11 +25250,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2897,
-  "source_file_count": 3708,
-  "source_tree_sha256": "c8f228d1b918250fae69b9befaf3a30fccff8e736eb224b11fd6b95db6fb03b6",
-  "verified_provenance_count": 3432,
+  "source_brief_count": 2899,
+  "source_file_count": 3712,
+  "source_tree_sha256": "2602f41c57e8e0ac44529ca95e30dec2c58c1f97c1d4095dbc9eeca1af22be95",
+  "verified_provenance_count": 3436,
   "warning_counts": {
-    "source_excerpt_truncated": 853
+    "source_excerpt_truncated": 854
   }
 }
