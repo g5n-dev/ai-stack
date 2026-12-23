@@ -1,8 +1,8 @@
 {
-  "active_count": 3436,
+  "active_count": 3439,
   "archived_count": 276,
   "complete_count": 121,
-  "interpreted_brief_count": 416,
+  "interpreted_brief_count": 417,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25172,6 +25172,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261223-arxiv-demographic-bias-in-text-to-image-generation-a-cro-0-4ee7b66bec.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261223-arxiv-nested-moe-learning-a-model-family-across-memory-b-0-f6bc087c4b.md": {
       "reasons": [
         "interpreted_source_card"
@@ -25183,6 +25189,15 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261223-blogs_podcasts-ainews-the-100m-market-for-your-companys-data-0-09b27102f9.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     },
     "posts/20261223-blogs_podcasts-from-keywords-to-intent-how-nice-one-built-ai-powe-0-216f30a3fa.md": {
       "reasons": [
@@ -25203,6 +25218,12 @@
       "status": "source_brief"
     },
     "posts/20261223-hacker_news-mistral-discovery-frontier-ai-in-the-hands-of-scie-2-2a519ed88f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-hacker_news-show-hn-inferrax-rust-and-metal-41-llm-engine-runn-1-a56637d799.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25250,11 +25271,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2899,
-  "source_file_count": 3712,
-  "source_tree_sha256": "2602f41c57e8e0ac44529ca95e30dec2c58c1f97c1d4095dbc9eeca1af22be95",
-  "verified_provenance_count": 3436,
+  "source_brief_count": 2901,
+  "source_file_count": 3715,
+  "source_tree_sha256": "e38400db9a1e6138971155ac2cbdec7da40235bbfd0c01217b5ef08cb04242db",
+  "verified_provenance_count": 3439,
   "warning_counts": {
-    "source_excerpt_truncated": 854
+    "source_excerpt_truncated": 855
   }
 }
