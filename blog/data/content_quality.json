@@ -1,5 +1,5 @@
 {
-  "active_count": 3439,
+  "active_count": 3442,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 417,
@@ -25237,6 +25237,24 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261224-arxiv-farm-cost-effective-compiler-bug-detection-via-age-0-83d3e96597.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261224-blogs_podcasts-centralize-your-dashboards-in-aws-quick-with-agent-0-70d83c168d.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261224-hacker_news-show-hn-tracking-hn-sentiment-on-ai-labs-and-their-1-7c874882b5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25271,10 +25289,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2901,
-  "source_file_count": 3715,
-  "source_tree_sha256": "e38400db9a1e6138971155ac2cbdec7da40235bbfd0c01217b5ef08cb04242db",
-  "verified_provenance_count": 3439,
+  "source_brief_count": 2904,
+  "source_file_count": 3718,
+  "source_tree_sha256": "07e479dd5f62201d8166b621b7f1d2c3d021b22a633df9d4ace94a83be6138eb",
+  "verified_provenance_count": 3442,
   "warning_counts": {
     "source_excerpt_truncated": 855
   }
