@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:d27d70a76438534d18220ec995f1c2e0a9badd4d8077f1c6b
 description: "Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6，主打更强的推理、编程和模拟能力，并在价格不变的情况下显著降低同等智能水平的任务成本。发布同时因限制外部大模型预训练研究而引发开发者抵制。"
 external_url: https://latent.space/p/ainews-claude-opus-sonnet-5-6
 parent_observation_id: null
-last_seen_at: 2026-12-23T00:00:00Z
+last_seen_at: 2026-12-24T00:00:00Z
 ---
 
 ## 基本信息

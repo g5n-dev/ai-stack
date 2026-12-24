@@ -13,7 +13,7 @@ source_snapshot_sha256: "sha256:6121d96591979ffa96f2b19e8204bd75f648c9ce6aa465cb
 source_payload_sha256: "sha256:318253e62b995630b6cb3cdaa19355581291f847d041381831ad4a2cee49f3a7"
 observation_id: obs_09b27102f9e3d31b1cee6e40893e2166949683e87970660741f7a71d33394458
 event_id: evt_041400f27e27a6aad5952bd6da7cbe34a5581774ffc86c6540458e814fff5fc4
-revision_id: rev_48a72afbb57400ce6cab2efca19a739831a04b95a802c9a612f367df9e8f25d5
+revision_id: rev_69effea4b901a0533769722aee5813561c7fd87924812e89c894beb147f883fe
 source_published_at: 2026-12-23T07:44:11Z
 first_seen_at: 2026-12-23T15:05:03Z
 timestamp_confidence: feed
@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:f3afec24d7eb79ccb9d50ebfb9ebaee31d4fa8063507b2659
 description: "这期 AI 行业简报聚焦“企业数据变现”：micro1 以超过 1 亿美元收购 OpenHands，事件显示企业代码、协作记录和智能体运行轨迹已成为 AI 训练与评测的高价资产。后半部分还汇总了 Anthropic 内部智能体监督、安全审计及模型监控研究。"
 external_url: https://latent.space/p/ainews-openhands-micro1
 parent_observation_id: null
-last_seen_at: 2026-12-23T14:53:07.798092Z
+last_seen_at: 2026-12-24T00:00:00Z
 ---
 
 ## 基本信息

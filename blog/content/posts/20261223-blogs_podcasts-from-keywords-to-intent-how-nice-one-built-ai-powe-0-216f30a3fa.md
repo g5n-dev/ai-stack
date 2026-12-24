@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:722914a4b2c58bd8a3a108bb57b678384b0e2bac67d79f77b
 description: "Nice One 将传统关键词搜索升级为基于 Amazon Bedrock 与 OpenSearch Service 的语义搜索，通过查询改写、向量检索和结果重排，理解阿拉伯语口语、拼写错误及按功效描述的购物意图。"
 external_url: https://aws.amazon.com/blogs/machine-learning/from-keywords-to-intent-how-nice-one-built-ai-powered-arabic-product-search-on-amazon-bedrock
 parent_observation_id: null
-last_seen_at: 2026-12-23T07:13:32.496130Z
+last_seen_at: 2026-12-24T00:00:00Z
 ---
 
 ## 基本信息
