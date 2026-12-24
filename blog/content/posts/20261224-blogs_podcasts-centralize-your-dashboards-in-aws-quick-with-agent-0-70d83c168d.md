@@ -15,7 +15,7 @@ observation_id: obs_70d83c168d3642932b57ea71e890f1dc4146a221e6fc2105ed5df525a3a9
 event_id: evt_c3cadf1e22e9d09e63a96625ad4311212c7ff9371be122ddc0e7487ba842a6fb
 revision_id: rev_b9ae22042a0faf6ffd0013f36b38b9c53c9ff945cb2257a6ccf27e71e74790c5
 source_published_at: 2026-12-23T16:21:50Z
-first_seen_at: 2026-12-23T20:39:54.832951Z
+first_seen_at: 2026-12-23T20:52:41Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 65
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/centralize-your-dashboards-in-aws-quick-with-agentic-bi-migration
 parent_observation_id: null
-last_seen_at: 2026-12-23T20:39:54.832951Z
+last_seen_at: 2026-12-24T00:00:00Z
 ---
 
 ## 基本信息
