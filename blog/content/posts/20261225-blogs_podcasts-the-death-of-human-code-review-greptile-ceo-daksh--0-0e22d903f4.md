@@ -15,7 +15,7 @@ observation_id: obs_0e22d903f4b1962074e08a4f68d0536d39019b467aa8bb2643e44e7fbb4e
 event_id: evt_eb724c63af8303c6f0a003d1e28e14af590677c7d49984ac2683b604850ffcef
 revision_id: rev_46bab44828c5e2cc534d6b76573162524a15ef8463fc597442d5cbbe3d4cf8d8
 source_published_at: 2026-12-24T19:22:22Z
-first_seen_at: 2026-12-24T21:58:17.436360Z
+first_seen_at: 2026-12-24T22:09:22Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:3e91be778ea2a78caf99af59177de8a5fee94e6e2f3d9e271
 description: "Greptile CEO Daksh Gupta 介绍 AI 代码审查的发展、评测方法与自动合并实践，并讨论 Grep Loop 如何让审查工具与编码代理形成“发现问题—修复—复查”闭环。"
 external_url: https://latent.space/p/greptile
 parent_observation_id: null
-last_seen_at: 2026-12-24T21:58:17.436360Z
+last_seen_at: 2026-12-25T00:00:00Z
 ---
 
 ## 基本信息

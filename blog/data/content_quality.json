@@ -1,5 +1,5 @@
 {
-  "active_count": 3447,
+  "active_count": 3449,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 419,
@@ -25274,11 +25274,26 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261225-blogs_podcasts-ainews-agent-oversight-at-openai-eim-1-anthropic-a-0-179e6b4e36.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20261225-blogs_podcasts-the-death-of-human-code-review-greptile-ceo-daksh--0-0e22d903f4.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261225-hacker_news-open-source-ai-backers-are-organizing-for-a-washin-0-12e8114589.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261225-hacker_news-openai-codex-now-refuses-to-compose-original-music-0-99c1cc26f3.md": {
       "reasons": [
@@ -25319,11 +25334,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2907,
-  "source_file_count": 3723,
-  "source_tree_sha256": "f1e4bf7030e5f397f966c58283bb495acfdbd2a05321685946e05db6e8dbc9df",
-  "verified_provenance_count": 3447,
+  "source_brief_count": 2909,
+  "source_file_count": 3725,
+  "source_tree_sha256": "38bbc7b7e79ad1c27497653086ee4622aff4bf40a65e51cd168345e11102df5a",
+  "verified_provenance_count": 3449,
   "warning_counts": {
-    "source_excerpt_truncated": 855
+    "source_excerpt_truncated": 856
   }
 }

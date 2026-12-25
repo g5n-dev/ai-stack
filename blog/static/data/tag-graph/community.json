@@ -2,21 +2,21 @@
   "algorithm": "deterministic-weighted-label-propagation",
   "communities": [
     {
-      "article_count": 3445,
+      "article_count": 3447,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-59d9a41d656c.json",
+      "hotspot_file": "community-hotspots/01-0cfd0d68db0e.json",
       "id": "community:tag:大语言模型",
       "leader_id": "tag:来源快报",
       "name": "来源快报",
       "node_count": 136,
       "rank": 1,
-      "tag_occurrences": 9811,
-      "weighted_degree": 29957.4
+      "tag_occurrences": 9820,
+      "weighted_degree": 29993.4
     },
     {
       "article_count": 21,
       "hotspot_count": 17,
-      "hotspot_file": "community-hotspots/02-f425195c36e4.json",
+      "hotspot_file": "community-hotspots/02-663096448734.json",
       "id": "community:tag:Machine learning",
       "leader_id": "tag:Research",
       "name": "Research",
@@ -28,7 +28,7 @@
     {
       "article_count": 15,
       "hotspot_count": 14,
-      "hotspot_file": "community-hotspots/03-1a1d363a7953.json",
+      "hotspot_file": "community-hotspots/03-51dd7b505a62.json",
       "id": "community:tag:Gemini Notebook",
       "leader_id": "tag:Search",
       "name": "Search",
@@ -40,7 +40,7 @@
     {
       "article_count": 7,
       "hotspot_count": 8,
-      "hotspot_file": "community-hotspots/04-27b48cbd76e7.json",
+      "hotspot_file": "community-hotspots/04-b21e910fdef4.json",
       "id": "community:tag:ML Applications",
       "leader_id": "tag:Data Infrastructure",
       "name": "Data Infrastructure",
@@ -52,7 +52,7 @@
     {
       "article_count": 4,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/05-82dedb351a8e.json",
+      "hotspot_file": "community-hotspots/05-5c3bfc5c31d4.json",
       "id": "community:tag:School of Engineering",
       "leader_id": "tag:Biology",
       "name": "Biology",
@@ -64,7 +64,7 @@
     {
       "article_count": 3,
       "hotspot_count": 7,
-      "hotspot_file": "community-hotspots/06-7344869c885b.json",
+      "hotspot_file": "community-hotspots/06-a8cedc8927e8.json",
       "id": "community:tag:Logistics",
       "leader_id": "tag:Faculty",
       "name": "Faculty",
@@ -76,7 +76,7 @@
     {
       "article_count": 4,
       "hotspot_count": 6,
-      "hotspot_file": "community-hotspots/07-2b9390fa03f2.json",
+      "hotspot_file": "community-hotspots/07-38207cc2afba.json",
       "id": "community:tag:Amazon RDS",
       "leader_id": "tag:Amazon Elastic Kubernetes Service",
       "name": "Amazon Elastic Kubernetes Service",
@@ -88,7 +88,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/08-e27da1b83117.json",
+      "hotspot_file": "community-hotspots/08-a6772f1149a2.json",
       "id": "community:tag:Medicine",
       "leader_id": "tag:Brain and cognitive sciences",
       "name": "Brain and cognitive sciences",
@@ -100,7 +100,7 @@
     {
       "article_count": 3,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/09-62da66a3e9ec.json",
+      "hotspot_file": "community-hotspots/09-056183220bfe.json",
       "id": "community:tag:Real estate",
       "leader_id": "tag:Education, teaching, academics",
       "name": "Education, teaching, academics",
@@ -112,7 +112,7 @@
     {
       "article_count": 1,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/10-bb48c326f0da.json",
+      "hotspot_file": "community-hotspots/10-4762b6b1f686.json",
       "id": "community:tag:Codex",
       "leader_id": "tag:ACP",
       "name": "ACP",
@@ -124,7 +124,7 @@
     {
       "article_count": 4,
       "hotspot_count": 3,
-      "hotspot_file": "community-hotspots/11-9a2a2ae3d0fd.json",
+      "hotspot_file": "community-hotspots/11-ad8640a290b0.json",
       "id": "community:tag:Interview",
       "leader_id": "tag:Safety",
       "name": "Safety",
@@ -145,7 +145,7 @@
       "weighted_degree": 636.2
     }
   ],
-  "generated_at": "2026-12-24T21:59:18Z",
+  "generated_at": "2026-12-25T02:35:18Z",
   "iterations": 7,
   "limit": 11,
   "links": [
