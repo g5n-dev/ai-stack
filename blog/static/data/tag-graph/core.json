@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T10:28:33Z",
+  "generated_at": "2026-12-25T17:44:39Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1090,
+      "article_count": 1092,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -643,7 +643,7 @@
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1409,
+      "article_count": 1412,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1306,7 +1306,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 1018,
+      "article_count": 1020,
       "category": "nlp",
       "color": "#d97706",
       "community_id": null,
@@ -1323,7 +1323,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 1018,
+      "article_count": 1020,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
