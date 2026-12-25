@@ -14,6 +14,8 @@
   "Styles" $trendStyles
 ) }}
   <meta name="theme-color" content="#060a14">
+  {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)) -}}
+  <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
 </head>
 <body class="trends-body">
   <a class="trend-skip-link" href="#trend-controls">跳到趋势筛选</a>

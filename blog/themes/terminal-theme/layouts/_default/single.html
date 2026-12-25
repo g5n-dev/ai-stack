@@ -33,9 +33,17 @@
     {{- $metaDescription = (.Plain | plainify | truncate 200) -}}
     {{- end -}}
     {{- $lineageVersion := md5 (readFile "static/css/lineage.css") -}}
+    {{- $ldImage := (.Params.og_image | default .Params.image | default .Site.Params.default_og_image | default
+    .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
+    {{- $metaKeywords := "" -}}
+    {{- with .Params.tags -}}
+        {{- $metaKeywords = delimit . ", " -}}
+    {{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .
         "Description" $metaDescription
+        "Keywords" $metaKeywords
+        "Image" $ldImage
         "Type" "article"
         "Canonical" $lineageCanonical
         "Styles" (slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion))
@@ -50,8 +58,6 @@
     <meta name="robots" content="noindex, follow">
     {{- end }}
 
-    {{- $ldImage := (.Params.og_image | default .Params.image | default .Site.Params.default_og_image | default
-    .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
     {{- $ldLogo := (.Site.Params.default_og_image | default .Site.Params.profile_image | default
     `/img/profile-holo.png`) | absURL -}}
     {{- $ldDescription := $metaDescription -}}
@@ -64,7 +70,15 @@
     $ldDescription "image" (slice $ldImage) "datePublished" $ldPublished "dateModified" $ldModified "author" (dict
     "@type" "Person" "name" $ldAuthorName) "publisher" $ldPublisher "mainEntityOfPage" (dict "@type" "WebPage" "@id"
     $lineageCanonical) "inLanguage" .Site.LanguageCode "url" $lineageCanonical -}}
-    <script type="application/ld+json">{{ $ldArticle | jsonify }}</script>
+    {{- with .Params.tags -}}
+        {{- $ldArticle = merge $ldArticle (dict "keywords" (delimit . ", ")) -}}
+    {{- end -}}
+    {{- with .Params.categories -}}
+        {{- if gt (len .) 0 -}}
+            {{- $ldArticle = merge $ldArticle (dict "articleSection" (index . 0)) -}}
+        {{- end -}}
+    {{- end -}}
+    <script type="application/ld+json">{{ $ldArticle }}</script>
     {{- $ldHomeItem := dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL) -}}
     {{- $ldBreadcrumbItems := slice $ldHomeItem -}}
     {{- with .Site.GetPage "section" .Section -}}
@@ -78,7 +92,7 @@
     {{- end -}}
     {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement"
     $ldBreadcrumbItems -}}
-    <script type="application/ld+json">{{ $ldBreadcrumb | jsonify }}</script>
+    <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
 
 </head>
 

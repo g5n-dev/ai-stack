@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Title" (printf "SYSTEM CRITICAL - %s" .Site.Title) "Description" "请求的页面不存在") }}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "SYSTEM CRITICAL - %s" .Site.Title) "Description" "请求的页面不存在" "Robots" "noindex, nofollow") }}
 
     <style>
         .glitch-text { position: relative; }

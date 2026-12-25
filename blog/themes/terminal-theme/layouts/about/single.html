@@ -4,6 +4,8 @@
 <head>
     {{- $description := .Description | default .Site.Params.description -}}
     {{ partial "site-head.html" (dict "Page" . "Description" $description "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)) -}}
+    <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display overflow-x-hidden">

@@ -34,6 +34,12 @@ typing_effect = false
 twitter = ""
 telegram = ""
 
+[params.seo]
+# 搜索引擎站长平台 HTML meta 验证（填写各平台 content 值即可）
+google_site_verification = ""
+baidu_site_verification = ""
+bing_site_verification = ""
+
 # 分页
 paginate = 10
 paginatePath = "page"

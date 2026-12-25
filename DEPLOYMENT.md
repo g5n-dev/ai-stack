@@ -39,10 +39,17 @@ refresh → validate → persist → build → deploy → production-verify → 
 | `ANTHROPIC_BASE_URL` | 完整刷新必需 | Anthropic Messages 兼容基础地址 |
 | `ANTHROPIC_MODEL` | 建议 | 显式指定模型 ID |
 | `SEARXNG_BASE_URL` | 可选 | 自建搜索兜底地址 |
-| `GOOGLE_INDEXING_API_KEY` | 可选 | Google 索引通知认证信息 |
-| `GOOGLE_INDEXING_API_URL` | 可选 | Google 索引通知地址 |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | 可选 | Google Service Account JSON（原始或 Base64），用于 GSC Sitemap 与 Indexing API 的 OAuth 2.0 通知 |
+| `BAIDU_PUSH_TOKEN` | 可选 | 百度搜索资源平台普通收录 API 推送令牌 |
+| `GOOGLE_INDEXING_API_KEY` | 可选 | 兼容自定义 Google 索引代理或 Service Account JSON |
+| `GOOGLE_INDEXING_API_URL` | 可选 | 自定义 Google 索引通知地址（默认官方 Indexing API） |
 
-仓库变量（**Variables**，不是 Secrets）可配置 `BING_INDEXNOW_OWNERSHIP_KEY`。它按 IndexNow 协议作为站点根目录下的专用公开 ownership key 发布，用于证明域名控制权；它不是保密令牌，必须单独生成，且不可复用模型、搜索、GitHub 或其他服务的敏感凭据。工作流只接受 8–128 位字母、数字或连字符。
+仓库变量（**Variables**，不是 Secrets）可配置：
+
+- `BING_INDEXNOW_OWNERSHIP_KEY`：按 IndexNow 协议作为站点根目录下的专用公开 ownership key 发布，用于证明域名控制权；它不是保密令牌，必须单独生成，且不可复用模型、搜索、GitHub 或其他服务的敏感凭据。工作流只接受 8–128 位字母、数字或连字符。
+- `GOOGLE_SEARCH_CONSOLE_SITE_URL`（可选）：GSC 站点属性（如 `https://ai-stack.site/` 或 `sc-domain:ai-stack.site`，默认 `https://ai-stack.site/`）。
+- `GOOGLE_INDEXING_ENABLED` / `GOOGLE_INDEXING_MAX_URLS` / `GOOGLE_INDEXING_HOURS`（可选）：控制 Google Indexing API 是否启用、单次上限（默认 20）与增量时间窗（默认 2 小时）。
+- `BAIDU_SITE_URL` / `BAIDU_PUSH_MAX_URLS` / `BAIDU_PUSH_HOURS`（可选）：百度站点（默认 `https://ai-stack.site`）、单次推送条数上限（默认 10）与增量时间窗（默认 2 小时），避免每小时构建重复消耗百度日配额。
 
 使用明显占位符准备配置：
 

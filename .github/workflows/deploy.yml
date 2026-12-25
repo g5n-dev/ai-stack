@@ -562,17 +562,26 @@ jobs:
           python-version: "3.11"
 
       - name: Install notifier dependency
-        run: python3 -m pip install --disable-pip-version-check requests==2.32.5
+        run: python3 -m pip install --disable-pip-version-check requests==2.33.0
 
       - name: Notify search indexes only after production verification
         env:
           SITE_BASE_URL: https://ai-stack.site/
           BING_INDEXNOW_API_KEY: ${{ vars.BING_INDEXNOW_OWNERSHIP_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SEARCH_CONSOLE_SITE_URL: ${{ vars.GOOGLE_SEARCH_CONSOLE_SITE_URL }}
           GOOGLE_INDEXING_API_KEY: ${{ secrets.GOOGLE_INDEXING_API_KEY }}
           GOOGLE_INDEXING_API_URL: ${{ secrets.GOOGLE_INDEXING_API_URL }}
+          GOOGLE_INDEXING_ENABLED: ${{ vars.GOOGLE_INDEXING_ENABLED }}
+          GOOGLE_INDEXING_MAX_URLS: ${{ vars.GOOGLE_INDEXING_MAX_URLS }}
+          GOOGLE_INDEXING_HOURS: ${{ vars.GOOGLE_INDEXING_HOURS }}
+          BAIDU_PUSH_TOKEN: ${{ secrets.BAIDU_PUSH_TOKEN }}
+          BAIDU_SITE_URL: ${{ vars.BAIDU_SITE_URL }}
+          BAIDU_PUSH_MAX_URLS: ${{ vars.BAIDU_PUSH_MAX_URLS }}
+          BAIDU_PUSH_HOURS: ${{ vars.BAIDU_PUSH_HOURS }}
         run: |
           set -euo pipefail
-          if [[ -z "$BING_INDEXNOW_API_KEY" && -z "$GOOGLE_INDEXING_API_KEY" ]]; then
+          if [[ -z "$BING_INDEXNOW_API_KEY" && -z "$GOOGLE_SERVICE_ACCOUNT_JSON" && -z "$GOOGLE_INDEXING_API_KEY" && -z "$BAIDU_PUSH_TOKEN" ]]; then
             echo "Search index notification is not configured"
             exit 0
           fi

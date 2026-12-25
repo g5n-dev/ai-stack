@@ -144,6 +144,7 @@ jobs:
             tests/test_pagefind_catalog.py \
             tests/test_template_hardening.py \
             tests/test_secret_safe_logging.py \
+            tests/test_seo_and_search_notify.py \
             tests/test_v1_release_contract.py \
             tests/test_check_release_runs.py \
             tests/test_runner_pinning_contract.py \
