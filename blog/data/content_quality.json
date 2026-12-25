@@ -1,5 +1,5 @@
 {
-  "active_count": 3449,
+  "active_count": 3451,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 419,
@@ -25274,6 +25274,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261225-arxiv-worldshop-training-free-scene-editing-for-interact-0-ec8dee1478.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261225-blogs_podcasts-ainews-agent-oversight-at-openai-eim-1-anthropic-a-0-179e6b4e36.md": {
       "reasons": [
         "concise_source_card"
@@ -25282,6 +25288,12 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261225-blogs_podcasts-bring-third-party-guardrails-to-your-ai-agents-in--0-efa8d64e48.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261225-blogs_podcasts-the-death-of-human-code-review-greptile-ceo-daksh--0-0e22d903f4.md": {
       "reasons": [
@@ -25334,10 +25346,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2909,
-  "source_file_count": 3725,
-  "source_tree_sha256": "38bbc7b7e79ad1c27497653086ee4622aff4bf40a65e51cd168345e11102df5a",
-  "verified_provenance_count": 3449,
+  "source_brief_count": 2911,
+  "source_file_count": 3727,
+  "source_tree_sha256": "9ebfff85d5e2265c3ed5e1444e7deff7e3535178dc50caa67e2138df11a9aba2",
+  "verified_provenance_count": 3451,
   "warning_counts": {
     "source_excerpt_truncated": 856
   }
