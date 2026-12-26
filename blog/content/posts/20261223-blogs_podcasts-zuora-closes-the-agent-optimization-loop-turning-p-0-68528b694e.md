@@ -27,7 +27,7 @@ source_title_chars_original: 136
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai
 parent_observation_id: null
-last_seen_at: 2026-12-25T00:00:00Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息

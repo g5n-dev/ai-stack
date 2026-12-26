@@ -15,7 +15,7 @@ observation_id: obs_1e46333236c0bd12f89c21bdb60f8b9ad06ec7f26c22e3c44c488d9cc628
 event_id: evt_85374784bb7556414bf6c033273073dda36050dfea2d58b9b0d767af6b775396
 revision_id: rev_9fbf4672232c5acbc0f0dadfde4b84ad84df0494a7e595050cfd05c12e6ab503
 source_published_at: 2026-12-24T18:59:21Z
-first_seen_at: 2026-12-25T22:51:38.367637Z
+first_seen_at: 2026-12-25T23:03:05Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:9b17720755f764c98e83e92df0c9b4194903f0339df6e6bce
 description: "这篇论文提出一种以语言为核心的世界模型：语言模型持续生成细粒度场景状态，视频生成器主要负责将文本未覆盖的部分渲染成画面。两种模块共享交错历史的注意力并进行联合训练。"
 external_url: http://arxiv.org/abs/2612.41447v1
 parent_observation_id: null
-last_seen_at: 2026-12-25T22:51:38.367637Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息

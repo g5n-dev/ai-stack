@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:efb29e1db96ae3b39d861d5831d3aca95baaf648ca43b38e0
 description: "这是一篇 AWS 社区活动回顾，介绍西雅图首届 AWS Quick 用户聚会的实践案例，包括搭建个人“第二大脑”、连接日历和邮件，以及用自然语言构建并发布应用。"
 external_url: https://aws.amazon.com/blogs/machine-learning/seattles-inaugural-aws-quick-user-group-smarter-workdays-with-agentic-ai
 parent_observation_id: null
-last_seen_at: 2026-12-25T17:43:26.125759Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息

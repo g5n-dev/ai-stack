@@ -15,7 +15,7 @@ observation_id: obs_a58c9b0e9cd2f8a76eb9926a401972d4c9555955e86291f5be92bcb19257
 event_id: evt_8a12c8f89383aacaf063c86d5c86693f1793652319a7ffb267a3b6c09d3f0e1e
 revision_id: rev_8918942c982c1d876eedb4056e0b18aaeb37e785477c6e4cef4b1592651bbd01
 source_published_at: 2026-12-23T15:00:00Z
-first_seen_at: 2026-12-25T22:51:41.950251Z
+first_seen_at: 2026-12-25T23:03:05Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:ecaa2f8185b7af0a975f18349b7838b449662afc0bdf34360
 description: "内容围绕 OpenAI GPT-6.3 Astra 的 Persistent Mode、语音优化的 Computer Use 产品 Skydive，以及个人代理 dots 展开，重点是开发者如何让智能体持续处理长时间任务，并通过人工定义验收标准来控制结果。"
 external_url: https://latent.space/p/openai-agentic-modes
 parent_observation_id: null
-last_seen_at: 2026-12-25T22:51:41.950251Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息

@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:f3afec24d7eb79ccb9d50ebfb9ebaee31d4fa8063507b2659
 description: "这期 AI 行业简报聚焦“企业数据变现”：micro1 以超过 1 亿美元收购 OpenHands，事件显示企业代码、协作记录和智能体运行轨迹已成为 AI 训练与评测的高价资产。后半部分还汇总了 Anthropic 内部智能体监督、安全审计及模型监控研究。"
 external_url: https://latent.space/p/ainews-openhands-micro1
 parent_observation_id: null
-last_seen_at: 2026-12-25T00:00:00Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息
