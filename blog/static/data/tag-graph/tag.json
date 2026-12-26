@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T09:55:46Z",
+  "generated_at": "2026-12-26T16:22:43Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -725,7 +725,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock",
       "type": "cooccurrence",
-      "weight": 37
+      "weight": 38
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Amazon Bedrock AgentCore",
@@ -1045,7 +1045,7 @@
       "strength": 1,
       "target": "tag:Hacker News",
       "type": "cooccurrence",
-      "weight": 198
+      "weight": 199
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Harness",
@@ -1165,7 +1165,7 @@
       "strength": 1,
       "target": "tag:Prompt 工程",
       "type": "cooccurrence",
-      "weight": 127
+      "weight": 128
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Publication",
@@ -1237,7 +1237,7 @@
       "strength": 1,
       "target": "tag:Technical How-to",
       "type": "cooccurrence",
-      "weight": 36
+      "weight": 37
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Thought Leadership",
@@ -1405,7 +1405,7 @@
       "strength": 1,
       "target": "tag:博客与播客",
       "type": "cooccurrence",
-      "weight": 331
+      "weight": 332
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:命令行工具",
@@ -1421,7 +1421,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 454
+      "weight": 455
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:工程实践",
@@ -1461,7 +1461,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 370
+      "weight": 372
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:深度学习",
@@ -2077,7 +2077,7 @@
       "strength": 1,
       "target": "tag:AI Agent",
       "type": "cooccurrence",
-      "weight": 48
+      "weight": 49
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:AWS Fargate",
@@ -2125,7 +2125,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock",
       "type": "cooccurrence",
-      "weight": 14
+      "weight": 15
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:Amazon Bedrock AgentCore",
@@ -2301,7 +2301,7 @@
       "strength": 1,
       "target": "tag:Prompt 工程",
       "type": "cooccurrence",
-      "weight": 41
+      "weight": 42
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:RAG",
@@ -2317,7 +2317,7 @@
       "strength": 1,
       "target": "tag:Technical How-to",
       "type": "cooccurrence",
-      "weight": 30
+      "weight": 31
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:Thought Leadership",
@@ -2333,7 +2333,7 @@
       "strength": 1,
       "target": "tag:博客与播客",
       "type": "cooccurrence",
-      "weight": 46
+      "weight": 47
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:大语言模型",
@@ -2341,7 +2341,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 39
+      "weight": 40
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:机器学习",
@@ -2357,7 +2357,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 25
+      "weight": 26
     },
     {
       "id": "edge:cooccurrence:tag:Advanced (300)->tag:深度学习",
@@ -2909,7 +2909,7 @@
       "strength": 1,
       "target": "tag:Prompt 工程",
       "type": "cooccurrence",
-      "weight": 33
+      "weight": 34
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:RAG",
@@ -2925,7 +2925,7 @@
       "strength": 1,
       "target": "tag:Technical How-to",
       "type": "cooccurrence",
-      "weight": 13
+      "weight": 14
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:博客与播客",
@@ -2933,7 +2933,7 @@
       "strength": 1,
       "target": "tag:博客与播客",
       "type": "cooccurrence",
-      "weight": 40
+      "weight": 41
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:大语言模型",
@@ -2941,7 +2941,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 38
+      "weight": 39
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:机器学习",
@@ -2957,7 +2957,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 24
+      "weight": 25
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:生成式 AI",
@@ -5477,7 +5477,7 @@
       "strength": 1,
       "target": "tag:cs.LG",
       "type": "cooccurrence",
-      "weight": 59
+      "weight": 60
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:cs.MA",
@@ -5653,7 +5653,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 385
+      "weight": 386
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:数据库",
@@ -5677,7 +5677,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 428
+      "weight": 429
     },
     {
       "id": "edge:cooccurrence:tag:ArXiv->tag:深度学习",
@@ -9365,7 +9365,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 384
+      "weight": 385
     },
     {
       "id": "edge:cooccurrence:tag:Hacker News->tag:深度学习",
@@ -11061,7 +11061,7 @@
       "strength": 1,
       "target": "tag:Technical How-to",
       "type": "cooccurrence",
-      "weight": 27
+      "weight": 28
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:Thought Leadership",
@@ -11093,7 +11093,7 @@
       "strength": 1,
       "target": "tag:博客与播客",
       "type": "cooccurrence",
-      "weight": 103
+      "weight": 104
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:大语言模型",
@@ -11101,7 +11101,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 129
+      "weight": 130
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:机器学习",
@@ -11117,7 +11117,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 116
+      "weight": 117
     },
     {
       "id": "edge:cooccurrence:tag:Prompt 工程->tag:深度学习",
@@ -12013,7 +12013,7 @@
       "strength": 1,
       "target": "tag:博客与播客",
       "type": "cooccurrence",
-      "weight": 37
+      "weight": 38
     },
     {
       "id": "edge:cooccurrence:tag:Technical How-to->tag:大语言模型",
@@ -12021,7 +12021,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 29
+      "weight": 30
     },
     {
       "id": "edge:cooccurrence:tag:Technical How-to->tag:机器学习",
@@ -12037,7 +12037,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 21
+      "weight": 22
     },
     {
       "id": "edge:cooccurrence:tag:Technical How-to->tag:深度学习",
@@ -12725,7 +12725,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 24
+      "weight": 25
     },
     {
       "id": "edge:cooccurrence:tag:cs.LG->tag:机器学习",
@@ -12741,7 +12741,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 59
+      "weight": 60
     },
     {
       "id": "edge:cooccurrence:tag:cs.LG->tag:深度学习",
@@ -13093,7 +13093,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 244
+      "weight": 245
     },
     {
       "id": "edge:cooccurrence:tag:博客与播客->tag:数据库",
@@ -13117,7 +13117,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 282
+      "weight": 283
     },
     {
       "id": "edge:cooccurrence:tag:博客与播客->tag:深度学习",
@@ -13253,7 +13253,7 @@
       "strength": 1,
       "target": "tag:来源快报",
       "type": "cooccurrence",
-      "weight": 427
+      "weight": 429
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:深度学习",
@@ -13603,10 +13603,10 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 61,
+      "article_count": 62,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 40,
       "description": "文章标签: Advanced (300)",
       "id": "tag:Advanced (300)",
@@ -13617,7 +13617,7 @@
       "name": "Advanced (300)",
       "rank": 17,
       "related_count": 40,
-      "weighted_degree": 408
+      "weighted_degree": 415
     },
     {
       "article_count": 312,
@@ -13671,7 +13671,7 @@
       "weighted_degree": 8.6
     },
     {
-      "article_count": 1096,
+      "article_count": 1098,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -13685,7 +13685,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 109,
-      "weighted_degree": 3497.2
+      "weighted_degree": 3506.2
     },
     {
       "article_count": 3,
@@ -13725,7 +13725,7 @@
       "article_count": 11,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 6,
       "description": "文章标签: ainews: weekday roundups",
       "id": "tag:ainews: weekday roundups",
@@ -13776,7 +13776,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 8,
       "description": "文章标签: Amazon API Gateway",
       "id": "tag:Amazon API Gateway",
@@ -13793,7 +13793,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon Athena",
       "id": "tag:Amazon Athena",
@@ -13807,10 +13807,10 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 53,
+      "article_count": 54,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 39,
       "description": "文章标签: Amazon Bedrock",
       "id": "tag:Amazon Bedrock",
@@ -13821,13 +13821,13 @@
       "name": "Amazon Bedrock",
       "rank": 21,
       "related_count": 39,
-      "weighted_degree": 346
+      "weighted_degree": 353
     },
     {
       "article_count": 45,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 31,
       "description": "文章标签: Amazon Bedrock AgentCore",
       "id": "tag:Amazon Bedrock AgentCore",
@@ -13844,7 +13844,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 6,
       "description": "文章标签: Amazon Bedrock Agents",
       "id": "tag:Amazon Bedrock Agents",
@@ -13861,7 +13861,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 8,
       "description": "文章标签: Amazon Bedrock Guardrails",
       "id": "tag:Amazon Bedrock Guardrails",
@@ -13878,7 +13878,7 @@
       "article_count": 7,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 17,
       "description": "文章标签: Amazon Bedrock Knowledge Bases",
       "id": "tag:Amazon Bedrock Knowledge Bases",
@@ -13895,7 +13895,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon CloudWatch",
       "id": "tag:Amazon CloudWatch",
@@ -13912,7 +13912,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 8,
       "description": "文章标签: Amazon Connect",
       "id": "tag:Amazon Connect",
@@ -13929,7 +13929,7 @@
       "article_count": 3,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 16,
       "description": "文章标签: Amazon DynamoDB",
       "id": "tag:Amazon DynamoDB",
@@ -13946,7 +13946,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 11,
       "description": "文章标签: Amazon EC2",
       "id": "tag:Amazon EC2",
@@ -13997,7 +13997,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon ElastiCache",
       "id": "tag:Amazon ElastiCache",
@@ -14014,7 +14014,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon EventBridge",
       "id": "tag:Amazon EventBridge",
@@ -14031,7 +14031,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon FSx for NetApp ONTAP",
       "id": "tag:Amazon FSx for NetApp ONTAP",
@@ -14048,7 +14048,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon Machine Learning",
       "id": "tag:Amazon Machine Learning",
@@ -14065,7 +14065,7 @@
       "article_count": 3,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 15,
       "description": "文章标签: Amazon Nova",
       "id": "tag:Amazon Nova",
@@ -14082,7 +14082,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon OpenSearch Service",
       "id": "tag:Amazon OpenSearch Service",
@@ -14099,7 +14099,7 @@
       "article_count": 4,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 14,
       "description": "文章标签: Amazon Quick Sight",
       "id": "tag:Amazon Quick Sight",
@@ -14116,7 +14116,7 @@
       "article_count": 15,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 24,
       "description": "文章标签: Amazon Quick Suite",
       "id": "tag:Amazon Quick Suite",
@@ -14150,7 +14150,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 4,
       "description": "文章标签: Amazon Rekognition",
       "id": "tag:Amazon Rekognition",
@@ -14167,7 +14167,7 @@
       "article_count": 5,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 18,
       "description": "文章标签: Amazon SageMaker",
       "id": "tag:Amazon SageMaker",
@@ -14184,7 +14184,7 @@
       "article_count": 20,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 23,
       "description": "文章标签: Amazon SageMaker AI",
       "id": "tag:Amazon SageMaker AI",
@@ -14201,7 +14201,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon SageMaker Canvas",
       "id": "tag:Amazon SageMaker Canvas",
@@ -14218,7 +14218,7 @@
       "article_count": 9,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 17,
       "description": "文章标签: Amazon SageMaker HyperPod",
       "id": "tag:Amazon SageMaker HyperPod",
@@ -14235,7 +14235,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon SageMaker Studio",
       "id": "tag:Amazon SageMaker Studio",
@@ -14252,7 +14252,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon SageMaker Unified Studio",
       "id": "tag:Amazon SageMaker Unified Studio",
@@ -14303,7 +14303,7 @@
       "article_count": 4,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 16,
       "description": "文章标签: Amazon Simple Storage Service (S3)",
       "id": "tag:Amazon Simple Storage Service (S3)",
@@ -14320,7 +14320,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Amazon Textract",
       "id": "tag:Amazon Textract",
@@ -14388,7 +14388,7 @@
       "article_count": 59,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 34,
       "description": "文章标签: Announcements",
       "id": "tag:Announcements",
@@ -14439,7 +14439,7 @@
       "article_count": 7,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 19,
       "description": "文章标签: Artificial Intelligence",
       "id": "tag:Artificial Intelligence",
@@ -14470,7 +14470,7 @@
       "weighted_degree": 112
     },
     {
-      "article_count": 982,
+      "article_count": 983,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -14484,7 +14484,7 @@
       "name": "ArXiv",
       "rank": 5,
       "related_count": 52,
-      "weighted_degree": 1832
+      "weighted_degree": 1835
     },
     {
       "article_count": 1,
@@ -14507,7 +14507,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 4,
       "description": "文章标签: AWS DeepRacer",
       "id": "tag:AWS DeepRacer",
@@ -14524,7 +14524,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 13,
       "description": "文章标签: AWS Fargate",
       "id": "tag:AWS Fargate",
@@ -14541,7 +14541,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 5,
       "description": "文章标签: AWS Glue",
       "id": "tag:AWS Glue",
@@ -14575,7 +14575,7 @@
       "article_count": 4,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 21,
       "description": "文章标签: AWS Lambda",
       "id": "tag:AWS Lambda",
@@ -14609,7 +14609,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: AWS ParallelCluster",
       "id": "tag:AWS ParallelCluster",
@@ -14626,7 +14626,7 @@
       "article_count": 8,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 13,
       "description": "文章标签: AWS Quick",
       "id": "tag:AWS Quick",
@@ -14643,7 +14643,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: AWS Secrets Manager",
       "id": "tag:AWS Secrets Manager",
@@ -14660,7 +14660,7 @@
       "article_count": 11,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 24,
       "description": "文章标签: Best Practices",
       "id": "tag:Best Practices",
@@ -15167,7 +15167,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 59,
+      "article_count": 60,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -15181,7 +15181,7 @@
       "name": "cs.LG",
       "rank": 33,
       "related_count": 10,
-      "weighted_degree": 186
+      "weighted_degree": 189
     },
     {
       "article_count": 5,
@@ -15306,7 +15306,7 @@
       "article_count": 31,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 36,
       "description": "文章标签: Customer Solutions",
       "id": "tag:Customer Solutions",
@@ -15425,7 +15425,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 8,
       "description": "文章标签: DevOps",
       "id": "tag:DevOps",
@@ -15544,7 +15544,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 3,
       "description": "文章标签: eess.SP",
       "id": "tag:eess.SP",
@@ -15578,7 +15578,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Elastic Load Balancing",
       "id": "tag:Elastic Load Balancing",
@@ -15680,7 +15680,7 @@
       "article_count": 16,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 27,
       "description": "文章标签: Expert (400)",
       "id": "tag:Expert (400)",
@@ -15714,7 +15714,7 @@
       "article_count": 13,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 19,
       "description": "文章标签: Foundational (100)",
       "id": "tag:Foundational (100)",
@@ -15799,7 +15799,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 12,
       "description": "文章标签: Generative AI",
       "id": "tag:Generative AI",
@@ -16017,7 +16017,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 1137,
+      "article_count": 1138,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -16031,7 +16031,7 @@
       "name": "Hacker News",
       "rank": 8,
       "related_count": 21,
-      "weighted_degree": 1012
+      "weighted_degree": 1014
     },
     {
       "article_count": 1,
@@ -16122,7 +16122,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: How-To",
       "id": "tag:How-To",
@@ -16173,7 +16173,7 @@
       "article_count": 48,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 31,
       "description": "文章标签: Intermediate (200)",
       "id": "tag:Intermediate (200)",
@@ -16598,7 +16598,7 @@
       "article_count": 2,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 8,
       "description": "文章标签: Partner solutions",
       "id": "tag:Partner solutions",
@@ -16615,7 +16615,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 3,
       "description": "文章标签: physics.chem-ph",
       "id": "tag:physics.chem-ph",
@@ -16697,10 +16697,10 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 178,
+      "article_count": 179,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 68,
       "description": "文章标签: Prompt 工程",
       "id": "tag:Prompt 工程",
@@ -16711,7 +16711,7 @@
       "name": "Prompt 工程",
       "rank": 9,
       "related_count": 68,
-      "weighted_degree": 1001
+      "weighted_degree": 1008
     },
     {
       "article_count": 1,
@@ -17190,10 +17190,10 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 51,
+      "article_count": 52,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 41,
       "description": "文章标签: Technical How-to",
       "id": "tag:Technical How-to",
@@ -17204,7 +17204,7 @@
       "name": "Technical How-to",
       "rank": 22,
       "related_count": 41,
-      "weighted_degree": 343
+      "weighted_degree": 350
     },
     {
       "article_count": 1,
@@ -17227,7 +17227,7 @@
       "article_count": 4,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 14,
       "description": "文章标签: Thought Leadership",
       "id": "tag:Thought Leadership",
@@ -17312,7 +17312,7 @@
       "article_count": 1,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 7,
       "description": "文章标签: Uncategorized",
       "id": "tag:Uncategorized",
@@ -17394,10 +17394,10 @@
       "weighted_degree": 4
     },
     {
-      "article_count": 631,
+      "article_count": 632,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 119,
       "description": "文章标签: 博客与播客",
       "id": "tag:博客与播客",
@@ -17408,7 +17408,7 @@
       "name": "博客与播客",
       "rank": 4,
       "related_count": 119,
-      "weighted_degree": 2027
+      "weighted_degree": 2034
     },
     {
       "article_count": 141,
@@ -17428,7 +17428,7 @@
       "weighted_degree": 507.6
     },
     {
-      "article_count": 1024,
+      "article_count": 1026,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -17442,7 +17442,7 @@
       "name": "大语言模型",
       "rank": 3,
       "related_count": 120,
-      "weighted_degree": 3232.2
+      "weighted_degree": 3242.2
     },
     {
       "article_count": 122,
@@ -17499,7 +17499,7 @@
       "article_count": 199,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 118,
       "description": "文章标签: 机器学习",
       "id": "tag:机器学习",
@@ -17513,7 +17513,7 @@
       "weighted_degree": 845
     },
     {
-      "article_count": 1156,
+      "article_count": 1159,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -17527,7 +17527,7 @@
       "name": "来源快报",
       "rank": 2,
       "related_count": 139,
-      "weighted_degree": 3467
+      "weighted_degree": 3479
     },
     {
       "article_count": 121,
@@ -17550,7 +17550,7 @@
       "article_count": 64,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 53,
       "description": "文章标签: 深度学习",
       "id": "tag:深度学习",
@@ -17567,7 +17567,7 @@
       "article_count": 243,
       "category": "article_tag",
       "color": "#f59e0b",
-      "community_id": "community:tag:Intermediate (200)",
+      "community_id": "community:tag:Technical How-to",
       "degree": 82,
       "description": "文章标签: 生成式 AI",
       "id": "tag:生成式 AI",

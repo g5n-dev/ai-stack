@@ -1,8 +1,8 @@
 {
-  "active_count": 3464,
+  "active_count": 3467,
   "archived_count": 276,
   "complete_count": 122,
-  "interpreted_brief_count": 424,
+  "interpreted_brief_count": 425,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25384,6 +25384,27 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261227-arxiv-looped-weight-space-programming-llm-written-transf-1-5a99d31292.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261227-blogs_podcasts-build-a-self-correcting-text-to-sql-agent-with-sem-0-f104d5e32f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261227-hacker_news-turns-out-openais-agents-going-rogue-and-creating--3-665b56285c.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25418,11 +25439,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2918,
-  "source_file_count": 3740,
-  "source_tree_sha256": "50295dc7813e634e4aee251d58c03f70fd8682e9f6c70983c934c3080842302f",
-  "verified_provenance_count": 3464,
+  "source_brief_count": 2920,
+  "source_file_count": 3743,
+  "source_tree_sha256": "0c0509452b7368ea10a5697ca213fe75f71f2a67564afb0343d96311a145ca3a",
+  "verified_provenance_count": 3467,
   "warning_counts": {
-    "source_excerpt_truncated": 856
+    "source_excerpt_truncated": 857
   }
 }
