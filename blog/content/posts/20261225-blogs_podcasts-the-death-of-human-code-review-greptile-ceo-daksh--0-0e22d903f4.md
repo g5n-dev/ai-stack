@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:3e91be778ea2a78caf99af59177de8a5fee94e6e2f3d9e271
 description: "Greptile CEO Daksh Gupta 介绍 AI 代码审查的发展、评测方法与自动合并实践，并讨论 Grep Loop 如何让审查工具与编码代理形成“发现问题—修复—复查”闭环。"
 external_url: https://latent.space/p/greptile
 parent_observation_id: null
-last_seen_at: 2026-12-25T00:00:00Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息

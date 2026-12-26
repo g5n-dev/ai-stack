@@ -1,5 +1,5 @@
 {
-  "active_count": 3457,
+  "active_count": 3460,
   "archived_count": 276,
   "complete_count": 121,
   "interpreted_brief_count": 423,
@@ -25319,11 +25319,23 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261226-arxiv-rua-r1-scaling-reinforcement-learning-across-heter-1-7ac2c18afd.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261226-arxiv-strongly-language-centric-causal-world-models-1-1e46333236.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261226-blogs_podcasts-animating-worlds-0-7c825765ca.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261226-blogs_podcasts-openai-best-practices-for-persistent-mode-skydive--0-a58c9b0e9c.md": {
       "reasons": [
@@ -25338,6 +25350,12 @@
       "status": "interpreted_brief"
     },
     "posts/20261226-hacker_news-anthropic-employee-confirms-opus-56s-paranoia-abou-16-1259f653ad.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-hacker_news-claude-opus-56-takes-the-1-spot-on-the-artificial--1-73c102af9e.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25382,10 +25400,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2913,
-  "source_file_count": 3733,
-  "source_tree_sha256": "1dd6b0669ce459157ebe01a22175a5d9ebe1427db33c9d7760d2dca3bc8c30af",
-  "verified_provenance_count": 3457,
+  "source_brief_count": 2916,
+  "source_file_count": 3736,
+  "source_tree_sha256": "80100084fa3a0d5e87e3df3883d797bb318bd2c88de4946165719963566a9db9",
+  "verified_provenance_count": 3460,
   "warning_counts": {
     "source_excerpt_truncated": 856
   }

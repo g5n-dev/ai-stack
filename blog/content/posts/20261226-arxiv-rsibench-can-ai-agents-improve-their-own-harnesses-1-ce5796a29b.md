@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:28511805b24d5837945af1141960d2d561e4b88caaa8d35a1
 description: "RSIBench 用于测试 AI 智能体能否迭代改进自己的 harness：模型权重保持不变，智能体根据任务轨迹修改 Pi harness，并在训练任务表现提升时保留新版本。评测重点是改进后的 harness 能否将收益迁移到未参与训练的任务。"
 external_url: http://arxiv.org/abs/2612.41450v1
 parent_observation_id: null
-last_seen_at: 2026-12-25T17:43:17.024056Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息

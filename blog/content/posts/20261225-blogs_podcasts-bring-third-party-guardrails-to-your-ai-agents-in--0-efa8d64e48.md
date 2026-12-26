@@ -13,7 +13,7 @@ source_snapshot_sha256: "sha256:2c587c90276e3888eec53f8bf704b73b45f0b187370438bd
 source_payload_sha256: "sha256:e9ad67fab136b5478784a07a4805ca098ee25cb52d3aa6b1cf592feb8bfc4fbc"
 observation_id: obs_efa8d64e48766e1a38c33817171c9bc1eea2a17279262dc2d02811b50fc18e61
 event_id: evt_a5c5dc0beb83a29fd476fed8771263d6f52a9a3bcbe92555733fcddc57068e87
-revision_id: rev_7771a91b5e151b9e1a0c37edb4d836f9b55a24d77aa8658e4e4d64c2861fd3e1
+revision_id: rev_f271e9e7edf05466d8ef85d7a700ded7c1562aed4c871cdcd9e706dc77099133
 source_published_at: 2026-12-24T01:38:04Z
 first_seen_at: 2026-12-25T10:38:06Z
 timestamp_confidence: feed
@@ -27,7 +27,7 @@ source_title_chars_original: 74
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore
 parent_observation_id: null
-last_seen_at: 2026-12-25T10:27:15.167954Z
+last_seen_at: 2026-12-26T00:00:00Z
 ---
 
 ## 基本信息
