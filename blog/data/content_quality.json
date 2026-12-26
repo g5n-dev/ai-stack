@@ -1,8 +1,8 @@
 {
-  "active_count": 3460,
+  "active_count": 3464,
   "archived_count": 276,
-  "complete_count": 121,
-  "interpreted_brief_count": 423,
+  "complete_count": 122,
+  "interpreted_brief_count": 424,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25313,6 +25313,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261226-arxiv-ramulus-a-multi-agent-system-for-sustained-researc-1-9dc1d60059.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261226-arxiv-rsibench-can-ai-agents-improve-their-own-harnesses-1-ce5796a29b.md": {
       "reasons": [
         "interpreted_source_card"
@@ -25331,6 +25337,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261226-blogs_podcasts-a-sonnet-for-another-machine-0-4fab33da78.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261226-blogs_podcasts-animating-worlds-0-7c825765ca.md": {
       "reasons": [
         "concise_source_card"
@@ -25348,6 +25360,12 @@
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261226-hacker_news-abandonment-of-safe-medical-advice-by-llms-under-p-2-9b74696003.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261226-hacker_news-anthropic-employee-confirms-opus-56s-paranoia-abou-16-1259f653ad.md": {
       "reasons": [
@@ -25400,10 +25418,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2916,
-  "source_file_count": 3736,
-  "source_tree_sha256": "80100084fa3a0d5e87e3df3883d797bb318bd2c88de4946165719963566a9db9",
-  "verified_provenance_count": 3460,
+  "source_brief_count": 2918,
+  "source_file_count": 3740,
+  "source_tree_sha256": "50295dc7813e634e4aee251d58c03f70fd8682e9f6c70983c934c3080842302f",
+  "verified_provenance_count": 3464,
   "warning_counts": {
     "source_excerpt_truncated": 856
   }
