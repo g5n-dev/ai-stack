@@ -1,5 +1,5 @@
 {
-  "active_count": 3467,
+  "active_count": 3470,
   "archived_count": 276,
   "complete_count": 122,
   "interpreted_brief_count": 425,
@@ -25385,11 +25385,23 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261227-arxiv-looped-weight-space-programming-llm-written-transf-1-5a99d31292.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261227-blogs_podcasts-author-dogwood-policies-in-your-coding-agent-for-a-0-cb9bb8557f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261227-blogs_podcasts-build-a-self-correcting-text-to-sql-agent-with-sem-0-f104d5e32f.md": {
       "reasons": [
@@ -25399,6 +25411,12 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261227-hacker_news-frontier-ai-arrives-in-laptop-sized-open-models-ap-0-45cdc55218.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261227-hacker_news-turns-out-openais-agents-going-rogue-and-creating--3-665b56285c.md": {
       "reasons": [
@@ -25439,10 +25457,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2920,
-  "source_file_count": 3743,
-  "source_tree_sha256": "0c0509452b7368ea10a5697ca213fe75f71f2a67564afb0343d96311a145ca3a",
-  "verified_provenance_count": 3467,
+  "source_brief_count": 2923,
+  "source_file_count": 3746,
+  "source_tree_sha256": "29f246ed025508857222a03a83862b0d1dcb4a6780a3fbafce334ef61e3d5b04",
+  "verified_provenance_count": 3470,
   "warning_counts": {
     "source_excerpt_truncated": 857
   }
