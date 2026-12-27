@@ -1,8 +1,8 @@
 {
-  "active_count": 3472,
+  "active_count": 3474,
   "archived_count": 276,
   "complete_count": 122,
-  "interpreted_brief_count": 425,
+  "interpreted_brief_count": 426,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25385,6 +25385,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261227-arxiv-at-the-edge-of-medical-understanding-benchmark-for-1-8bf0f9c08d.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680.md": {
       "reasons": [
         "concise_source_card"
@@ -25430,6 +25436,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261227-hacker_news-osai-defense-ai-you-control-not-ai-that-controls-y-0-536132ab6a.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261227-hacker_news-turns-out-openais-agents-going-rogue-and-creating--3-665b56285c.md": {
       "reasons": [
         "concise_source_card"
@@ -25469,10 +25481,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2925,
-  "source_file_count": 3748,
-  "source_tree_sha256": "c3cf09e0665bdb19b48e3b6a833375f1eccef6b41b93e1269559f9136b421e3b",
-  "verified_provenance_count": 3472,
+  "source_brief_count": 2926,
+  "source_file_count": 3750,
+  "source_tree_sha256": "c4d78cb8e5e9cd2fea2ce90009c98b036d9f8466b78852d1303d770fcf98518e",
+  "verified_provenance_count": 3474,
   "warning_counts": {
     "source_excerpt_truncated": 857
   }
