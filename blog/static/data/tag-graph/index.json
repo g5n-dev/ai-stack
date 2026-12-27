@@ -23,11 +23,11 @@
       "focus-shards/000-651450f7ce94.json",
       "focus-shards/001-555b7d0762cc.json",
       "focus-shards/002-1f6580b97e6b.json",
-      "focus-shards/003-01fb777245e5.json",
+      "focus-shards/003-030a223c14f5.json",
       "focus-shards/004-08a9b1380f4a.json",
       "focus-shards/005-730d1a52eb3d.json",
       "focus-shards/006-7dcaa5d93cb9.json",
-      "focus-shards/007-91a59b3ca5bd.json",
+      "focus-shards/007-3d232c41af07.json",
       "focus-shards/008-04bb1de327fc.json",
       "focus-shards/009-65ba352f5928.json",
       "focus-shards/010-82102f585f91.json",
@@ -41,7 +41,7 @@
       "focus-shards/018-3b6a1da5e314.json",
       "focus-shards/019-2051f0ef6ebd.json",
       "focus-shards/020-3f0a0ca6d686.json",
-      "focus-shards/021-75082a1c3865.json",
+      "focus-shards/021-bab24b0dedf6.json",
       "focus-shards/022-f03f00395ef3.json",
       "focus-shards/023-4fa6ca2501af.json",
       "focus-shards/024-973087ca1af5.json",
@@ -75,7 +75,7 @@
       "focus-shards/052-27694f729b70.json",
       "focus-shards/053-4d812615ad9c.json",
       "focus-shards/054-2e86b824d218.json",
-      "focus-shards/055-8c6f33fbf5b2.json",
+      "focus-shards/055-79dc59c2711d.json",
       "focus-shards/056-48073fbb6929.json",
       "focus-shards/057-6fb23ad7ec16.json",
       "focus-shards/058-966ddd9075aa.json",
@@ -92,11 +92,11 @@
       "focus-shards/069-eac25151e0b4.json",
       "focus-shards/070-9f4cb6d2cb3c.json",
       "focus-shards/071-18b1500e044a.json",
-      "focus-shards/072-781a4a7821d4.json",
+      "focus-shards/072-f77ba12bd3f6.json",
       "focus-shards/073-cf1c0d9ca09c.json",
       "focus-shards/074-9d5103f231ff.json",
-      "focus-shards/075-d95da5876104.json",
-      "focus-shards/076-0a74360c22a6.json",
+      "focus-shards/075-791679c56389.json",
+      "focus-shards/076-475533bff931.json",
       "focus-shards/077-3f439a90d1b0.json",
       "focus-shards/078-0269085fbd08.json",
       "focus-shards/079-3f9052b8e1f6.json",
@@ -104,7 +104,7 @@
       "focus-shards/081-0b06676debe4.json",
       "focus-shards/082-48ada22dbd9e.json",
       "focus-shards/083-8be09ecda047.json",
-      "focus-shards/084-5042587c256f.json",
+      "focus-shards/084-2c614591dffb.json",
       "focus-shards/085-17048dad84f9.json",
       "focus-shards/086-a75594d75494.json",
       "focus-shards/087-04a4f3cdbb71.json",
@@ -118,7 +118,7 @@
       "focus-shards/095-5f5c1e3d5662.json",
       "focus-shards/096-abeeb35beb26.json",
       "focus-shards/097-d01cfc867280.json",
-      "focus-shards/098-e043f0b56547.json",
+      "focus-shards/098-44566b75db19.json",
       "focus-shards/099-5e083eae516f.json",
       "focus-shards/100-1e9bfc916de8.json",
       "focus-shards/101-4f7b78e8a84d.json",
@@ -136,7 +136,7 @@
       "focus-shards/113-f7116106f77f.json",
       "focus-shards/114-ead2a4ff6d2e.json",
       "focus-shards/115-7f7f0a7705b7.json",
-      "focus-shards/116-cd41c4ecd544.json",
+      "focus-shards/116-eca36bbcd772.json",
       "focus-shards/117-d04703bdef0d.json",
       "focus-shards/118-c2c5864cede2.json",
       "focus-shards/119-729e89382a00.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-27T14:33:17Z",
+  "generated_at": "2026-12-27T19:45:44Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.988783433994823,
+      "avg_tags_per_article": 2.989367816091954,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "来源快报",
           {
-            "article_count": 1169,
+            "article_count": 1171,
             "category": "article_tag",
             "description": "文章标签: 来源快报",
             "id": "来源快报",
@@ -230,7 +230,7 @@
         [
           "Hacker News",
           {
-            "article_count": 1142,
+            "article_count": 1143,
             "category": "article_tag",
             "description": "文章标签: Hacker News",
             "id": "Hacker News",
@@ -242,7 +242,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1100,
+            "article_count": 1101,
             "category": "article_tag",
             "description": "文章标签: AI Agent",
             "id": "AI Agent",
@@ -254,7 +254,7 @@
         [
           "大语言模型",
           {
-            "article_count": 1029,
+            "article_count": 1030,
             "category": "article_tag",
             "description": "文章标签: 大语言模型",
             "id": "大语言模型",
@@ -266,7 +266,7 @@
         [
           "ArXiv",
           {
-            "article_count": 987,
+            "article_count": 988,
             "category": "article_tag",
             "description": "文章标签: ArXiv",
             "id": "ArXiv",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 3477,
+      "total_articles": 3480,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1653,
       "total_tags": 238
     },
-    "total_articles": 3477,
+    "total_articles": 3480,
     "total_communities": 12,
     "total_links": 1767,
     "total_nodes": 307

@@ -1,8 +1,8 @@
 {
-  "active_count": 3477,
+  "active_count": 3480,
   "archived_count": 276,
-  "complete_count": 122,
-  "interpreted_brief_count": 427,
+  "complete_count": 123,
+  "interpreted_brief_count": 428,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25468,6 +25468,18 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261228-arxiv-memory-in-the-last-place-stored-records-for-coding-3-09f908e03e.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261228-hacker_news-nvidias-ai-chips-use-69-of-world-euv-capacity-up-f-2-4605955377.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25502,10 +25514,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2928,
-  "source_file_count": 3753,
-  "source_tree_sha256": "4cf75697471adcb8787d44ce13ffa61eb27aca9a5ce657771f1b75fe01099140",
-  "verified_provenance_count": 3477,
+  "source_brief_count": 2929,
+  "source_file_count": 3756,
+  "source_tree_sha256": "9089fccc881287f3c38d93e878db5c4d96af2e136202c27a2ac141459a3f8609",
+  "verified_provenance_count": 3480,
   "warning_counts": {
     "source_excerpt_truncated": 858
   }
