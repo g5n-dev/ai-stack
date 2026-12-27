@@ -1,5 +1,5 @@
 {
-  "active_count": 3470,
+  "active_count": 3472,
   "archived_count": 276,
   "complete_count": 122,
   "interpreted_brief_count": 425,
@@ -25397,6 +25397,12 @@
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261227-arxiv-mo-gepa-pareto-aware-multi-objective-search-in-ref-1-26eeb9917b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261227-blogs_podcasts-author-dogwood-policies-in-your-coding-agent-for-a-0-cb9bb8557f.md": {
       "reasons": [
         "concise_source_card"
@@ -25411,6 +25417,12 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261227-hacker_news-can-ai-do-your-taxes-not-quite-yet-12-c15b90e3fa.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261227-hacker_news-frontier-ai-arrives-in-laptop-sized-open-models-ap-0-45cdc55218.md": {
       "reasons": [
@@ -25457,10 +25469,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2923,
-  "source_file_count": 3746,
-  "source_tree_sha256": "29f246ed025508857222a03a83862b0d1dcb4a6780a3fbafce334ef61e3d5b04",
-  "verified_provenance_count": 3470,
+  "source_brief_count": 2925,
+  "source_file_count": 3748,
+  "source_tree_sha256": "c3cf09e0665bdb19b48e3b6a833375f1eccef6b41b93e1269559f9136b421e3b",
+  "verified_provenance_count": 3472,
   "warning_counts": {
     "source_excerpt_truncated": 857
   }

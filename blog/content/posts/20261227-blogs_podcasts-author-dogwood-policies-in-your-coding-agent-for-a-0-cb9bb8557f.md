@@ -13,9 +13,9 @@ source_snapshot_sha256: "sha256:74d77063aadf39d52885d8b2196f8bd1f979ba5136b2edaf
 source_payload_sha256: "sha256:8841c06a5ed9155492567873b8d9e9d23032950e1393d72c1b0999d036b79b38"
 observation_id: obs_cb9bb8557ff3099be40b7033e4652c7fe4245059beac9724ec83ecdade024496
 event_id: evt_9fbed3361e79bc9f203a5179f7627bac398c9f4ebef58498c9f1a549c16baf11
-revision_id: rev_add20e21b066e74a76a69648c4a1d5147adbe8e1dee536b914dc6367d0852e9d
+revision_id: rev_e90f120ad8f7a26ee3a88e50b15e0673553c94bbdf606c33eadfbb1569878984
 source_published_at: 2026-12-22T21:40:14Z
-first_seen_at: 2026-12-26T20:52:07.195631Z
+first_seen_at: 2026-12-26T21:04:58Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 73
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://aws.amazon.com/blogs/machine-learning/author-dogwood-policies-in-your-coding-agent-for-amazon-bedrock-agentcore
 parent_observation_id: null
-last_seen_at: 2026-12-26T20:52:07.195631Z
+last_seen_at: 2026-12-27T00:00:00Z
 ---
 
 ## 基本信息
