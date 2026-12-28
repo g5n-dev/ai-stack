@@ -15,7 +15,7 @@ observation_id: obs_09f908e03ea046352d885307b20150ba4ed8f4246be607fc2a594d294a74
 event_id: evt_8e98742afcfc05a5828f0dc5cf9433cc33b901e245281ae4b8e29918c6388dd3
 revision_id: rev_bbf29e4644d608e4fce0df2143361988ce991101159e21fe877a6c5e2b9adb81
 source_published_at: 2026-12-24T18:43:14Z
-first_seen_at: 2026-12-27T23:50:14.648214Z
+first_seen_at: 2026-12-28T00:02:47Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:1ffacc82d18ebb48a9a7ebb82534f779178defa97cd9b5933
 description: "这项研究提出一种“最后一次尝试”记忆机制：编码代理先独立解题，全部尝试失败后才读取历史修复记录，并让所有末次尝试共享预付损失预算。离线实验显示，合适的记录能增加通过测试的函数，而错误记录造成的额外损失可由预算约束。"
 external_url: http://arxiv.org/abs/2612.41406v1
 parent_observation_id: null
-last_seen_at: 2026-12-27T23:50:14.648214Z
+last_seen_at: 2026-12-28T00:00:00Z
 ---
 
 ## 基本信息

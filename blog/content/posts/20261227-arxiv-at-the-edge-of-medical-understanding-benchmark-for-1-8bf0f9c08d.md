@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:ad6df0b940e36c53f1905cdc8aa905fb90a11da1e3b27caf5
 description: "这项工作构建了病例报告知识库 EdgeCase-EHR，将异常病例报告改写为带结局和作者洞见的电子病历，并开发 Case2EHR 以减少时间泄漏与错误归因。研究还评测了 15 个大语言模型在结局预测和单病例洞见生成上的表现。"
 external_url: http://arxiv.org/abs/2612.41423v1
 parent_observation_id: null
-last_seen_at: 2026-12-27T07:10:59.725866Z
+last_seen_at: 2026-12-28T00:00:00Z
 ---
 
 ## 基本信息
