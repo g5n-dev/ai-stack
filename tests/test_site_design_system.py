@@ -114,7 +114,9 @@ def test_archive_about_trends_and_graph_share_the_same_visual_frame() -> None:
     assert 'class="site-page-kicker trend-kicker">TREND EXPLORER</p>' in trends
 
     assert '<h1 class="site-page-title">动态场景知识图谱</h1>' in graph
-    assert "INTELLIGENCE GRAPH / LIVE TOPOLOGY" in graph
+    assert 'class="site-page-kicker console-kicker">KNOWLEDGE GRAPH</p>' in graph
+    for source in (trends, graph):
+        assert '{{ partial "trend-matrix.html" . }}' in source
 
 
 def test_module_css_delegates_geometry_and_typography_to_shared_tokens() -> None:

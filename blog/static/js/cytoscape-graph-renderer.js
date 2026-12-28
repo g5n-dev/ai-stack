@@ -6,15 +6,15 @@
     "use strict";
 
     const MODE_LABELS = {
-        overview: "总览",
+        overview: "技术分层",
         community: "社区",
         focus: "邻域"
     };
 
     const STAGE_LABELS = {
-        overview: "OVERVIEW / CORE ONLY",
-        community: "COMMUNITY / PULSE FIELD",
-        focus: "FOCUS / 1-HOP NEIGHBORHOOD"
+        overview: "技术分层 · 核心关系",
+        community: "标签社区 · 全期共现",
+        focus: "节点邻域 · 一跳关联"
     };
 
     function setText(element, value, fallback = "—") {
@@ -48,6 +48,7 @@
             this._active = false;
             this._busy = false;
             this._detailNode = null;
+            this._signalData = null;
             this._intelligenceSequence = 0;
             this._intelligenceAbort = null;
             this._busyFocusOrigin = null;
@@ -109,10 +110,12 @@
                     rank: global.document.getElementById("detail-label-rank")
                 }
             };
-            this.modeButtons = Array.from(global.document.querySelectorAll("[data-graph-mode]"));
+            this.modeButtons = Array.from(global.document.querySelectorAll("[data-graph-mode]"))
+                .filter((button) => button.dataset.graphMode !== "trends");
             this.layerInputs = Array.from(global.document.querySelectorAll("[data-graph-layer]"));
 
             this.activate();
+            this.refreshSignals();
         }
 
         activate() {
@@ -128,7 +131,7 @@
 
             Promise.resolve(this.engine.ready)
                 .then(() => this._syncReadyState())
-                .catch((error) => this._showError(error));
+                .catch((error) => { if (this._active) this._showError(error); });
             return this;
         }
 
@@ -169,6 +172,7 @@
                     this._setBusy(true);
                     try {
                         await this.engine.setMode(mode);
+                        if (!this.engine) return;
                         if (mode === "focus" && this.engine.selectedNodeId) {
                             this._syncFocusUrl(this.engine.selectedNodeId);
                         } else {
@@ -283,7 +287,7 @@
                     this._setBusy(false);
                 }
                 if (failure) this._showError(failure);
-                else if (this.engine.mode === "focus") {
+                else if (this.engine?.mode === "focus") {
                     setText(this.elements.liveState, "节点邻域已就绪");
                     this._focusGraphStage();
                 }
@@ -325,7 +329,7 @@
             this._listen(container, "graph:progress", (event) => {
                 const progress = Number(event.detail?.progress);
                 if (Number.isFinite(progress)) {
-                    setText(this.elements.liveState, `同步 ${Math.max(0, Math.min(100, progress))}%`);
+                    setText(this.elements.liveState, progress >= 100 ? "在线" : `同步 ${Math.max(0, progress)}%`);
                 }
             });
         }
@@ -445,7 +449,9 @@
             setText(fields.name, node.name || node.id);
             setText(fields.id, node.id);
             setText(fields.layer, isCommunity ? "标签社区" : (node.layerName || node.layer));
-            setText(fields.category, isCommunity ? "聚合社区" : (node.category || "general"));
+            const categories = { article_tag: "文章主题", general: "通用", concept: "概念" };
+            setText(fields.category, isCommunity ? "聚合社区" : (Object.hasOwn(categories, node.category)
+                ? categories[node.category] : node.category || "通用"));
             setText(
                 fields.description,
                 node.description || (isCommunity
@@ -481,7 +487,7 @@
             setText(labels.articles, isCommunity ? "核心节点" : "文章");
             setText(labels.degree, isCommunity ? "节点数量" : "连接");
             setText(labels.weightedDegree, isCommunity ? "连接强度" : "加权度");
-            setText(labels.rank, isCommunity ? "社区排名" : "排名");
+            setText(labels.rank, isCommunity ? "社区排名" : "全期排名");
             if (this.elements.detailCommunityStatus) {
                 this.elements.detailCommunityStatus.hidden = !isCommunity;
                 setText(
@@ -523,7 +529,9 @@
             panel.setAttribute("aria-hidden", "false");
             panel.classList.remove("animate__fadeOutRight");
             panel.classList.add("animate__fadeInRight", "is-open");
-            this._loadNodeIntelligence(node);
+            const body = panel.querySelector?.(".graph-detail__body");
+            if (body) body.scrollTop = 0;
+            this._renderSignal(node, true);
         }
 
         _detailFocusLabel(node, isCommunity = node?.layer === "community") {
@@ -539,6 +547,7 @@
         }
 
         _syncFocusUrl(nodeId) {
+            if (this._active === false) return;
             try {
                 const builder = global.AIStackGraphWorkbench?.focusRequestUrl;
                 const next = typeof builder === "function"
@@ -551,6 +560,7 @@
         }
 
         _syncModeUrl(mode) {
+            if (this._active === false) return;
             try {
                 const builder = global.AIStackGraphWorkbench?.modeRequestUrl;
                 const next = typeof builder === "function"
@@ -562,7 +572,66 @@
             }
         }
 
-        _loadNodeIntelligence(node) {
+        trendTopicId(node = this._detailNode) {
+            if (!node || node.layer === "community") return "";
+            const id = global.AIStackGraphField?.subjectId(node);
+            return this._signalData?.trends.find((item) => item.graph_node_id === id)?.id || "";
+        }
+
+        refreshSignals() {
+            const atlas = global.graphSignals;
+            if (!atlas || !this.engine) return;
+            const data = atlas.model.windowData;
+            const changed = this._signalData !== data;
+            this._signalData = data;
+            this.engine.subjectId = atlas.model.state.topic;
+            this.engine.setTrendWindow?.(data);
+            if (this._detailNode) this._renderSignal(this._detailNode, changed);
+        }
+
+        _renderSignal(node, loadEvidence) {
+            const atlas = global.graphSignals;
+            const api = global.AIStackTrends;
+            const get = (id) => global.document.getElementById(id);
+            const block = get("detail-signal");
+            if (!block || !atlas || !api) return;
+            const data = this._signalData;
+            const id = this.trendTopicId(node);
+            const item = data?.trends.find((entry) => entry.id === id);
+            const label = api.WINDOW_LABELS[atlas.model.state.window];
+            const map = get("detail-signal-map");
+            const trace = get("detail-signal-trace");
+            block.hidden = node.layer === "community";
+            trace.replaceChildren();
+            trace.removeAttribute("title");
+            map.hidden = !item;
+            map.removeAttribute("href");
+            if (loadEvidence) this._loadNodeIntelligence(item);
+            if (block.hidden) return;
+            if (!item) {
+                setText(get("detail-signal-title"), label + "趋势");
+                setText(get("detail-signal-score"), "", "");
+                setText(get("detail-signal-summary"), data
+                    ? "本期未上榜。下方展示全期图谱数据。"
+                    : atlas.phase === "loading" ? "正在载入本期趋势…" : "本期趋势暂不可用。");
+                return;
+            }
+            const copy = api.trendCardScoreCopy(item);
+            const rank = data.trends.indexOf(item) + 1;
+            const state = atlas.topicState(id);
+            map.href = global.location.pathname + api.serializeState(state);
+            setText(get("detail-signal-title"), `${label}趋势 · #${rank}`);
+            setText(get("detail-signal-score"), `${copy.heat} · ${copy.score} 分`);
+            setText(get("detail-signal-summary"), `${api.trendRowText(item, data)} · ${copy.sources} 个来源`);
+            const counts = atlas.model.traces?.get(id);
+            if (counts) {
+                trace.title = api.traceLabel(counts, data);
+                global.AIStackKeywords.miniPlot(trace, counts, 300, 60);
+            }
+            api.syncNavigation(global.document, this.elements.workbench.dataset.basePath, "/trends/", state);
+        }
+
+        _loadNodeIntelligence(item) {
             const section = this.elements.detailNodeIntelligence;
             const list = this.elements.detailIntelligenceList;
             const loader = global.AIStackGraphIntelligence?.loadNodeIntelligence;
@@ -571,7 +640,11 @@
             this._intelligenceAbort?.abort?.();
             this._intelligenceAbort = null;
             clearChildren(list);
-            if (!section || node?.layer === "community" || !String(node?.id || "").startsWith("tag:")) {
+            if (this.elements.detailTrendLink) {
+                this.elements.detailTrendLink.removeAttribute("href");
+                this.elements.detailTrendLink.hidden = true;
+            }
+            if (!section || !item) {
                 if (section) section.hidden = true;
                 return;
             }
@@ -586,20 +659,24 @@
             this._intelligenceAbort = controller;
             Promise.resolve(loader({
                 indexUrl: this.elements.workbench?.dataset.trendsIndexUrl,
-                nodeId: node.id,
+                nodeId: item.graph_node_id,
+                source: global.graphSignals.source,
+                index: global.graphSignals.model.index,
+                windowData: this._signalData,
+                windowEvidence: global.AIStackTrends.windowEvidence,
                 baseUrl: global.location?.href,
                 fetchFn: global.fetch?.bind(global),
                 signal: controller?.signal
             })).then((payload) => {
                 if (sequence !== this._intelligenceSequence || controller?.signal.aborted) return;
-                this._renderNodeIntelligence(payload);
+                this._renderNodeIntelligence(payload, item);
             }).catch((error) => {
                 if (sequence !== this._intelligenceSequence || error?.name === "AbortError") return;
                 setText(this.elements.detailIntelligenceStatus, "暂无可核验的关联情报，图谱浏览不受影响。");
             });
         }
 
-        _renderNodeIntelligence(payload) {
+        _renderNodeIntelligence(payload, trend) {
             const list = this.elements.detailIntelligenceList;
             clearChildren(list);
             const articles = Array.isArray(payload?.articles) ? payload.articles.slice(0, 6) : [];
@@ -611,7 +688,9 @@
                 const title = global.document.createElement("strong");
                 title.textContent = String(article.title || "未命名情报");
                 const meta = global.document.createElement("span");
-                meta.textContent = `${article.source || "来源待核验"} · ${article.associated_observations || 1} 条观测`;
+                const api = global.AIStackTrends;
+                const date = api.formatTimestamp(article.published_at).slice(5, 10);
+                meta.textContent = `${date} · ${api.formatSourceName(article.source)} · ${article.associated_observations} 条观测`;
                 link.append(title, meta);
                 const lineage = global.document.createElement("a");
                 lineage.className = "detail-article-lineage";
@@ -622,10 +701,12 @@
             });
             setText(
                 this.elements.detailIntelligenceStatus,
-                articles.length ? `已载入 ${articles.length} 条关联情报` : "该节点暂无可核验的关联情报。"
+                articles.length ? `本期 ${trend.counts.current} 条去重事件，展示 ${articles.length} 条证据。` : "本期暂无可展示的证据。"
             );
             if (this.elements.detailTrendLink && payload?.trend_url) {
-                this.elements.detailTrendLink.href = String(payload.trend_url);
+                const state = global.graphSignals.topicState(trend.id);
+                this.elements.detailTrendLink.href = payload.trend_url.split("?")[0] + global.AIStackTrends.serializeState(state);
+                this.elements.detailTrendLink.hidden = false;
             }
         }
 
@@ -696,6 +777,7 @@
         }
 
         _setBusy(busy, message = "计算中") {
+            if (!this.engine) return;
             if (busy && !this._busy) {
                 const active = global.document?.activeElement;
                 this._busyFocusOrigin = this.modeButtons.includes(active) ? active : null;
@@ -719,6 +801,7 @@
         }
 
         _setActiveMode(mode) {
+            if (this._active === false) return;
             this.modeButtons.forEach((button) => {
                 const active = button.dataset.graphMode === mode;
                 button.classList.toggle("is-active", active);
@@ -774,11 +857,11 @@
             setText(this.elements.stats.generatedAt, this._formatGeneratedAt(this.engine.data?.generated_at));
             setText(
                 this.elements.capacity,
-                `${MODE_LABELS[this.engine.mode] || "当前"}预算：${visibleNodes} 节点 / ${visibleEdges} 连线`
+                `${visibleNodes} 个节点 · ${visibleEdges} 条关联｜标签热度取自所选窗口`
             );
             setText(
                 this.elements.consoleScope,
-                `${MODE_LABELS[this.engine.mode] || "当前"}范围：${visibleNodes} 节点 / ${visibleEdges} 连线`
+                "结构与文章数覆盖全期。切换时间仅更新主题趋势和证据。"
             );
         }
 
@@ -797,6 +880,7 @@
         }
 
         _showError(error) {
+            if (this._active === false) return;
             const message = error?.message || String(error || "图谱操作失败");
             setText(this.elements.errorMessage, message);
             if (this.elements.error) this.elements.error.hidden = false;
@@ -806,6 +890,8 @@
         destroy() {
             if (!this._active) return;
             this._active = false;
+            this._closeDetail();
+            this._clearSearch();
             this._searchSequence += 1;
             if (this._searchTimer) global.clearTimeout(this._searchTimer);
             this._searchTimer = null;

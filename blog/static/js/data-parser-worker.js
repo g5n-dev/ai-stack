@@ -549,7 +549,20 @@ async function community(id, payload) {
 
     if (state.version >= 2 && fileFor("community")) {
         await ensureCommunityGraph(id, "community");
-        return { graph: trimGraph(visibleCommunityGraph(), limit, FOCUS_EDGE_LIMIT) };
+        const graph = trimGraph(visibleCommunityGraph(), limit, FOCUS_EDGE_LIMIT);
+        if (typeof payload.subjectId === "string" && payload.subjectId.startsWith("tag:") && fileFor("search")) {
+            try {
+                await ensureSearchItems(id);
+                const group = state.searchById?.get(payload.subjectId)?.community_id;
+                if (group && graph.nodes.some((entry) => entry.id === group)) {
+                    return { graph, subjectCommunity: group };
+                }
+            } catch (error) {
+                assertActive(id);
+                // The bounded summary is useful even if its optional index is offline.
+            }
+        }
+        return { graph };
     }
 
     const hot = await ensureHotGraph(id, "community");

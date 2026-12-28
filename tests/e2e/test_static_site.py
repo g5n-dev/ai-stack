@@ -412,6 +412,8 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
 
     response = page.goto(f"{site_url}/scenarios/", wait_until="domcontentloaded")
     assert response is not None and response.ok
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-view", "trends")
+    page.locator('[data-graph-mode="overview"]').click()
     page.wait_for_function("() => window.graphEngine && window.graphEngine.cy")
     expect(page.locator(".graph-console .site-page-title")).to_have_css("font-size", "30px")
     expect(page.locator(".mode-button").first).to_have_css("font-size", "13px")
@@ -478,6 +480,215 @@ def test_touch_inputs_avoid_mobile_browser_zoom(
         expect(page.locator(".graph-search input")).to_have_css("font-size", "16px")
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("window", ["24h", "7d", "30d"])
+def test_graph_and_trends_share_a_window_and_rendering(
+    page: Page, site_url: str, public_dir: Path, window: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"][window]["path"]).read_text())
+    expected = [item["id"] for item in data["trends"]]
+    page.set_viewport_size({"width": 1440, "height": 920})
+    page.goto(f"{site_url}/trends/?view=matrix&window={window}", wait_until="networkidle")
+    expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
+
+    def ranking(selector: str, caption: str) -> list[list[str]]:
+        return page.locator(selector).evaluate_all(
+            """(rows, caption) => rows.map(row => [
+              row.dataset.topicId, row.querySelector(caption).textContent,
+              row.querySelector(".kw-mini-ink")?.getAttribute("d") || "",
+              row.querySelector(".kw-mini")
+                ? getComputedStyle(row.querySelector(".kw-mini")).color : ""
+            ])""",
+            caption,
+        )
+
+    rows = ranking("#trend-list [data-topic-id]", ".trend-card__meta")
+    assert [row[0] for row in rows] == expected
+    # With motion disabled and identical geometry the actual pixels of both
+    # layers should be identical, including the glow and shared-event links.
+    def matrix_images() -> list[str]:
+        page.locator("#trend-matrix").evaluate(
+            """canvas => {
+              canvas.style.cssText = "width: 880px; height: 610px; flex: none; min-height: 0";
+              canvas.parentElement.style.cssText = "width: 882px; flex: none";
+            }"""
+        )
+        page.wait_for_function(
+            """() => document.querySelector('#trend-matrix').width === 880 &&
+               document.querySelector('.trend-matrix-light').width === 880"""
+        )
+        return page.locator("#trend-matrix-panel canvas").evaluate_all(
+            "canvases => canvases.map(canvas => canvas.toDataURL())"
+        )
+
+    reference = matrix_images() if expected else []
+    nav = page.locator('.site-header__nav a[href*="/scenarios/"]')
+    expect(nav).to_have_attribute("href", re.compile("window=" + window))
+    nav.click()
+    page.wait_for_load_state("networkidle")
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    assert not page.evaluate("Boolean(window.graphEngine)")
+    assert ranking("#signal-list [data-topic-id]", "small") == rows
+    if not expected:
+        expect(page.locator("#signal-message")).to_be_visible()
+        expect(page.locator("#trend-matrix")).to_be_hidden()
+        expect(page.locator("#signal-selection")).to_be_hidden()
+        return
+
+    assert matrix_images() == reference
+    matrix = page.locator("#trend-matrix")
+    matrix.focus()
+    matrix.press("ArrowRight")
+    expect(page.locator("#trend-matrix-tooltip")).to_be_visible()
+    matrix.press("Enter")
+    selected = data["trends"][1 % len(expected)]
+    expect(page.locator("#signal-topic")).to_have_text(selected["topic"])
+    expect(page.locator("#signal-change")).to_have_text(rows[1 % len(rows)][1])
+    assert parse_qs(urlparse(page.url).query)["topic"] == [selected["id"]]
+    page.locator("#signal-focus").click()
+    expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
+    expect(page.locator("#detail-signal-summary")).to_contain_text(rows[1 % len(rows)][1])
+    link = page.locator("#detail-trend-link")
+    expect(link).to_be_visible()
+    params = parse_qs(urlparse(link.get_attribute("href") or "").query)
+    assert params["window"] == [window]
+    assert params["topic"] == [selected["id"]]
+    topic = json.loads((base / index["topics"][selected["id"]]["path"]).read_text())
+    end = datetime.fromisoformat(data["basis"]["as_of"].replace("Z", "+00:00"))
+    start = end - timedelta(days={"24h": 1, "7d": 7, "30d": 30}[window])
+    assert page.locator(".detail-article-link").evaluate_all(
+        "links => links.map(a => a.getAttribute('href'))"
+    ) == [
+        entry["internal_url"]
+        for entry in topic["evidence"]
+        if start <= datetime.fromisoformat(entry["published_at"].replace("Z", "+00:00")) <= end
+    ][:6]
+    page.go_back()
+    expect(page.locator("#signal-topic")).to_have_text(selected["topic"])
+    expect(page.locator("#trend-matrix")).to_be_visible()
+    assert not page.evaluate("Boolean(window.graphEngine)")
+    # A detour through the full archive must not replace the chosen subject
+    # with the default core node when opening a neighbourhood.
+    page.locator('[data-graph-mode="overview"]').click()
+    page.wait_for_selector(".graph-badges button")
+    page.locator('[data-graph-mode="focus"]').click()
+    expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
+    expect(page.locator("#detail-signal-summary")).to_contain_text(rows[1 % len(rows)][1])
+
+
+def test_graph_quick_filters_preserve_ranks_and_links(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{site_url}/scenarios/?word=Claude&word=OpenAI", wait_until="networkidle")
+    buttons = page.locator("#signal-list button")
+    nav = page.locator('.site-header__nav a[href*="/trends/"]')
+    for signal in ("new", "rising", "all"):
+        expected = [
+            [item["id"], f"{rank:02d}"]
+            for rank, item in enumerate(data["trends"], start=1)
+            # The raw count direction can differ from the matched-channel comparison.
+            if signal == "all" or item.get("comparison", item)["state"] == signal
+        ]
+        tab = page.locator(f'[data-signal-filter="{signal}"]')
+        expect(tab.locator("span")).to_have_text(str(len(expected)))
+        if not expected and signal != "all":
+            expect(tab).to_be_disabled()
+            continue
+        tab.click()
+        expect(tab).to_have_attribute("aria-pressed", "true")
+        assert buttons.evaluate_all(
+            """rows => rows.map(row => [
+              row.dataset.topicId, row.querySelector('.signal-rank').textContent
+            ])"""
+        ) == expected
+        params = parse_qs(urlparse(nav.get_attribute("href") or "").query)
+        assert params.get("signal", ["all"]) == [signal]
+        assert params["word"] == ["Claude", "OpenAI"]
+        if not expected or signal == "all":
+            continue
+        buttons.last.click()
+        nav.click()
+        expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
+        expect(page.locator("#trend-signal")).to_have_value(signal)
+        assert page.locator("#trend-list [data-topic-id]").evaluate_all(
+            "rows => rows.map(row => row.dataset.topicId)"
+        ) == [item[0] for item in expected]
+        page.go_back()
+        expect(tab).to_have_attribute("aria-pressed", "true")
+        expect(buttons.last).to_have_attribute("aria-pressed", "true")
+
+
+def test_graph_failure_clears_old_evidence_and_recovers(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/scenarios/", wait_until="networkidle")
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    pattern = "**/data/stack-trends/windows/7d-*.json"
+    page.route(pattern, lambda route: route.fulfill(status=200, body="{}"))
+    page.locator('[data-graph-window="7d"]').click()
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "error")
+    expect(page.locator("#signal-selection")).to_be_hidden()
+    expect(page.locator("#signal-intro")).to_be_empty()
+    assert page.locator("#signal-trend").get_attribute("href") is None
+    expect(page.locator("#trend-matrix")).to_be_hidden()
+    expect(page.locator("#signal-list button")).to_have_count(0)
+    assert page.evaluate("graphSignals.model.points.length") == 0
+    page.unroute(pattern)
+    page.locator("#signal-retry").click()
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    assert page.evaluate("graphSignals.model.windowData.window") == "7d"
+
+
+def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/scenarios/", wait_until="networkidle")
+    toggle = page.locator("#signal-list-toggle")
+    toggle.click()
+    expect(page.locator("#signal-browser")).to_be_visible()
+    rows = page.locator("#signal-list button")
+    if rows.count():
+        selected = rows.last.locator("strong").text_content()
+        rows.last.click()
+        expect(page.locator("#signal-topic")).to_have_text(selected or "")
+    else:
+        toggle.click()
+    expect(page.locator("#signal-browser")).to_be_hidden()
+    page.locator('[data-graph-mode="overview"]').click()
+    page.wait_for_selector(".graph-badges button")
+    assert page.evaluate("graphEngine.reducedMotion === true")
+    page.locator("#graph-layers-toggle").click()
+    expect(page.locator(".layer-filters")).to_be_visible()
+    page.locator("#graph-layers-toggle").click()
+    expect(page.locator(".layer-filters")).to_be_hidden()
+    for width in [320, 390, 768, 1280, 1440]:
+        page.set_viewport_size({"width": width, "height": 844})
+        page.wait_for_function(
+            """() => graphEngine._resizeFitTimer == null && !graphEngine._fieldFrame &&
+              graphEngine._fieldWidth === Math.round(document.querySelector('#graph-container')
+                 .getBoundingClientRect().width)"""
+        )
+        assert page.evaluate(
+            """() => {
+              const badges = [...document.querySelectorAll('.graph-badge')];
+              const boxes = badges.map(b => b.getBoundingClientRect());
+              const ok = boxes.every((a, i) => boxes.slice(i + 1).every(b =>
+                a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
+              return ok && boxes.length >= 5 && document.documentElement.scrollWidth <= innerWidth;
+            }"""
+        ), width
+    page.locator(".graph-badge").first.click()
+    expect(page.locator("#graph-detail")).to_be_visible()
+    page.locator('[data-graph-mode="trends"]').click()
+    expect(page.locator(".graph-badges")).to_have_count(0)
+    expect(page.locator("#graph-detail")).to_be_hidden()
+
 
 
 def test_trend_matrix_badge_is_a_pointer_and_click_target(
@@ -1013,7 +1224,7 @@ def test_catalog_filter_and_pagefind_count_agree(page: Page, site_url: str) -> N
 
 
 def test_keyword_pages_fit_small_screens_and_pass_wcag(page: Page, site_url: str) -> None:
-    for route in ["/", "/trends/", "/tags/", "/trends/rag/", "/trends/aws-iam/"]:
+    for route in ["/", "/trends/", "/scenarios/", "/tags/", "/trends/rag/", "/trends/aws-iam/"]:
         page.goto(site_url + route, wait_until="networkidle")
         for width in [320, 390, 768, 1024, 1440]:
             page.set_viewport_size({"width": width, "height": 900})

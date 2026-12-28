@@ -1,0 +1,222 @@
+/* Cytoscape owns topology, picking, selection and the viewport. Project the
+ * visible nodes to the same glow, contours and light paths as the trend matrix. */
+(() => {
+  "use strict";
+  const T = window.AIStackTrends;
+  if (!T) return;
+  const muted = Object.freeze({ color: "#94b6cb", rgb: "148,182,203", rings: 4, glow: .13 });
+  const amber = Object.freeze({ color: "#ffc260", rgb: "255,184,81", rings: 6, glow: .31 });
+  const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
+
+  // An exact canonical tag may annotate a technology with its matching
+  // subject. Community names are leaders, never evidence for an entire group.
+  function subjectId(data) {
+    if (data.layer === "community") return "";
+    return data.layer === "tag" ? data.id : "tag:" + data.name;
+  }
+
+  function drawMember(g, node) {
+    const { x, y, r, heat, item, hot } = node;
+    const rgb = heat.rgb;
+    const aura = g.createRadialGradient(x, y, 0, x, y, r * 3.8);
+    aura.addColorStop(0, `rgba(${rgb},${hot ? .96 : item ? .69 : .38})`);
+    aura.addColorStop(.42, `rgba(${rgb},${item || hot ? .2 : .08})`);
+    aura.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = aura;
+    g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.strokeStyle = `rgba(${rgb},${item || hot ? 1 : .75})`;
+    g.lineWidth = hot ? 1.35 : .8;
+    g.stroke();
+    g.beginPath();
+    g.arc(x, y, Math.max(1.1, r * .38), 0, Math.PI * 2);
+    g.fillStyle = hot ? "#fff" : heat.color;
+    g.fill();
+  }
+
+  function badgeCopy(node) {
+    const { data, hub, item, hot } = node;
+    const name = data.name || data.id;
+    const rank = item ? String(node.rank).padStart(2, "0") + "  " : "";
+    const signal = item && T.trendCardScoreCopy(item);
+    const change = signal && `${signal.status} · ${signal.evidence} 条`;
+    if (data.layer === "community") {
+      return [name, `${hub.isCenter ? "展开中 · " : ""}${data.node_count} 个标签`];
+    }
+    if (hub?.scene === "overview") {
+      return [data.overviewLayerName + " · " + hub.memberCount + " 节点", name,
+        signal && `#${node.rank}  ${change}`].filter(Boolean);
+    }
+    if (hub || hot) {
+      const meta = change || (data.article_count ? `全期 · ${data.article_count} 篇` : data.layerName);
+      return [rank + name, meta].filter(Boolean);
+    }
+    return [item ? `${name} · ${signal.evidence} 条` : name];
+  }
+
+  function overlaps(a, b, pad = 4) {
+    return a.left < b.right + pad && a.right + pad > b.left
+      && a.top < b.bottom + pad && a.bottom + pad > b.top;
+  }
+
+  // Reserve both actual node discs and controls before assigning badges.
+  // Lower-priority labels yield to the selected topic and to group titles.
+  function place(g, node, lines, width, height, taken) {
+    const { x, y, r, hub } = node;
+    const main = lines.length > 1;
+    const h = main ? 8 + lines.length * 17 : 21;
+    const maxWidth = width < 550 ? Math.max(138, width * .43) : width < 810 ? 169 : 212;
+    const w = Math.ceil(Math.min(maxWidth, Math.max(...lines.map((line, i) => {
+      g.font = i ? "400 11px monospace" : main ? "600 13px sans-serif" : "500 11px sans-serif";
+      return g.measureText(line).width + (main ? 29 : 17);
+    }))));
+    const dy = hub ? hub.cellRadiusY + 5 : r + 5;
+    const dx = hub ? hub.cellRadiusX + 4 : r + 6;
+    const right = [x + dx, y - h / 2], left = [x - dx - w, y - h / 2];
+    const sides = x < width / 2 ? [left, right] : [right, left];
+    const above = [x - w / 2, y - h - dy], below = [x - w / 2, y + dy];
+    const variants = hub ? [above, below, ...sides] : [...sides, below, above];
+    if (main) {
+      for (const d of [r + 10, dy * .75, dy + 18, dy + 36]) {
+        for (const a of [0, -.65, .65]) variants.push([x - w / 2 + a * w, y - h - d], [x - w / 2 + a * w, y + d]);
+      }
+    }
+    for (const [u, v] of variants) {
+      const bx = Math.round(clamp(u, 7, width - w - 7));
+      const by = Math.round(clamp(v, 7, height - h - 7));
+      const box = { left: bx, top: by, right: bx + w, bottom: by + h, width: w, height: h };
+      if (taken.some((other) => overlaps(box, other, other.disc ? 2 : 5))) continue;
+      return box;
+    }
+    return null;
+  }
+
+  function mount(engine, layer) {
+    const labels = document.createElement("div");
+    labels.className = "graph-badges";
+    const stage = engine.container.parentElement;
+    stage.append(labels);
+    const lights = window.AIStackMatrixLight?.(layer);
+    const buttons = new Map();
+    labels.addEventListener("click", (event) => {
+      const key = event.target.closest("[data-graph-id]")?.dataset.graphId;
+      if (key) engine.cy?.getElementById(key).emit("tap");
+    });
+
+    function paint(g, width, height, descriptors, routes, signalMap, windowName) {
+      const zoom = engine.cy.zoom();
+      const byNode = new Map(descriptors.map((d) => [d.nodeId, d]));
+      const nodes = [], hubs = [], paths = [], badges = [], taken = [];
+      const anchorById = new Map();
+      const selected = engine.selectedNodeId;
+      const hovered = engine.hoveredNode?.id();
+      T.drawStarfield(g, width, height);
+      engine.cy.nodes(":visible").forEach((cyNode) => {
+        const data = cyNode.data();
+        const { id } = data;
+        const { x, y } = cyNode.renderedPosition();
+        const descriptor = byNode.get(id);
+        const hot = hovered === id || selected === id;
+        const match = signalMap.get(subjectId(data));
+        const item = match?.item;
+        const rank = match?.rank;
+        const heat = item ? T.heatVisual(item.score) : descriptor?.anchor || hot ? amber : muted;
+        const r = descriptor ? clamp(cyNode.renderedWidth() * .53, 7, 24)
+          : clamp(cyNode.renderedWidth() * .34, 2.5, 10) + (hot ? 1.8 : 0);
+        const priority = hovered === id ? 10 : selected === id ? 9 : descriptor?.anchor ? 8
+          : descriptor ? 7 : data.focusSceneRole === "inner" ? 6 : cyNode.hasClass("community-hotspot") ? 5
+          : cyNode.hasClass("overview-key") ? 4 : item ? 3 : 0;
+        const member = { data, id, x, y, r, item, rank, heat, hot, priority };
+        if (descriptor) {
+          const radius = descriptor.scene === "overview"
+            ? descriptor.radius + descriptor.contourStep * 3.3
+            : (descriptor.radius + (descriptor.anchor ? 26 : 13)) * zoom;
+          const cellRadiusX = Math.max(32, radius);
+          const hub = {
+            id, x, y, heat, radius: r, rank: rank || descriptor.rank, topic: data.name,
+            isCenter: descriptor.anchor, scene: descriptor.scene, memberCount: descriptor.memberCount,
+            cellRadiusX, cellRadiusY: Math.max(28, radius * .77),
+            viewportWidth: width, viewportHeight: height, current: item?.counts.current || 0,
+          };
+          member.hub = hub;
+          hubs.push(hub);
+          anchorById.set(descriptor.id, hub);
+        }
+        nodes.push(member);
+        const pad = r + (descriptor ? 8 : 1);
+        taken.push({ left: x - pad, top: y - pad, right: x + pad, bottom: y + pad, disc: true });
+      });
+      routes.forEach(({ source, target, count, style }, i) => {
+        const from = anchorById.get(source.id), to = anchorById.get(target.id);
+        if (!from || !to || !count || Math.hypot(to.x - from.x, to.y - from.y) < 28) return;
+        const path = T.drawTopologyRoute(g, from, { ...to, shared: count }, i, style);
+        if (path) paths.push(path);
+      });
+      hubs.forEach((hub) => {
+        const contours = hub.heat === muted ? { ...hub, heat: { ...muted, glow: .23, rings: 5 } } : hub;
+        T.drawCellContours(g, contours, hub.isCenter, hub.id === hovered);
+        T.drawHub(g, hub, hub.isCenter, hub.id === hovered);
+      });
+      for (const node of nodes) {
+        if (!node.hub) drawMember(g, node);
+      }
+
+      const used = new Set();
+      const bounds = stage.getBoundingClientRect();
+      for (const control of stage.querySelectorAll(".graph-toolbar, .graph-capacity, .graph-stage__mode-chip, .graph-stage__meta")) {
+        const box = control.getBoundingClientRect();
+        if (!box.width || !box.height) continue;
+        taken.push({ left: box.left - bounds.left, right: box.right - bounds.left,
+          top: box.top - bounds.top, bottom: box.bottom - bounds.top });
+      }
+      g.save();
+      nodes.sort((a, b) => b.priority - a.priority || (a.rank || Infinity) - (b.rank || Infinity));
+      for (const node of nodes) {
+        if (!node.priority && zoom < 1.3) continue;
+        if (zoom < .72 && !node.hot && !node.hub) continue;
+        if (node.x < 0 || node.y < 0 || node.x > width || node.y > height) continue;
+        const lines = badgeCopy(node);
+        const box = place(g, node, lines, width, height, taken);
+        if (!box) continue;
+        taken.push(box);
+        badges.push(box);
+        used.add(node.id);
+        let button = buttons.get(node.id);
+        if (!button) {
+          button = document.createElement("button");
+          button.type = "button";
+          button.dataset.graphId = node.id;
+          labels.append(button);
+          buttons.set(node.id, button);
+        }
+        const code = lines.join("\n") + (node.item ? "\n" + windowName + "趋势" : "");
+        if (button.title !== code) {
+          button.title = code;
+          button.replaceChildren(...lines.map((line) => {
+            const span = document.createElement("span");
+            span.textContent = line;
+            return span;
+          }));
+        }
+        button.className = "graph-badge" + (node.hot || node.hub?.isCenter ? " is-active" : "")
+          + (lines.length === 1 ? " is-small" : "");
+        button.style.transform = `translate(${box.left}px,${box.top}px)`;
+        button.style.width = box.width + "px";
+        button.style.height = box.height + "px";
+      }
+      g.restore();
+      for (const [key, button] of buttons) {
+        if (!used.has(key)) {
+          button.remove();
+          buttons.delete(key);
+        }
+      }
+      lights?.show(width, height, hubs, paths, hovered, badges);
+    }
+
+    return { paint, pause() { lights?.clear(); }, destroy() { lights?.clear(); labels.remove(); } };
+  }
+
+  window.AIStackGraphField = Object.freeze({ mount, subjectId });
+})();

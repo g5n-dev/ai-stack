@@ -895,6 +895,13 @@
     return `${parsed.pathname}${serializeState(state)}`;
   }
 
+  function syncNavigation(document, base, route, state) {
+    const path = withBasePath(route, base);
+    for (const anchor of document.querySelectorAll(".site-header__nav a")) {
+      if (anchor.pathname === path) anchor.href = path + serializeState(state);
+    }
+  }
+
   function appendReturnContext(value, returnTo = "") {
     const target = safeInternalUrl(value);
     if (target === "#") return "#";
@@ -937,6 +944,15 @@
 
   function normalizeCompare(value) {
     return String(value || "").normalize("NFKC").trim().toLocaleLowerCase("zh-CN");
+  }
+
+  function filterLabels(state) {
+    const labels = [];
+    if (state.signal !== "all") labels.push(`状态 ${STATE_LABELS[state.signal]}`);
+    if (state.source) labels.push(`来源 ${formatSourceName(state.source)}`);
+    if (state.scenario) labels.push(`场景 ${state.scenario}`);
+    if (state.query) labels.push(`主题 “${state.query}”`);
+    return labels;
   }
 
   function filterTrends(trends, state = {}) {
@@ -1068,6 +1084,18 @@
     });
   }
 
+  function trendRowText(item, data) {
+    const scoreCopy = trendCardScoreCopy(item);
+    const change = item.comparison;
+    const word = data.discovery.find((entry) => entry.name === item.topic);
+    const freshness = { emerging: "✦ 档案首见", returning: "✦ 再现" }[word?.state];
+    return change ? [
+      freshness || scoreCopy.status,
+      `${data.basis?.previous?.total ? item.counts.previous : "—"} → ${item.counts.current} 条`,
+      change.delta_pp === null ? "" : percentagePoints(change.delta_pp),
+    ].filter(Boolean).join(" · ") : scoreCopy.status;
+  }
+
   function scoreExplanation(signal, windowName = "30d", formula = "") {
     const resolvedWindow = WINDOWS.includes(windowName) ? windowName : "30d";
     const bucket = WINDOW_BUCKETS[resolvedWindow];
@@ -1190,9 +1218,28 @@
     return `rgba(${visual.rgb},${Math.max(0, Math.min(1, alpha))})`;
   }
 
-  function topicOverlap(rows, data) {
+  function traceLabel(counts, data) {
+    const unit = data.window === "24h" ? "小时" : "日";
+    return `本期每${unit}去重事件 · 峰值 ${Math.max(...counts)} 条`;
+  }
+
+  function windowRange(data) {
     const end = Date.parse(data.basis.as_of);
     const start = end - (data.window === "24h" ? 1 : parseInt(data.window, 10)) * 86400000;
+    return { start, end };
+  }
+
+  function windowEvidence(entries, data) {
+    if (!data?.basis) return entries;
+    const { start, end } = windowRange(data);
+    return entries.filter((entry) => {
+      const at = Date.parse(entry.published_at);
+      return at >= start && at <= end;
+    });
+  }
+
+  function topicOverlap(rows, data) {
+    const { start, end } = windowRange(data);
     const counts = new Map(data.trends.map((item) => [item.topic, new Map()]));
     for (const row of rows) {
       const at = Date.parse(row.at);
@@ -1206,6 +1253,19 @@
       }
     }
     return counts;
+  }
+
+  function topicTraces(rows, data, keywords) {
+    const terms = data.trends.map((item) => item.topic);
+    const chart = keywords.series(rows, terms, data.basis.as_of, data.window, "count", terms);
+    const traces = new Map();
+    chart.lines.forEach((line, i) => {
+      const { counts, id } = data.trends[i];
+      if (line.current === counts.current && line.previous === counts.previous) {
+        traces.set(id, line.values.slice(chart.span));
+      }
+    });
+    return { traces, overlaps: topicOverlap(rows, data) };
   }
 
   function layoutMatrix(trends, width, height, selectedId = "", rankById = null, overlaps = null) {
@@ -1509,20 +1569,20 @@
       length: Math.hypot(end.x - start.x, end.y - start.y) || 1 };
   }
 
-  function drawTopologyRoute(context, center, point, index) {
+  function drawTopologyRoute(context, center, point, index, style = null) {
     const route = topologyRoute(center, point, index);
     if (!route) return null;
     const { start, firstControl, secondControl, end } = route;
     const visual = topologyNodeVisual(point, false);
     context.save();
-    const opacity = 0.4 + visual.glow * .66;
+    const opacity = style?.opacity ?? 0.4 + visual.glow * .66;
     const ink = context.createLinearGradient(start.x, start.y, end.x, end.y);
-    ink.addColorStop(0, heatRgba(topologyNodeVisual(center, true), opacity));
+    ink.addColorStop(0, heatRgba(topologyNodeVisual(center, center.isCenter), opacity));
     ink.addColorStop(.46, "rgba(148,194,255,.35)");
     ink.addColorStop(1, heatRgba(visual, opacity));
     context.strokeStyle = ink;
-    context.lineWidth = .72 + Math.min(.72, Math.log1p(point.shared) / 4);
-    context.setLineDash([2, 4]);
+    context.lineWidth = style?.width ?? .72 + Math.min(.72, Math.log1p(point.shared) / 4);
+    context.setLineDash(style?.dash || [2, 4]);
     context.lineCap = "round";
     context.beginPath();
     context.moveTo(start.x, start.y);
@@ -1945,7 +2005,7 @@
     context.restore();
   }
 
-  function buildGraphUrl(id, basePath = "/", returnTo = "") {
+  function buildGraphUrl(id, basePath = "/", returnTo = "", windowName = "") {
     if (typeof id !== "string" || !TOPIC_ID.test(id)) return "#";
     const normalizedBase = typeof basePath === "string" && basePath.startsWith("/")
       ? `${basePath.replace(/\/+$/u, "")}/`
@@ -1953,6 +2013,7 @@
     const path = `${normalizedBase === "//" ? "/" : normalizedBase}${GRAPH_ROUTE.slice(1)}`.replace(/\/+/gu, "/");
     const params = new URLSearchParams({ mode: "focus", node: id });
     const safeReturn = safeInternalUrl(returnTo);
+    if (WINDOWS.includes(windowName)) params.set("window", windowName);
     if (returnTo && safeReturn !== "#") params.set("return_to", safeReturn);
     return `${path}?${params.toString()}`;
   }
@@ -2389,17 +2450,35 @@
     }
   }
 
-  function keywordPanel(root, windowObject, options) {
-    const panel = root.querySelector("[data-keyword-panel]");
-    if (!panel || !windowObject.AIStackKeywords) return null;
-    let pending;
+  // Home, trends and the graph must resolve every shard from the same snapshot.
+  function createTrendSource(indexUrl, windowObject = globalThis) {
+    async function manifest(signal) {
+      return validateIndex(await fetchJson(indexUrl, {
+        maximumBytes: MAX_INDEX_BYTES, cache: "no-cache", signal,
+      }, windowObject));
+    }
+
+    async function read(ref, maximumBytes, signal) {
+      return fetchJson(resolveAssetUrl(indexUrl, ref.path, windowObject), {
+        maximumBytes, expectedSha256: ref.sha256, expectedBytes: ref.bytes, signal,
+      }, windowObject);
+    }
+
+    async function loadWindow(index, name, signal) {
+      if (!WINDOWS.includes(name)) fail("window");
+      return validateWindow(await read(index.windows[name], MAX_WINDOW_BYTES, signal), name, index);
+    }
+
+    async function loadTopic(index, id, signal) {
+      if (!TOPIC_ID.test(id) || !index.topics[id]) fail("topic");
+      return validateTopic(await read(index.topics[id], MAX_TOPIC_BYTES, signal), id, index);
+    }
+
+    const histories = new WeakMap();
     function history(index) {
-      if (pending) return pending;
-      pending = Promise.all(index.history.map(async (ref) => {
-        const raw = await fetchJson(resolveAssetUrl(root.dataset.indexUrl, ref.path, windowObject), {
-          maximumBytes: MAX_WINDOW_BYTES, expectedSha256: ref.sha256, expectedBytes: ref.bytes,
-          signal: windowObject.AbortSignal.timeout(WINDOW_REQUEST_TIMEOUT_MS),
-        }, windowObject);
+      if (histories.has(index)) return histories.get(index);
+      const pending = Promise.all(index.history.map(async (ref) => {
+        const raw = await read(ref, MAX_WINDOW_BYTES, windowObject.AbortSignal.timeout(WINDOW_REQUEST_TIMEOUT_MS));
         assertExactFields(raw, ["schema_version", "as_of", "rows"], "history");
         if (raw.schema_version !== "stack_keyword_history_v1" || !Array.isArray(raw.rows)) fail("history data");
         timestamp(raw.as_of, "history cutoff");
@@ -2413,11 +2492,19 @@
           row.terms.forEach((word) => canonicalText(word, "term", 200));
         }
         return raw;
-      })).catch((error) => { pending = null; throw error; });
+      })).catch((error) => { histories.delete(index); throw error; });
+      histories.set(index, pending);
       return pending;
     }
+
+    return Object.freeze({ manifest, loadWindow, loadTopic, history });
+  }
+
+  function keywordPanel(root, windowObject, source, options) {
+    const panel = root.querySelector("[data-keyword-panel]");
+    if (!panel || !windowObject.AIStackKeywords) return null;
     return windowObject.AIStackKeywords.mount(panel, {
-      ...options, history, formatSourceName,
+      ...options, history: source.history, formatSourceName,
       href(path, words) {
         const target = withBasePath(path, root.dataset.basePath || "/");
         const { pathname, search } = windowObject.location;
@@ -2432,7 +2519,8 @@
     if (!root) return;
     const state = parseState(windowObject.location.search);
     const update = () => windowObject.history.replaceState({}, "", serializeState(state));
-    const panel = keywordPanel(root, windowObject, {
+    const source = createTrendSource(root.dataset.indexUrl, windowObject);
+    const panel = keywordPanel(root, windowObject, source, {
       onWords(words) { state.words = words; update(); },
     });
     if (!panel) return;
@@ -2445,15 +2533,8 @@
       });
       panel.clear();
       try {
-        index ||= validateIndex(await fetchJson(root.dataset.indexUrl, {
-          maximumBytes: MAX_INDEX_BYTES, cache: "no-cache",
-        }, windowObject));
-        const ref = index.windows[name];
-        const raw = await fetchJson(resolveAssetUrl(root.dataset.indexUrl, ref.path, windowObject), {
-          maximumBytes: MAX_WINDOW_BYTES, expectedSha256: ref.sha256, expectedBytes: ref.bytes,
-          signal: windowObject.AbortSignal.timeout(WINDOW_REQUEST_TIMEOUT_MS),
-        }, windowObject);
-        const data = validateWindow(raw, name, index);
+        index ||= await source.manifest();
+        const data = await source.loadWindow(index, name, windowObject.AbortSignal.timeout(WINDOW_REQUEST_TIMEOUT_MS));
         state.window = name;
         panel.show(index, data, state.words);
       } catch {
@@ -2467,6 +2548,97 @@
       update();
     }));
     await load(state.window);
+  }
+
+  function renderTrendMatrix(elements, model, lights, trends) {
+    if (!trends.length || elements.matrixPanel.hidden) {
+      model.points = [];
+      lights?.clear();
+      return;
+    }
+    const rect = elements.matrix.getBoundingClientRect();
+    const rankById = new Map(model.windowData.trends.map((item, index) => [item.id, index + 1]));
+    model.points = layoutMatrix(
+      trends,
+      rect.width || 900,
+      rect.height || 620,
+      model.state.topic,
+      rankById,
+      model.overlaps,
+    );
+    drawMatrix(elements.matrix, model.points, model.state.topic, model.hoveredId, lights);
+  }
+
+  function bindMatrixInteractions({ document, elements, listen, model, lights, isReady, onSelect }) {
+    listen(elements.matrix, "click", (event) => {
+      if (!isReady()) return;
+      const rect = elements.matrix.getBoundingClientRect();
+      const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
+      if (point) onSelect(point.id);
+    });
+    function highlightPoint(point, x, y) {
+      const id = point?.id || "";
+      const showTip = Boolean(id && Number.isFinite(x));
+      if (id !== model.hoveredId) {
+        model.hoveredId = id;
+        for (const row of elements.list.querySelectorAll("[data-topic-id]")) {
+          row.classList.toggle("is-linked", row.dataset.topicId === id);
+        }
+        if (model.points.length) drawMatrix(elements.matrix, model.points, model.state.topic, id, lights);
+        renderMatrixTooltip(document, elements.matrixTooltip, showTip ? point : null);
+      } else if (showTip === elements.matrixTooltip.hidden) {
+        renderMatrixTooltip(document, elements.matrixTooltip, showTip ? point : null);
+      }
+      if (showTip) positionMatrixTooltip(elements.matrixTooltip, elements.matrixPanel, x, y);
+    }
+
+    function clearHighlight() {
+      model.keyboardId = "";
+      highlightPoint(null);
+    }
+
+    function previewCard(event) {
+      if (event.pointerType === "touch" || !model.points.length) return;
+      const button = event.target.closest?.("[data-topic-id]");
+      if (button && button.contains(event.relatedTarget)) return;
+      const id = button?.dataset.topicId;
+      highlightPoint(model.points.find((point) => point.id === id));
+    }
+
+    listen(elements.list, "pointerover", previewCard);
+    listen(elements.list, "pointerleave", clearHighlight);
+    listen(elements.list, "focusin", previewCard);
+    listen(elements.list, "focusout", clearHighlight);
+
+    listen(elements.matrix, "keydown", (event) => {
+      if (!isReady() || !model.points.length) return;
+      const current = Math.max(0, model.points.findIndex((point) => point.id === model.keyboardId));
+      const count = model.points.length;
+      const keys = { ArrowLeft: (current + count - 1) % count, ArrowRight: (current + 1) % count,
+        Home: 0, End: count - 1 };
+      if (Object.hasOwn(keys, event.key)) {
+        event.preventDefault();
+        const point = model.points[keys[event.key]];
+        const rect = elements.matrix.getBoundingClientRect();
+        model.keyboardId = point.id;
+        highlightPoint(point, rect.left + point.x, rect.top + point.y);
+      } else if (event.key === "Escape") {
+        clearHighlight();
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onSelect(model.points[current].id);
+      }
+    });
+    listen(elements.matrix, "mousemove", (event) => {
+      if (!isReady()) return;
+      const rect = elements.matrix.getBoundingClientRect();
+      const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
+      model.keyboardId = "";
+      elements.matrix.style.cursor = point ? "pointer" : "default";
+      highlightPoint(point, event.clientX, event.clientY);
+    });
+    listen(elements.matrix, "mouseleave", () => { if (!model.keyboardId) clearHighlight(); });
+    listen(elements.matrix, "blur", clearHighlight);
   }
 
   function initializeTrendsPage(document, windowObject = globalThis) {
@@ -2534,20 +2706,12 @@
       resizeObserver: null,
       watchlistStore: null,
     };
-    const explorer = keywordPanel(root, windowObject, {
+    const source = createTrendSource(root.dataset.indexUrl, windowObject);
+    const explorer = keywordPanel(root, windowObject, source, {
       onWords(words) { model.state.words = words; updateHistory(true); },
       onHistory(rows, data) {
         if (data !== model.windowData) return;
-        model.overlaps = topicOverlap(rows, data);
-        const terms = data.trends.map((item) => item.topic);
-        const chart = windowObject.AIStackKeywords.series(rows, terms, data.basis.as_of, data.window, "count", terms);
-        model.traces = new Map();
-        chart.lines.forEach((line, i) => {
-          const { counts, id } = data.trends[i];
-          if (line.current === counts.current && line.previous === counts.previous) {
-            model.traces.set(id, line.values.slice(chart.span));
-          }
-        });
+        Object.assign(model, topicTraces(rows, data, windowObject.AIStackKeywords));
         // History and topic data may arrive in either order. Only fill empty
         // slots, preserving focus, scroll position and the opened detail.
         elements.list.querySelectorAll("[data-trend-trace]").forEach(fillTrace);
@@ -2610,6 +2774,7 @@
 
     function updateHistory(push = false) {
       const url = buildTrendReturnUrl(windowObject.location.pathname, model.state);
+      syncNavigation(document, root.dataset.basePath, "/scenarios/", model.state);
       if (push) windowObject.history.pushState({ trends: true }, "", url);
       else windowObject.history.replaceState({ trends: true }, "", url);
     }
@@ -2688,8 +2853,7 @@
       const counts = model.traces?.get(slot.dataset.trendTrace);
       if (!counts || !slot.hidden) return;
       const detail = slot.classList.contains("trend-detail__trace");
-      const unit = model.state.window === "24h" ? "小时" : "日";
-      const label = `本期每${unit}去重事件 · 峰值 ${Math.max(...counts)} 条`;
+      const label = traceLabel(counts, model.windowData);
       if (detail) {
         appendText(document, slot, "figcaption", "", label + (counts.includes(null) ? " · 斜纹为无收录" : ""));
       } else {
@@ -2715,14 +2879,7 @@
         const rank = model.windowData.trends.findIndex((candidate) => candidate.id === item.id) + 1;
         const visual = heatVisual(item.score);
         const scoreCopy = trendCardScoreCopy(item);
-        const change = item.comparison;
-        const word = model.windowData.discovery.find((entry) => entry.name === item.topic);
-        const freshness = { emerging: "✦ 档案首见", returning: "✦ 再现" }[word?.state];
-        const status = change ? [
-          freshness || scoreCopy.status,
-          `${model.windowData.basis?.previous?.total ? item.counts.previous : "—"} → ${item.counts.current} 条`,
-          change.delta_pp === null ? "" : percentagePoints(change.delta_pp),
-        ].filter(Boolean).join(" · ") : scoreCopy.status;
+        const status = trendRowText(item, model.windowData);
         const row = document.createElement("li");
         row.className = "trend-card";
         row.dataset.heat = visual.key;
@@ -2766,22 +2923,7 @@
     }
 
     function renderMatrix(trends) {
-      if (!trends.length || !shouldRenderMatrix(model.state.view, elements.matrixPanel.hidden)) {
-        model.points = [];
-        lights?.clear();
-        return;
-      }
-      const rect = elements.matrix.getBoundingClientRect();
-      const rankById = new Map(model.windowData.trends.map((item, index) => [item.id, index + 1]));
-      model.points = layoutMatrix(
-        trends,
-        rect.width || 900,
-        rect.height || 620,
-        model.state.topic,
-        rankById,
-        model.overlaps,
-      );
-      drawMatrix(elements.matrix, model.points, model.state.topic, model.hoveredId, lights);
+      renderTrendMatrix(elements, model, lights, shouldRenderMatrix(model.state.view, elements.matrixPanel.hidden) ? trends : []);
     }
 
     function renderResults() {
@@ -2799,11 +2941,7 @@
       elements.statTopics.textContent = formatNumber(model.index.stats.windows[model.state.window].trend_count);
       elements.statSources.textContent = formatNumber(model.index.stats.windows[model.state.window].source_count);
       elements.statWindow.textContent = WINDOW_LABELS[model.state.window];
-      const activeFilters = [];
-      if (model.state.signal !== "all") activeFilters.push(`状态 ${STATE_LABELS[model.state.signal]}`);
-      if (model.state.source) activeFilters.push(`来源 ${formatSourceName(model.state.source)}`);
-      if (model.state.scenario) activeFilters.push(`场景 ${model.state.scenario}`);
-      if (model.state.query) activeFilters.push(`主题 “${model.state.query}”`);
+      const activeFilters = filterLabels(model.state);
       elements.filterSummary.dataset.active = String(activeFilters.length > 0);
       elements.filterSummary.textContent = activeFilters.length
         ? `当前筛选：${activeFilters.join(" / ")} · 命中 ${trends.length} 个主题；场景与来源按匹配证据强度排序。`
@@ -3155,6 +3293,7 @@
         topic.graph_node_id,
         root.dataset.basePath || "/",
         buildTrendReturnUrl(windowObject.location.pathname, model.state),
+        model.state.window,
       );
       graph.textContent = "进入知识图谱聚焦";
       actions.append(graph);
@@ -3216,12 +3355,7 @@
       appendTagSection(elements.detail, "30 天内容分类", topic.categories, "trend-category-tag");
       appendRelatedTopics(elements.detail, topic.related_topics);
       if (signal && model.windowData?.basis) {
-        const end = Date.parse(model.windowData.basis.as_of);
-        const start = end - (model.state.window === "24h" ? 1 : parseInt(model.state.window, 10)) * 86400000;
-        appendEvidence(elements.detail, topic.evidence.filter((entry) => {
-          const at = Date.parse(entry.published_at);
-          return at >= start && at <= end;
-        }), model.state.window, signal.unique_events);
+        appendEvidence(elements.detail, windowEvidence(topic.evidence, model.windowData), model.state.window, signal.unique_events);
       } else {
         appendEvidence(elements.detail, topic.evidence);
       }
@@ -3269,17 +3403,9 @@
       model.topicController = controller;
       showDetailLoading();
       try {
-        const ref = model.index.topics[id];
-        const url = resolveAssetUrl(root.dataset.indexUrl, ref.path, windowObject);
-        const raw = await fetchJson(url, {
-          signal: controller.signal,
-          maximumBytes: MAX_TOPIC_BYTES,
-          expectedBytes: ref.bytes,
-          expectedSha256: ref.sha256,
-        }, windowObject);
+        const topic = await source.loadTopic(model.index, id, controller.signal);
         if (sequence !== model.topicSequence) return;
         if (model.topicController === controller) model.topicController = null;
-        const topic = validateTopic(raw, id, model.index);
         model.topicCache.set(id, topic);
         renderDetail(topic);
         completeDetailTransition(options);
@@ -3386,16 +3512,9 @@
       setLoadState("loading");
       setStatus(`正在加载${WINDOW_LABELS[windowName]}趋势分片…`);
       try {
-        const ref = model.index.windows[windowName];
-        const url = resolveAssetUrl(root.dataset.indexUrl, ref.path, windowObject);
-        const raw = await fetchJson(url, {
-          signal: controller.signal,
-          maximumBytes: MAX_WINDOW_BYTES,
-          expectedBytes: ref.bytes,
-          expectedSha256: ref.sha256,
-        }, windowObject);
+        const data = await source.loadWindow(model.index, windowName, controller.signal);
         if (sequence !== model.windowSequence) return;
-        model.windowData = validateWindow(raw, windowName, model.index);
+        model.windowData = data;
         explorer?.show(model.index, model.windowData, model.state.words);
         elements.sampleNotice.hidden = !model.windowData.sample_notice;
         elements.sampleNotice.textContent = model.windowData.sample_notice || "";
@@ -3433,11 +3552,7 @@
     async function initialise() {
       setButtonStates();
       try {
-        const raw = await fetchJson(root.dataset.indexUrl, {
-          maximumBytes: MAX_INDEX_BYTES,
-          cache: "no-cache",
-        }, windowObject);
-        model.index = validateIndex(raw);
+        model.index = await source.manifest();
         const freshness = freshnessStatus(model.index.data_as_of, Date.now());
         elements.dataState.textContent = freshness.label;
         elements.dataState.dataset.freshness = freshness.key;
@@ -3518,75 +3633,11 @@
         returnTopicId: button.dataset.topicId,
       });
     });
-    listen(elements.matrix, "click", (event) => {
-      if (root.dataset.loadState !== "ready") return;
-      const rect = elements.matrix.getBoundingClientRect();
-      const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
-      if (point) loadTopic(point.id, { push: true, scroll: true, focus: true, returnToStage: true });
+    bindMatrixInteractions({
+      document, elements, listen, model, lights,
+      isReady: () => root.dataset.loadState === "ready",
+      onSelect: (id) => loadTopic(id, { push: true, scroll: true, focus: true, returnToStage: true }),
     });
-    function highlightPoint(point, x, y) {
-      const id = point?.id || "";
-      const showTip = Boolean(id && Number.isFinite(x));
-      if (id !== model.hoveredId) {
-        model.hoveredId = id;
-        for (const row of elements.list.querySelectorAll("[data-topic-id]")) {
-          row.classList.toggle("is-linked", row.dataset.topicId === id);
-        }
-        if (model.points.length) drawMatrix(elements.matrix, model.points, model.state.topic, id, lights);
-        renderMatrixTooltip(document, elements.matrixTooltip, showTip ? point : null);
-      } else if (showTip === elements.matrixTooltip.hidden) {
-        renderMatrixTooltip(document, elements.matrixTooltip, showTip ? point : null);
-      }
-      if (showTip) positionMatrixTooltip(elements.matrixTooltip, elements.matrixPanel, x, y);
-    }
-
-    function clearHighlight() {
-      model.keyboardId = "";
-      highlightPoint(null);
-    }
-
-    function previewCard(event) {
-      if (event.pointerType === "touch" || !model.points.length) return;
-      const button = event.target.closest?.("[data-topic-id]");
-      if (button && button.contains(event.relatedTarget)) return;
-      const id = button?.dataset.topicId;
-      highlightPoint(model.points.find((point) => point.id === id));
-    }
-
-    listen(elements.list, "pointerover", previewCard);
-    listen(elements.list, "pointerleave", clearHighlight);
-    listen(elements.list, "focusin", previewCard);
-    listen(elements.list, "focusout", clearHighlight);
-
-    listen(elements.matrix, "keydown", (event) => {
-      if (root.dataset.loadState !== "ready" || !model.points.length) return;
-      const current = Math.max(0, model.points.findIndex((point) => point.id === model.keyboardId));
-      const count = model.points.length;
-      const keys = { ArrowLeft: (current + count - 1) % count, ArrowRight: (current + 1) % count,
-        Home: 0, End: count - 1 };
-      if (Object.hasOwn(keys, event.key)) {
-        event.preventDefault();
-        const point = model.points[keys[event.key]];
-        const rect = elements.matrix.getBoundingClientRect();
-        model.keyboardId = point.id;
-        highlightPoint(point, rect.left + point.x, rect.top + point.y);
-      } else if (event.key === "Escape") {
-        clearHighlight();
-      } else if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        loadTopic(model.points[current].id, { push: true, scroll: true, focus: true, returnToStage: true });
-      }
-    });
-    listen(elements.matrix, "mousemove", (event) => {
-      if (root.dataset.loadState !== "ready") return;
-      const rect = elements.matrix.getBoundingClientRect();
-      const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
-      model.keyboardId = "";
-      elements.matrix.style.cursor = point ? "pointer" : "default";
-      highlightPoint(point, event.clientX, event.clientY);
-    });
-    listen(elements.matrix, "mouseleave", () => { if (!model.keyboardId) clearHighlight(); });
-    listen(elements.matrix, "blur", clearHighlight);
     listen(elements.detail, "click", (event) => {
       const related = event.target.closest?.("[data-related-topic-id]");
       if (related) {
@@ -3626,6 +3677,7 @@
       );
       const changedWindow = next.window !== model.state.window;
       model.state = next;
+      syncNavigation(document, root.dataset.basePath, "/scenarios/", next);
       model.returnTopicId = next.topic || "";
       model.returnToStage = false;
       setButtonStates();
@@ -3693,13 +3745,27 @@
 
   return {
     TrendDataError,
+    WINDOW_LABELS,
+    createTrendSource,
+    renderTrendMatrix,
+    bindMatrixInteractions,
+    topicTraces,
+    traceLabel,
+    trendRowText,
+    windowEvidence,
+    formatTimestamp,
     adaptStateForViewport,
     appendReturnContext,
     buildGraphUrl,
     buildTrendReturnUrl,
     countFacetTopics,
     drawMatrix,
+    drawCellContours,
+    drawHub,
+    drawStarfield,
+    drawTopologyRoute,
     drawSparkline,
+    filterLabels,
     filterTrends,
     evidenceAssociationCopy,
     formatSourceName,
@@ -3726,6 +3792,7 @@
     safeInternalUrl,
     scoreExplanation,
     serializeState,
+    syncNavigation,
     topicOverlap,
     topologyRoute,
     shouldDestroyOnPageHide,

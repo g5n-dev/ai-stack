@@ -413,6 +413,19 @@ test("worker precomputes folded search terms and releases the raw search payload
   );
 });
 
+test("community selects the trend's exact tag group without borrowing a similarly named group's rank", async () => {
+  const worker = createWorkerHarness();
+  await worker.request("bootstrap", { indexUrl: "/graph/index.json" });
+  const group = async (subjectId) => success(
+    await worker.request("community", { limit: 11, subjectId }), "community"
+  ).data.subjectCommunity;
+
+  assert.equal(await group("tag:center"), "community:0");
+  assert.equal(await group("tag:cent"), undefined);
+  assert.equal(await group("concept:vector-search"), undefined);
+  assert.equal(worker.fetched.filter((url) => url === "/graph/search.json").length, 1);
+});
+
 test("community and focus views enforce hotspot and edge budgets", async () => {
   const worker = createWorkerHarness();
   await worker.request("bootstrap", { indexUrl: "/graph/index.json" });
@@ -1438,7 +1451,8 @@ test("overview contour and route geometry scale with zoom and clamp at the canva
   const routeDouble = routeAt(2);
   const routeQuadruple = routeAt(4);
   assert.equal(routeDouble.width / routeHalf.width, 4);
-  assert.equal(routeQuadruple.arrowSize / routeHalf.arrowSize, 8);
+  assert.equal(routeQuadruple.width / routeHalf.width, 8);
+  assert.equal(routeQuadruple.arrowSize, undefined, "aggregate relations must be undirected");
   assert.equal(routeQuadruple.dash[0] / routeHalf.dash[0], 8);
 
   const clamped = descriptorsAt(4, 80)[0];

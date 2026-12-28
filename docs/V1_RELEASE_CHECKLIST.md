@@ -42,10 +42,12 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ```bash
 python3 scripts/verify_graph.py --assets-only --public-dir blog/static
-node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs
+node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs tests/js/test_graph_intelligence.mjs
 ```
 
-- [ ] 首屏只加载核心 overview，不下载全量标签图。
+- [ ] 图谱默认显示趋势矩阵，首次进入结构视图才加载 Cytoscape、Worker 和图谱分片。
+- [ ] 对照趋势页的 24 小时、7 天、30 天排行、同渠道状态、曲线与流光。筛选新出现或上升后，跨页返回仍保留原排名与选词。
+- [ ] 技术分层使用核心图，明确区分全期结构和本期事件。节点证据符合当前窗口，切换到空窗口或加载失败时旧数据清空。
 - [ ] community 与 focus 只请求当前可见子图；任一视图不超过 100 节点、500 边。
 - [ ] focus 最多 80 条边，粒子只沿高亮路径且有明确上限。
 - [ ] 1280×720 与 390×844 下控件不遮挡，触控目标不少于 44px。
@@ -110,7 +112,7 @@ npm run build:search
 - [ ] [首页](https://ai-stack.site/) 能看到最新文章时间和真实统计。
 - [ ] [搜索](https://ai-stack.site/search/) 可按关键词、来源和标签查到文章。
 - [ ] [趋势](https://ai-stack.site/trends/?window=30d) 可筛选、hover 查看解释并双通道下钻。
-- [ ] [图谱](https://ai-stack.site/scenarios/) 可切换三种模式、搜索并清除节点选择。
+- [ ] [图谱](https://ai-stack.site/scenarios/) 可切换趋势矩阵、技术分层、标签社区、节点邻域，可搜索并清除选择。
 - [ ] 抽查文章详情：正文、标签、来源和返回路径完整。
 - [ ] 关键 JS、CSS、Graph JSON 与趋势分片均为 HTTP 200，无控制台异常。
 
