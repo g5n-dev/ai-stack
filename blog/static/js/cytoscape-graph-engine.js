@@ -1492,21 +1492,24 @@
             ];
         }
 
+        _usesSideDetail(width, hasSelection) {
+            return Boolean(hasSelection && (width > COMMUNITY_SIDE_DETAIL_MIN_WIDTH ||
+                (width >= 510 && global.matchMedia?.("(max-height: 560px)")?.matches)));
+        }
+
         _communitySceneMetrics(bounds = {}, hasSelection = false) {
             const width = Math.max(320, asNumber(bounds.width, 960));
-            const height = Math.max(360, asNumber(bounds.height, 720));
-            const usesSideDetail = Boolean(
-                hasSelection && width > COMMUNITY_SIDE_DETAIL_MIN_WIDTH
-            );
+            const height = Math.max(120, asNumber(bounds.height, 720));
+            const usesSideDetail = this._usesSideDetail(width, hasSelection);
             const detailReserve = usesSideDetail
                 ? Math.min(COMMUNITY_DETAIL_RESERVE, Math.max(0, width - 320))
                 : 0;
             const safeWidth = Math.max(320, width - detailReserve);
             const compact = width <= COMMUNITY_COMPACT_WIDTH || height < 560;
             const topInset = compact ? 30 : COMMUNITY_TOP_INSET + 36;
-            const bottomInset = compact ? 72 : COMMUNITY_BOTTOM_INSET;
-            const safeHeight = Math.max(260, height - topInset - bottomInset);
-            const sceneScale = Math.max(0.48, Math.min(1, safeWidth / 963));
+            const bottomInset = compact ? (hasSelection ? 26 : 72) : COMMUNITY_BOTTOM_INSET;
+            const safeHeight = Math.max(60, height - topInset - bottomInset);
+            const sceneScale = Math.min(Math.max(0.48, safeWidth / 963), 1, height / 425);
             return {
                 width,
                 height,
@@ -1523,26 +1526,26 @@
 
         _overviewSceneMetrics(bounds = {}, hasSelection = false) {
             const width = Math.max(320, asNumber(bounds.width, 1180));
-            const height = Math.max(360, asNumber(bounds.height, 720));
-            const usesSideDetail = Boolean(
-                hasSelection && width > COMMUNITY_SIDE_DETAIL_MIN_WIDTH
-            );
+            const height = Math.max(120, asNumber(bounds.height, 720));
+            const usesSideDetail = this._usesSideDetail(width, hasSelection);
             const detailReserve = usesSideDetail
                 ? Math.min(COMMUNITY_DETAIL_RESERVE, Math.max(0, width - 320))
                 : 0;
             const safeWidth = Math.max(320, width - detailReserve);
             const compact = safeWidth <= OVERVIEW_COMPACT_WIDTH || height < 520;
-            const topInset = compact ? 52 : 76;
-            const bottomInset = compact ? 54 : 62;
-            const safeHeight = Math.max(250, height - topInset - bottomInset);
-            const sceneScale = Math.max(
-                0.42,
-                Math.min(1.16, safeWidth / 1180, safeHeight / 640)
+            const landscape = height < 350 && safeWidth >= 510;
+            const topInset = landscape && height >= 190 ? 48 : height < 465 ? 29 : compact ? 52 : 76;
+            const bottomInset = hasSelection && compact ? 20 : height < 465 ? 74 : compact ? 54 : 62;
+            const safeHeight = Math.max(48, height - topInset - bottomInset);
+            const sceneScale = Math.min(
+                Math.max(0.42, Math.min(1.16, safeWidth / 1180, safeHeight / 640)),
+                height / 680
             );
             return {
                 width,
                 height,
                 compact,
+                landscape,
                 usesSideDetail,
                 detailReserve,
                 safeWidth,
@@ -1604,7 +1607,11 @@
                     asNumber(layerMetadata[right]?.level, Number.MAX_SAFE_INTEGER) ||
                 left.localeCompare(right)
             );
-            const slots = this._overviewLayerSlots(orderedLayers, compact);
+            // A single shallow arc keeps all five layers above the controls
+            // when the handset is rotated and only a narrow strip is visible.
+            const slots = metrics.landscape
+                ? orderedLayers.map((_, i) => [(i + .5) / orderedLayers.length, i % 2 ? .72 : .51])
+                : this._overviewLayerSlots(orderedLayers, compact);
             const positions = {};
             orderedLayers.forEach((layer, layerIndex) => {
                 const slot = slots[layerIndex];

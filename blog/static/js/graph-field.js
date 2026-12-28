@@ -164,9 +164,10 @@
 
       const used = new Set();
       const bounds = stage.getBoundingClientRect();
-      for (const control of stage.querySelectorAll(".graph-toolbar, .graph-capacity, .graph-stage__mode-chip, .graph-stage__meta")) {
+      const reserved = ".graph-toolbar, .graph-capacity, .graph-stage__mode-chip, .graph-stage__meta, #graph-detail";
+      for (const control of stage.parentElement.querySelectorAll(reserved)) {
         const box = control.getBoundingClientRect();
-        if (!box.width || !box.height) continue;
+        if (!box.width || !box.height || getComputedStyle(control).opacity === "0") continue;
         taken.push({ left: box.left - bounds.left, right: box.right - bounds.left,
           top: box.top - bounds.top, bottom: box.bottom - bounds.top });
       }
@@ -176,8 +177,17 @@
         if (!node.priority && zoom < 1.3) continue;
         if (zoom < .72 && !node.hot && !node.hub) continue;
         if (node.x < 0 || node.y < 0 || node.x > width || node.y > height) continue;
-        const lines = badgeCopy(node);
-        const box = place(g, node, lines, width, height, taken);
+        const full = badgeCopy(node);
+        const overview = node.hub?.scene === "overview";
+        const compact = overview && (width < 380 || height < 465);
+        const brief = overview && full[0].replaceAll(" ", "");
+        let lines = compact ? [full[0], full[1] + (node.item ? " " + node.item.unique_events + " 条" : "")] : full;
+        if (overview && height < 190) lines = [brief];
+        let box = place(g, node, lines, width, height, taken);
+        if (!box && overview && lines.length > 1) {
+          lines = [brief];
+          box = place(g, node, lines, width, height, taken);
+        }
         if (!box) continue;
         taken.push(box);
         badges.push(box);
@@ -190,9 +200,12 @@
           labels.append(button);
           buttons.set(node.id, button);
         }
-        const code = lines.join("\n") + (node.item ? "\n" + windowName + "趋势" : "");
-        if (button.title !== code) {
+        const code = full.join("\n") + (node.item ? "\n" + windowName + "趋势" : "");
+        const caption = lines.join("\n");
+        if (button.title !== code || button.dataset.caption !== caption) {
+          button.dataset.caption = caption;
           button.title = code;
+          button.setAttribute("aria-label", code.replaceAll("\n", "，"));
           button.replaceChildren(...lines.map((line) => {
             const span = document.createElement("span");
             span.textContent = line;
@@ -200,7 +213,7 @@
           }));
         }
         button.className = "graph-badge" + (node.hot || node.hub?.isCenter ? " is-active" : "")
-          + (lines.length === 1 ? " is-small" : "");
+          + (lines.length === 1 ? (overview ? " is-condensed" : " is-small") : "");
         button.style.transform = `translate(${box.left}px,${box.top}px)`;
         button.style.width = box.width + "px";
         button.style.height = box.height + "px";

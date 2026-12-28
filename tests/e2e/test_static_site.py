@@ -667,8 +667,11 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     expect(page.locator(".layer-filters")).to_be_visible()
     page.locator("#graph-layers-toggle").click()
     expect(page.locator(".layer-filters")).to_be_hidden()
-    for width in [320, 390, 768, 1280, 1440]:
-        page.set_viewport_size({"width": width, "height": 844})
+    for width, height in [
+        (320, 568), (375, 667), (568, 320), (844, 390),
+        (320, 844), (390, 844), (768, 844), (1280, 844), (1440, 844),
+    ]:
+        page.set_viewport_size({"width": width, "height": height})
         page.wait_for_function(
             """() => graphEngine._resizeFitTimer == null && !graphEngine._fieldFrame &&
               graphEngine._fieldWidth === Math.round(document.querySelector('#graph-container')
@@ -678,13 +681,20 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
             """() => {
               const badges = [...document.querySelectorAll('.graph-badge')];
               const boxes = badges.map(b => b.getBoundingClientRect());
+              const toolbar = document.querySelector('.graph-toolbar').getBoundingClientRect();
+              const fields = graphEngine._communityFields;
+              const allLayers = fields.length === 5 && fields.every(field =>
+                badges.some(b => b.dataset.graphId === field.nodeId));
+              boxes.push(toolbar);
               const ok = boxes.every((a, i) => boxes.slice(i + 1).every(b =>
                 a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
-              return ok && boxes.length >= 5 && document.documentElement.scrollWidth <= innerWidth;
+              return ok && allLayers && document.documentElement.scrollWidth <= innerWidth;
             }"""
-        ), width
+        ), (width, height)
     page.locator(".graph-badge").first.click()
     expect(page.locator("#graph-detail")).to_be_visible()
+    page.set_viewport_size({"width": 667, "height": 375})
+    expect(page.locator("#graph-detail-close")).to_be_in_viewport()
     page.locator('[data-graph-mode="trends"]').click()
     expect(page.locator(".graph-badges")).to_have_count(0)
     expect(page.locator("#graph-detail")).to_be_hidden()

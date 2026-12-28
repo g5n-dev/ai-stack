@@ -402,7 +402,11 @@
   .signal-stage .trend-matrix-legend span[data-key="state"] { display: none; }
   #signal-change, #signal-summary { font-size: 11px; }
 }
-@media (max-height: 560px) and (max-width: 900px) {
+@media (max-height: 700px) and (max-width: 720px) {
+  [data-view="archive"] .console-heading { display: none; }
+  [data-view="archive"] .graph-console { padding-block: 6px; gap: 5px; }
+}
+@media (max-height: 560px) and (min-width: 510px) and (max-width: 900px) {
   .graph-workbench[data-view="trends"] { grid-template-rows: auto minmax(0, 1fr); }
   .console-heading { display: none; }
   .signal-browser { height: calc(100dvh - 175px); }
@@ -412,6 +416,19 @@
   [data-view="archive"] .graph-window { grid-column: 1; }
   .graph-workbench[data-view="archive"] .graph-console { grid-template-columns: 1fr 1fr; }
   .graph-search-results { max-height: calc(100dvh - 176px); }
+  .graph-stage__meta, .graph-workbench[data-view=archive] .graph-stage__mode-chip { display: none; }
+  .graph-capacity { bottom: 20px; max-width: calc(100% - 272px); }
+  .graph-detail {
+    grid-row: auto;
+    position: absolute;
+    top: 108px;
+    bottom: 6px;
+    right: 6px;
+    width: min(46vw, 295px);
+    margin: 0;
+    max-height: none;
+  }
+  .graph-detail__body { max-height: calc(100% - 74px); }
 }
 @media (hover: none), (pointer: coarse) {
   .signal-filter input, .graph-search input { font-size: 16px; }
@@ -440,6 +457,7 @@
 }
 .graph-badge span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .graph-badge span + span { font: 400 11px/17px var(--graph-mono); color: var(--signal-luminous); }
+.graph-badge.is-condensed { font-size: 11px; padding: 0 5px; }
 .graph-badge.is-small {
   font-size: 11px;
   color: #bed3e4;
@@ -465,6 +483,7 @@
   .graph-badge.is-small { font-size: 11px; }
   .graph-stage__meta { display: none; }
   .graph-workbench[data-view=archive] .graph-capacity { font-size: 11px; }
+  .graph-workbench.has-detail .graph-stage__mode-chip { display: none; }
 }
 
 #signal-fallback { line-height: 1.7; color: #bdcce0; }
