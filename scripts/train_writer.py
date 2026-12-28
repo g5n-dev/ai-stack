@@ -1,0 +1,214 @@
+"""Read-only Qwen CPU workshop. Teacher references are labels, never model inputs.
+
+Run on an explicit CI dispatch. The output directory is a review artifact.
+Neither training nor evaluation edits Posts or approves an adapter for use.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import random
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import torch  # noqa: E402
+from peft import LoraConfig, get_peft_model  # noqa: E402
+
+from processor.writing import BASE, REVISION, VERSION, check_draft, exercise, messages, parse  # noqa: E402
+from processor.writing_model import Writer, encode, load_base, prepare, sha256  # noqa: E402
+from scripts.writer_corpus import Lesson, collect, manifest, split, stats  # noqa: E402
+
+SEED = 314159
+BATCH = 4
+EPOCHS = 3
+PEAK_LR = 0.00018
+
+
+def save(path: Path, data) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def samples(rows: list[Lesson], tok):
+    result = []
+    skipped = Counter()
+    for row in rows:
+        for task, ref in row.references.items():
+            try:
+                check_draft(row.material, task, parse(task, ref))
+            except ValueError as error:
+                skipped[f"{task}.{error}"] += 1
+                continue
+            prompt = encode(tok, messages(row.material, task))
+            answer = tok.encode(ref, add_special_tokens=False) + [tok.eos_token_id]
+            if len(prompt) + len(answer) > 1400:
+                skipped["length"] += 1
+                continue
+            result.append((torch.tensor([prompt + answer]), len(prompt), task))
+    return result, dict(skipped)
+
+
+def loss(model, example):
+    """Compute loss only for assistant tokens. Never allocate prompt-sized logits."""
+    ids, start, _ = example
+    base = model.get_base_model()
+    hidden = base.model(input_ids=ids, use_cache=False).last_hidden_state
+    # A causal prediction at n - 1 is scored against token n, including EOS.
+    logits = base.lm_head(hidden[0, start - 1:-1])
+    return torch.nn.functional.cross_entropy(logits.float(), ids[0, start:])
+
+
+@torch.no_grad()
+def dev_loss(model, tasks) -> dict:
+    model.eval()
+    totals, counts = Counter(), Counter()
+    for sample in tasks:
+        task = sample[-1]
+        totals[task] += float(loss(model, sample))
+        counts[task] += 1
+    return {task: round(totals[task] / counts[task], 5) for task in totals}
+
+
+def train(tok, base, parts, out: Path):
+    training, skipped = samples(parts["train"], tok)
+    dev, dev_skipped = samples(parts["dev"], tok)
+    if len(training) < 90 or sum(t[-1] == "guide" for t in dev) < 6:
+        raise ValueError("not enough grounded examples")
+    # Freezing the lower blocks also avoids retaining their activations on CPU.
+    config = LoraConfig(
+        r=8, lora_alpha=16, lora_dropout=0.03, bias="none", task_type="CAUSAL_LM",
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        layers_to_transform=list(range(12, 24)),
+    )
+    model = get_peft_model(base, config)
+    model.print_trainable_parameters()
+    params = [p for p in model.parameters() if p.requires_grad]
+    if any("lora_" not in name for name, p in model.named_parameters() if p.requires_grad):
+        raise ValueError("unfrozen base model parameter")
+    optimizer = torch.optim.AdamW(params, lr=PEAK_LR, weight_decay=0.01)
+    batches = math.ceil(len(training) / BATCH)
+    total_steps = EPOCHS * batches
+    warmup = max(1, total_steps // 12)
+    step = 0
+    report = {
+        "model": BASE, "revision": REVISION, "recipe": VERSION, "seed": SEED, "peak_lr": PEAK_LR,
+        "batch": BATCH, "epochs": EPOCHS, "trainable": sum(p.numel() for p in params),
+        "lessons": stats(parts), "tasks": dict(Counter(t[-1] for t in training)),
+        "train_rejections": skipped, "dev_rejections": dev_skipped,
+        "run": os.getenv("GITHUB_RUN_ID"), "commit": os.getenv("GITHUB_SHA"),
+    }
+    print("setup", report)
+    report["history"] = [{"epoch": 0, "dev": dev_loss(model, dev)}]
+    best = report["history"][0]["dev"]["guide"]
+    print("initial dev", report["history"][0])
+    rng = random.Random(SEED)
+    for epoch in range(1, EPOCHS + 1):
+        model.train()
+        rng.shuffle(training)
+        epoch_start = time.monotonic()
+        epoch_loss = 0.
+        for offset in range(0, len(training), BATCH):
+            step += 1
+            ratio = min(1., step / warmup)
+            if step > warmup:
+                ratio = 0.1 + 0.9 * (1 + math.cos(math.pi * (step - warmup) / (total_steps - warmup))) / 2
+            for group in optimizer.param_groups:
+                group["lr"] = PEAK_LR * ratio
+            batch = training[offset:offset + BATCH]
+            optimizer.zero_grad(set_to_none=True)
+            for example in batch:
+                item_loss = loss(model, example)
+                (item_loss / len(batch)).backward()
+                epoch_loss += item_loss.detach().item()
+            torch.nn.utils.clip_grad_norm_(params, 1., error_if_nonfinite=True)
+            optimizer.step()
+            if step == 1 or step % 8 == 0:
+                print("step", step, "/", total_steps, "epoch", epoch, "seconds", round(time.monotonic() - epoch_start),
+                      "mean loss", round(epoch_loss / (offset + len(batch)), 4))
+        scores = dev_loss(model, dev)
+        result = {"epoch": epoch, "train": round(epoch_loss / len(training), 5), "dev": scores}
+        report["history"].append(result)
+        print("epoch results", result)
+        # Model selection never sees the test partition.
+        if scores["guide"] < best:
+            best = scores["guide"]
+            model.save_pretrained(out / "adapter", safe_serialization=True, save_embedding_layers=False)
+            path = out / "adapter" / "adapter_config.json"
+            settings = json.loads(path.read_text())
+            settings["base_model_name_or_path"] = BASE
+            settings["revision"] = REVISION
+            save(path, settings)
+            (path.parent / "README.md").unlink(missing_ok=True)
+            report["files"] = {p.name: sha256(p) for p in path.parent.iterdir() if p.is_file()}
+            report["best_epoch"] = epoch
+        save(out / "training.json", report)
+    if "best_epoch" not in report:
+        raise ValueError("no checkpoint improved unseen guide loss")
+    return model
+
+
+def evaluate(tok, model, rows, out: Path, name: str, *, raw=False, guides_only=False):
+    writer = Writer(tok, model)
+    results = []
+    stats = Counter()
+    for row in rows:
+        for task in row.references:
+            if guides_only and task != "guide":
+                continue
+            start = time.monotonic()
+            drafts = exercise(row.material, task, writer, raw=raw, retries=0 if raw else 1)
+            results.append({
+                "article": row.material.key, "task": task, "source": row.source, "attempts": drafts,
+                "seconds": round(time.monotonic() - start, 2),
+            })
+            stats[task + ".count"] += 1
+            stats[task + ".initial"] += int(not drafts[0]["error"])
+            stats[task + ".accepted"] += int(not drafts[-1]["error"])
+            save(out / (name + ".json"), results)
+            # Content is kept out of runner logs, including workflow commands in
+            # untrusted text. The downloadable JSON retains every actual attempt.
+            print(name, row.material.key[:8], task, results[-1]["seconds"], [d["error"] or "ok" for d in drafts])
+    print(name, dict(stats))
+    return dict(stats)
+
+
+def main():
+    from peft import PeftModel
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("stage", choices=["baseline", "train", "student"])
+    args = parser.parse_args()
+    if args.output.resolve().is_relative_to((ROOT / "blog").resolve()):
+        parser.error("artifacts must stay outside the site")
+    args.output.mkdir(parents=True, exist_ok=True)
+    parts = split(collect())
+    print("articles and formats", stats(parts))
+    random.seed(SEED)
+    torch.manual_seed(SEED)
+    prepare(args.directory)
+    tok, base = load_base(args.directory)
+    print("pinned writer loaded", BASE, REVISION, "CPU threads", torch.get_num_threads())
+    if args.stage == "baseline":
+        save(args.output / "split.json", manifest(parts))
+        # Compare the same unseen prompts before any updates to the model.
+        for raw in (True, False):
+            evaluate(tok, base, parts["dev"], args.output, "base" if raw else "harness", raw=raw, guides_only=True)
+    elif args.stage == "train":
+        if json.loads((args.output / "split.json").read_text()) != manifest(parts):
+            raise ValueError("release or teachers changed after baseline")
+        train(tok, base, parts, args.output)
+    else:
+        model = PeftModel.from_pretrained(base, str(args.output / "adapter"), local_files_only=True)
+        evaluate(tok, model.merge_and_unload(safe_merge=True), parts["dev"], args.output, "student")
+
+
+if __name__ == "__main__":
+    main()
