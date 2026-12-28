@@ -255,9 +255,11 @@
             this.hoveredNode = null;
             this.visibleLayers = new Set();
             this.isDestroyed = false;
-            this.reducedMotion = Boolean(
-                global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
-            );
+            this.reducedMotion = global.AIStackMotion ? !global.AIStackMotion.enabled
+                : Boolean(global.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+            this._signalMap = new Map();
+            this._signalWindow = null;
+            this._projection = null;
 
             this._requestSequence = 0;
             this._modeSequence = 0;
@@ -298,7 +300,7 @@
                 else this.resume();
             };
             this._handleMotionChange = (event) => {
-                this.reducedMotion = Boolean(event.matches);
+                this.reducedMotion = global.AIStackMotion ? !global.AIStackMotion.enabled : Boolean(event.matches);
                 this._syncParticles();
                 this._stopCommunityFieldLoop(false);
                 this._scheduleCommunityFieldDraw();
@@ -485,10 +487,19 @@
             if (typeof cytoscapeFactory !== "function") {
                 throw new Error("Cytoscape.js is not available");
             }
+            const style = this._getStylesheet();
+            if (global.AIStackGraphField) {
+                // Cytoscape keeps the full node hit areas and edge semantics.
+                // Draw crisp labels at screen size in a single collision-aware pass.
+                style.push({ selector: "node", style: {
+                    label: "", "text-opacity": 0, "overlay-opacity": 0,
+                    "background-opacity": 0.03, "border-opacity": 0, "underlay-opacity": 0
+                } });
+            }
             this.cy = cytoscapeFactory({
                 container: this.container,
                 elements: this._formatElements(graph),
-                style: this._getStylesheet(),
+                style,
                 layout: {
                     ...this._getLayoutOptions("overview"),
                     animate: false,
@@ -1481,21 +1492,24 @@
             ];
         }
 
+        _usesSideDetail(width, hasSelection) {
+            return Boolean(hasSelection && (width > COMMUNITY_SIDE_DETAIL_MIN_WIDTH ||
+                (width >= 510 && global.matchMedia?.("(max-height: 560px)")?.matches)));
+        }
+
         _communitySceneMetrics(bounds = {}, hasSelection = false) {
             const width = Math.max(320, asNumber(bounds.width, 960));
-            const height = Math.max(360, asNumber(bounds.height, 720));
-            const usesSideDetail = Boolean(
-                hasSelection && width > COMMUNITY_SIDE_DETAIL_MIN_WIDTH
-            );
+            const height = Math.max(120, asNumber(bounds.height, 720));
+            const usesSideDetail = this._usesSideDetail(width, hasSelection);
             const detailReserve = usesSideDetail
                 ? Math.min(COMMUNITY_DETAIL_RESERVE, Math.max(0, width - 320))
                 : 0;
             const safeWidth = Math.max(320, width - detailReserve);
             const compact = width <= COMMUNITY_COMPACT_WIDTH || height < 560;
             const topInset = compact ? 30 : COMMUNITY_TOP_INSET + 36;
-            const bottomInset = compact ? 72 : COMMUNITY_BOTTOM_INSET;
-            const safeHeight = Math.max(260, height - topInset - bottomInset);
-            const sceneScale = Math.max(0.48, Math.min(1, safeWidth / 963));
+            const bottomInset = compact ? (hasSelection ? 26 : 72) : COMMUNITY_BOTTOM_INSET;
+            const safeHeight = Math.max(60, height - topInset - bottomInset);
+            const sceneScale = Math.min(Math.max(0.48, safeWidth / 963), 1, height / 425);
             return {
                 width,
                 height,
@@ -1512,26 +1526,26 @@
 
         _overviewSceneMetrics(bounds = {}, hasSelection = false) {
             const width = Math.max(320, asNumber(bounds.width, 1180));
-            const height = Math.max(360, asNumber(bounds.height, 720));
-            const usesSideDetail = Boolean(
-                hasSelection && width > COMMUNITY_SIDE_DETAIL_MIN_WIDTH
-            );
+            const height = Math.max(120, asNumber(bounds.height, 720));
+            const usesSideDetail = this._usesSideDetail(width, hasSelection);
             const detailReserve = usesSideDetail
                 ? Math.min(COMMUNITY_DETAIL_RESERVE, Math.max(0, width - 320))
                 : 0;
             const safeWidth = Math.max(320, width - detailReserve);
             const compact = safeWidth <= OVERVIEW_COMPACT_WIDTH || height < 520;
-            const topInset = compact ? 52 : 76;
-            const bottomInset = compact ? 54 : 62;
-            const safeHeight = Math.max(250, height - topInset - bottomInset);
-            const sceneScale = Math.max(
-                0.42,
-                Math.min(1.16, safeWidth / 1180, safeHeight / 640)
+            const landscape = height < 350 && safeWidth >= 510;
+            const topInset = landscape && height >= 190 ? 48 : height < 465 ? 29 : compact ? 52 : 76;
+            const bottomInset = hasSelection && compact ? 20 : height < 465 ? 74 : compact ? 54 : 62;
+            const safeHeight = Math.max(48, height - topInset - bottomInset);
+            const sceneScale = Math.min(
+                Math.max(0.42, Math.min(1.16, safeWidth / 1180, safeHeight / 640)),
+                height / 680
             );
             return {
                 width,
                 height,
                 compact,
+                landscape,
                 usesSideDetail,
                 detailReserve,
                 safeWidth,
@@ -1593,7 +1607,11 @@
                     asNumber(layerMetadata[right]?.level, Number.MAX_SAFE_INTEGER) ||
                 left.localeCompare(right)
             );
-            const slots = this._overviewLayerSlots(orderedLayers, compact);
+            // A single shallow arc keeps all five layers above the controls
+            // when the handset is rotated and only a narrow strip is visible.
+            const slots = metrics.landscape
+                ? orderedLayers.map((_, i) => [(i + .5) / orderedLayers.length, i % 2 ? .72 : .51])
+                : this._overviewLayerSlots(orderedLayers, compact);
             const positions = {};
             orderedLayers.forEach((layer, layerIndex) => {
                 const slot = slots[layerIndex];
@@ -1764,20 +1782,14 @@
                         asNumber(right.focusGroupOrder, Number.MAX_SAFE_INTEGER) ||
                     String(left.id).localeCompare(String(right.id))
                 );
-            const firstRingCount = Math.min(3, inner.length);
+            // A single orbit keeps the eight strongest neighbours clear of
+            // the selected hub and avoids identical label angles on two rings.
+            const orbit = Math.min(1, 0.65 + inner.length * 0.06) * sceneScale;
             inner.forEach((node, index) => {
-                const firstRing = index < firstRingCount;
-                const ringIndex = firstRing ? index : index - firstRingCount;
-                const ringCount = firstRing
-                    ? firstRingCount
-                    : Math.max(1, inner.length - firstRingCount);
-                const phase = firstRing ? -Math.PI / 2 : -Math.PI / 2 + 0.24;
-                const angle = phase + (ringIndex / Math.max(1, ringCount)) * Math.PI * 2;
-                const radiusX = (firstRing ? 54 : 112) * sceneScale;
-                const radiusY = (firstRing ? 42 : 78) * sceneScale;
+                const angle = -Math.PI / 2 + (index + 0.35) / inner.length * Math.PI * 2;
                 positions[String(node.id)] = {
-                    x: center.x + Math.cos(angle) * radiusX,
-                    y: center.y + Math.sin(angle) * radiusY
+                    x: center.x + Math.cos(angle) * 121 * orbit,
+                    y: center.y + Math.sin(angle) * 91 * orbit
                 };
             });
 
@@ -1788,7 +1800,10 @@
                     if (!groups.has(groupIndex)) groups.set(groupIndex, []);
                     groups.get(groupIndex).push(node);
                 });
-            const slots = compact ? FOCUS_COMPACT_SLOTS : FOCUS_CONTEXT_SLOTS;
+            const fullSlots = compact ? FOCUS_COMPACT_SLOTS : FOCUS_CONTEXT_SLOTS;
+            const slots = groups.size === 4
+                ? [fullSlots[0], fullSlots[1], fullSlots[4], fullSlots[5]]
+                : groups.size === 3 ? [fullSlots[0], fullSlots[1], [0.5, 0.82]] : fullSlots;
             Array.from(groups.entries())
                 .sort((left, right) => left[0] - right[0])
                 .forEach(([groupIndex, groupNodes], index) => {
@@ -2155,6 +2170,7 @@
             });
             this.cy.on("mouseover", "node", (event) => {
                 this.hoveredNode = event.target;
+                this._scheduleCommunityFieldDraw();
                 event.target.addClass("is-hovered");
                 event.target.addClass("label-visible");
                 if (!this.selectedNode) this._highlightNode(event.target);
@@ -2166,6 +2182,7 @@
                     this.hoveredNode.toggleClass("label-visible", this._labelsShouldBeExpanded());
                 }
                 this.hoveredNode = null;
+                this._scheduleCommunityFieldDraw();
                 if (this.selectedNode) this._highlightNode(this.selectedNode);
                 else this._clearHighlights();
                 this._emit("nodeHover", null);
@@ -2429,7 +2446,8 @@
                 throw error;
             }
             if (nextMode === "focus") {
-                const nodeId = this._resolveFocusTargetId(options.nodeId || this.selectedNodeId);
+                // Keep the originating trend when passing through layers or communities.
+                const nodeId = this._resolveFocusTargetId(options.nodeId || this.selectedNodeId || this.subjectId);
                 if (!nodeId) {
                     const error = new Error("No graph node is available for focus mode");
                     this._emitError("focus", error);
@@ -2444,15 +2462,17 @@
             const previousMode = this.mode;
             try {
                 let graph;
+                let subjectCommunity;
                 if (nextMode === "overview") {
                     this._cancelOperation("view");
                     graph = this.coreGraph;
                 } else if (this.worker) {
-                    const response = await this._request("community", { limit: 24 }, {
+                    const response = await this._request("community", { limit: 24, subjectId: this.subjectId }, {
                         operationKey: "view",
                         cancelPrevious: true
                     });
                     graph = response.graph;
+                    subjectCommunity = response.subjectCommunity;
                 } else {
                     graph = this._buildLegacyCommunityGraph();
                 }
@@ -2467,7 +2487,7 @@
                 this._replaceGraph(graph, nextMode);
                 this._emit("graph:modechange", this._modeDetail(previousMode));
                 if (nextMode === "community" && this.worker) {
-                    const defaultCommunityId = this._defaultCommunityAnchorId(graph);
+                    const defaultCommunityId = subjectCommunity || this._defaultCommunityAnchorId(graph);
                     if (defaultCommunityId) {
                         this._queueDefaultCommunityExpansion(
                             defaultCommunityId,
@@ -2885,7 +2905,7 @@
             canvas.style.width = "100%";
             canvas.style.height = "100%";
             canvas.style.pointerEvents = "none";
-            canvas.style.zIndex = "0";
+            canvas.style.zIndex = "3";
             this.container.appendChild(canvas);
             this._fieldCanvas = canvas;
             this._fieldContext = canvas.getContext("2d");
@@ -2980,6 +3000,7 @@
                     );
                     descriptors.push({
                         id: `overview:${layer}`,
+                        nodeId: anchorNode.data("id"),
                         layer,
                         order: asNumber(anchorNode.data("overviewLayerIndex"), descriptors.length),
                         x: anchorPosition.x,
@@ -2993,14 +3014,7 @@
                         pulseScale: renderScale,
                         maxOuterRadius: availableOuterRadius,
                         rank: asNumber(anchorNode.data("overviewLayerIndex"), 0) + 1,
-                        scene: "overview",
-                        color: isActive
-                            ? "rgba(217, 119, 6, 1)"
-                            : "rgba(77, 182, 172, 1)",
-                        fillColor: isActive
-                            ? "rgba(217, 119, 6, 0.055)"
-                            : "rgba(38, 166, 154, 0.022)",
-                        syntheticSatellites: false
+                        scene: "overview"
                     });
                 });
             return descriptors;
@@ -3046,9 +3060,8 @@
             );
             return {
                 opacity: 0.34 + normalizedStrength * 0.3,
-                width: (0.8 + normalizedStrength * 1.05) * routeScale,
-                arrowSize: (6 + normalizedStrength * 2) * routeScale,
-                dash: [7 * routeScale, 9 * routeScale]
+                width: (0.65 + normalizedStrength * 0.62) * routeScale,
+                dash: [2 * routeScale, 4 * routeScale]
             };
         }
 
@@ -3100,6 +3113,7 @@
                 }
                 return {
                     id: node.id(),
+                    nodeId: node.id(),
                     x: position.x,
                     y: position.y,
                     radius,
@@ -3107,8 +3121,7 @@
                     anchor,
                     scale: sceneScale,
                     rank: asNumber(node.data("rank"), 0),
-                    scene: "community",
-                    syntheticSatellites: !anchor
+                    scene: "community"
                 };
             });
             if (compact && descriptors.length > 1) {
@@ -3158,6 +3171,7 @@
             });
             const descriptors = [{
                 id: `focus:${core.id()}`,
+                nodeId: core.id(),
                 x: corePosition.x,
                 y: corePosition.y,
                 radius: Math.max(
@@ -3170,8 +3184,7 @@
                 anchor: true,
                 scale: sceneScale,
                 rank: 0,
-                scene: "focus",
-                syntheticSatellites: false
+                scene: "focus"
             }];
             const groups = new Map();
             visibleNodes.forEach((node) => {
@@ -3200,6 +3213,7 @@
                     });
                     descriptors.push({
                         id: `focus-group:${groupIndex}`,
+                        nodeId: groupAnchor.id(),
                         x: position.x,
                         y: position.y,
                         radius: Math.max(
@@ -3210,264 +3224,55 @@
                         anchor: false,
                         scale: sceneScale,
                         rank: groupIndex + 1,
-                        scene: "focus",
-                        syntheticSatellites: false
+                        scene: "focus"
                     });
                 });
             return descriptors;
         }
 
-        _fieldSeed(value) {
-            let seed = 2166136261;
-            for (const character of String(value || "")) {
-                seed ^= character.codePointAt(0);
-                seed = Math.imul(seed, 16777619);
+        setTrendWindow(data) {
+            if (this._signalWindow === data) return;
+            this._signalWindow = data;
+            this._signalMap = new Map((data?.trends || []).map((item, index) =>
+                [item.graph_node_id, { item, rank: index + 1 }]
+            ));
+            this._scheduleCommunityFieldDraw();
+        }
+
+        _fieldRoutes(descriptors) {
+            if (this.mode === "overview") {
+                const routes = this._overviewFieldRoutes(descriptors);
+                const max = Math.max(1, ...routes.map((route) => route.count));
+                return routes.map((route) => ({
+                    ...route,
+                    style: this._overviewRouteStyle(route, route.count / max)
+                }));
             }
-            return (seed >>> 0) / 4294967295;
+            const anchor = descriptors.find((field) => field.anchor);
+            if (!anchor) return [];
+            const neighbours = new Map();
+            this.cy.edges(":visible").forEach((edge) => {
+                const from = edge.source().id();
+                const to = edge.target().id();
+                if (from !== anchor.nodeId && to !== anchor.nodeId) return;
+                const id = from === anchor.nodeId ? to : from;
+                neighbours.set(id, (neighbours.get(id) || 0) + 1);
+            });
+            return descriptors.filter((field) => neighbours.has(field.nodeId)).map((field) => ({
+                source: anchor, target: field, count: neighbours.get(field.nodeId)
+            }));
         }
 
-        _drawFieldContour(context, descriptor, radius, color, opacity, phase = 0) {
-            const points = 36;
-            const seed = this._fieldSeed(descriptor.id);
-            context.beginPath();
-            for (let index = 0; index <= points; index += 1) {
-                const angle = (index / points) * Math.PI * 2;
-                const noise = 1 + Math.sin(angle * 3 + seed * 8 + phase) * 0.055 +
-                    Math.cos(angle * 5 + seed * 5) * 0.035;
-                const x = descriptor.x + Math.cos(angle) * radius * noise;
-                const y = descriptor.y + Math.sin(angle) * radius * 0.82 * noise;
-                if (index === 0) context.moveTo(x, y);
-                else context.lineTo(x, y);
-            }
-            context.closePath();
-            context.strokeStyle = color;
-            context.globalAlpha = opacity;
-            context.lineWidth = descriptor.anchor ? 1.2 : 0.8;
-            context.stroke();
-        }
-
-        _drawFieldRoute(context, source, target, index = 0, options = {}) {
-            const dx = target.x - source.x;
-            const dy = target.y - source.y;
-            const length = Math.max(1, Math.hypot(dx, dy));
-            const unitX = dx / length;
-            const unitY = dy / length;
-            const ellipseInset = (field) => {
-                const radiusX = Math.max(1, field.radius * 0.94);
-                const radiusY = Math.max(1, field.radius * 0.68);
-                return 1 / Math.sqrt(
-                    (unitX * unitX) / (radiusX * radiusX) +
-                    (unitY * unitY) / (radiusY * radiusY)
-                );
-            };
-            const startInset = Math.min(ellipseInset(source) * 1.04, length * 0.42);
-            const endInset = Math.min(ellipseInset(target) * 0.96, length * 0.42);
-            const startX = source.x + unitX * startInset;
-            const startY = source.y + unitY * startInset;
-            const endX = target.x - unitX * endInset;
-            const endY = target.y - unitY * endInset;
-            const curve = (index % 2 === 0 ? 1 : -1) * Math.min(28, length * 0.04);
-            const controlX = Math.max(
-                4,
-                Math.min(this._fieldWidth - 4, (startX + endX) / 2 - unitY * curve)
-            );
-            const controlY = Math.max(
-                4,
-                Math.min(this._fieldHeight - 4, (startY + endY) / 2 + unitX * curve)
-            );
-            context.setLineDash(options.dash || [8, 8]);
-            context.beginPath();
-            context.moveTo(startX, startY);
-            context.quadraticCurveTo(controlX, controlY, endX, endY);
-            context.strokeStyle = options.color || "rgba(95, 225, 214, 0.66)";
-            context.globalAlpha = asNumber(options.opacity, 0.72);
-            context.lineWidth = asNumber(options.width, 1.05);
-            context.stroke();
-
-            const arrowAngle = Math.atan2(endY - controlY, endX - controlX);
-            const arrowSize = asNumber(options.arrowSize, 8);
-            context.setLineDash([]);
-            context.beginPath();
-            context.moveTo(endX, endY);
-            context.lineTo(
-                endX - Math.cos(arrowAngle - 0.5) * arrowSize,
-                endY - Math.sin(arrowAngle - 0.5) * arrowSize
-            );
-            context.lineTo(
-                endX - Math.cos(arrowAngle + 0.5) * arrowSize,
-                endY - Math.sin(arrowAngle + 0.5) * arrowSize
-            );
-            context.closePath();
-            context.fillStyle = options.arrowColor || "rgba(117, 230, 216, 0.84)";
-            context.globalAlpha = Math.min(1, asNumber(options.opacity, 0.72) + 0.12);
-            context.fill();
-            context.setLineDash([]);
-        }
-
-        _drawCommunityField(timestamp = 0) {
+        _drawCommunityField() {
             if (!this._fieldContext || this.isDestroyed) return;
             const context = this._fieldContext;
             context.clearRect(0, 0, this._fieldWidth, this._fieldHeight);
-            if (!["overview", "community", "focus"].includes(this.mode) || !this.cy) {
-                this._communityFields = [];
-                return;
-            }
-
+            if (!this.cy || !this._projection) return;
             const descriptors = this._fieldDescriptors();
             this._communityFields = descriptors;
-            const phase = (asNumber(timestamp, 0) % 2400) / 2400;
-            context.save();
-            context.lineJoin = "round";
-            context.lineCap = "round";
-
-            const anchorDescriptor = descriptors.find((descriptor) => descriptor.anchor);
-            if (this.mode === "overview") {
-                const routes = this._overviewFieldRoutes(descriptors);
-                const maximumCount = Math.max(1, ...routes.map((route) => route.count));
-                routes.forEach((route, index) => {
-                    const strength = Math.max(0, Math.min(1, route.count / maximumCount));
-                    this._drawFieldRoute(
-                        context,
-                        route.source,
-                        route.target,
-                        index,
-                        this._overviewRouteStyle(route, strength)
-                    );
-                });
-            } else if (anchorDescriptor) {
-                const contexts = descriptors.filter((descriptor) => !descriptor.anchor);
-                contexts.forEach((descriptor, index) => {
-                    this._drawFieldRoute(context, anchorDescriptor, descriptor, index);
-                });
-            }
-
-            for (const descriptor of descriptors) {
-                const color = descriptor.color || (
-                    descriptor.anchor ? "rgba(217, 119, 6, 1)" : "rgba(77, 182, 172, 1)"
-                );
-                const fillColor = descriptor.fillColor || (
-                    descriptor.anchor ? "rgba(217, 119, 6, 0.055)" : "rgba(38, 166, 154, 0.022)"
-                );
-                context.beginPath();
-                context.ellipse(
-                    descriptor.x,
-                    descriptor.y,
-                    descriptor.radius * 0.94,
-                    descriptor.radius * 0.68,
-                    0,
-                    0,
-                    Math.PI * 2
-                );
-                context.fillStyle = fillColor;
-                context.globalAlpha = 1;
-                context.fill();
-
-                for (let contour = 0; contour < 6; contour += 1) {
-                    const contourStep = descriptor.contourStep ??
-                        10 * descriptor.scale * descriptor.scale;
-                    this._drawFieldContour(
-                        context,
-                        descriptor,
-                        descriptor.radius + contour * contourStep,
-                        color,
-                        descriptor.anchor ? 0.27 - contour * 0.038 : 0.15 - contour * 0.022,
-                        contour * 0.42
-                    );
-                }
-
-                if (!descriptor.anchor && descriptor.syntheticSatellites) {
-                    const minimumSatellites = descriptor.scale < 0.7 ? 5 : 7;
-                    const satellites = Math.max(minimumSatellites, Math.min(
-                        descriptor.scale < 0.7 ? 8 : 12,
-                        Math.round(4 + Math.log2(descriptor.memberCount))
-                    ));
-                    const seed = this._fieldSeed(descriptor.id);
-                    const points = [];
-                    for (let index = 0; index < satellites; index += 1) {
-                        const angle = seed * Math.PI * 2 + (index / satellites) * Math.PI * 2;
-                        const orbitScale = [0.34, 0.58, 0.78][index % 3];
-                        const orbit = descriptor.radius * orbitScale;
-                        const x = descriptor.x + Math.cos(angle) * orbit;
-                        const y = descriptor.y + Math.sin(angle) * orbit * 0.78;
-                        points.push({ x, y });
-                    }
-                    context.strokeStyle = "rgba(95, 225, 214, 0.24)";
-                    context.globalAlpha = 0.75;
-                    context.lineWidth = 0.65;
-                    points.forEach((point, index) => {
-                        context.beginPath();
-                        context.moveTo(descriptor.x, descriptor.y);
-                        context.lineTo(point.x, point.y);
-                        context.stroke();
-                        if (index % 2 === 0 && points.length > 2) {
-                            const neighbor = points[(index + 2) % points.length];
-                            context.beginPath();
-                            context.moveTo(point.x, point.y);
-                            context.lineTo(neighbor.x, neighbor.y);
-                            context.stroke();
-                        }
-                    });
-                    points.forEach((point, index) => {
-                        context.beginPath();
-                        const pointRadius = 3.1 + (index % 3) * 0.8;
-                        context.arc(point.x, point.y, pointRadius, 0, Math.PI * 2);
-                        context.fillStyle = "rgba(8, 37, 42, 0.92)";
-                        context.globalAlpha = 1;
-                        context.fill();
-                        context.strokeStyle = "rgba(117, 230, 216, 0.82)";
-                        context.lineWidth = 0.85;
-                        context.stroke();
-                        context.beginPath();
-                        context.arc(point.x, point.y, 1.15, 0, Math.PI * 2);
-                        context.fillStyle = "rgba(117, 230, 216, 0.9)";
-                        context.fill();
-                    });
-                    for (let ring = 0; ring < 3; ring += 1) {
-                        context.beginPath();
-                        context.arc(descriptor.x, descriptor.y, 6 + ring * 5, 0, Math.PI * 2);
-                        context.strokeStyle = "rgba(117, 230, 216, 0.24)";
-                        context.globalAlpha = 0.8 - ring * 0.16;
-                        context.lineWidth = 0.8;
-                        context.stroke();
-                    }
-                }
-
-                if (descriptor.anchor) {
-                    const pulseScale = descriptor.pulseScale || descriptor.scale;
-                    const pulseRadius = (offset) => Math.min(
-                        asNumber(descriptor.maxOuterRadius, Number.POSITIVE_INFINITY),
-                        descriptor.radius + offset * pulseScale
-                    );
-                    context.setLineDash([4, 8]);
-                    for (let pulseRing = 0; pulseRing < 2; pulseRing += 1) {
-                        const ringRadius = pulseRadius(22 + pulseRing * 18);
-                        context.beginPath();
-                        context.ellipse(
-                            descriptor.x,
-                            descriptor.y,
-                            ringRadius,
-                            ringRadius * 0.82,
-                            0,
-                            0,
-                            Math.PI * 2
-                        );
-                        context.strokeStyle = "rgba(217, 119, 6, 0.42)";
-                        context.globalAlpha = 0.36 - pulseRing * 0.1;
-                        context.lineWidth = 0.85;
-                        context.stroke();
-                    }
-                    context.setLineDash([]);
-                    this._drawFieldContour(
-                        context,
-                        descriptor,
-                        pulseRadius(12 + phase * 26),
-                        color,
-                        0.28 * (1 - phase),
-                        phase * Math.PI * 2
-                    );
-                }
-            }
-            context.restore();
+            const label = global.AIStackTrends.WINDOW_LABELS[this._signalWindow?.window] || "";
+            this._projection.paint(context, this._fieldWidth, this._fieldHeight, descriptors,
+                this._fieldRoutes(descriptors), this._signalMap, label);
             this._fieldPaintCount += 1;
         }
 
@@ -3543,6 +3348,8 @@
             this.container.appendChild(canvas);
             this._overlayCanvas = canvas;
             this._overlayContext = canvas.getContext("2d");
+            this._projection = global.AIStackGraphField?.mount(this, canvas);
+            global.addEventListener?.("ai-stack:motion", this._handleMotionChange);
             this._resizeOverlay();
 
             if (typeof global.ResizeObserver === "function") {
@@ -3620,6 +3427,10 @@
         }
 
         _syncParticles() {
+            if (this._projection) {
+                this._scheduleCommunityFieldDraw();
+                return;
+            }
             if (!this.cy || !this._overlayContext || this.isDestroyed || this.reducedMotion) {
                 this._particles = [];
                 this._stopParticleLoop(true);
@@ -3754,6 +3565,7 @@
         pause() {
             if (this.isDestroyed || this._paused) return;
             this._paused = true;
+            this._projection?.pause();
             this._layoutInterrupted = Boolean(this._layoutRunning);
             this.container.closest?.(".graph-workbench")?.classList?.add?.("is-paused");
             this._activeLayout?.stop?.();
@@ -3884,6 +3696,9 @@
             this._motionListenerType = null;
             this._motionQuery = null;
 
+            global.removeEventListener?.("ai-stack:motion", this._handleMotionChange);
+            this._projection?.destroy();
+            this._projection = null;
             this._overlayCanvas?.remove?.();
             this._overlayCanvas = null;
             this._overlayContext = null;

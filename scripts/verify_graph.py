@@ -232,12 +232,42 @@ def _attach_page_diagnostics(page: Any, failures: list[str], label: str) -> None
     page.on("console", capture_console)
 
 
+def _open_archive_from_matrix(page: Any, failures: list[str]) -> None:
+    page.wait_for_selector(
+        '#graph-workbench[data-view="trends"][data-signal-state="ready"]',
+        timeout=GRAPH_READY_TIMEOUT_MS,
+    )
+    result = page.evaluate(
+        """() => {
+          const { index, windowData, points } = window.graphSignals.model;
+          const count = index.stats.windows[windowData.window].trend_count;
+          return {
+            count, window: windowData.window, points: points.length,
+            rows: document.querySelectorAll('#signal-list [data-topic-id]').length,
+            canvas: document.querySelector('#trend-matrix').clientWidth,
+            empty: !document.querySelector('#signal-message').hidden,
+            worker: Boolean(window.graphEngine?.worker || window.cytoscape)
+          };
+        }"""
+    )
+    if (
+        result["window"] != "30d"
+        or result["worker"]
+        or result["rows"] != result["count"]
+        or result["empty"] != (result["count"] == 0)
+        or (result["count"] and (result["canvas"] < 240 or result["points"] < 1))
+    ):
+        failures.append(f"default trend matrix does not match the snapshot: {result}")
+    page.locator('[data-graph-mode="overview"]').click(timeout=GRAPH_INTERACTION_TIMEOUT_MS)
+
+
 def _wait_for_graph(page: Any) -> None:
     page.wait_for_selector("#graph-workbench.is-ready", timeout=GRAPH_READY_TIMEOUT_MS)
     page.wait_for_function(
         "() => window.graphEngine && graphEngine.cy && graphEngine.cy.nodes().length > 0",
         timeout=GRAPH_READY_TIMEOUT_MS,
     )
+    page.wait_for_selector(".graph-badges [data-graph-id]", timeout=GRAPH_READY_TIMEOUT_MS)
 
 
 def _runtime_snapshot(page: Any) -> dict[str, Any]:
@@ -311,6 +341,9 @@ def _verify_desktop_workbench(
         if response is None or response.status != 200:
             status = getattr(response, "status", None)
             failures.append(f"desktop unexpected navigation status: {status}")
+        if graph_requests:
+            failures.append(f"unexpected archive requests on the matrix: {graph_requests}")
+        _open_archive_from_matrix(page, failures)
         _wait_for_graph(page)
 
         expected_bootstrap = [
@@ -405,6 +438,7 @@ def _verify_mobile_reduced_motion(
         if response is None or response.status != 200:
             status = getattr(response, "status", None)
             failures.append(f"mobile unexpected navigation status: {status}")
+        _open_archive_from_matrix(page, failures)
         _wait_for_graph(page)
         runtime = _runtime_snapshot(page)
         _assert_runtime_budget(runtime, failures, "mobile overview")

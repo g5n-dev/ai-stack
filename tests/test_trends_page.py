@@ -13,6 +13,10 @@ SCRIPT = ROOT / "blog/static/js/trends.js"
 
 def test_trends_page_is_a_progressive_shared_header_workbench() -> None:
     source = TEMPLATE.read_text(encoding="utf-8")
+    include = '{{ partial "trend-matrix.html" . }}'
+    assert include in source
+    matrix_template = TEMPLATE.parents[1] / "partials/trend-matrix.html"
+    source = source.replace(include, matrix_template.read_text(encoding="utf-8"))
     soup = BeautifulSoup(source, "html.parser")
 
     assert '{{ partial "site-head.html"' in source

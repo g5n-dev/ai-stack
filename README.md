@@ -46,7 +46,7 @@
 | --- | --- |
 | **采集 → 精炼 → 归档 → 发布** 全部在一个仓库完成，不依赖数据库、消息队列或常驻服务；最小系统也能独立运行。 | 先按 URL 去重，再用有限来源证据识别跨 URL 的转载、衍生与同事件观察；原始来源和谱系关系都可回查。 |
 | <div align="center"><strong>📈 可解释趋势</strong></div> | <div align="center"><strong>🕸️ 活的知识图谱</strong></div> |
-| 区分档案首见、再现与快速上升。按同一组渠道比较相邻两期的事件占比，逐条核对证据。 | 以“技术总览 → 标签社区 → 节点邻域”渐进探索，只加载当前需要的子图。 |
+| 区分档案首见、再现与快速上升。按同一组渠道比较相邻两期的事件占比，逐条核对证据。 | 从趋势矩阵选中主题，沿关联进入标签社区和节点邻域。切换视图时保留时间窗口，直接核对当期证据。 |
 
 > [!IMPORTANT]
 > 公开仓库使用标准 GitHub-hosted runner 与 GitHub Pages 时，托管和调度的固定基础设施成本可以接近 **0**。模型 API 与可选自定义域名可能产生外部费用；只浏览线上站点或本地启动 UI 不需要模型密钥。
@@ -86,15 +86,16 @@ flowchart LR
 <p align="center"><sub>趋势矩阵 · 5 秒循环 · 光点沿共同事件连线移动。点击图片进入可操作的矩阵。</sub></p>
 
 <details>
-<summary>查看场景图谱演示与标签社区</summary>
+<summary>观看图谱操作演示 · 从新趋势到关联文章</summary>
 
 <a href="https://ai-stack.site/scenarios/">
-  <img src="./docs/assets/readme/graph-demo.gif" alt="AI Stack 动态场景知识图谱演示" width="100%" />
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/graph-matrix.webp" />
+    <img src="./docs/assets/readme/graph-demo.webp" alt="筛选新出现的主题，切换到 7 天，打开 OpenAI 的关联文章，再查看技术分层和标签社区" width="100%" />
+  </picture>
 </a>
 
-<p align="center"><sub>8.3 秒生产交互快照 · 2026-07-27：技术总览 → 标签社区 → 搜索 → 节点邻域 → 详情联动</sub></p>
-
-<img src="./docs/assets/readme/graph-community.webp" alt="标签社区聚类、语义缩放、图层筛选与按需加载" width="100%" />
+<p align="center"><sub>2026-12-28 构建实录 · 点击动图进入图谱。站点顶部可暂停全站动效。</sub></p>
 
 </details>
 
@@ -109,22 +110,22 @@ flowchart LR
   </tr>
 </table>
 
-### 03 · 分层图谱
+### 03 · 从趋势进入图谱
+
+先看[近 30 天新出现的主题](https://ai-stack.site/scenarios/?window=30d&signal=new)，再选一个进入节点邻域。点「趋势与证据」可回到同一时间窗口，对照曲线、上一期占比和来源。手机上点「榜单」可以搜索和筛选。
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="https://ai-stack.site/scenarios/"><img src="./docs/assets/readme/graph-overview.webp" alt="AI Stack 技术总览分层图谱" width="100%" /></a><br /><sub><strong>技术总览</strong> · 首屏只载入 69 个核心节点与 71 条关系。</sub></td>
-    <td width="50%" valign="top"><a href="https://ai-stack.site/scenarios/"><img src="./docs/assets/readme/graph-focus.webp" alt="AI Stack 搜索与节点邻域详情" width="100%" /></a><br /><sub><strong>节点邻域</strong> · 搜索后只展开一跳强关系与真实指标。</sub></td>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/scenarios/"><img src="./docs/assets/readme/graph-matrix.webp" alt="30 天趋势矩阵及主题排行" width="100%" /></a><br /><sub><strong>趋势矩阵</strong> · 排名、状态、曲线和发光节点与趋势页同步。</sub></td>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/scenarios/?mode=overview"><img src="./docs/assets/readme/graph-overview.webp" alt="技术分层中模型与应用的当期证据量" width="100%" /></a><br /><sub><strong>技术分层</strong> · 查看语言、框架、模型、应用和场景五个层次。</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/scenarios/?mode=community&amp;topic=tag%3AOpenAI"><img src="./docs/assets/readme/graph-community.webp" alt="OpenAI 所属社区的标签与关系" width="100%" /></a><br /><sub><strong>标签社区</strong> · 展开主题所在的标签群，沿关系继续探索。</sub></td>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/scenarios/?mode=focus&amp;node=tag%3AOpenAI&amp;window=7d"><img src="./docs/assets/readme/graph-focus.webp" alt="OpenAI 节点邻域与近 7 天的证据" width="100%" /></a><br /><sub><strong>节点邻域</strong> · 在关联节点旁查看近 7 天的趋势与文章。</sub></td>
   </tr>
 </table>
 
-| 模式 | 回答的问题 | 加载策略 |
-| --- | --- | --- |
-| **技术总览** | AI 技术栈由哪些核心层构成？ | 首屏仅加载核心图 |
-| **标签社区** | 当前内容自然聚成哪些主题？ | 先加载社区摘要，再按需展开热点 |
-| **节点邻域** | 一个技术与哪些强关系节点相连？ | 只请求当前节点的一跳子图 |
-
-搜索覆盖完整索引，但画布永远只绘制当前子图；密集数据留在 Worker 中切片，避免一次性渲染全量节点与边。
+**读数方法**　矩阵连线代表当期共同事件，条数按事件去重。技术分层、社区和邻域展示全期归档关系，节点上另标出当期趋势。切换时间会更新排名、热度、曲线与证据。若该期没有上榜主题，页面会显示本期收录量和上榜条件。
 
 ### 04 · 趋势洞察
 
@@ -192,7 +193,7 @@ bash scripts/run_local.sh --serve
 | AI 内容管线 | 自动完成相关性筛选、摘要、翻译、评论、标签与场景分析，并保留原始来源链接。 |
 | 模型兼容层 | 基于 Anthropic SDK 与 Messages 请求结构，模型和 `base_url` 可配置。 |
 | GitHub 项目增强 | 为仓库内容补充 DeepWiki 上下文与结构化技术信息，形成适合长期阅读的项目档案。 |
-| 分层知识图谱 | 核心图、社区摘要、热点节点与焦点分片分层加载；搜索覆盖完整索引，画布只渲染当前子图。 |
+| 分层知识图谱 | 默认打开趋势矩阵。进入技术分层、标签社区或节点邻域时才加载图引擎与相应子图，结构视图可搜索全量索引。 |
 | 趋势洞察 | 按稳定 `event_id` 计算 `unique_events`，仅合并 allowlist 认可的 `same_event`，重复观察单列为 `redundant_observations`；支持筛选与双通道下钻。 |
 | 自动发布与监测 | Actions 分离模型处理与写入权限，构建并验证精确 SHA 后发布 Pages；生产烟测通过才保留回执并通知搜索引擎。 |
 

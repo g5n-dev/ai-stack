@@ -111,7 +111,14 @@ test("mode links clear stale focus state while preserving unrelated navigation s
       "https://ai-stack.site/archive/scenarios/?return_to=%2Ftrends%2F&mode=focus&node=tag%3ALLM#map",
       "overview",
     ),
-    "/archive/scenarios/?return_to=%2Ftrends%2F#map",
+    "/archive/scenarios/?return_to=%2Ftrends%2F&mode=overview#map",
+  );
+  assert.equal(
+    Workbench.modeRequestUrl(
+      "https://ai-stack.site/archive/scenarios/?window=7d&mode=overview&topic=tag%3ALLM#map",
+      "trends",
+    ),
+    "/archive/scenarios/?window=7d&topic=tag%3ALLM#map",
   );
   assert.equal(
     Workbench.modeRequestUrl(

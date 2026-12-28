@@ -217,21 +217,35 @@ python3 scripts/verify_stack_trends.py \
 
 ## 动态知识图谱
 
-Graph JSON v2 采用三级渐进探索：
+[图谱](https://ai-stack.site/scenarios/)默认打开趋势矩阵。图谱与[趋势页](https://ai-stack.site/trends/)共用同一份趋势清单、窗口分片与矩阵渲染逻辑。点击顶部导航在两页之间切换，保留窗口、对比词和有效的主题筛选。窄屏可点「榜单」查看完整排行。
 
 | 模式 | 数据策略 | 用户目标 |
 | --- | --- | --- |
-| 技术总览 | 首屏只加载核心图 | 看技术栈层次 |
-| 标签社区 | 社区摘要 + 按需热点分片 | 看主题聚类与关联 |
-| 节点邻域 | 当前节点的一跳强关系 | 聚焦技术、标签或概念 |
+| [趋势矩阵](https://ai-stack.site/scenarios/?window=30d&signal=new) | 所选窗口及去重事件历史，免加载图引擎 | 区分档案首见与再现，查上升主题和当期共现 |
+| [技术分层](https://ai-stack.site/scenarios/?mode=overview) | Graph JSON v2 核心图 | 按语言、框架、模型、应用、场景查看全期结构 |
+| [标签社区](https://ai-stack.site/scenarios/?mode=community&topic=tag%3AOpenAI) | 社区摘要与按需热点分片 | 找到选中标签所在的社区 |
+| [节点邻域](https://ai-stack.site/scenarios/?mode=focus&node=tag%3AOpenAI&window=7d) | 一跳强关系与同一份清单中的主题证据 | 沿关系查当前主题与原文 |
 
-搜索索引覆盖全量节点，但主线程只接收当前需要的子图。社区和 focus 均有节点、边、粒子与 Canvas 像素预算。
+**如何核对读数**
 
-验证已经提交的图谱：
+- 每个窗口与上一等长周期比较。以 `comparison.state` 的同渠道占比判定涨跌。筛选保留窗口中的原排名，来源或场景筛选按匹配强度排序，不改变全站基数。
+- 矩阵的虚线表示两个主题在所选窗口有共同事件。其他三个视图的节点、连线与已标注文章数取自全期图谱。只有能对应上榜主题的节点才显示当期排名和去重条数。
+- 节点详情以 `basis.as_of` 为截止时间，先筛选所选窗口内的证据，再显示前 6 条。换窗、加载失败或本期未上榜时清掉旧证据。跳转到趋势页可继续核对来源与对比词。
+- 结构视图的搜索索引覆盖全量节点，主线程只接收当前子图。社区和邻域均限制节点、边、粒子与 Canvas 像素数量。暂停动效或启用系统减少动态效果后，图谱仍可操作。
+
+验证已提交的数据与交互逻辑
 
 ```bash
 python3 scripts/verify_graph.py --assets-only --public-dir blog/static
-node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs
+node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs \
+  tests/js/test_graph_intelligence.mjs tests/js/test_trends.mjs
+```
+
+完整静态构建后，用 Chromium 核对三个窗口的排行、曲线、两层画布、跨页筛选、空状态与节点证据
+
+```bash
+python3 scripts/verify_graph.py --public-dir blog/public
+AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest tests/e2e/test_static_site.py -k test_graph_
 ```
 
 涉及图谱数据生成器时，运行 `python3 -m processor.tag_graph` 重建，再验证索引、分片哈希和确定性输出。

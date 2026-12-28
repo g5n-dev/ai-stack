@@ -69,6 +69,7 @@
       button.querySelector("path").setAttribute("d", enabled ? "M7 5v10m6-10v10" : "M6 4l9 6-9 6z");
     });
     schedule();
+    window.dispatchEvent(new CustomEvent("ai-stack:motion", { detail: { enabled } }));
   }
 
   toggles.forEach((button) => button.addEventListener("click", () => {
