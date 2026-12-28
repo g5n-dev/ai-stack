@@ -298,7 +298,7 @@ python3 scripts/verify_graph.py --public-dir blog/public
 
 | 工作流 | 触发 | 职责 |
 | --- | --- | --- |
-| `pr-gate.yml` | 面向 `main` 的非草稿代码 PR | 使用主分支的受信任流程校验 PR 提交，将结论写入 `Unit Tests` |
+| `pr-gate.yml` | 仓库所有者触发、面向 `main` 的非草稿代码 PR | 使用主分支的受信任流程校验 PR 提交，将结论写入 `Unit Tests` |
 | `ci.yml` | 受保护流程或手动指定 `target_sha` | 验证内容和分片可重复生成，运行 Python、JavaScript 和 Chromium 检查 |
 | `deploy.yml` | main push、每小时第 17 分钟、手动 | `refresh → validate → persist → build → deploy → production-verify → notify`；写权与模型密钥隔离 |
 | `monitoring.yml` | 每小时第 41 分钟、手动 | 只读检查 `main`/生产 SHA 3 小时收敛与 release 12 小时新鲜度 |
@@ -309,7 +309,7 @@ python3 scripts/verify_graph.py --public-dir blog/public
 2. 合并后打开 [Build and Deploy](https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml)，确认 `deploy` 和 `production-verify` 都成功。主分支推送使用已提交内容，定时任务才执行完整采集。
 3. 比对[生产标记](https://ai-stack.site/ai_stack_release_v1.json)的 `exact_sha`、`release_id` 与构建记录。若持久化阶段产生数据提交，使用构建实际检出的 SHA。再实测四词对比、矩阵、词条和搜索。站点地图见 [sitemap.xml](https://ai-stack.site/sitemap.xml)。
 
-部署细节见[部署指南](../DEPLOYMENT.md)。
+如果 `Protected PR Gate` 显示 `startup_failure` 且没有创建任何作业，先查看运行页的 Annotations。当前仓库只允许 `g5n-dev` 触发 `.github/workflows/pr-gate.yml` 的 `pull_request_target` 事件。若是公开仓库的事件限制，请按[部署指南中的 PR 检查配置](../DEPLOYMENT.md#pr-检查配置)核对触发者和路径。
 
 ## 故障排查
 
