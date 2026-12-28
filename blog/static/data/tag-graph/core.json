@@ -622,11 +622,11 @@
       "legacy_id": "actix",
       "level": 2,
       "name": "Actix",
-      "rank": 265,
+      "rank": 168,
       "weighted_degree": 2
     },
     {
-      "article_count": 1102,
+      "article_count": 1008,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -639,15 +639,15 @@
       "legacy_id": "agent",
       "level": 4,
       "name": "AI Agent",
-      "rank": 215,
+      "rank": 101,
       "weighted_degree": 4.4
     },
     {
-      "article_count": 1431,
+      "article_count": 1025,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
-      "degree": 10,
+      "degree": 6,
       "description": "人工智能和机器学习项目开发",
       "icon": "psychology",
       "id": "tech:ai_ml",
@@ -656,8 +656,8 @@
       "legacy_id": "ai_ml",
       "level": 5,
       "name": "AI/ML项目",
-      "rank": 127,
-      "weighted_degree": 7.2
+      "rank": 97,
+      "weighted_degree": 4.8
     },
     {
       "article_count": 0,
@@ -673,7 +673,7 @@
       "legacy_id": "animation",
       "level": 5,
       "name": "动画/3D",
-      "rank": 298,
+      "rank": 212,
       "weighted_degree": 0
     },
     {
@@ -690,7 +690,7 @@
       "legacy_id": "api",
       "level": 4,
       "name": "API服务",
-      "rank": 115,
+      "rank": 65,
       "weighted_degree": 9.6
     },
     {
@@ -707,7 +707,7 @@
       "legacy_id": "automation",
       "level": 4,
       "name": "自动化工具",
-      "rank": 266,
+      "rank": 169,
       "weighted_degree": 2
     },
     {
@@ -724,7 +724,7 @@
       "legacy_id": "automation_scene",
       "level": 5,
       "name": "自动化脚本",
-      "rank": 283,
+      "rank": 193,
       "weighted_degree": 1
     },
     {
@@ -741,7 +741,7 @@
       "legacy_id": "axum",
       "level": 2,
       "name": "Axum",
-      "rank": 267,
+      "rank": 170,
       "weighted_degree": 2
     },
     {
@@ -758,7 +758,7 @@
       "legacy_id": "backend",
       "level": 5,
       "name": "后端开发",
-      "rank": 268,
+      "rank": 171,
       "weighted_degree": 2
     },
     {
@@ -775,7 +775,7 @@
       "legacy_id": "blockchain",
       "level": 5,
       "name": "区块链",
-      "rank": 299,
+      "rank": 213,
       "weighted_degree": 0
     },
     {
@@ -792,11 +792,11 @@
       "legacy_id": "chatbot",
       "level": 4,
       "name": "聊天机器人",
-      "rank": 226,
+      "rank": 112,
       "weighted_degree": 4
     },
     {
-      "article_count": 141,
+      "article_count": 56,
       "category": "tools",
       "color": "#cbd5e1",
       "community_id": null,
@@ -809,7 +809,7 @@
       "legacy_id": "cli",
       "level": 5,
       "name": "命令行工具",
-      "rank": 291,
+      "rank": 202,
       "weighted_degree": 0.6
     },
     {
@@ -826,15 +826,15 @@
       "legacy_id": "cloud",
       "level": 5,
       "name": "云原生/容器",
-      "rank": 296,
+      "rank": 205,
       "weighted_degree": 0.6
     },
     {
-      "article_count": 3,
+      "article_count": 7,
       "category": "language",
       "color": "#4db6ac",
       "community_id": null,
-      "degree": 1,
+      "degree": 2,
       "description": "高性能计算和系统编程",
       "icon": "",
       "id": "tech:cpp",
@@ -843,11 +843,11 @@
       "legacy_id": "cpp",
       "level": 1,
       "name": "C++",
-      "rank": 295,
-      "weighted_degree": 0.6
+      "rank": 184,
+      "weighted_degree": 1.2
     },
     {
-      "article_count": 107,
+      "article_count": 105,
       "category": "vision",
       "color": "#d97706",
       "community_id": null,
@@ -860,11 +860,11 @@
       "legacy_id": "cv",
       "level": 3,
       "name": "计算机视觉",
-      "rank": 230,
+      "rank": 119,
       "weighted_degree": 3.1
     },
     {
-      "article_count": 107,
+      "article_count": 105,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -877,7 +877,7 @@
       "legacy_id": "cv_scene",
       "level": 5,
       "name": "计算机视觉",
-      "rank": 292,
+      "rank": 200,
       "weighted_degree": 0.6
     },
     {
@@ -894,15 +894,15 @@
       "legacy_id": "dashboard",
       "level": 4,
       "name": "数据仪表板",
-      "rank": 269,
+      "rank": 172,
       "weighted_degree": 2
     },
     {
-      "article_count": 17,
+      "article_count": 6,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
-      "degree": 8,
+      "degree": 4,
       "description": "数据分析、统计建模和数据挖掘",
       "icon": "analytics",
       "id": "tech:data_science",
@@ -911,11 +911,11 @@
       "legacy_id": "data_science",
       "level": 5,
       "name": "数据科学",
-      "rank": 210,
-      "weighted_degree": 5.2
+      "rank": 144,
+      "weighted_degree": 2.8
     },
     {
-      "article_count": 146,
+      "article_count": 57,
       "category": "infra",
       "color": "#cbd5e1",
       "community_id": null,
@@ -928,15 +928,15 @@
       "legacy_id": "database",
       "level": 5,
       "name": "数据库",
-      "rank": 290,
+      "rank": 201,
       "weighted_degree": 0.6
     },
     {
-      "article_count": 2,
+      "article_count": 1,
       "category": "design",
       "color": "#cbd5e1",
       "community_id": null,
-      "degree": 2,
+      "degree": 1,
       "description": "UI/UX设计、原型和设计系统",
       "icon": "palette",
       "id": "tech:design",
@@ -945,8 +945,8 @@
       "legacy_id": "design",
       "level": 5,
       "name": "设计工具",
-      "rank": 282,
-      "weighted_degree": 1.2
+      "rank": 206,
+      "weighted_degree": 0.6
     },
     {
       "article_count": 0,
@@ -962,7 +962,7 @@
       "legacy_id": "desktop",
       "level": 5,
       "name": "桌面应用",
-      "rank": 300,
+      "rank": 214,
       "weighted_degree": 0
     },
     {
@@ -979,15 +979,15 @@
       "legacy_id": "devops",
       "level": 5,
       "name": "DevOps/运维",
-      "rank": 278,
+      "rank": 182,
       "weighted_degree": 1.6
     },
     {
-      "article_count": 0,
+      "article_count": 30,
       "category": "generative",
       "color": "#d97706",
       "community_id": null,
-      "degree": 2,
+      "degree": 3,
       "description": "Stable Diffusion等图像生成模型",
       "icon": "gradient",
       "id": "tech:diffusion",
@@ -996,8 +996,8 @@
       "legacy_id": "diffusion",
       "level": 3,
       "name": "扩散模型",
-      "rank": 279,
-      "weighted_degree": 1.5
+      "rank": 154,
+      "weighted_degree": 2.1
     },
     {
       "article_count": 0,
@@ -1013,7 +1013,7 @@
       "legacy_id": "django",
       "level": 2,
       "name": "Django",
-      "rank": 250,
+      "rank": 139,
       "weighted_degree": 3
     },
     {
@@ -1030,7 +1030,7 @@
       "legacy_id": "documentation",
       "level": 5,
       "name": "文档工具",
-      "rank": 301,
+      "rank": 215,
       "weighted_degree": 0
     },
     {
@@ -1047,7 +1047,7 @@
       "legacy_id": "echo",
       "level": 2,
       "name": "Echo",
-      "rank": 270,
+      "rank": 173,
       "weighted_degree": 2
     },
     {
@@ -1064,7 +1064,7 @@
       "legacy_id": "editor",
       "level": 5,
       "name": "编辑器/IDE",
-      "rank": 302,
+      "rank": 216,
       "weighted_degree": 0
     },
     {
@@ -1081,7 +1081,7 @@
       "legacy_id": "embedded",
       "level": 5,
       "name": "嵌入式系统",
-      "rank": 303,
+      "rank": 217,
       "weighted_degree": 0
     },
     {
@@ -1098,7 +1098,7 @@
       "legacy_id": "embedding",
       "level": 3,
       "name": "向量嵌入",
-      "rank": 251,
+      "rank": 140,
       "weighted_degree": 3
     },
     {
@@ -1115,7 +1115,7 @@
       "legacy_id": "fastapi",
       "level": 2,
       "name": "FastAPI",
-      "rank": 252,
+      "rank": 141,
       "weighted_degree": 3
     },
     {
@@ -1132,7 +1132,7 @@
       "legacy_id": "flask",
       "level": 2,
       "name": "Flask",
-      "rank": 253,
+      "rank": 142,
       "weighted_degree": 3
     },
     {
@@ -1149,7 +1149,7 @@
       "legacy_id": "frontend",
       "level": 5,
       "name": "前端开发",
-      "rank": 284,
+      "rank": 194,
       "weighted_degree": 1
     },
     {
@@ -1166,7 +1166,7 @@
       "legacy_id": "fullstack",
       "level": 5,
       "name": "全栈开发",
-      "rank": 271,
+      "rank": 174,
       "weighted_degree": 2
     },
     {
@@ -1183,7 +1183,7 @@
       "legacy_id": "game",
       "level": 5,
       "name": "游戏开发",
-      "rank": 304,
+      "rank": 218,
       "weighted_degree": 0
     },
     {
@@ -1200,7 +1200,7 @@
       "legacy_id": "gin",
       "level": 2,
       "name": "Gin",
-      "rank": 272,
+      "rank": 175,
       "weighted_degree": 2
     },
     {
@@ -1217,7 +1217,7 @@
       "legacy_id": "go",
       "level": 1,
       "name": "Go",
-      "rank": 258,
+      "rank": 148,
       "weighted_degree": 2.6
     },
     {
@@ -1234,11 +1234,11 @@
       "legacy_id": "iot",
       "level": 5,
       "name": "物联网",
-      "rank": 305,
+      "rank": 219,
       "weighted_degree": 0
     },
     {
-      "article_count": 43,
+      "article_count": 44,
       "category": "language",
       "color": "#4db6ac",
       "community_id": null,
@@ -1251,11 +1251,11 @@
       "legacy_id": "java",
       "level": 1,
       "name": "Java",
-      "rank": 293,
+      "rank": 203,
       "weighted_degree": 0.6
     },
     {
-      "article_count": 37,
+      "article_count": 38,
       "category": "language",
       "color": "#4db6ac",
       "community_id": null,
@@ -1268,7 +1268,7 @@
       "legacy_id": "javascript",
       "level": 1,
       "name": "JavaScript",
-      "rank": 260,
+      "rank": 153,
       "weighted_degree": 2.1
     },
     {
@@ -1285,7 +1285,7 @@
       "legacy_id": "kubernetes",
       "level": 5,
       "name": "Kubernetes",
-      "rank": 280,
+      "rank": 183,
       "weighted_degree": 1.2
     },
     {
@@ -1302,11 +1302,11 @@
       "legacy_id": "langchain",
       "level": 2,
       "name": "LangChain",
-      "rank": 254,
+      "rank": 143,
       "weighted_degree": 3
     },
     {
-      "article_count": 1032,
+      "article_count": 936,
       "category": "nlp",
       "color": "#d97706",
       "community_id": null,
@@ -1319,11 +1319,11 @@
       "legacy_id": "llm",
       "level": 3,
       "name": "大语言模型",
-      "rank": 118,
+      "rank": 68,
       "weighted_degree": 7.6
     },
     {
-      "article_count": 1032,
+      "article_count": 936,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1336,7 +1336,7 @@
       "legacy_id": "llm_scene",
       "level": 5,
       "name": "大语言模型",
-      "rank": 256,
+      "rank": 146,
       "weighted_degree": 2.6
     },
     {
@@ -1353,7 +1353,7 @@
       "legacy_id": "mobile",
       "level": 5,
       "name": "移动应用",
-      "rank": 297,
+      "rank": 207,
       "weighted_degree": 0.6
     },
     {
@@ -1370,7 +1370,7 @@
       "legacy_id": "monitoring",
       "level": 4,
       "name": "监控系统",
-      "rank": 273,
+      "rank": 176,
       "weighted_degree": 2
     },
     {
@@ -1387,7 +1387,7 @@
       "legacy_id": "monitoring_scene",
       "level": 5,
       "name": "监控/日志",
-      "rank": 285,
+      "rank": 195,
       "weighted_degree": 1
     },
     {
@@ -1404,7 +1404,7 @@
       "legacy_id": "multimodal",
       "level": 3,
       "name": "多模态模型",
-      "rank": 255,
+      "rank": 145,
       "weighted_degree": 2.8
     },
     {
@@ -1421,7 +1421,7 @@
       "legacy_id": "nextjs",
       "level": 2,
       "name": "Next.js",
-      "rank": 274,
+      "rank": 177,
       "weighted_degree": 2
     },
     {
@@ -1438,7 +1438,7 @@
       "legacy_id": "nlp",
       "level": 3,
       "name": "自然语言处理",
-      "rank": 209,
+      "rank": 92,
       "weighted_degree": 5.6
     },
     {
@@ -1455,7 +1455,7 @@
       "legacy_id": "nlp_scene",
       "level": 5,
       "name": "自然语言处理",
-      "rank": 277,
+      "rank": 180,
       "weighted_degree": 1.6
     },
     {
@@ -1472,7 +1472,7 @@
       "legacy_id": "nuxt",
       "level": 2,
       "name": "Nuxt",
-      "rank": 306,
+      "rank": 220,
       "weighted_degree": 0
     },
     {
@@ -1489,11 +1489,11 @@
       "legacy_id": "productivity",
       "level": 5,
       "name": "效率工具",
-      "rank": 286,
+      "rank": 196,
       "weighted_degree": 1
     },
     {
-      "article_count": 165,
+      "article_count": 62,
       "category": "language",
       "color": "#4db6ac",
       "community_id": null,
@@ -1506,15 +1506,15 @@
       "legacy_id": "python",
       "level": 1,
       "name": "Python",
-      "rank": 119,
+      "rank": 69,
       "weighted_degree": 7.6
     },
     {
-      "article_count": 0,
+      "article_count": 4,
       "category": "ml",
       "color": "#26a69a",
       "community_id": null,
-      "degree": 7,
+      "degree": 8,
       "description": "深度学习研究框架，动态图先驱",
       "icon": "",
       "id": "tech:pytorch",
@@ -1523,11 +1523,11 @@
       "legacy_id": "pytorch",
       "level": 2,
       "name": "PyTorch",
-      "rank": 192,
-      "weighted_degree": 7
+      "rank": 70,
+      "weighted_degree": 7.6
     },
     {
-      "article_count": 142,
+      "article_count": 89,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -1540,11 +1540,11 @@
       "legacy_id": "rag",
       "level": 4,
       "name": "RAG应用",
-      "rank": 193,
+      "rank": 82,
       "weighted_degree": 6.6
     },
     {
-      "article_count": 142,
+      "article_count": 89,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1557,7 +1557,7 @@
       "legacy_id": "rag_scene",
       "level": 5,
       "name": "RAG应用",
-      "rank": 276,
+      "rank": 179,
       "weighted_degree": 1.6
     },
     {
@@ -1574,11 +1574,11 @@
       "legacy_id": "react",
       "level": 2,
       "name": "React",
-      "rank": 259,
+      "rank": 152,
       "weighted_degree": 2.5
     },
     {
-      "article_count": 29,
+      "article_count": 34,
       "category": "language",
       "color": "#4db6ac",
       "community_id": null,
@@ -1591,7 +1591,7 @@
       "legacy_id": "rust",
       "level": 1,
       "name": "Rust",
-      "rank": 257,
+      "rank": 147,
       "weighted_degree": 2.6
     },
     {
@@ -1608,7 +1608,7 @@
       "legacy_id": "security",
       "level": 5,
       "name": "安全工具",
-      "rank": 281,
+      "rank": 185,
       "weighted_degree": 1.2
     },
     {
@@ -1625,7 +1625,7 @@
       "legacy_id": "svelte",
       "level": 2,
       "name": "Svelte",
-      "rank": 287,
+      "rank": 197,
       "weighted_degree": 1
     },
     {
@@ -1642,7 +1642,7 @@
       "legacy_id": "swift",
       "level": 1,
       "name": "Swift",
-      "rank": 294,
+      "rank": 204,
       "weighted_degree": 0.6
     },
     {
@@ -1659,7 +1659,7 @@
       "legacy_id": "tensorflow",
       "level": 2,
       "name": "TensorFlow",
-      "rank": 227,
+      "rank": 113,
       "weighted_degree": 4
     },
     {
@@ -1676,7 +1676,7 @@
       "legacy_id": "testing",
       "level": 5,
       "name": "测试工具",
-      "rank": 307,
+      "rank": 221,
       "weighted_degree": 0
     },
     {
@@ -1693,7 +1693,7 @@
       "legacy_id": "transformers",
       "level": 2,
       "name": "Transformers",
-      "rank": 228,
+      "rank": 114,
       "weighted_degree": 4
     },
     {
@@ -1710,7 +1710,7 @@
       "legacy_id": "typescript",
       "level": 1,
       "name": "TypeScript",
-      "rank": 229,
+      "rank": 115,
       "weighted_degree": 3.6
     },
     {
@@ -1727,7 +1727,7 @@
       "legacy_id": "visualization",
       "level": 5,
       "name": "数据可视化",
-      "rank": 288,
+      "rank": 198,
       "weighted_degree": 1
     },
     {
@@ -1744,7 +1744,7 @@
       "legacy_id": "vue",
       "level": 2,
       "name": "Vue",
-      "rank": 275,
+      "rank": 178,
       "weighted_degree": 2
     },
     {
@@ -1761,7 +1761,7 @@
       "legacy_id": "web_dev",
       "level": 5,
       "name": "Web应用开发",
-      "rank": 289,
+      "rank": 199,
       "weighted_degree": 1
     },
     {
@@ -1778,7 +1778,7 @@
       "legacy_id": "webapp",
       "level": 4,
       "name": "Web应用",
-      "rank": 111,
+      "rank": 61,
       "weighted_degree": 11
     }
   ],

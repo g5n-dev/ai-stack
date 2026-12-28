@@ -1,0 +1,6 @@
+{{/* Generate a stable, crawlable route for each curated subject. */}}
+{{- range $name, $term := site.Data.topic_glossary -}}
+  {{- with $term.slug -}}
+    {{- $.AddPage (dict "path" . "type" "topics" "title" $name "params" (dict "intro" $term.intro)) -}}
+  {{- end -}}
+{{- end -}}

@@ -1,0 +1,119 @@
+# The Python projections and Hugo share these exact, case-sensitive labels.
+# Keep original terms and their routes in the archive, including non-subject facets.
+version: 1
+quote_pattern: '(?m)^## 来源摘要/节选\s+(?:公开展示已截断[^\n]*\s+)?' # followed by a Markdown quote
+groups:
+  - name: 智能体与检索
+    terms: [AI Agent, Multi-Agent, RAG, MCP, OpenClaw, ACP, Prompt 工程, 上下文工程, Harness, Computer Use, Open Interpreter, Search, 向量检索, 知识图谱]
+  - name: 模型与学习
+    terms: [大语言模型, LLM, 生成式 AI, 机器学习, 深度学习, 强化学习, 模型微调, 模型推理, 模型评测, KV Cache, Transformer, Attention, 扩散模型, 自然语言处理, 计算机视觉, 多模态, Algorithms, Statistics, Computer modeling, Kimi K3, Amazon Nova, Opus 5.6, GPT-6.3, Mistral 5]
+  - name: 编程与工具
+    terms: [AI 编程, AI 辅助编程, Vibe Coding, Codex, PyTorch, llama.cpp, Claude Code, 命令行工具, Developer tools, Android, Python, TypeScript, JavaScript, Rust, Kotlin, Java, Go, Swift, C++, C, Jupyter Notebook, HTML, "C#", Open Source]
+  - name: 数据与基础设施
+    terms: [数据库, GPU, Docker, Kubernetes, Data Infrastructure, Analytics, Production Engineering, Systems design, Google Cloud, Elastic Load Balancing, Amazon Athena, Amazon DynamoDB, Amazon EC2, Amazon RDS, Amazon CloudWatch, Amazon VPC, Amazon Elastic Kubernetes Service, Amazon Elastic File System (EFS), Amazon Simple Storage Service (S3), Amazon Simple Notification Service (SNS), Amazon Simple Queue Service (SQS), Amazon EventBridge, Amazon API Gateway, AWS Lambda, AWS Glue, AWS Fargate, AWS ParallelCluster, Networking & Traffic, Data Center Engineering, DevInfra, DevOps, Amazon OpenSearch Service, Amazon FSx for NetApp ONTAP, Amazon ElastiCache, Computer chips, Electronics, Mobile devices]
+  - name: 安全与治理
+    terms: [AI 安全, AI 治理, Ethics, Security, Safety, Security & Privacy, AWS Identity and Access Management (IAM), AWS Secrets Manager, Amazon Bedrock Guardrails, Technology and society, Safety and Alignment]
+  - name: 平台与应用
+    terms: [ChatGPT, Claude, Gemini, Qwen, DeepSeek, Amazon Bedrock, Amazon Bedrock AgentCore, Amazon Bedrock Agents, Amazon Bedrock Knowledge Bases, Amazon SageMaker, Amazon SageMaker AI, Amazon SageMaker HyperPod, Amazon SageMaker Unified Studio, Amazon Quick Suite, Amazon Quick Sight, Amazon Rekognition, AWS DeepRacer, AWS Marketplace, Google Workspace, Google Ads, Google Health, Google One, Gemini Notebook, Gemini App, WhatsApp, AI Adoption, Human-computer interaction, AWS Quick, Amazon Connect, Amazon SageMaker Studio, Amazon SageMaker Canvas, Amazon Textract, Google Play, Robotics, Autonomous vehicles]
+  - name: 机构与厂商
+    terms: [OpenAI, Anthropic, Mistral, Google DeepMind]
+  - name: 科学与行业应用
+    terms: [Health, Mental health, Brain and cognitive sciences, Chemistry, Biology, Medicine, Neuroscience, Drug discovery, Weather, Climate, STEM education, Energy, Materials science and engineering]
+  - name: 其他主题
+    terms: []
+  - name: 来源与渠道
+    metadata: true
+    terms: [ArXiv, arXiv, Hacker News, GitHub, GitHub Trending, 博客与播客, 掘金, Twitter, Reddit, hacker_news, arxiv, github_trending, blogs_podcasts, juejin, twitter, reddit, Google Research]
+  - name: 文章形式与栏目
+    metadata: true
+    terms: [来源快报, 来源转写, 简讯, 工程实践, Show HN, Ask HN, Launch HN, Announcements, Technical How-to, How-To, Best Practices, Customer Solutions, Partner solutions, Company, Product, Publication, Research, Interview, Leadership, Faculty, Alumni/ae, Global Affairs, Work & Life, Foundational (100), Intermediate (200), Advanced (300), Expert (400), Thought Leadership, Profile, Uncategorized, Release, Podcast, Customers, Special events and guest speakers, Classes and programs, Amazon Machine Learning]
+    pattern: '^(?i:ainews:\s*.+|school of .+|MIT Schwarzman College of Computing|.+ \((EECS|LIDS)\))$'
+  - name: 原始学科与栏目
+    metadata: true
+    terms: ["Education, teaching, academics", Civil and environmental engineering, Chemical engineering, Science, Natural disasters, Proteins, Biological engineering, Travel, Real estate, Architecture, Urban studies and planning, Mechanical engineering, Transportation, Logistics, Traffic management, Computing]
+  - name: 综合与学科代码
+    metadata: true
+    terms: [AI, ai, Artificial Intelligence, Artificial intelligence, AI Research, Applied AI, Computer science and technology, Engineering, ML Applications, Design, Startup, quant-ph, hep-ph, hep-th, gr-qc, math-ph, nucl-th, nucl-ex, hep-ex, hep-lat]
+    pattern: '^(cs|eess|math|stat|econ|physics|q-bio|q-fin|nlin|astro-ph|cond-mat)\.[A-Za-z]+(-[A-Za-z]+)*$'
+aliases:
+  - {from: Generative AI, to: 生成式 AI}
+  - {from: Health care, to: Health}
+  - {from: Machine learning, to: 机器学习}
+  - {from: Machine Learning, to: 机器学习}
+  - {from: Deep Learning, to: 深度学习}
+  - {from: Deep learning, to: 深度学习}
+  - {from: Prompt Engineering, to: Prompt 工程}
+  - {from: AI Agents, to: AI Agent}
+  - {from: AI 智能体, to: AI Agent}
+  - {from: AI 代理, to: AI Agent}
+  - {from: MCP 协议, to: MCP}
+  - {from: Gemini models, to: Gemini}
+
+# Shared Go / Python regular expressions. Match only titles and captured quotes,
+# never summaries produced by a model, commentary or navigation.
+evidence:
+  - {term: MCP, pattern: '(?i)\bMCP\b|\bmodel context protocol\b|模型上下文协议'}
+  - {term: RAG, pattern: '(?i)\bRAG\b|retrieval[- ]augmented generation|检索增强生成', require_match: true}
+  - {term: Amazon Bedrock AgentCore, pattern: '(?i)\bAgentCore\b'}
+  - {term: KV Cache, pattern: '(?i)\bKV[- ]?cach(e|es|ing)\b|KV缓存'}
+  - {term: 上下文工程, pattern: '(?i)\bcontext engineering\b|上下文工程'}
+  - {term: 强化学习, pattern: '(?i)\breinforcement learning\b|\bRLHF\b|强化学习'}
+  - {term: 多模态, pattern: '(?i)\b(multi|omni)[- ]?modal\b|多模态'}
+  - {term: 模型微调, pattern: '(?i)\bfine[- ]?tuning\b|模型微调'}
+  - {term: AI 安全, pattern: '(?i)\b(AI safety|AI security|prompt injection|LLM security|jailbreaking)\b|提示词注入|模型安全'}
+  - {term: AI Agent, pattern: '(?i)\b(agentic|multi[- ]?agents?|AI agents?|LLM agents?|coding agents?|autonomous agents?)\b|智能体'}
+  - {term: 大语言模型, pattern: '(?i)\b(M?LLMs?|large language models?)\b|大语言模型'}
+  - {term: Prompt 工程, pattern: '(?i)\b(prompt engineering|prompt optimization|prompting strategies)\b|提示词工程|提示词优化', require_match: true}
+  - {term: Claude Code, pattern: '(?i)\bClaude Code\b'}
+  - {term: Codex, pattern: '\bCodex\b'}
+
+# Product names and less specific technical terminology need headline support.
+headlines:
+  - {term: Transformer, pattern: '(?i)\btransformers?\b'}
+  - {term: Attention, pattern: '(?i)\b(self[- ]|cross[- ]|softmax |multi[- ]head |sparse |linear )attention\b|\battention (mechanism|layers?|heads?)\b|注意力机制'}
+  - {term: 扩散模型, pattern: '(?i)\b(diffusion (models?|transformers?|polic(y|ies)|language models?)|latent diffusion|diffusion[- ]based)\b|扩散模型'}
+  - {term: 模型推理, pattern: '(?i)\b(LLM|model|language model|efficient|accelerating) inference\b|模型推理|推理加速'}
+  - {term: 模型评测, pattern: '(?i)\b(LLM|language model|AI model) (evaluation|benchmarks?)\b|模型评(测|估)'}
+  - {term: GPU, pattern: '(?i)\bGPUs?\b'}
+  - {term: PyTorch, pattern: '(?i)\bPyTorch\b'}
+  - {term: Python, pattern: '(?i)\bPython[0-9]*\b'}
+  - {term: TypeScript, pattern: '(?i)\bTypeScript\b'}
+  - {term: JavaScript, pattern: '(?i)\bJavaScript\b'}
+  - {term: Java, pattern: '\bJava\b'}
+  - {term: Rust, pattern: '\bRust\b|\brust-[a-z0-9]+\b'}
+  - {term: Kotlin, pattern: '(?i)\bKotlin\b'}
+  - {term: Android, pattern: '\bAndroid\b'}
+  - {term: Docker, pattern: '(?i)\bDocker\b'}
+  - {term: Kubernetes, pattern: '(?i)\b(Kubernetes|K8s)\b'}
+  - {term: ACP, pattern: '(?i)\bagent client protocol\b|\b(Antigravity|Zed|JetBrains|Claude Code) ACP\b'}
+  - {term: Developer tools, pattern: '(?i)\bdeveloper tools\b|开发者工具'}
+  - {term: llama.cpp, pattern: '(?i)\bllama\.cpp\b'}
+  - {term: OpenClaw, pattern: '(?i)\bOpenClaw\b'}
+  - {term: Vibe Coding, pattern: '(?i)\bvibe[- ]?coding\b'}
+  - {term: ChatGPT, pattern: '(?i)\bChatGPT\b'}
+  - {term: Claude, pattern: '(?i)\bClaude\b', unless: '(?i)\bClaude Code\b'}
+  - {term: Gemini, pattern: '(?i)\bGemini\b'}
+  - {term: DeepSeek, pattern: '(?i)\bDeepSeek\b'}
+  - {term: Qwen, pattern: '(?i)\bQwen[0-9]*\b|通义千问'}
+  - {term: OpenAI, pattern: '\bOpenAI\b'}
+  - {term: Anthropic, pattern: '\bAnthropic\b'}
+  - {term: Mistral, pattern: '\bMistral\b'}
+  - {term: Opus 5.6, pattern: '(?i)\bOpus 5\.6\b'}
+  - {term: Mistral 5, pattern: '(?i)\bMistral 5\b', unless: '(?i)\bMistral 5\.\d'}
+  - {term: GPT-6.3, pattern: '(?i)\bGPT[-‐‑‒–—]6\.3\b'}
+
+# These hints can only confirm an existing subject, never add one. For example,
+# a versioned model in a headline may substantiate an LLM tag, but the mere
+# mention of a model vendor should not automatically tag every company update.
+confirm:
+  - {term: Googlebook, pattern: '(?i)\bGooglebook\b'}
+  - {term: 大语言模型, pattern: '(?i)\b(M?LLMs?|VLMs?|[a-z]*GPT[0-9]*|Claude|Gemini|DeepSeek|Qwen|Llama|Mistral|Gemma|Kimi|foundation models?|language models?)\b|大模型|语言模型|通义千问|文心一言'}
+  - {term: AI Agent, pattern: '(?i)\b([a-z]*agents?|agentic|agentcore|openclaw|claude code|codex)\b|智能体|AI ?代理|智能代理'}
+  - {term: 数据库, pattern: '(?i)\b(databases?|DBMS|MongoDB|[a-z]*SQL|Redis|DynamoDB|RDS|vector stores?|vector DB|SQLite|Postgres|DuckDB)\b|数据库|向量库|向量存储'}
+  - {term: 命令行工具, pattern: '(?i)\b(CLI|command[- ]line|terminal|shell|bash|zsh|PowerShell)\b|终端|命令行'}
+  - {term: Python, pattern: '(?i)\b(Python[0-9]*|pip|PyPI|ipynb|py|PyTorch)\b'}
+  - {term: Docker, pattern: '(?i)\b(docker|dockerfile|compose\.ya?ml)\b'}
+  - {term: 机器学习, pattern: '(?i)\b(machine learning|ML|deep learning|supervised learning|MLOps?|ML[ -]?based)\b|机器学习|深度学习', code: cs.LG}
+  - {term: 深度学习, pattern: '(?i)\b(deep learning|neural networks?|DNNs?)\b|深度学习|神经网络'}
+  - {term: 生成式 AI, pattern: '(?i)\b(generative (AI|artificial intelligence|models?)|gen[- ]?AI)\b|生成式'}
+  - {term: 计算机视觉, pattern: '(?i)\b(computer vision|images?|vision|visual|videos?|MLLMs?|VLMs?|multi[- ]modal)\b|图像|视觉|图片|视频|多模态', code: cs.CV}

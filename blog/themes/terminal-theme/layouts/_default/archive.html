@@ -8,7 +8,9 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Title" (printf "时间线归档 - %s" .Site.Title) "Canonical" ($paginator.URL | absURL) "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "AI 技术时间线归档 - %s" .Site.Title) "Canonical" ($paginator.URL | absURL)
+        "Paginator" $paginator "Description" "按年月回顾 AI 技术情报，查找特定时间段收录的文章和来源记录。"
+        "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))))) }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">
@@ -16,13 +18,11 @@
     <div class="fog-container"></div>
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: ARCHIVE</div>
     </div>
 
     <div class="relative z-10 flex h-screen w-full flex-col overflow-hidden">

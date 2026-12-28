@@ -17,9 +17,9 @@ from processor.intelligence import calculate_trends
 from processor.main import ProcessorOrchestrator
 from processor.stack_trends import (
     INDEX_SCHEMA_VERSION_V2,
-    StackTrendsValidationError,
     TOPIC_SCHEMA_VERSION_V2,
     WINDOW_SCHEMA_VERSION_V2,
+    StackTrendsValidationError,
     adapt_posts_to_events,
     build_stack_trends,
     load_stack_trends_config,
@@ -483,7 +483,7 @@ def test_adapter_consumes_lineage_without_merging_derivative_reports(tmp_path: P
     }
     routes = {}
     for index, (name, url) in enumerate(
-        (item for item in urls.items() if item[0] != "suppressed")
+        item for item in urls.items() if item[0] != "suppressed"
     ):
         path = _write_post(
             content_root,
@@ -1012,6 +1012,24 @@ def test_verifier_rejects_hash_mismatch_and_orphans(tmp_path: Path) -> None:
             "30d",
             lambda payload: payload.__setitem__("window", "7d"),
             "window identity",
+        ),
+        (
+            "windows",
+            "30d",
+            lambda payload: payload["discovery"][0].__setitem__("previous", 999),
+            "keyword discovery",
+        ),
+        (
+            "windows",
+            "30d",
+            lambda payload: payload["trends"][0]["comparison"].__setitem__("delta_pp", 99),
+            "trend comparison",
+        ),
+        (
+            "windows",
+            "30d",
+            lambda payload: payload["basis"]["current"].__setitem__("active_days", 99),
+            "coverage mismatch",
         ),
         (
             "windows",

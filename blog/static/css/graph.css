@@ -216,7 +216,7 @@
 .mode-button span {
   display: inline-block;
   width: 34px;
-  color: #5d7784;
+  color: #90aabb;
   font: 600 var(--site-meta-size, 11px)/var(--site-meta-line-height, 1.45) var(--graph-mono);
   letter-spacing: 0.08em;
 }
@@ -228,11 +228,12 @@
 }
 
 .mode-button.is-active {
-  border-color: rgba(77, 182, 172, 0.65);
+  border-color: rgba(77, 182, 172, 0.44);
   color: var(--graph-teal-bright);
   background: linear-gradient(90deg, rgba(77, 182, 172, 0.15), rgba(77, 182, 172, 0.035));
-  box-shadow: inset 5px 0 0 var(--graph-teal);
+  box-shadow: inset 1px 0 0 #6df7df, inset 14px 0 20px -12px #50ebce38, 0 0 16px #53efd30a;
 }
+.mode-button.is-active span { color: #65e7d3; text-shadow: 0 0 9px #56ebc77a; }
 
 .mode-button:disabled {
   cursor: not-allowed;

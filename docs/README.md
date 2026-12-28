@@ -10,7 +10,9 @@ AI Stack 是“AI 情报长期档案 + 动态场景知识图谱”。它把多�
 - [内容与历史质量](#内容与历史质量)
 - [趋势洞察](#趋势洞察)
 - [动态知识图谱](#动态知识图谱)
+- [搜索与标签](#搜索与标签)
 - [测试与构建](#测试与构建)
+- [GitHub Actions](#github-actions)
 - [故障排查](#故障排查)
 - [安全与成本](#安全与成本)
 
@@ -24,13 +26,15 @@ cd ai-stack/blog
 hugo server -D
 ```
 
-打开 `http://localhost:1313/`：
+在 [localhost:1313](http://localhost:1313/) 打开首页。Hugo 可以直接展示已提交的趋势、技术词条、归档和图谱。全文搜索另需 Pagefind 索引，见[完整静态构建](#完整静态构建)。
 
-- `/`：前沿情报流。
-- `/posts/`：长期归档。
-- `/search/`：Pagefind 静态检索。
-- `/trends/`：趋势筛选、评分解释与下钻。
-- `/scenarios/`：技术总览、标签社区与节点邻域。
+| 想做什么 | 在线示例 |
+| --- | --- |
+| 寻找首次出现或重新出现的技术 | [新出现与快速上升](https://ai-stack.site/trends/) |
+| 比较两个词，查看原文 | [RAG 与 MCP 最近 30 天](https://ai-stack.site/trends/?window=30d&word=RAG&word=MCP) |
+| 找到共同出现的主题 | [动态矩阵](https://ai-stack.site/trends/?view=matrix#trend-stage-title) |
+| 查找技术解释和关联文章 | [主题分类](https://ai-stack.site/tags/) · [RAG 词条](https://ai-stack.site/trends/rag/) · [检索 RAG](https://ai-stack.site/search/?tag=RAG) |
+| 按日期回顾或浏览关系 | [归档](https://ai-stack.site/posts/) · [场景图谱](https://ai-stack.site/scenarios/) |
 
 ## 完整情报流水线
 
@@ -173,15 +177,34 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ## 趋势洞察
 
-趋势是确定性静态快照，不宣称实时流。它按稳定 `event_id` 统计，只有 allowlist 认可的 `same_event` 才合并；`unique_events` 是独立事件数，`redundant_observations` 是额外来源观察。它支持：
+### 读懂一条曲线
 
-- 24 小时、7 天、30 天观察窗口。
-- 新出现、上升、稳定、降温状态。
-- 来源、场景、信号状态与主题搜索。
-- hover/focus 查看评分、证据量与来源多样性。
-- 下钻到证据文章和相关图谱节点。
+1. 在[关键词对比](https://ai-stack.site/trends/?window=7d&word=Anthropic&word=OpenAI&word=AI%20Agent&word=Claude)中选 24 小时、7 天或 30 天。曲线把上一等长周期和本期放在同一时间轴上。24 小时窗口按小时分段，其他窗口按连续 24 小时分段，时间用北京时间显示。
+2. 最多比较四个词。推荐词来自技术主题和标题专名，手动输入的词按标题匹配。悬停词名或按 Tab 聚焦可突出曲线。用鼠标、触屏或方向键读取各段数值，点按图表或按回车展开该段证据，点「返回整期」退出单段查看。
+3. 「热度」先算每段命中事件占全部去重事件的比例，再以两期所有选词的最高占比为 100。增删对比词会改变刻度。斜纹表示没有收录，曲线只连接有数据的相邻点。「事件数」显示实际命中数量。
 
-重建与验证：
+例如，某天 10 个事件中有 2 个提到一个词，次日 50 个中有 5 个提到它。数量从 2 增至 5，占比从 20% 降至 10%。如果这两天的 20% 是所有选词的最高值，对应热度就是 100 和 50。样本很少时，先看事件数和原文。
+
+### 判断新趋势
+
+本站按 `event_id` 统计，仅合并规则允许的 `same_event` 记录。`unique_events` 表示独立事件数，额外观察记在 `redundant_observations`。数据只反映本站收录，无法推算搜索引擎查询量。
+
+| 标记 | 如何理解 |
+| --- | --- |
+| 档案首见 | 上期零命中，本期可比渠道至少 3 条，已有档案更早阶段也未发现该词。 |
+| 再现 | 同样满足上期零命中和本期门槛，更早的档案中曾出现。 |
+| 快速上升 | 比较两期共同渠道中的事件占比。每期至少 12 个事件，覆盖至少一半日段。渠道两期各至少 3 个事件，以较小样本数加权，权重合计至少 12。增幅同时超过 1 个百分点和 1.96 倍合并标准误才标记上升。 |
+| 线索或样本不足 | 一两条新记录可先观察。覆盖或可比证据不足时不判定涨跌，主题列表也可能为空。 |
+
+### 操作矩阵与动效
+
+在[矩阵](https://ai-stack.site/trends/?view=matrix#trend-stage-title)中，内圈与辉光表示综合热度，圈径反映证据量，金色外环标记中心主题。虚线连接本期有共同事件的主题，流光方向没有因果含义。左右键切换主题，回车展开证据和图谱入口。手机默认使用列表，可主动切到矩阵。分享地址保留选词、窗口和筛选条件，数据随新版本更新。
+
+页头的粒子波响应鼠标和触屏。导航、卡片、曲线和矩阵共用「暂停动效」开关，同一浏览器下的站点页面会同步选择。首次访问时遵循系统的「减少动态效果」。暂停后仍可查看曲线、打开主题和筛选文章。
+
+### 重建趋势
+
+在仓库根目录运行以下命令。提交时包含更新后的 `index.json`、窗口、主题和 `history` 历史分片，同时移除构建器淘汰的旧文件。
 
 ```bash
 python3 scripts/build_stack_trends.py
@@ -190,13 +213,7 @@ python3 scripts/verify_stack_trends.py \
   --verify-hashes
 ```
 
-趋势 URL 使用有界查询参数，例如：
-
-```text
-https://ai-stack.site/trends/?window=30d&signal=rising
-```
-
-刷新或分享 URL 后，筛选状态应保持；非法或过长参数会被安全回退。
+变更主题分类或共用简介时，运行 `bash scripts/rebuild_release_data.sh` 一并重建标签图谱和趋势，随后执行下方的完整静态构建。
 
 ## 动态知识图谱
 
@@ -232,7 +249,9 @@ npm run build:search
 
 搜索支持大小写归一化、来源筛选、标签筛选、键盘结果列表与安全 URL。结果正文来自经过长度和字段验证的 catalog，不直接信任外部 HTML。
 
-标签由规范化别名表统一，配置见 [`config/tag_aliases.yaml`](../config/tag_aliases.yaml)。
+[`config/tag_aliases.yaml`](../config/tag_aliases.yaml) 规范原始标签别名。[`topic_groups.yaml`](../blog/data/topic_groups.yaml) 区分技术主题、来源和栏目。[`topic_glossary.yaml`](../blog/data/topic_glossary.yaml) 提供简介和稳定的 `slug`。已有词条须沿用原路径，避免分享链接失效。
+
+Hugo 构建 `/trends/<slug>/` 词条、可直接读取的趋势简报、规范链接和 JSON-LD。搜索页、仅归档、隔离和 `noindex` 记录排除在站点地图外。Pagefind 只统计可检索的文章。词条中的事件数与搜索结果中的文章篇数可能不同。
 
 ## 测试与构建
 
@@ -250,6 +269,8 @@ python3 -m pytest -q
 
 ### 完整静态构建
 
+安装 Python 依赖与 Node.js 22 后，从仓库根目录运行。完成后通过 [localhost:8080](http://localhost:8080/) 验证搜索、词条和图表。
+
 ```bash
 npm ci --ignore-scripts
 npm run build:css
@@ -257,6 +278,16 @@ cd blog
 hugo --minify --cleanDestinationDir
 cd ..
 npm run build:search
+python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
+```
+
+要复现 CI 的浏览器检查，在已完成上述构建的仓库根目录另开终端运行。
+
+```bash
+python3 -m playwright install chromium
+node --test tests/js/*.mjs tests/js/graph-runtime.test.js
+AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest -q tests/e2e/test_static_site.py
+python3 scripts/verify_graph.py --public-dir blog/public
 ```
 
 ### 发布清单
@@ -267,13 +298,18 @@ npm run build:search
 
 | 工作流 | 触发 | 职责 |
 | --- | --- | --- |
-| `ci.yml` | PR、手动 | 稳定测试、内容固定点、趋势/图谱/搜索构建 |
+| `pr-gate.yml` | 面向 `main` 的非草稿代码 PR | 使用主分支的受信任流程校验 PR 提交，将结论写入 `Unit Tests` |
+| `ci.yml` | 受保护流程或手动指定 `target_sha` | 验证内容和分片可重复生成，运行 Python、JavaScript 和 Chromium 检查 |
 | `deploy.yml` | main push、每小时第 17 分钟、手动 | `refresh → validate → persist → build → deploy → production-verify → notify`；写权与模型密钥隔离 |
 | `monitoring.yml` | 每小时第 41 分钟、手动 | 只读检查 `main`/生产 SHA 3 小时收敛与 release 12 小时新鲜度 |
 | `production-recovery.yml` | 手动 | 仅重建有 90 天生产验证回执的精确历史 SHA |
 | `delete-post.yml` | 手动 | 内容删除 dry run、派生资产重建与部署 |
 
-部署细节见 [../DEPLOYMENT.md](../DEPLOYMENT.md)。
+1. PR 的 `Unit Tests` 必须对应当前提交。若期间主分支发生变化，先同步主分支并重新验证。
+2. 合并后打开 [Build and Deploy](https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml)，确认 `deploy` 和 `production-verify` 都成功。主分支推送使用已提交内容，定时任务才执行完整采集。
+3. 比对[生产标记](https://ai-stack.site/ai_stack_release_v1.json)的 `exact_sha`、`release_id` 与构建记录。若持久化阶段产生数据提交，使用构建实际检出的 SHA。再实测四词对比、矩阵、词条和搜索。站点地图见 [sitemap.xml](https://ai-stack.site/sitemap.xml)。
+
+部署细节见[部署指南](../DEPLOYMENT.md)。
 
 ## 故障排查
 

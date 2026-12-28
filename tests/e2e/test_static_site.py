@@ -4,11 +4,14 @@ import json
 import os
 import re
 import threading
+import xml.etree.ElementTree as ET
+from collections import Counter
 from collections.abc import Generator
+from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import pytest
 from bs4 import BeautifulSoup
@@ -416,7 +419,8 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
     graph_fonts = page.evaluate(
         """
         () => {
-          const family = (selector) => getComputedStyle(document.querySelector(selector)).fontFamily;
+          const family = (selector) =>
+            getComputedStyle(document.querySelector(selector)).fontFamily;
           const sharedSans = getComputedStyle(document.documentElement)
             .getPropertyValue("--site-font-sans")
             .trim();
@@ -465,7 +469,9 @@ def test_touch_inputs_avoid_mobile_browser_zoom(
     try:
         response = page.goto(f"{site_url}/trends/?window=30d", wait_until="networkidle")
         assert response is not None and response.ok
-        expect(page.locator("#trend-status")).to_contain_text(_STATUS_READY_OR_EMPTY, timeout=15_000)
+        expect(page.locator("#trend-status")).to_contain_text(
+            _STATUS_READY_OR_EMPTY, timeout=15_000
+        )
         expect(page.locator("#trend-query")).to_have_css("font-size", "16px")
         response = page.goto(f"{site_url}/scenarios/", wait_until="domcontentloaded")
         assert response is not None and response.ok
@@ -727,3 +733,450 @@ def test_pagefind_index_contains_article_body_and_facets(public_dir: Path) -> No
     assert catalog["schema_version"] == "pagefind_result_catalog_v1"
     assert catalog["record_count"] == len(catalog["records"])
     assert manifest["catalog_gzip_bytes"] <= 1024 * 1024
+
+
+def test_keyword_chart_evidence_and_comparison_links(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    page.goto(site_url + "/", wait_until="networkidle")
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    if not data["discovery"]:
+        expect(page.locator("[data-kw-status]")).not_to_contain_text("无法读取")
+        expect(page.locator("[data-kw-highlights] button")).to_have_count(0)
+        return
+    expect(page.locator("[data-kw-body]")).to_be_visible()
+    expect(page.locator(".particle-toggle")).to_have_attribute("aria-label", "开启动效（全站）")
+    page.locator(".particle-toggle").click()
+    expect(page.locator(".particle-toggle")).to_have_attribute("aria-label", "暂停动效（全站）")
+    page.locator(".particle-toggle").click()
+    assert _basic_wcag_violations(page) == []
+
+    page.locator(".kw-focus").first.click()
+    evidence = page.locator("[data-kw-evidence]")
+    expect(evidence).to_have_attribute("open", "")
+    expect(evidence.locator(".kw-article").first).to_be_visible()
+    expect(evidence.locator("[data-kw-context]")).to_contain_text("首次命中")
+    expect(page.locator("[data-kw-intro]")).not_to_be_empty()
+    url = urlparse(evidence.locator(".kw-article").first.get_attribute("href") or "")
+    assert not url.netloc and url.path.startswith("/posts/")
+    assert parse_qs(url.query)["return_to"][0].startswith("/?window=30d")
+    chart = page.locator("[data-kw-plot]")
+    chart.focus()
+    chart.press("Home")
+    expect(chart).to_have_attribute("aria-valuenow", "0")
+    chart.press("ArrowRight")
+    expect(chart).to_have_attribute("aria-valuenow", "1")
+    expect(page.locator("[data-kw-tip]")).to_be_visible()
+    chart.press("Enter")
+    page.locator("[data-kw-reset-day]").click()
+    expect(page.locator("[data-kw-evidence-title]")).to_contain_text("本期")
+    page.locator('[data-kw-metric="count"]').click()
+    expect(page.locator("[data-kw-legend]")).to_contain_text("去重事件数")
+    page.locator('[data-kw-group="popular"]').click()
+    expect(page.locator(".kw-row").first).to_be_visible()
+    chosen = page.locator(".kw-focus span").all_text_contents()
+    page.locator("[data-kw-deep]").click()
+    page.wait_for_url("**/trends/?*")
+    expect(page.locator(".kw-focus span")).to_have_text(chosen)
+    assert parse_qs(urlparse(page.url).query)["word"] == chosen
+
+
+def test_early_leads_are_not_reported_as_confirmed_new_trends(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    if not data["discovery"]:
+        return
+    page.goto(f"{site_url}/trends/", wait_until="networkidle")
+    page.locator('[data-kw-group="new"]').click()
+    expected = [i for i in data["discovery"] if i["state"] in ("emerging", "returning")]
+    actual = page.locator(".kw-row:not([data-state=watch]) .kw-name strong")
+    expect(actual).to_have_text([item["name"] for item in expected])
+    leads = page.locator(".kw-row[data-state=watch]")
+    for i in range(leads.count()):
+        item = leads.nth(i)
+        expect(item.locator(".kw-change")).to_have_text("待观察")
+        label = item.locator(".kw-name strong").inner_text()
+        record = next(row for row in data["discovery"] if row["name"] == label)
+        assert record["state"] == "watch" and record["current"] < 3
+        assert record["previous"] == 0
+
+
+def test_custom_words_restore_and_respond_to_browser_navigation(page: Page, site_url: str) -> None:
+    page.goto(site_url + "/trends/?window=30d&word=RAG&word=MCP", wait_until="networkidle")
+    terms = page.locator(".kw-focus span")
+    expect(terms).to_have_text(["RAG", "MCP"])
+    form = page.locator("[data-kw-input]")
+    for custom in ["C++", "Unknown-term-example", "fifth"]:
+        form.fill(custom)
+        form.press("Enter")
+    expect(terms).to_have_text(["RAG", "MCP", "C++", "Unknown-term-example"])
+    expect(page.locator("[data-kw-note]")).to_contain_text("最多")
+    page.locator('button[aria-label="移除 MCP"]').click()
+    expect(terms).to_have_count(3)
+    page.go_back()
+    expect(terms).to_have_count(4)
+    page.locator("[data-kw-restore]").click()
+    assert "word" not in parse_qs(urlparse(page.url).query)
+    page.locator('[data-trend-window="24h"]').click()
+    expect(page.locator("[data-kw-plot]")).to_have_attribute("aria-valuemax", "47")
+    expect(page.locator("[data-kw-coverage]")).to_contain_text("小时")
+
+
+def _canvas_moves(page: Page, selector: str) -> bool:
+    """Compare actual pixels across rendered frames without copying them into Python."""
+    return page.locator(selector).evaluate(
+        """async canvas => {
+            const before = canvas.toDataURL();
+            for (let i = 0; i < 9; i++) {
+                await new Promise(resolve => requestAnimationFrame(resolve));
+            }
+            return before !== canvas.toDataURL();
+        }"""
+    )
+
+
+def test_motion_is_opt_in_for_reduced_motion_and_survives_navigation(
+    page: Page, site_url: str
+) -> None:
+    page.goto(site_url + "/", wait_until="networkidle")
+    expect(page.locator("html")).to_have_attribute("data-motion", "off")
+    assert not _canvas_moves(page, "[data-particles]")
+    page.locator(".particle-toggle").click()
+    assert _canvas_moves(page, "[data-particles]")
+    page.goto(site_url + "/search/", wait_until="networkidle")
+    expect(page.locator(".site-header__motion")).to_have_accessible_name("暂停动效（全站）")
+    assert _canvas_moves(page, "[data-particles]")
+    page.locator(".site-header__motion").click()
+    page.goto(site_url + "/tags/", wait_until="networkidle")
+    expect(page.locator(".particle-toggle")).to_have_accessible_name("开启动效（全站）")
+    assert not _canvas_moves(page, "[data-particles]")
+
+
+def test_matrix_motion_does_not_move_the_data_and_keyboard_links_to_rows(
+    page: Page, site_url: str
+) -> None:
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(site_url + "/trends/", wait_until="networkidle")
+    _skip_when_no_trend_evidence(page)
+    matrix = page.locator("#trend-matrix")
+    matrix.scroll_into_view_if_needed()
+    expect(page.locator("html")).to_have_attribute("data-motion", "on")
+    assert _canvas_moves(page, ".trend-matrix-light")
+    assert not _canvas_moves(page, "#trend-matrix")
+    page.locator(".trend-stage__motion").click()
+    assert not _canvas_moves(page, ".trend-matrix-light")
+    expect(page.locator(".particle-toggle")).to_have_accessible_name("开启动效（全站）")
+    matrix.focus()
+    page.keyboard.press("ArrowRight")
+    linked = page.locator(".trend-card__button.is-linked")
+    expect(linked).to_have_count(1)
+    expect(page.locator("#trend-matrix-tooltip")).to_be_visible()
+    topic_id = linked.get_attribute("data-topic-id")
+    assert topic_id
+    page.keyboard.press("Enter")
+    expect(page.locator(".trend-detail__trace svg")).to_be_visible()
+    expect(page.locator(".trend-detail__trace figcaption")).to_contain_text("峰值")
+    assert parse_qs(urlparse(page.url).query).get("topic") == [topic_id]
+
+
+def test_chart_uses_separate_gradients_and_responds_to_legend_hover(
+    page: Page, site_url: str
+) -> None:
+    page.goto(site_url + "/trends/?window=7d&word=MCP&word=Claude&word=RAG&word=OpenAI")
+    chart = page.locator("[data-kw-plot]")
+    expect(chart.locator(".kw-ink")).to_have_count(4)
+    expect(chart.locator(".kw-flow")).to_have_count(4)
+    expect(chart.locator("feGaussianBlur")).to_have_count(1)
+    gradients = chart.locator(".kw-ink").evaluate_all(
+        "items => items.map(i=>i.getAttribute('stroke'))"
+    )
+    assert len(set(gradients)) == 4
+    assert all(gradient.startswith("url(#") for gradient in gradients)
+    page.locator(".kw-focus").first.hover()
+    expect(chart.locator('.kw-lines [data-curve="0"].is-lit')).to_have_count(1)
+    expect(chart.locator(".kw-lines .is-muted")).to_have_count(3)
+    page.mouse.move(1, 1)
+    expect(chart.locator(".kw-lines .is-muted")).to_have_count(0)
+    page.locator('[data-trend-window="30d"]').click()
+    expect(chart).to_have_attribute("aria-valuemax", "59")
+    ids = page.locator("svg defs [id]").evaluate_all("nodes => nodes.map(n=>n.id)")
+    assert ids and len(ids) == len(set(ids))
+    _skip_when_no_trend_evidence(page)
+    expect(page.locator(".trend-card__trace svg")).to_have_count(
+        page.locator(".trend-card__button").count()
+    )
+
+
+def test_phone_can_opt_into_the_matrix_and_inspect_topic_bars(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 320, "height": 840})
+    page.goto(site_url + "/trends/", wait_until="networkidle")
+    _skip_when_no_trend_evidence(page)
+    expect(page.locator('[data-trend-view="list"]')).to_have_attribute("aria-pressed", "true")
+    page.locator("[data-show-matrix]").click()
+    expect(page.locator("#trend-matrix")).to_be_visible()
+    page.reload(wait_until="networkidle")
+    expect(page.locator("#trend-matrix")).to_be_visible()
+    assert page.locator(".trend-matrix-legend").evaluate(
+        """legend => legend.getBoundingClientRect().top >=
+            document.querySelector('#trend-matrix').getBoundingClientRect().bottom"""
+    )
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(site_url + "/trends/rag/", wait_until="networkidle")
+    bars = page.locator(".topic-bars")
+    expect(bars).to_have_attribute("aria-valuenow", "59")
+    bars.press("Home")
+    expect(bars).to_have_attribute("aria-valuenow", "0")
+    bars.press("PageUp")
+    expect(bars).to_have_attribute("aria-valuenow", "7")
+    expect(page.locator(".topic-readout")).to_have_text(bars.get_attribute("aria-valuetext") or "")
+
+
+def test_archive_disclosure_preserves_title_space(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(site_url + "/posts/", wait_until="networkidle")
+    filters = page.locator("#archive-filters")
+    expect(filters).to_be_hidden()
+    page.locator(".archive-disclosure").click()
+    expect(filters).to_be_visible()
+    page.set_viewport_size({"width": 1100, "height": 860})
+    expect(page.locator(".archive-disclosure")).to_be_hidden()
+    expect(filters).to_be_visible()
+    assert page.locator(".site-ledger-row__title").first.evaluate("e => e.clientWidth > 188")
+
+
+def test_mobile_search_keeps_the_active_topic_in_view(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(site_url + "/search/?tag=RAG", wait_until="networkidle")
+    toggle = page.locator("#search-filter-toggle")
+    expect(toggle).to_have_text("标签 RAG")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#search-additional")).to_be_hidden()
+    expect(page.locator("#search-results li").first).to_be_in_viewport()
+    expect(page.locator("#search-results")).not_to_contain_text("基本信息 来源:")
+    toggle.click()
+    expect(page.locator("#search-tag")).to_have_value("RAG")
+    page.locator("#search-submit").click()
+    expect(toggle).to_have_text("标签 RAG")
+    expect(page.locator("#search-additional")).to_be_hidden()
+    page.locator('#search-form [type="reset"]').click()
+    expect(toggle).to_have_text("更多筛选")
+    expect(page.locator("#search-results li")).to_have_count(0)
+    assert "tag" not in parse_qs(urlparse(page.url).query)
+    page.set_viewport_size({"width": 1250, "height": 844})
+    expect(toggle).to_be_hidden()
+    expect(page.locator("#search-additional")).to_be_visible()
+
+
+def test_keyword_failure_preserves_matrix_and_can_recover(page: Page, site_url: str) -> None:
+    pattern = "**/data/stack-trends/windows/keywords-*.json"
+    page.route(pattern, lambda route: route.abort())
+    page.goto(site_url + "/trends/", wait_until="networkidle")
+    expect(page.locator("[data-kw-status]")).to_contain_text("无法读取")
+    expect(page.locator("[data-kw-body]")).to_be_hidden()
+    expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
+    page.unroute(pattern)
+    page.locator('[data-trend-window="7d"]').click()
+    expect(page.locator("[data-kw-plot]")).to_have_attribute("aria-valuemax", "13")
+    expect(page.locator("[data-kw-status]")).to_be_hidden()
+
+
+def test_catalog_filter_and_pagefind_count_agree(page: Page, site_url: str) -> None:
+    page.goto(site_url + "/tags/", wait_until="networkidle")
+    page.locator("#topic-query").fill("检索增强生成")
+    expect(page.locator('[data-topic-name="RAG"]')).to_be_visible()
+    expect(page.locator('[data-topic-name="MCP"]')).to_be_hidden()
+    page.locator("#topic-query").fill("RAG")
+    expect(page.locator('[data-topic-name*="Storage"]')).to_be_hidden()
+    visible = page.locator("[data-topic-name]:visible").count()
+    expect(page.locator("[data-topic-count]")).to_have_text(f"{visible} 个主题")
+    page.locator('[data-topic-group="智能体与检索"]').click()
+    page.locator("#topic-query").fill("RAG")
+    expect(page.locator('[data-topic-name="RAG"]')).to_be_visible()
+    assert parse_qs(urlparse(page.url).query)["group"] == ["智能体与检索"]
+    page.reload()
+    expect(page.locator("#topic-query")).to_have_value("RAG")
+    tile = page.locator('[data-topic-name="RAG"]')
+    count = int(tile.locator("small").inner_text().split()[0])
+    assert parse_qs(urlparse(tile.locator("a").last.get_attribute("href") or "").query) == {
+        "word": ["RAG"]
+    }
+    expect(tile.locator("a").first).to_have_attribute("href", "/trends/rag/")
+    expect(tile.locator("p")).to_contain_text("检索增强生成")
+    tile.locator('a[href*="/search/"]').click()
+    expect(page.locator("#search-tag")).to_have_value("RAG")
+    expect(page.locator("#search-status")).to_contain_text(f"找到 {count} 条", timeout=15_000)
+
+
+def test_keyword_pages_fit_small_screens_and_pass_wcag(page: Page, site_url: str) -> None:
+    for route in ["/", "/trends/", "/tags/", "/trends/rag/", "/trends/aws-iam/"]:
+        page.goto(site_url + route, wait_until="networkidle")
+        for width in [320, 390, 768, 1024, 1440]:
+            page.set_viewport_size({"width": width, "height": 900})
+            fits = page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert fits, (route, width)
+        assert _basic_wcag_violations(page) == []
+        assert page.evaluate(
+            """async () => (await axe.run(document, {
+                runOnly: {type: "tag", values: [
+                    "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"
+                ]},
+            })).violations.map(item => [item.id, item.nodes[0].target])"""
+        ) == []
+
+
+def test_keyword_definitions_follow_selection_and_keep_evidence(page: Page, site_url: str) -> None:
+    page.goto(f"{site_url}/trends/?word=RAG&word=MCP", wait_until="networkidle")
+    intro = page.locator("[data-kw-intro]")
+    expect(intro).to_contain_text("检索增强生成")
+    expect(intro.locator("a")).to_have_attribute("href", "/trends/rag/")
+    page.locator(".kw-focus").nth(1).click()
+    expect(intro).to_contain_text("模型上下文协议")
+    expect(intro.locator("a")).to_have_attribute("href", "/trends/mcp/")
+    expect(page.locator("[data-kw-evidence-title]")).to_contain_text("MCP")
+    page.locator("[data-kw-only]").click()
+    expect(page.locator(".kw-focus span")).to_have_text(["MCP"])
+    expect(intro).to_contain_text("模型上下文协议")
+    page.locator("[data-kw-input]").fill("this-custom-term-has-no-articles-9851")
+    page.locator("[data-kw-input]").press("Enter")
+    expect(intro).to_contain_text("按标题匹配")
+    expect(intro.locator("a")).to_have_count(0)
+
+
+def test_topics_and_trends_can_be_read_without_javascript(browser: Browser, site_url: str) -> None:
+    page = browser.new_page(java_script_enabled=False)
+    try:
+        page.goto(f"{site_url}/tags/")
+        tile = page.locator('[data-topic-name="RAG"]')
+        expect(tile.locator("p")).to_contain_text("检索增强生成")
+        tile.locator("a").first.click()
+        expect(page.locator("h1")).to_have_text("RAG")
+        expect(page.locator(".topic-definition")).to_contain_text("检索增强生成")
+        expect(page.locator(".topic-articles h3 a").first).to_be_visible()
+        expect(page.locator(".topic-bars > span")).to_have_count(60)
+        page.locator(".topic-articles h3 a").first.click()
+        glossary = page.locator(".article-glossary")
+        expect(glossary.locator("summary")).to_contain_text("术语速览")
+        if glossary.get_attribute("open") is None:
+            glossary.locator("summary").click()
+        term = glossary.locator("dt a").first
+        definition = glossary.locator("dd").first.inner_text()
+        linked = json.loads(page.locator('script[type="application/ld+json"]').first.text_content())
+        subject = linked["about"][0]
+        assert subject["@type"] == "DefinedTerm"
+        assert subject["description"] == definition
+        assert urlparse(subject["url"]).path == term.get_attribute("href")
+        term.click()
+        expect(page.locator("h1")).to_have_text(subject["name"])
+        expect(page.locator(".topic-definition")).to_have_text(definition)
+        page.goto(f"{site_url}/trends/")
+        expect(page.locator(".trend-layout")).to_be_hidden()
+        expect(page.locator(".kw-periods")).to_be_hidden()
+        brief = page.locator("[data-kw-snapshot]")
+        if brief.count():
+            expect(page.locator("#trend-data-as-of")).to_contain_text("数据截止")
+            brief.locator("summary").click()
+            link = brief.locator("li a").first
+            word = link.locator("b").inner_text()
+            target = urlparse(link.get_attribute("href") or "")
+            if target.query:
+                assert parse_qs(target.query)["word"] == [word]
+            else:
+                link.click()
+                expect(page.locator("h1")).to_have_text(word)
+    finally:
+        page.close()
+
+
+def test_published_sitemap_and_page_metadata_are_consistent(public_dir: Path) -> None:
+    sitemap = ET.parse(public_dir / "sitemap.xml")
+    urls = [str(e.text) for e in sitemap.findall(".//{*}loc")]
+    assert len(urls) == len(set(urls))
+    site = urlparse(urls[0])
+    base = f"{site.scheme}://{site.netloc}/"
+    assert f"Sitemap: {base}sitemap.xml" in (public_dir / "robots.txt").read_text()
+    assert base + "search/" not in urls
+    assert base + "trends/rag/" in urls
+    share_card = (public_dir / "img/ai-stack-share.png").read_bytes()
+    assert share_card.startswith(b"\x89PNG\r\n\x1a\n")
+    assert int.from_bytes(share_card[16:20], "big") == 1200
+    assert int.from_bytes(share_card[20:24], "big") == 630
+    types: set[str] = set()
+    for url in urls:
+        parsed = urlparse(url)
+        assert parsed.netloc == site.netloc and not parsed.query and not parsed.fragment
+        path = public_dir / unquote(parsed.path).lstrip("/") / "index.html"
+        assert path.is_file(), url
+        head = path.read_text(encoding="utf-8").split("</head>", 1)[0]
+        soup = BeautifulSoup(head, "html.parser")
+        assert soup.find("link", rel="canonical")["href"] == url, url
+        assert not soup.select_one('meta[name="robots"][content*="noindex"]'), url
+        title = soup.title.get_text(strip=True)
+        description = soup.find("meta", attrs={"name": "description"})["content"]
+        assert title and description, url
+        properties = (("og:title", title), ("og:description", description), ("og:url", url))
+        for key, expected in properties:
+            assert soup.find("meta", property=key)["content"] == expected, url
+        image = soup.find("meta", property="og:image")["content"]
+        assert soup.find("meta", attrs={"name": "twitter:image"})["content"] == image, url
+        if image == base + "img/ai-stack-share.png":
+            assert soup.find("meta", property="og:image:width")["content"] == "1200", url
+            assert soup.find("meta", property="og:image:height")["content"] == "630", url
+        elif url == base:
+            pytest.fail(f"Missing default share image for {url}")
+        for script in soup.select('script[type="application/ld+json"]'):
+            data = json.loads(script.string)
+            assert isinstance(data, dict) and data["@context"] == "https://schema.org", url
+            types.add(data["@type"])
+            if "description" in data:
+                assert data["description"] == description, url
+            if "url" in data:
+                assert data["url"] == url, url
+    assert {"WebSite", "BlogPosting", "BreadcrumbList", "CollectionPage"} <= types
+    for name in ("404.html", "search/index.html"):
+        page = BeautifulSoup((public_dir / name).read_text(), "html.parser")
+        assert page.select_one('meta[name="robots"][content*="noindex"]')
+
+
+def test_subject_pages_match_keyword_windows_and_search_counts(public_dir: Path) -> None:
+    trends = public_dir / "data" / "stack-trends"
+    index = json.loads((trends / "index.json").read_text())
+    window = json.loads((trends / index["windows"]["30d"]["path"]).read_text())
+    known = {row["name"]: row for row in window["discovery"]}
+    # Include terms outside the short leaderboard. In particular, a dormant
+    # topic must not gain matches from a different product with a similar name.
+    end = datetime.fromisoformat(window["basis"]["as_of"])
+    counts: dict[str, Counter[str]] = {"current": Counter(), "previous": Counter()}
+    for part in index["history"]:
+        for event in json.loads((trends / part["path"]).read_text())["rows"]:
+            stamp = datetime.fromisoformat(event["at"])
+            assert end - timedelta(days=60) <= stamp <= end
+            period = "current" if stamp >= end - timedelta(days=30) else "previous"
+            counts[period].update(set(event["terms"]))
+    catalog = BeautifulSoup((public_dir / "tags/index.html").read_text(), "html.parser")
+    for tile in catalog.select("[data-topic-name]"):
+        path = tile.find("a")["href"]
+        if not path.startswith("/trends/"):
+            continue  # A newly discovered, uncurated term can still go straight to search.
+        name = tile["data-topic-name"]
+        file = public_dir / path.strip("/") / "index.html"
+        topic = BeautifulSoup(file.read_text(), "html.parser")
+        assert topic.h1.get_text(strip=True) == name
+        assert topic.select_one(".topic-definition").text == tile.find("p").text
+        assert tile.small.text in topic.select_one(".topic-actions").text
+        schema = json.loads(topic.select_one('script[type="application/ld+json"]').string)
+        assert schema["about"]["@type"] == "DefinedTerm"
+        assert schema["about"]["name"] == name
+        urls = [urlparse(item["url"]).path for item in schema["mainEntity"]["itemListElement"]]
+        assert urls == [a["href"] for a in topic.select(".topic-articles h3 a")]
+        assert [el.text for el in topic.select(".topic-plot__counts strong")] == [
+            str(counts[k][name]) if window["basis"][k]["total"] else "—"
+            for k in ("previous", "current")
+        ], name
+        if name in known:
+            for period, totals in counts.items():
+                assert totals[name] == known[name][period], name

@@ -318,7 +318,9 @@
     const speed = clamp(Number(speedMs || 12), 2, 40);
     if (!el) return;
 
-    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.AIStackMotion
+      ? !window.AIStackMotion.enabled
+      : window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Long outputs and reduced-motion sessions print immediately to stay responsive.
     if (reducedMotion || (text || "").length > 520) {
       el.textContent = text;
@@ -327,6 +329,10 @@
 
     el.textContent = "";
     for (let i = 0; i < text.length; i++) {
+      if (window.AIStackMotion?.enabled === false) {
+        el.textContent = text;
+        break;
+      }
       el.textContent += text[i];
       // Slight randomness feels more human/terminal.
       // eslint-disable-next-line no-await-in-loop
@@ -886,19 +892,6 @@
         if (suggestionsUi?.isComposing()) return;
         await submitCurrentCommand({ restoreFocus: true });
       });
-    }
-
-    // Boot line (only once per session)
-    try {
-      const key = "ai-stack-booted";
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        // show a tiny boot sequence
-        logLine("info", "SYS:// boot sequence complete");
-        logLine("info", "HINT:// type 'help' to list commands");
-      }
-    } catch (_) {
-      // ignore
     }
 
     applyPostsTimeFilterFromQuery();

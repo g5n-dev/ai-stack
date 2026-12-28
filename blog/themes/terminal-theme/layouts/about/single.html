@@ -2,8 +2,8 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{- $description := .Description | default .Site.Params.description -}}
-    {{ partial "site-head.html" (dict "Page" . "Description" $description "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{- $description := .Description | default "了解 AI Stack 如何收集论文、开源项目与社区动态，如何对来源去重、保留证据与维护情报归档。" -}}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "关于 %s · 信息来源与收录方法" .Site.Title) "Description" $description "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))))) }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display overflow-x-hidden">
@@ -12,28 +12,23 @@
     <div class="fog-container"></div>
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: ABOUT</div>
     </div>
 
     <div class="relative z-10 flex min-h-screen flex-col">
         {{ partial "site-header.html" . }}
 
         <main class="site-shell flex-1 pb-12">
-            <header class="site-page-hero">
+            <header class="site-page-hero site-wave">
+                <canvas class="site-wave__field" data-particles aria-hidden="true"></canvas>
                 <div class="site-page-hero__copy">
                     <p class="site-page-kicker">SYSTEM DOSSIER / ABOUT</p>
                     <h1 class="site-page-title">{{ .Title }}</h1>
-                    <p class="site-page-lead">把每天的 AI 信息流，沉淀为可回溯、可验证、可继续探索的长期情报档案。</p>
-                </div>
-                <div class="site-page-summary">
-                    <p>PROFILE AI-STACK</p>
-                    <p class="mt-1 text-primary">READ ONLY · ACTIVE</p>
+                    <p class="site-page-lead">了解 AI Stack 收录了哪些来源，如何合并重复事件，以及怎样回到原文。</p>
                 </div>
             </header>
 

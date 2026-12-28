@@ -1,198 +1,93 @@
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
-
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Title" .Site.Title "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{- $keywords := printf "%s?v=%s" ("js/keywords.js" | relURL) (md5 (readFile "static/js/keywords.js")) -}}
+    {{- $trends := printf "%s?v=%s" ("js/trends.js" | relURL) (md5 (readFile "static/js/trends.js")) -}}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "%s · AI 技术趋势与情报追踪" .Site.Title)
+      "Styles" (slice (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css"))))
+      "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))) $keywords $trends (printf "%s?v=%s" ("js/discovery.js" | relURL) (md5 (readFile "static/js/discovery.js"))))
+    ) }}
 </head>
-
-<body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">
-    {{ $posts := where .Site.RegularPages "Type" "posts" }}
-    {{ $posts = sort $posts "Date" "desc" }}
+<body class="discovery-home">
+    {{ $posts := (where .Site.RegularPages "Type" "posts").ByDate.Reverse }}
     {{ $latestPost := cond (gt (len $posts) 0) (index $posts 0) nil }}
     {{ $buildTime := .Site.Home.Date }}
-    {{ if $latestPost }}
-        {{ $buildTime = $latestPost.Date }}
-    {{ end }}
-
-    <div class="rain-container"></div>
-    <div class="fog-container"></div>
-    <div class="ambient-glow"></div>
-    <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
-        <div class="frame-corner tl"></div>
-        <div class="frame-corner tr"></div>
-        <div class="frame-corner bl"></div>
-        <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: INDEX</div>
-    </div>
-
-    <div class="relative z-10 flex h-screen w-full flex-col overflow-hidden">
-        {{ partial "site-header.html" . }}
-
-        <main class="site-shell site-shell--workbench flex-1 overflow-y-auto custom-scrollbar">
-            <div class="site-layout site-layout--split">
-                <aside class="site-rail">
-                    <header class="site-page-hero site-page-hero--rail">
-                        <div class="site-page-hero__copy">
-                            <p class="site-page-kicker">INTELLIGENCE ARCHIVE / LIVE INDEX</p>
-                            <h1 class="site-page-title">情报总览</h1>
-                            <p class="site-page-lead">自动探索、整理与串联 AI 技术情报，以极低成本形成可查询、可验证、可下钻的知识闭环。</p>
-                        </div>
-                    </header>
-
-                    <nav class="site-panel mt-6" aria-labelledby="home-navigation-heading">
-                        <h2 id="home-navigation-heading" class="site-panel__heading">探索入口</h2>
-                        <div class="site-panel__body">
-                            <ul class="site-quick-links">
-                                <li><a href="{{ "posts/" | relURL }}"><span>情报归档</span><span class="site-code-text ml-auto">POSTS</span></a></li>
-                                <li><a href="{{ "search/" | relURL }}"><span>全文检索</span><span class="site-code-text ml-auto">SEARCH</span></a></li>
-                                <li><a href="{{ "trends/" | relURL }}"><span>趋势洞察</span><span class="site-code-text ml-auto">TRENDS</span></a></li>
-                                <li><a href="{{ "scenarios/" | relURL }}"><span>知识图谱</span><span class="site-code-text ml-auto">GRAPH</span></a></li>
-                            </ul>
-                        </div>
-                    </nav>
-
-                    <section class="site-panel mt-4" aria-labelledby="home-system-log-heading">
-                        <div class="site-panel__heading">
-                            <h2 id="home-system-log-heading">日志流</h2>
-                            <span class="site-code-text text-primary">LIVE</span>
-                        </div>
-                        <div class="site-panel__body">
-                            <ol class="space-y-5 border-l border-muted-teal/20 pl-5">
-                                <li class="relative">
-                                    <span class="absolute -left-[23px] top-1 size-2 rounded-full bg-primary shadow-[0_0_9px_rgba(77,182,172,0.5)]"></span>
-                                    <p class="site-meta-text text-off-white/75">神经归档访问授权：{{ .Site.Params.author }}</p>
-                                    <time class="site-code-text mt-1 block text-primary/65">{{ if $latestPost }}{{ $buildTime.Format "15:04:05" }}{{ else }}N/A{{ end }}</time>
-                                </li>
-                                <li class="relative">
-                                    <span class="absolute -left-[23px] top-1 size-2 rounded-full border border-muted-teal/30 bg-deep-navy"></span>
-                                    <p class="site-meta-text text-off-white/65">数据管线：来源校验、去重、趋势与图谱索引已连接</p>
-                                    <time class="site-code-text mt-1 block text-off-white/55">{{ if $latestPost }}{{ $buildTime.AddDate 0 0 -1 | time.Format "15:04:05" }}{{ else }}N/A{{ end }}</time>
-                                </li>
-                            </ol>
-                        </div>
-                    </section>
-
-                    <section class="site-panel mt-4" aria-labelledby="home-loop-heading">
-                        <h2 id="home-loop-heading" class="site-panel__heading">最小闭环</h2>
-                        <div class="site-panel__body">
-                            <ol class="site-body-copy space-y-3 text-off-white/70">
-                                <li><span class="site-code-text mr-2 text-primary">01</span>采集多源公开情报</li>
-                                <li><span class="site-code-text mr-2 text-primary">02</span>校验、去重与结构化</li>
-                                <li><span class="site-code-text mr-2 text-primary">03</span>归档、趋势与图谱下钻</li>
-                            </ol>
-                        </div>
-                    </section>
-                </aside>
-
-                <section class="site-main">
-                    <div class="flex min-h-11 flex-wrap items-center justify-between gap-4 border-b border-muted-teal/15 pb-4">
-                        <div>
-                            <p class="site-page-kicker mb-0">LATEST INTELLIGENCE</p>
-                            <h2 class="site-section-title mt-1">最新情报</h2>
-                        </div>
-                        <div class="site-code-text text-right text-off-white/60">
-                            <p>{{ len $posts }} ENTRIES</p>
-                            <p class="mt-1">SNAPSHOT {{ if $latestPost }}{{ $buildTime.Format "2006-01-02 15:04" }}{{ else }}N/A{{ end }}</p>
-                        </div>
-                    </div>
-
-                    <section class="site-panel site-ledger mt-5" aria-label="最新情报列表">
-                        <table class="site-ledger-table">
-                            <colgroup>
-                                <col class="site-ledger-col--type">
-                                <col>
-                                <col class="site-ledger-col--source">
-                                <col class="site-ledger-col--date">
-                                <col class="site-ledger-col--tags">
-                                <col class="site-ledger-col--actions">
-                            </colgroup>
-                            <thead>
-                                <tr>
-                                    <th>类型</th>
-                                    <th>标题</th>
-                                    <th>来源</th>
-                                    <th>日期</th>
-                                    <th>标签</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {{ range first 14 $posts }}
-                                {{- $kind := lower (.Params.entry_kind | default "") -}}
-                                {{- $isManual := or (eq $kind "manual") (and (eq $kind "") (not .Params.source)) -}}
-                                {{- $source := .Params.source | default (cond $isManual "note" "system") -}}
-                                <tr class="site-ledger-row group">
-                                    <td data-label="类型"><span class="site-meta-text {{ if $isManual }}text-off-white/65{{ else }}text-primary{{ end }}">{{ if $isManual }}手动{{ else }}自动{{ end }}</span></td>
-                                    <td data-label="标题">
-                                        <a href="{{ .RelPermalink }}" data-entry-link="{{ .RelPermalink }}" data-entry-title="{{ .Title }}"
-                                            class="site-ledger-row__title hover:text-primary" title="{{ .Title }}">{{ .Title }}</a>
-                                        <p class="site-ledger-row__summary">{{ .Summary | plainify | truncate 78 }}</p>
-                                    </td>
-                                    <td data-label="来源"><span class="site-code-text text-off-white/70">{{ upper $source }}</span></td>
-                                    <td data-label="日期"><time class="site-code-text text-off-white/65" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time></td>
-                                    <td data-label="标签">
-                                        <div class="site-ledger-tags">
-                                            {{ range first 2 (.Params.tags | default (slice)) }}
-                                            <span class="site-ledger-tag">{{ . }}</span>
-                                            {{ end }}
-                                        </div>
-                                    </td>
-                                    <td data-label="操作">
-                                        <div class="site-ledger-actions">
-                                            <a href="{{ .RelPermalink }}" aria-label="阅读 {{ .Title }}">文章</a>
-                                            <a href="{{ "trends/" | relURL }}" aria-label="查看趋势">趋势</a>
-                                            <a href="{{ "scenarios/" | relURL }}" aria-label="查看图谱">图谱</a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {{ end }}
-                            </tbody>
-                        </table>
-                    </section>
-
-                    <div class="mt-5 grid gap-4 lg:grid-cols-2">
-                        <section class="site-panel" aria-labelledby="home-archive-heading">
-                            <div class="site-panel__heading">
-                                <h2 id="home-archive-heading" class="site-section-title">归档能力</h2>
-                                <span class="site-code-text">ARCHIVE</span>
-                            </div>
-                            <div class="site-panel__body">
-                                <p class="site-body-copy text-off-white/70">从公开信息流到长期档案，保留来源、质量状态、标签与关联线索；静态部署即可运行，日常维护成本接近零。</p>
-                                <a href="{{ "posts/" | relURL }}" class="site-control-text mt-4 inline-flex min-h-11 items-center text-primary hover:text-off-white">
-                                    浏览全部情报 <span class="material-symbols-outlined ml-2 text-base" aria-hidden="true">arrow_forward</span>
-                                </a>
-                            </div>
-                        </section>
-
-                        <section class="site-panel" aria-labelledby="home-topology-heading">
-                            <div class="site-panel__heading">
-                                <h2 id="home-topology-heading" class="site-section-title">关系探索</h2>
-                                <span class="site-code-text">TOPOLOGY</span>
-                            </div>
-                            <div class="site-panel__body">
-                                <p class="site-body-copy text-off-white/70">把标签社区、节点邻域与趋势证据连成一张可下钻网络，从热点回到文章，从文章继续追踪上下游关系。</p>
-                                <a href="{{ "scenarios/" | relURL }}" class="site-control-text mt-4 inline-flex min-h-11 items-center text-primary hover:text-off-white">
-                                    打开知识图谱 <span class="material-symbols-outlined ml-2 text-base" aria-hidden="true">hub</span>
-                                </a>
-                            </div>
-                        </section>
-                    </div>
-                </section>
-            </div>
-        </main>
-
-        <footer class="flex h-14 items-center gap-0 border-t border-muted-teal/10 bg-deep-navy/90 px-6 md:px-10 z-20">
-            <div class="terminal-label font-mono text-sm font-bold tracking-tight text-primary">CMD://</div>
-            <div class="terminal-caret-host flex min-w-0 flex-1 items-center">
-                <span class="terminal-caret font-mono text-sm font-bold tracking-tight text-primary" aria-hidden="true">█</span>
-                <input class="terminal-input min-w-0 flex-1 border-none bg-transparent font-mono text-sm text-primary placeholder:text-muted-teal/30 focus:ring-0"
-                    placeholder="输入命令…（help / ls / open 1 / search 关键词）" type="text" autocomplete="off" spellcheck="false" />
-                <span class="site-code-text hidden border-l border-muted-teal/10 pl-6 text-primary/60 md:block">ENCRYPTION AES-256</span>
-            </div>
-        </footer>
-    </div>
+    {{ if $latestPost }}{{ $buildTime = $latestPost.Date }}{{ end }}
+    {{ partial "site-header.html" . }}
+    <main class="site-shell" id="home-dashboard" data-index-url="{{ "data/stack-trends/index.json" | relURL }}" data-base-path="{{ .Site.Home.RelPermalink }}">
+      <header class="pulse-hero">
+        {{ partial "particle-field.html" . }}
+        <div class="pulse-hero__copy">
+          <p class="site-page-kicker"><span aria-hidden="true"></span> INTELLIGENCE OVERVIEW</p>
+          <h1 class="site-page-title">情报总览</h1>
+          <p class="pulse-intro">追踪论文、开源项目和社区里的 AI 新趋势。</p>
+          <div class="pulse-facts">
+            <a href="{{ "posts/" | relURL }}"><strong>{{ lang.FormatNumber 0 (len $posts) }}</strong> 条归档</a>
+            <span><strong>{{ len ($posts.GroupByParam "source") }}</strong> 个渠道</span>
+            <a href="{{ "tags/" | relURL }}">标签索引 ↗</a>
+          </div>
+        </div>
+        <time class="pulse-stamp" title="最近归档时间">SNAPSHOT {{ if $latestPost }}{{ $buildTime.Format "2006-01-02 15:04" }}{{ else }}N/A{{ end }}</time>
+      </header>
+      {{ partial "keywords.html" . }}
+      <div class="discovery-columns">
+        <section aria-labelledby="home-intel" class="home-feed">
+          <div class="home-section-title">
+            <h2 class="site-section-title" id="home-intel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>最新情报</h2>
+            <a href="{{ "posts/" | relURL }}">全部归档 →</a>
+          </div>
+          <div class="feed-filters" role="group" aria-label="筛选最近 50 条情报">
+            <button data-feed-filter="" aria-pressed="true" type="button">全部</button>
+            <button data-feed-filter="read" aria-pressed="false" type="button">解读与整理</button>
+            <button data-feed-filter="arxiv" aria-pressed="false" type="button">论文</button>
+            <button data-feed-filter="brief" aria-pressed="false" type="button">节选</button>
+            <span data-feed-count role="status"></span>
+          </div>
+          <ol class="home-entries">
+            {{ range first 50 $posts }}
+            {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+            {{- $read := in (slice "要点解读" "原文整理" "正文") $info.level -}}
+            <li data-feed-item="{{ .Params.source }} {{ if $read }}read{{ else if eq $info.level "原文节选" }}brief{{ end }}">
+              <div class="entry-meta">
+                <span class="entry-level{{ if $read }} is-read{{ end }}">{{ $info.level }}</span>
+                <span>{{ $info.source }}</span>
+                {{- with .Params.external_url }}{{ with urls.Parse . }}{{ with .Hostname }}<span class="entry-host">{{ . }}</span>{{ end }}{{ end }}{{ end -}}
+                <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "01/02 15:04" }}</time>
+              </div>
+              <h3><a href="{{ .RelPermalink }}" data-entry-link="{{ .RelPermalink }}" data-entry-title="{{ .Title }}">{{ .Title }}</a></h3>
+              {{ with $info.summary }}<p>{{ . | truncate 190 }}</p>{{ end }}
+              {{ with $info.tags }}<div class="entry-tags">{{ range first 4 . }}
+                {{ $term := index ($.Site.Data.topic_glossary | default dict) . | default dict }}
+                <a href="{{ with $term.slug }}{{ printf "trends/%s/" . | relURL }}{{ else }}{{ "trends/" | relURL }}?word={{ . | urlquery }}{{ end }}" title="{{ $term.intro | default (printf "对比 %s 的趋势" .) }}">{{ . }}</a>
+              {{ end }}</div>{{ end }}
+            </li>
+            {{ end }}
+          </ol>
+          <button class="feed-more" data-feed-more type="button" hidden>查看更多</button>
+        </section>
+        <aside>
+          <div class="home-section-title"><h2 class="site-section-title">主题导航</h2><a href="{{ "tags/" | relURL }}">全部主题 →</a></div>
+          <div class="home-groups">
+            {{ $catalog := partialCached "topic-catalog.html" .Site .Site.Language.Lang }}
+            {{ range (.Site.Data.topic_groups | default dict).groups }}{{ $label := .name }}{{ with where $catalog "group" $label }}
+              <a href="{{ "tags/" | relURL }}?group={{ $label | urlquery }}"><span>{{ $label }}</span><small>{{ delimit (apply (first 3 .) "index" "." "name") " · " }}</small><b>↗</b></a>
+            {{ end }}{{ end }}
+          </div>
+          <details class="home-log">
+            <summary><h2 class="site-section-title">归档记录</h2></summary>
+            <h2 id="home-system-log-heading">日志流</h2>
+            {{ if $latestPost }}<p><time>{{ $buildTime.Format "15:04:05" }}</time> 最近归档</p>{{ end }}
+            <p>收录日期与原始发布日期可能不同。趋势按来源发布时间优先计算。</p>
+          </details>
+        </aside>
+      </div>
+      <footer class="pulse-command">
+        <label class="terminal-label" for="terminal-input">CMD://</label>
+        <div class="terminal-caret-host">
+          <span class="terminal-caret" aria-hidden="true">█</span>
+          <input id="terminal-input" class="terminal-input" placeholder="输入命令…（help / ls / open 1 / search 关键词）" type="text" autocomplete="off" spellcheck="false">
+        </div>
+      </footer>
+    </main>
 </body>
-
 </html>

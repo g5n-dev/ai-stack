@@ -3,24 +3,57 @@
 {{- $description := index . "Description" | default $page.Site.Params.description -}}
 {{- $canonical := index . "Canonical" | default $page.Permalink -}}
 {{- $pageType := index . "Type" | default "website" -}}
-{{- $image := ($page.Site.Params.default_og_image | default $page.Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
+{{- $image := (index . "Image" | default $page.Site.Params.default_og_image | default $page.Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
+{{- $isShareCard := and (not (index . "Image")) (eq $page.Site.Params.default_og_image "img/ai-stack-share.png") -}}
+{{- $alt := index . "ImageAlt" | default $page.Site.Title -}}
+{{- if $isShareCard -}}{{- $alt = $page.Site.Params.default_og_image_alt | default $alt -}}{{- end -}}
+{{- with index . "Paginator" -}}
+    {{- if gt .PageNumber 1 -}}
+        {{- $title = printf "%s · 第 %d 页" $title .PageNumber -}}
+        {{- $description = printf "第 %d 页，共 %d 页。%s" .PageNumber .TotalPages $description -}}
+    {{- end -}}
+{{- end -}}
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests" />
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}" />
+{{ if (index . "Noindex") }}<meta name="robots" content="noindex, follow" />{{ end }}
 <link rel="canonical" href="{{ $canonical }}" />
+<link rel="icon" href="{{ "img/stack-mark.svg" | relURL }}" type="image/svg+xml">
+{{ with $page.Site.Home.OutputFormats.Get "RSS" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ $page.Site.Title }} · 最新情报">
+{{ end }}
+{{ with index . "Paginator" }}
+{{ with .Prev }}<link rel="prev" href="{{ .URL | absURL }}">{{ end }}
+{{ with .Next }}<link rel="next" href="{{ .URL | absURL }}">{{ end }}
+{{ end }}
 <meta property="og:site_name" content="{{ $page.Site.Title }}" />
+<meta property="og:locale" content="{{ replace $page.Site.LanguageCode "-" "_" }}" />
 <meta property="og:title" content="{{ $title }}" />
 <meta property="og:description" content="{{ $description }}" />
 <meta property="og:url" content="{{ $canonical }}" />
 <meta property="og:type" content="{{ $pageType }}" />
 <meta property="og:image" content="{{ $image }}" />
+<meta property="og:image:alt" content="{{ $alt }}" />
+{{ if $isShareCard }}
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+{{ end }}
+{{ if eq $pageType "article" }}
+{{ if not $page.Date.IsZero }}<meta property="article:published_time" content="{{ $page.Date.Format "2006-01-02T15:04:05Z07:00" }}" />{{ end }}
+{{ if not $page.Lastmod.IsZero }}<meta property="article:modified_time" content="{{ $page.Lastmod.Format "2006-01-02T15:04:05Z07:00" }}" />{{ end }}
+{{ end }}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{{ $title }}" />
 <meta name="twitter:description" content="{{ $description }}" />
 <meta name="twitter:image" content="{{ $image }}" />
+<meta name="twitter:image:alt" content="{{ $alt }}" />
+{{ if $page.IsHome }}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "WebSite" "url" $canonical "name" $page.Site.Title "description" $description "inLanguage" $page.Site.LanguageCode }}</script>
+{{ end }}
 {{- with $page.Site.Params.twitter }}
 <meta name="twitter:site" content="{{ . }}" />
 {{- end }}
@@ -33,6 +66,7 @@
 {{- range (index . "Styles" | default (slice)) }}
 <link rel="stylesheet" href="{{ . }}" />
 {{- end }}
+<script src="{{ printf "%s?v=%s" ("js/motion.js" | relURL) (md5 (readFile "static/js/motion.js")) }}" defer></script>
 {{- range (index . "Scripts" | default (slice)) }}
 <script src="{{ . }}" defer></script>
 {{- end }}

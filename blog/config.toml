@@ -8,7 +8,7 @@ enableRobotsTXT = true
 
 [params]
 # 站点信息
-description = "探索 AI 技术前沿，分享深度思考与实践"
+description = "从论文、开源项目和技术社区发现 AI 新趋势。对比关键词热度，了解大语言模型、智能体与开发工具的变化，按时间和来源查阅原始证据。"
 author = "AI Stack"
 github = "https://github.com/g5n-dev"
 
@@ -17,7 +17,8 @@ github = "https://github.com/g5n-dev"
 # 如果你要用“全息/故障风”头像（你发的那张蓝色线框），直接保存为 blog/static/img/profile-holo.png，
 # 然后把 profile_image 改成 "/img/profile-holo.png"。
 profile_image = "/img/profile-holo.png"
-default_og_image = "/img/profile-holo.png"
+default_og_image = "img/ai-stack-share.png"
+default_og_image_alt = "AI Stack · AI 技术趋势与情报追踪"
 profile_image_alt = "AI Stack profile"
 # 头像裁切/适配：cover=铺满（会裁边），contain=完整显示（可能留黑边）
 profile_image_fit = "contain"

@@ -1,0 +1,146 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const Words = require("../../blog/static/js/keywords.js");
+const Trends = require("../../blog/static/js/trends.js");
+
+test("glowing strokes break at missing bins, preserve isolated dots and flat tops", () => {
+  const draw = (values) => Words.trace(values, (i) => 3 * i, (n) => 9 - n, 9);
+  const line = draw([null, 0, 8, 8, 0, null, 5, null, 3, 4]);
+  assert.equal(line.stroke, "M3,9 C4,6.333 5,1 6,1 L9,1 C10,1 11,6.333 12,9M24,6 C25,5.667 26,5.333 27,5");
+  assert.equal(line.area.match(/Z/g).length, 2);
+  assert.deepEqual(line.markers.filter((m) => m.lone), [{ cx: 18, cy: 4, peak: false, lone: true }]);
+  assert.deepEqual(line.markers.filter((m) => m.peak), [{ cx: 9, cy: 1, peak: true, lone: false }]);
+  assert.deepEqual(draw([null, null]), { stroke: "", area: "", markers: [] });
+  assert.equal(draw([0, 0]).markers.some((m) => m.peak), false);
+});
+
+test("curve handles stay inside their two real samples for every turning direction", () => {
+  const values = [0, 1, 2, 9, 100];
+  for (const a of values) for (const b of values) for (const c of values) {
+    const samples = [a, b, c];
+    const { stroke } = Words.trace(samples, (i) => i * 3, (v) => v, 0);
+    const segments = [...stroke.matchAll(/C([\d.]+),([-\d.]+) ([\d.]+),([-\d.]+) ([\d.]+),([-\d.]+)/g)];
+    for (const match of segments) {
+      const [x1, y1, x2, y2, x, y] = match.slice(1).map(Number);
+      const start = samples[x / 3 - 1];
+      assert.deepEqual([x1, x2, y], [x - 2, x - 1, samples[x / 3]]);
+      for (const v of [y1, y2]) assert.ok(v >= Math.min(start, y) && v <= Math.max(start, y));
+      if ((b - a) * (c - b) <= 0) assert.equal(x === 3 ? y2 : y1, b);
+    }
+    assert.equal(segments.length, Number(a !== b) + Number(b !== c));
+  }
+});
+
+const asOf = "2026-08-03T00:00:00Z";
+const hit = (ago, title, terms = []) => ({
+  at: new Date(Date.parse(asOf) - ago * 3600000).toISOString(), title, terms,
+  url: "/posts/test/", source: "arxiv",
+});
+
+test("all lines share a peak, gaps remain null, cutoff and rolling boundaries count once", () => {
+  const rows = [hit(48, "RAG"), hit(24, "RAG"), hit(24, "other"), hit(2, "RAG"),
+    hit(0, "other"), hit(0, "RAG"), hit(0, "test", ["MCP"]), hit(-1, "MCP")];
+  const { lines, totals } = Words.series(rows, ["RAG", "MCP"], asOf, "24h");
+  assert.equal(totals.length, 48);
+  assert.equal(lines[0].current, 3);
+  assert.equal(lines[0].previous, 1);
+  assert.equal(lines[0].values[24], 50);
+  assert.equal(lines[0].values[25], null);
+  assert.equal(lines[0].values[46], 100);
+  assert.equal(lines[1].values[46], 0);
+  assert.equal(lines[1].values[47], 33);
+});
+
+test("registered terms match the same evidence as the rankings, custom input is literal", () => {
+  const rows = [hit(1, "storage", ["RAG"]), hit(2, "understanding RAG", ["LLM"]),
+    hit(3, "storage and C++"), hit(4, "C++ in production"), hit(5, "AIGC")];
+  const { lines } = Words.series(rows, ["RAG", "C++", "AI", ".*"], asOf, "7d");
+  assert.deepEqual(lines.map((line) => line.current), [1, 2, 0, 0]);
+});
+
+test("a dormant topic never turns into a substring query when its last event ages out", () => {
+  const rows = [hit(1, "Amazon SageMaker Canvas brings visual tools", ["Amazon SageMaker Canvas"])];
+  const subjects = ["Amazon SageMaker", "Amazon SageMaker Canvas"];
+  const result = Words.series(rows, [...subjects, "visual tools"], asOf, "30d", "count", subjects);
+  assert.deepEqual(result.lines.map((line) => line.current), [0, 1, 1]);
+  assert.deepEqual(result.lines.map((line) => line.custom), [false, false, true]);
+});
+
+test("compare parameters are bounded, reversible and leave ordinary trend links alone", () => {
+  const query = "?window=7d&word=Claude+Code&word=C%2B%2B&word=RAG&word=RAG&word=%3Cx%3E&word=AI&word=fifth";
+  const state = Trends.parseState(query);
+  assert.deepEqual(state.words, ["Claude Code", "C++", "RAG", "AI"]);
+  assert.deepEqual(Trends.parseState(Trends.serializeState(state)), state);
+});
+
+test("all published keyword ranks and matrix counts agree with each time series", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const base = new URL("../../blog/static/data/stack-trends/", import.meta.url);
+  const load = async (path) => JSON.parse(await readFile(new URL(path, base), "utf8"));
+  const index = Trends.validateIndex(await load("index.json"));
+  const chunks = await Promise.all(index.history.map((ref) => load(ref.path)));
+  const rows = chunks.flatMap((item) => item.rows);
+  for (const [name, ref] of Object.entries(index.windows)) {
+    const data = Trends.validateWindow(await load(ref.path), name, index);
+    const traces = Words.checkedTraces(rows, data);
+    assert.equal(traces.size, data.discovery.length);
+    for (const topic of data.trends) {
+      const [line] = Words.series(rows, [topic.topic], data.basis.as_of, name).lines;
+      assert.equal(line.previous, topic.counts.previous);
+      assert.equal(line.current, topic.counts.current);
+      assert.equal(topic.state, topic.comparison.state);
+    }
+    if (data.discovery.length) {
+      const broken = structuredClone(data);
+      broken.discovery[0].current++;
+      assert.throws(() => Words.checkedTraces(rows, broken), /keyword totals/);
+    }
+  }
+});
+
+test("custom titles handle standalone words, letter case, empty input and Unicode dashes", () => {
+  const rows = [hit(1, "AI in practice"), hit(2, "AIGC GPT‑5.6"), hit(3, "storage"), hit(4, "aI")];
+  const result = Words.series(rows, ["AI", "GPT-5.6", "", "RAG"], asOf, "24h", "count");
+  assert.deepEqual(result.lines.map((line) => line.current), [2, 1, 0, 0]);
+  assert.equal(result.lines[0].values[0], null);
+});
+
+test("matrix links represent shared events within the current period only", () => {
+  const trends = ["LLM", "RAG", "MCP"].map((topic, idx) => ({
+    topic, id: "tag:" + topic, score: 90 - idx, counts: { current: 4, previous: 0 },
+  }));
+  const overlap = Trends.topicOverlap([
+    hit(0, "one", ["LLM", "RAG", "RAG"]), hit(24, "two", ["RAG", "LLM"]),
+    hit(25, "previous", ["LLM", "MCP"]), hit(-1, "future", ["LLM", "MCP"]),
+  ], { trends, window: "24h", basis: { as_of: asOf } });
+  const points = Trends.layoutMatrix(trends, 920, 600, "", null, overlap);
+  assert.deepEqual(points.map((point) => point.shared), [null, 2, 0]);
+  const selected = Trends.layoutMatrix(trends, 920, 600, "tag:MCP", null, overlap);
+  assert.deepEqual(selected.map((point) => point.shared), [null, 0, 0]);
+});
+
+test("a missing baseline and an observed zero never receive the same label", () => {
+  const line = { current: 3, previous: 0 };
+  assert.equal(Words.countPair(line, { previous: { total: 0 }, current: { total: 3 } }), "— → 3");
+  assert.equal(Words.countPair(line, { previous: { total: 18 }, current: { total: 3 } }), "0 → 3");
+});
+
+test("a gap may leave no qualifying topics in either index format", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const url = new URL("../../blog/static/data/stack-trends/index.json", import.meta.url);
+  const raw = JSON.parse(await readFile(url, "utf8"));
+  raw.topics = {};
+  raw.stats.topic_count = 0;
+  for (const name of ["24h", "7d", "30d"]) {
+    raw.windows[name].trend_count = 0;
+    raw.stats.windows[name].trend_count = 0;
+  }
+  assert.deepEqual(Object.keys(Trends.validateIndex(raw).topics), []);
+  delete raw.history;
+  assert.deepEqual(Object.keys(Trends.validateIndex(raw).topics), []);
+  raw.stats.topic_count = 1;
+  assert.throws(() => Trends.validateIndex(raw), /count mismatch/);
+});

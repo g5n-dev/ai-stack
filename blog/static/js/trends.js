@@ -7,7 +7,10 @@
 
   root.AIStackTrends = Object.freeze(api);
   if (root.document) {
-    const start = () => api.initializeTrendsPage(root.document, root);
+    const start = () => {
+      api.initializeTrendsPage(root.document, root);
+      api.initializeKeywordHome(root.document);
+    };
     if (root.document.readyState === "loading") {
       root.document.addEventListener("DOMContentLoaded", start, { once: true });
     } else {
@@ -24,7 +27,7 @@
   const WINDOW_SCHEMA_V2 = "stack_trends_window_v2";
   const TOPIC_SCHEMA_V2 = "stack_trends_topic_v2";
   const WINDOWS = Object.freeze(["24h", "7d", "30d"]);
-  const SIGNALS = Object.freeze(["all", "new", "rising", "steady", "cooling"]);
+  const SIGNALS = Object.freeze(["all", "new", "rising", "steady", "cooling", "insufficient"]);
   const VIEWS = Object.freeze(["matrix", "list"]);
   const COMPONENTS = Object.freeze([
     "quantity",
@@ -55,8 +58,9 @@
     rising: "上升",
     steady: "稳定",
     cooling: "降温",
+    insufficient: "样本不足",
   });
-  const STATE_GLYPHS = Object.freeze({ new: "✦", rising: "↑", steady: "•", cooling: "↓" });
+  const STATE_GLYPHS = Object.freeze({ new: "✦", rising: "↑", steady: "•", cooling: "↓", insufficient: "–" });
   const HEAT_VISUALS = Object.freeze([
     Object.freeze({ key: "cold", label: "低热", minimum: 0, color: "#75818d", rgb: "117,129,141", rings: 2, glow: 0.08 }),
     Object.freeze({ key: "watch", label: "观察", minimum: 50, color: "#7fb0c9", rgb: "127,176,201", rings: 3, glow: 0.14 }),
@@ -64,7 +68,13 @@
     Object.freeze({ key: "hot", label: "高热", minimum: 67, color: "#5adacf", rgb: "90,218,207", rings: 5, glow: 0.3 }),
     Object.freeze({ key: "signal", label: "强信号", minimum: 70, color: "#f3a948", rgb: "243,169,72", rings: 7, glow: 0.42 }),
   ]);
-  const CONFIDENCE_LABELS = Object.freeze({ high: "高置信", medium: "中等置信" });
+  const COMPARISON_NOTICES = Object.freeze({
+    sample: "至少一期少于 12 个去重事件，暂不判断涨跌。",
+    coverage: "至少一期的收录天数不足一半，暂不判断涨跌。",
+    support: "本期在可比渠道的命中少于 3 条，暂不判断涨跌。",
+    overlap: "两期可比渠道的样本权重不足 12，暂不判断涨跌。",
+  });
+  const percentagePoints = (value) => (value > 0 ? "+" : "") + value.toFixed(1) + " 个百分点";
   const WINDOW_LABELS = Object.freeze({ "24h": "24 小时", "7d": "7 天", "30d": "30 天" });
   const WINDOW_BUCKETS = Object.freeze({
     "24h": Object.freeze({ span: 24, unit: "小时" }),
@@ -354,7 +364,12 @@
       "topics",
     ];
     if (v2) fields.push("lineage_mode");
+    const hasHistory = v2 && Object.hasOwn(value, "history");
+    if (hasHistory) fields.push("history");
     assertExactFields(value, fields, "index");
+    if (hasHistory && (!Array.isArray(value.history) || value.history.length > 100)) fail("history");
+    const history = (value.history || []).map((ref) => validateRef(ref, "history", MAX_WINDOW_BYTES));
+    if (history.reduce((total, ref) => total + ref.bytes, 0) > 2 * 1024 * 1024) fail("history size");
     const generatedAt = timestamp(value.generated_at, "index generated_at");
     const dataAsOf = timestamp(value.data_as_of, "index data_as_of");
     if (generatedAt !== dataAsOf || value.realtime !== false) fail("index cutoff");
@@ -373,9 +388,7 @@
     ));
     if (!isPlainObject(value.topics)) fail("index topics");
     const topicEntries = Object.entries(value.topics);
-    // Zero topics is a valid evidence-shortage state, not corrupt data: after a
-    // long publication gap every window can hold fewer than the minimum number
-    // of unique events. The page renders an empty state instead of erroring.
+    // No topic can clear the minimum in a legitimate evidence-shortage state.
     if (topicEntries.length > MAX_TOPICS) fail("index topics count");
     const topics = Object.create(null);
     for (const [id, ref] of topicEntries) {
@@ -397,6 +410,7 @@
       stats,
       windows,
       topics: Object.freeze(topics),
+      ...(hasHistory ? { history: Object.freeze(history) } : {}),
     });
   }
 
@@ -454,6 +468,54 @@
     return value;
   }
 
+  function validateComparison(value) {
+    assertExactFields(value, ["state", "reason", "current_pct", "previous_pct", "delta_pp", "threshold_pp", "channels"], "comparison");
+    const state = validateSignal(value.state, "comparison state");
+    const matched = state !== "insufficient";
+    if (!["sample", "coverage", "support", "overlap", "matched"].includes(value.reason)
+        || matched !== (value.reason === "matched")) fail("comparison reason");
+    for (const key of ["current_pct", "previous_pct", "delta_pp", "threshold_pp"]) {
+      if (matched) finiteNumber(value[key], key, key === "delta_pp" ? -100 : 0, 100);
+      else if (value[key] !== null) fail("comparison gap");
+    }
+    if (!Array.isArray(value.channels) || value.channels.length > MAX_FACETS) fail("channels");
+    value.channels.forEach((row) => {
+      assertExactFields(row, ["name", "current", "previous", "current_total", "previous_total"], "channel");
+      canonicalText(row.name, "channel name", 160);
+      for (const key of ["current", "previous"]) {
+        const total = safeInteger(row[key + "_total"], "channel volume", 3, 100000);
+        safeInteger(row[key], "channel hits", 0, total);
+      }
+    });
+    return Object.freeze(value);
+  }
+
+  function validateBasis(value, windowName) {
+    assertExactFields(value, ["as_of", "current", "previous"], "basis");
+    timestamp(value.as_of, "basis cutoff");
+    for (const period of [value.current, value.previous]) {
+      assertExactFields(period, ["total", "active_days"], "basis period");
+      safeInteger(period.total, "period total", 0, 100000);
+      safeInteger(period.active_days, "period coverage", 0, windowName === "24h" ? 1 : parseInt(windowName, 10));
+    }
+    return Object.freeze(value);
+  }
+
+  function validateDiscovery(rows) {
+    if (!Array.isArray(rows) || rows.length > 100) fail("keyword rows");
+    for (const row of rows) {
+      assertExactFields(row, ["name", "first", "state", "current", "previous", "sources", "delta_pp"], "keyword");
+      canonicalText(row.name, "keyword", 200);
+      timestamp(row.first, "keyword first");
+      if (!["emerging", "rising", "returning", "cooling", "steady", "watch"].includes(row.state)) fail("keyword state");
+      safeInteger(row.current, "keyword events", 1, 100000);
+      safeInteger(row.previous, "keyword previous", 0, 100000);
+      safeInteger(row.sources, "keyword channels", 1, row.current);
+      if (row.delta_pp !== null) finiteNumber(row.delta_pp, "keyword delta", -100, 100);
+    }
+    return Object.freeze(rows);
+  }
+
   function validateTrend(value, context, v2 = false) {
     const fields = [
       "id",
@@ -474,6 +536,8 @@
       "detail_path",
     ];
     if (v2) fields.push("redundant_observations", "source_diversity");
+    const comparison = v2 && Object.hasOwn(value, "comparison") ? validateComparison(value.comparison) : null;
+    if (comparison) fields.push("comparison");
     assertExactFields(value, fields, context);
     const id = topicId(value.id, `${context} id`);
     if (value.graph_node_id !== id) fail(`${context} graph node`);
@@ -490,7 +554,9 @@
       topic: canonicalText(value.topic, `${context} topic`, 200),
       graph_node_id: id,
       score: finiteNumber(value.score, `${context} score`, 0, 100),
-      state: validateSignal(value.state, `${context} state`),
+      countState: validateSignal(value.state, `${context} state`),
+      state: comparison?.state || value.state,
+      comparison,
       confidence: validateConfidence(value.confidence, `${context} confidence`),
       unique_events: uniqueEvents,
       observations,
@@ -510,7 +576,9 @@
   }
 
   function validateWindow(value, expectedWindow, index) {
+    const enhanced = value?.schema_version === WINDOW_SCHEMA_V2 && Object.hasOwn(value, "basis");
     assertExactFields(value, [
+      ...(enhanced ? ["basis", "discovery"] : []),
       "schema_version",
       "window",
       "data_as_of",
@@ -554,6 +622,8 @@
     return Object.freeze({
       schema_version: value.schema_version,
       window: value.window,
+      basis: enhanced ? validateBasis(value.basis, value.window) : null,
+      discovery: enhanced ? validateDiscovery(value.discovery) : [],
       data_as_of: dataAsOf,
       minimum_unique_events: safeInteger(value.minimum_unique_events, "window minimum", 1, 100),
       formula,
@@ -777,13 +847,22 @@
     return normalized;
   }
 
+  function compareWords(values) {
+    return [...new Set((values || []).filter((word) => typeof word === "string"
+      && word.length <= 60 && !/[<>\u0000-\u001f\u007f]/u.test(word))
+      .map((word) => word.trim()).filter(Boolean))].slice(0, 4);
+  }
+
   function parseState(search = "") {
     const params = new URLSearchParams(typeof search === "string" ? search : "");
     const windowName = params.get("window");
     const signal = params.get("signal");
     const view = params.get("view");
     const rawTopic = params.get("topic") || "";
+    const words = compareWords(params.getAll("word"));
     return {
+      ...(words.length ? { words } : {}),
+      ...(view === "matrix" ? { explicitMatrix: true } : {}),
       window: WINDOWS.includes(windowName) ? windowName : "30d",
       signal: SIGNALS.includes(signal) ? signal : "all",
       source: normalizeStateText(params.get("source") || "", 160),
@@ -804,6 +883,8 @@
     if (normalizeStateText(state.query, 100)) params.set("query", normalizeStateText(state.query, 100));
     if (TOPIC_ID.test(state.topic || "")) params.set("topic", state.topic);
     if (state.view === "list") params.set("view", "list");
+    else if (state.explicitMatrix) params.set("view", "matrix");
+    compareWords(state.words).forEach((word) => params.append("word", word));
     return `?${params.toString()}`;
   }
 
@@ -825,11 +906,11 @@
   }
 
   function adaptStateForViewport(state, compact) {
-    return compact ? { ...state, view: "list" } : { ...state };
+    return compact && !state.explicitMatrix ? { ...state, view: "list" } : { ...state };
   }
 
-  function shouldRenderMatrix(view, compact) {
-    return view === "matrix" && !compact;
+  function shouldRenderMatrix(view, hidden) {
+    return view === "matrix" && !hidden;
   }
 
   function shouldDestroyOnPageHide(event) {
@@ -1069,6 +1150,7 @@
       .reduce((total, character) => total + (/[\u2E80-\u9FFF\uF900-\uFAFF]/u.test(character) ? size : size * 0.62), 0);
     const badgeWidth = Math.min(
       width - 16,
+      active ? width - 16 : width < 520 ? width / 2 - 14 : width < 680 ? width * .3 : width * .2,
       Math.ceil(Math.max(
         estimateTextWidth(copy.title, titleSize),
         estimateTextWidth(copy.status, detailSize),
@@ -1098,7 +1180,7 @@
       facetBlur: Math.min(18, 8 + (visual.glow * 16) + (hovered ? 4 : 0)),
       haloAlpha: Math.min(0.86, 0.26 + (visual.glow * 0.9) + (active ? 0.08 : 0) + (hovered ? 0.1 : 0)),
       haloRadius: 5 + (visual.glow * 8) + (active ? 2 : 0),
-      haloWidth: 2.2 + (visual.glow * 2.8) + (active ? 0.8 : 0),
+      haloWidth: 0.6 + (visual.glow * 0.95) + (active ? 0.15 : 0),
       auraAlpha: Math.min(0.38, 0.1 + (visual.glow * 0.42) + (active ? 0.04 : 0) + (hovered ? 0.04 : 0)),
       coreAlpha: Math.min(0.82, 0.34 + (visual.glow * 0.76) + (active ? 0.06 : 0)),
     });
@@ -1108,7 +1190,25 @@
     return `rgba(${visual.rgb},${Math.max(0, Math.min(1, alpha))})`;
   }
 
-  function layoutMatrix(trends, width, height, selectedId = "", rankById = null) {
+  function topicOverlap(rows, data) {
+    const end = Date.parse(data.basis.as_of);
+    const start = end - (data.window === "24h" ? 1 : parseInt(data.window, 10)) * 86400000;
+    const counts = new Map(data.trends.map((item) => [item.topic, new Map()]));
+    for (const row of rows) {
+      const at = Date.parse(row.at);
+      if (at < start || at > end) continue;
+      const names = [...new Set(row.terms.filter((term) => counts.has(term)))];
+      for (const name of names) {
+        const hits = counts.get(name);
+        for (const other of names) {
+          if (other !== name) hits.set(other, (hits.get(other) || 0) + 1);
+        }
+      }
+    }
+    return counts;
+  }
+
+  function layoutMatrix(trends, width, height, selectedId = "", rankById = null, overlaps = null) {
     const safeWidth = Math.round(Math.max(240, Number(width) || 0));
     const safeHeight = Math.round(Math.max(220, Number(height) || 0));
     const source = Array.isArray(trends) ? trends : [];
@@ -1130,8 +1230,12 @@
     if (!ranked.length) return [];
 
     const selected = ranked.find((item) => item.id === selectedId) || ranked[0];
-    const visible = [selected, ...ranked.filter((item) => item.id !== selected.id)]
-      .slice(0, MAX_TOPOLOGY_CELLS);
+    // Reserve the middle strip for the selected topic and its source labels.
+    // Keep every rank in the list even where the canvas has room for fewer.
+    const narrow = safeWidth < 520;
+    const compact = safeWidth < 680;
+    const capacity = narrow ? 5 : compact ? 7 : MAX_TOPOLOGY_CELLS;
+    const visible = [selected, ...ranked.filter((item) => item.id !== selected.id)].slice(0, capacity);
     const maxEvents = Math.max(1, ...visible.map((item) => Number(item.counts?.current) || 0));
     const maxLog = Math.log1p(maxEvents);
     const quantitativeLeft = 28;
@@ -1140,6 +1244,13 @@
     const quantitativeBottom = safeHeight - 24;
     const outerCount = Math.max(0, visible.length - 1);
     const slotFor = (index) => {
+      if (compact && outerCount > 1) {
+        if (outerCount === 2) return [[.5, .19], [.5, .855]][index];
+        if (outerCount === 3) return [[.25, .19], [.75, .19], [.5, .855]][index];
+        if (outerCount === 4) return [[.25, .19], [.75, .19], [.75, .855], [.25, .855]][index];
+        if (outerCount === 5) return [[.18, .19], [.5, .19], [.82, .19], [.75, .855], [.25, .855]][index];
+        return [[.18, .19], [.5, .19], [.82, .19], [.82, .855], [.5, .855], [.18, .855]][index];
+      }
       if (outerCount >= 8) return TOPOLOGY_SLOTS[index] || TOPOLOGY_SLOTS[TOPOLOGY_SLOTS.length - 1];
       const angle = (-Math.PI / 2) + ((Math.PI * 2 * index) / Math.max(1, outerCount));
       return [0.5 + (Math.cos(angle) * 0.4), 0.5 + (Math.sin(angle) * 0.35)];
@@ -1191,6 +1302,7 @@
         id: item.id,
         topic: item.topic,
         state: item.state,
+        shared: !isCenter && overlaps ? overlaps.get(selected.topic)?.get(item.topic) || 0 : null,
         score: Number(item.score) || 0,
         heat: heatVisual(item.score),
         rank,
@@ -1340,11 +1452,17 @@
   function drawStarfield(context, width, height) {
     const count = Math.max(84, Math.min(190, Math.round((width * height) / 4200)));
     context.save();
+    context.fillStyle = "rgba(129,180,221,.11)";
+    for (let x = Math.round(width / 2) % 24; x < width; x += 24) {
+      for (let y = Math.round(height / 2) % 24; y < height; y += 24) {
+        context.fillRect(x, y, 1, 1);
+      }
+    }
     for (let index = 0; index < count; index += 1) {
       const x = hashUnit("trend-star-x", index) * width;
       const y = hashUnit("trend-star-y", index) * height;
       const bright = hashUnit("trend-star-a", index);
-      const radius = 0.45 + (hashUnit("trend-star-r", index) * 1.15);
+      const radius = 0.4 + (hashUnit("trend-star-r", index) * 0.8);
       context.fillStyle = bright > 0.9
         ? `rgba(127,176,201,${0.18 + (bright * 0.32)})`
         : `rgba(209,213,219,${0.055 + (bright * 0.13)})`;
@@ -1355,39 +1473,57 @@
     context.restore();
   }
 
-  function ellipseBoundary(point, towardX, towardY, padding = 0) {
-    const dx = towardX - point.x;
-    const dy = towardY - point.y;
-    const denominator = Math.sqrt(
-      ((dx * dx) / Math.max(1, point.cellRadiusX * point.cellRadiusX))
-      + ((dy * dy) / Math.max(1, point.cellRadiusY * point.cellRadiusY)),
-    ) || 1;
-    const scale = Math.max(0, (1 / denominator) - (padding / Math.max(point.cellRadiusX, point.cellRadiusY)));
-    return { x: point.x + (dx * scale), y: point.y + (dy * scale) };
+  function ellipseBoundary(point, toward) {
+    const dx = toward.x - point.x, dy = toward.y - point.y;
+    const scale = .86 / (Math.hypot(dx / point.cellRadiusX, dy / point.cellRadiusY) || 1);
+    return { x: point.x + dx * scale, y: point.y + dy * scale };
+  }
+
+  function topologyRoute(center, point, index) {
+    if (!point.shared) return null;
+    const above = point.y < center.y;
+    const lower = above ? center : point, upper = above ? point : center;
+    const caption = terminalBadgeBounds(lower);
+    const dx = upper.x - lower.x, dy = lower.y - upper.y;
+    const direction = Math.sign(dx) || (index % 2 ? -1 : 1);
+    const direct = Math.abs(dx) * lower.cellRadiusY > (caption.width / 2 + 10) * dy;
+    const start = ellipseBoundary(center, point);
+    const end = ellipseBoundary(point, center);
+    let firstControl, secondControl;
+    if (!direct) {
+      // Approach the lower hub from the side, leaving the caption readable.
+      const foot = above ? start : end;
+      foot.x = lower.x + direction * lower.cellRadiusX * .78;
+      foot.y = lower.y - lower.cellRadiusY * .37;
+      const outside = lower.x + direction * Math.max(caption.width / 2 + 39, lower.cellRadiusX * .92);
+      const x = Math.max(8, Math.min(lower.viewportWidth - 8, outside));
+      firstControl = { x, y: start.y + (end.y - start.y) * .35 };
+      secondControl = { x, y: start.y + (end.y - start.y) * .72 };
+    } else {
+      const vx = end.x - start.x, vy = end.y - start.y;
+      const bend = (index % 2 ? -1 : 1) * Math.min(.12, 42 / (Math.hypot(vx, vy) || 1));
+      firstControl = { x: start.x + vx * .34 - vy * bend, y: start.y + vy * .34 + vx * bend };
+      secondControl = { x: start.x + vx * .7 - vy * bend * .55, y: start.y + vy * .7 + vx * bend * .55 };
+    }
+    return { id: point.id, start, firstControl, secondControl, end,
+      length: Math.hypot(end.x - start.x, end.y - start.y) || 1 };
   }
 
   function drawTopologyRoute(context, center, point, index) {
+    const route = topologyRoute(center, point, index);
+    if (!route) return null;
+    const { start, firstControl, secondControl, end } = route;
     const visual = topologyNodeVisual(point, false);
-    const start = ellipseBoundary(center, point.x, point.y, 7);
-    const end = ellipseBoundary(point, center.x, center.y, -5);
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const bend = ((index % 2 === 0 ? 1 : -1) * Math.min(42, Math.hypot(dx, dy) * 0.12));
-    const length = Math.hypot(dx, dy) || 1;
-    const normalX = -dy / length;
-    const normalY = dx / length;
-    const firstControl = {
-      x: start.x + (dx * 0.34) + (normalX * bend),
-      y: start.y + (dy * 0.34) + (normalY * bend),
-    };
-    const secondControl = {
-      x: start.x + (dx * 0.7) + (normalX * bend * 0.55),
-      y: start.y + (dy * 0.7) + (normalY * bend * 0.55),
-    };
     context.save();
-    context.strokeStyle = heatRgba(visual, 0.2 + (visual.glow * 0.55));
-    context.lineWidth = 1 + (visual.glow * 0.55);
-    context.setLineDash([8, 9]);
+    const opacity = 0.4 + visual.glow * .66;
+    const ink = context.createLinearGradient(start.x, start.y, end.x, end.y);
+    ink.addColorStop(0, heatRgba(topologyNodeVisual(center, true), opacity));
+    ink.addColorStop(.46, "rgba(148,194,255,.35)");
+    ink.addColorStop(1, heatRgba(visual, opacity));
+    context.strokeStyle = ink;
+    context.lineWidth = .72 + Math.min(.72, Math.log1p(point.shared) / 4);
+    context.setLineDash([2, 4]);
+    context.lineCap = "round";
     context.beginPath();
     context.moveTo(start.x, start.y);
     context.bezierCurveTo(
@@ -1399,29 +1535,14 @@
       end.y,
     );
     context.stroke();
-    context.setLineDash([]);
-    const angle = Math.atan2(end.y - secondControl.y, end.x - secondControl.x);
-    const arrow = 7;
-    context.fillStyle = heatRgba(visual, 0.58 + (visual.glow * 0.48));
-    context.beginPath();
-    context.moveTo(end.x, end.y);
-    context.lineTo(
-      end.x - (Math.cos(angle - 0.52) * arrow),
-      end.y - (Math.sin(angle - 0.52) * arrow),
-    );
-    context.lineTo(
-      end.x - (Math.cos(angle + 0.52) * arrow),
-      end.y - (Math.sin(angle + 0.52) * arrow),
-    );
-    context.closePath();
-    context.fill();
     context.restore();
+    return route;
   }
 
   function drawCellContours(context, point, active = false, hovered = false) {
     const visual = topologyNodeVisual(point, active);
     context.save();
-    context.fillStyle = heatRgba(visual, 0.018 + (visual.glow * (active ? 0.13 : 0.08)));
+    context.fillStyle = heatRgba(visual, 0.014 + (visual.glow * (active ? 0.09 : 0.05)));
     context.beginPath();
     context.ellipse(point.x, point.y, point.cellRadiusX * 0.82, point.cellRadiusY * 0.8, 0, 0, Math.PI * 2);
     context.fill();
@@ -1429,9 +1550,11 @@
     for (let ring = 0; ring < rings; ring += 1) {
       const scale = 0.7 + (ring * (rings > 5 ? 0.065 : 0.078));
       traceOrganicContour(context, point, scale, ring);
-      const alpha = Math.max(0.055, 0.12 + visual.glow + (hovered ? 0.09 : 0) - (ring * 0.026));
+      const alpha = Math.max(0.08, 0.17 + visual.glow * .88 + (hovered ? 0.2 : 0) - ring * .047);
       context.strokeStyle = heatRgba(visual, alpha);
-      context.lineWidth = ring === 0 ? 1.2 + (visual.glow * 0.8) : 1;
+      context.lineCap = "round";
+      context.setLineDash(ring === 0 ? [] : [.3, 2.5 + ring * .22]);
+      context.lineWidth = ring === 0 ? .75 : 1;
       context.stroke();
     }
     context.restore();
@@ -1439,10 +1562,11 @@
 
   function drawHub(context, point, active = false, hovered = false) {
     const visual = topologyNodeVisual(point, active);
+    const heat = point.heat || heatVisual(point.score);
     const glow = nodeGlowVisual(point, active, hovered);
     const radius = point.radius + (hovered ? 2 : 0);
     context.save();
-    const auraRadius = Math.min(55, radius + glow.haloRadius + (glow.blur * 0.56));
+    const auraRadius = Math.min(74, radius + glow.haloRadius + glow.blur);
     const aura = context.createRadialGradient(
       point.x,
       point.y,
@@ -1451,19 +1575,29 @@
       point.y,
       auraRadius,
     );
-    aura.addColorStop(0, heatRgba(visual, glow.auraAlpha));
-    aura.addColorStop(0.38, heatRgba(visual, glow.auraAlpha * 0.68));
-    aura.addColorStop(0.72, heatRgba(visual, glow.auraAlpha * 0.18));
+    aura.addColorStop(0, heatRgba(heat, glow.auraAlpha * 1.7));
+    aura.addColorStop(0.31, heatRgba(heat, glow.auraAlpha * 1.05));
+    aura.addColorStop(0.65, heatRgba(visual, glow.auraAlpha * 0.32));
     aura.addColorStop(1, heatRgba(visual, 0));
     context.fillStyle = aura;
     context.beginPath();
     context.arc(point.x, point.y, auraRadius, 0, Math.PI * 2);
     context.fill();
     context.shadowColor = heatRgba(visual, 0.56 + (visual.glow * 0.72));
-    context.shadowBlur = glow.blur;
-    context.fillStyle = "rgba(6,15,24,0.96)";
-    context.strokeStyle = visual.color;
-    context.lineWidth = 1.8 + (visual.glow * 1.8) + (active ? 0.8 : 0);
+    context.shadowBlur = glow.blur * .43;
+    const core = context.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
+    core.addColorStop(0, heatRgba(heat, .88));
+    core.addColorStop(.32, heatRgba(heat, .28));
+    core.addColorStop(.75, "#08121ff5");
+    core.addColorStop(1, "#08121fbb");
+    context.fillStyle = core;
+    const rim = context.createLinearGradient(point.x - radius, point.y - radius, point.x + radius, point.y + radius);
+    rim.addColorStop(0, "#ddfaff");
+    rim.addColorStop(.34, visual.color);
+    rim.addColorStop(.76, heatRgba(visual, .55));
+    rim.addColorStop(1, visual.color);
+    context.strokeStyle = rim;
+    context.lineWidth = 1.1 + visual.glow * .8 + (active ? .22 : 0);
     context.beginPath();
     context.arc(point.x, point.y, radius, 0, Math.PI * 2);
     context.fill();
@@ -1474,20 +1608,33 @@
     context.arc(point.x, point.y, radius + glow.haloRadius, 0, Math.PI * 2);
     context.stroke();
     context.shadowBlur = 0;
-    context.strokeStyle = heatRgba(visual, 0.3 + (visual.glow * 0.36));
+    context.strokeStyle = heatRgba(heat, .88);
     context.lineWidth = 1;
     context.beginPath();
     context.arc(point.x, point.y, Math.max(5, radius * 0.56), 0, Math.PI * 2);
     context.stroke();
     context.beginPath();
-    context.moveTo(point.x - radius + 3, point.y);
-    context.lineTo(point.x + radius - 3, point.y);
-    context.moveTo(point.x, point.y - radius + 3);
-    context.lineTo(point.x, point.y + radius - 3);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      context.moveTo(point.x + dx * (radius - 3), point.y + dy * (radius - 3));
+      context.lineTo(point.x + dx * (radius + 3), point.y + dy * (radius + 3));
+    }
     context.stroke();
+    context.shadowBlur = 9;
+    context.shadowColor = heat.color;
+    context.fillStyle = heat.color;
+    context.beginPath();
+    context.arc(point.x, point.y, active ? 3.3 : 2.3, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#efffff";
+    context.beginPath();
+    context.arc(point.x, point.y, active ? 1.5 : 1, 0, Math.PI * 2);
+    context.fill();
     if (active) {
       context.strokeStyle = heatRgba(visual, 0.42 + (visual.glow * 0.55));
-      context.lineWidth = 1;
+      context.lineWidth = .85;
+      context.setLineDash([.6, 2.6]);
       context.beginPath();
       context.arc(point.x, point.y, radius + 6, 0, Math.PI * 2);
       context.stroke();
@@ -1515,14 +1662,12 @@
       const nodeX = point.x + (Math.cos(angle) * point.cellRadiusX * radial);
       const nodeY = point.y + (Math.sin(angle) * point.cellRadiusY * radial);
       context.strokeStyle = heatRgba(visual, 0.2 + (visual.glow * 0.45));
-      context.lineWidth = 1;
+      context.lineWidth = .75;
       context.beginPath();
       context.moveTo(point.x, point.y);
       context.lineTo(nodeX, nodeY);
       context.stroke();
-      context.fillStyle = "rgba(6,15,24,0.96)";
-      context.strokeStyle = heatRgba(visual, hovered ? 0.96 : 0.72 + (visual.glow * 0.4));
-      context.lineWidth = 1.2;
+      context.lineWidth = .85;
       const glow = nodeGlowVisual(point, false, hovered);
       context.save();
       context.fillStyle = heatRgba(visual, 0.12 + (visual.glow * 0.34));
@@ -1530,7 +1675,7 @@
       context.shadowColor = heatRgba(visual, 0.9);
       context.shadowBlur = glow.facetBlur;
       context.beginPath();
-      const nodeRadius = 3 + Math.min(2.2, Math.sqrt(Math.max(0, facet.count)) * 0.62);
+      const nodeRadius = 2.2 + Math.min(1.85, Math.sqrt(Math.max(0, facet.count)) * .5);
       context.arc(nodeX, nodeY, nodeRadius, 0, Math.PI * 2);
       context.fill();
       context.stroke();
@@ -1551,33 +1696,29 @@
       [0, -0.59], [0.36, -0.48], [0.61, -0.24], [0.65, 0.1], [0.47, 0.41],
       [0.13, 0.58], [-0.27, 0.54], [-0.54, 0.33], [-0.64, -0.03], [-0.43, -0.4],
     ];
-    const nodes = (point.facets || []).map((facet, index) => ({
-      facet,
-      x: point.x + (slots[index][0] * point.cellRadiusX),
-      y: point.y + (slots[index][1] * point.cellRadiusY),
-    }));
-    nodes.forEach((node, index) => {
+    const facets = point.facets || [];
+    const nodes = facets.map((facet, index) => {
+      const slot = slots[Math.floor(index * slots.length / facets.length)];
+      return {
+        facet,
+        x: point.x + slot[0] * point.cellRadiusX,
+        y: point.y + slot[1] * point.cellRadiusY,
+      };
+    });
+    nodes.forEach((node) => {
       context.strokeStyle = heatRgba(visual, 0.3 + (visual.glow * 0.42));
-      context.lineWidth = 1;
+      context.lineWidth = .85;
       context.beginPath();
       context.moveTo(point.x, point.y);
       context.lineTo(node.x, node.y);
       context.stroke();
-      const next = nodes[index + 1];
-      if (next && stableHash(`${point.id}:${index}`) % 3 !== 0) {
-        context.strokeStyle = heatRgba(visual, 0.15 + (visual.glow * 0.28));
-        context.beginPath();
-        context.moveTo(node.x, node.y);
-        context.lineTo(next.x, next.y);
-        context.stroke();
-      }
     });
     nodes.forEach((node) => {
-      const radius = 4 + Math.min(3, Math.sqrt(Math.max(0, node.facet.count)) * 0.7);
+      const radius = 3 + Math.min(2.5, Math.sqrt(Math.max(0, node.facet.count)) * .6);
       const glow = nodeGlowVisual(point, true, hovered);
       context.fillStyle = heatRgba(visual, glow.coreAlpha * 0.74);
       context.strokeStyle = heatRgba(visual, 0.9);
-      context.lineWidth = 1.1;
+      context.lineWidth = .9;
       context.save();
       context.shadowColor = heatRgba(visual, 0.94);
       context.shadowBlur = glow.facetBlur;
@@ -1591,19 +1732,24 @@
       context.arc(node.x, node.y, Math.max(1.2, radius * 0.26), 0, Math.PI * 2);
       context.fill();
       context.restore();
-      const label = truncateLabel(facetLabel(node.facet), 10);
+      const label = truncateLabel(facetLabel(node.facet), point.viewportWidth < 350 ? 8 : 14);
       const deltaX = node.x - point.x;
       const centered = Math.abs(deltaX) < point.cellRadiusX * 0.14;
       const alignRight = deltaX < 0;
-      context.font = canvasFont(12, 600, "sans");
+      context.save();
+      context.font = canvasFont(12, 500, "sans");
       context.textAlign = centered ? "center" : (alignRight ? "right" : "left");
       context.textBaseline = "middle";
-      context.fillStyle = "rgba(222,237,238,0.92)";
+      context.fillStyle = "#e1edfc";
+      context.shadowColor = "#030b19";
+      context.shadowBlur = 4;
       context.fillText(
         label,
         centered ? node.x : node.x + (alignRight ? -9 : 9),
         centered ? node.y + (node.y < point.y ? -13 : 13) : node.y,
+        Math.min(118, centered ? point.viewportWidth : point.viewportWidth / 2 - Math.abs(deltaX) - 17),
       );
+      context.restore();
     });
     drawHub(context, point, true, hovered);
   }
@@ -1617,20 +1763,29 @@
     const detailSize = width >= 900 ? 12 : 11;
     const bounds = terminalBadgeBounds(point);
     context.save();
-    context.fillStyle = "rgba(3,9,18,0.94)";
-    context.strokeStyle = heatRgba(visual, active || hovered ? 0.78 : 0.28 + (visual.glow * 0.72));
-    context.lineWidth = hovered || active ? 1.35 : 1;
-    context.fillRect(bounds.left, bounds.top, bounds.width, bounds.height);
-    context.strokeRect(bounds.left + 0.5, bounds.top + 0.5, bounds.width - 1, bounds.height - 1);
+    const plate = context.createLinearGradient(bounds.left, bounds.top, bounds.right, bounds.bottom);
+    plate.addColorStop(0, "#102134f7");
+    plate.addColorStop(1, "#0a1322fa");
+    context.fillStyle = plate;
+    context.strokeStyle = heatRgba(visual, active || hovered ? 0.78 : 0.19 + visual.glow * 0.55);
+    context.lineWidth = hovered || active ? 1 : .8;
+    context.beginPath();
+    const rect = [bounds.left + 0.5, bounds.top + 0.5, bounds.width - 1, bounds.height - 1];
+    if (context.roundRect) context.roundRect(...rect, 4);
+    else context.rect(...rect);
+    context.fill();
+    context.stroke();
     context.textAlign = "left";
     context.textBaseline = "alphabetic";
-    context.font = canvasFont(titleSize, 700, "sans");
+    context.font = canvasFont(titleSize, 500, "sans");
     context.fillStyle = active ? visual.color : "rgba(222,237,238,0.96)";
-    context.fillText(title, bounds.left + 9, bounds.top + (width >= 900 ? 17 : 15));
+    context.fillText(title, bounds.left + 9, bounds.top + (width >= 900 ? 17 : 15), bounds.width - 16);
     context.font = canvasFont(detailSize, 400, "mono");
     context.fillStyle = heatRgba(visual, 0.88 + (visual.glow * 0.25));
-    context.fillText(detail, bounds.left + 9, bounds.top + (width >= 900 ? 34 : 30));
+    const line = `${detail} · ${point.current} 条`;
+    context.fillText(line, bounds.left + 9, bounds.top + (width >= 900 ? 34 : 30), bounds.width - 16);
     context.restore();
+    return bounds;
   }
 
   function renderMatrixTooltip(document, tooltip, point) {
@@ -1662,7 +1817,8 @@
       metrics.append(cell);
     });
     tooltip.append(header);
-    appendText(document, tooltip, "small", "trend-matrix-tooltip__heat", copy.heat);
+    appendText(document, tooltip, "small", "trend-matrix-tooltip__heat",
+      point.shared === null ? copy.heat : `${copy.heat} · 与中心主题共现 ${point.shared} 条`);
     tooltip.append(metrics);
     tooltip.hidden = false;
     tooltip.setAttribute("aria-hidden", "false");
@@ -1685,7 +1841,7 @@
     tooltip.style.top = `${Math.max(inset, Math.min(rect.height - tooltipHeight - inset, top))}px`;
   }
 
-  function drawMatrix(canvas, points, selectedId = "", hoveredId = "") {
+  function drawMatrix(canvas, points, selectedId = "", hoveredId = "", lights = null) {
     if (!canvas || typeof canvas.getContext !== "function") return;
     const width = Math.max(240, Math.round(canvas.clientWidth || canvas.width || 900));
     const height = Math.max(220, Math.round(canvas.clientHeight || canvas.height || 430));
@@ -1699,17 +1855,20 @@
       Number(globalThis.devicePixelRatio) || 1,
     );
     context.clearRect(0, 0, width, height);
-    context.fillStyle = "rgb(3,9,18)";
+    context.fillStyle = "rgb(7,14,25)";
     context.fillRect(0, 0, width, height);
     drawStarfield(context, width, height);
 
     const center = (points || []).find((point) => point.isCenter) || points?.[0];
-    if (!center) return;
+    if (!center) {
+      lights?.clear();
+      return;
+    }
     const outer = points.filter((point) => point !== center);
-    outer.forEach((point, index) => drawTopologyRoute(context, center, point, index));
+    const routes = outer.map((point, index) => drawTopologyRoute(context, center, point, index)).filter(Boolean);
     outer.forEach((point) => drawOuterNetwork(context, point, point.id === hoveredId));
     drawCentralNetwork(context, center, center.id === hoveredId);
-    outer.forEach((point) => drawTerminalBadge(
+    const badges = outer.map((point) => drawTerminalBadge(
       context,
       point,
       width,
@@ -1717,29 +1876,21 @@
       false,
       point.id === hoveredId,
     ));
-    drawTerminalBadge(context, center, width, height, true, center.id === hoveredId);
+    badges.push(drawTerminalBadge(context, center, width, height, true, center.id === hoveredId));
 
     context.save();
-    context.fillStyle = "rgba(209,213,219,0.74)";
-    context.strokeStyle = "rgba(77,182,172,0.34)";
-    context.lineWidth = 1;
-    context.fillRect(14, 14, 94, 32);
-    context.fillStyle = "rgba(3,9,18,0.96)";
-    context.fillRect(15, 15, 92, 30);
-    context.strokeRect(14.5, 14.5, 93, 31);
-    context.font = canvasFont(11, 600, "sans");
-    context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillStyle = "rgba(209,213,219,0.86)";
-    context.fillText("趋势总览", 61, 30);
-    const facetTotal = points.reduce((total, point) => total + (point.facets?.length || 0), 0);
-    const hidden = Math.max(0, (center.totalCount || points.length) - points.length);
-    const budget = `可见 ${points.length} 主题 / ${facetTotal} 维度${hidden ? ` / ${hidden} 待下钻` : ""}`;
+    const budget = `显示 ${points.length} / ${center.totalCount} 个主题`;
     context.font = canvasFont(11, 400, "mono");
     context.textAlign = "left";
-    context.fillStyle = "rgba(127,176,201,0.64)";
+    context.fillStyle = "#91a9c2";
     context.fillText(budget, 14, height - 15);
+    if (width >= 500) {
+      context.textAlign = "right";
+      context.fillText("← → 切换主题    Enter 查看详情", width - 14, height - 15);
+    }
     context.restore();
+    lights?.show(width, height, points, routes, hoveredId, badges);
   }
 
   function drawSparkline(canvas, values, state) {
@@ -1756,31 +1907,42 @@
       Number(globalThis.devicePixelRatio) || 1,
     );
     context.clearRect(0, 0, width, height);
-    context.strokeStyle = "rgba(77,182,172,0.12)";
-    context.beginPath();
-    context.moveTo(0, height - 12.5);
-    context.lineTo(width, height - 12.5);
-    context.stroke();
-    const maximum = Math.max(1, ...values);
+    if (!values.length) return;
+    const floor = height - 12, maximum = Math.max(1, ...values);
+    const x = (i) => 5 + (width - 10) * i / Math.max(1, values.length - 1);
+    const y = (v) => floor - (height - 24) * v / maximum;
     const palette = matrixColor(state);
-    context.strokeStyle = palette.solid;
-    context.lineWidth = 2;
-    context.beginPath();
+    const line = globalThis.AIStackKeywords?.trace?.(values, x, y, floor);
+    // Old snapshots can load without the keyword explorer.
+    const fallback = values.map((value, i) => `${i ? "L" : "M"}${x(i)},${y(value)}`).join("");
+    const outline = new Path2D(line?.stroke || fallback);
+    const ink = context.createLinearGradient(0, floor, 0, 12);
+    ink.addColorStop(0, palette.glow);
+    ink.addColorStop(.24, palette.solid);
+    ink.addColorStop(.8, palette.solid);
+    ink.addColorStop(1, "#e5fcff");
+    context.save();
+    if (line?.area) {
+      const wash = context.createLinearGradient(0, 12, 0, floor);
+      wash.addColorStop(0, palette.glow);
+      wash.addColorStop(1, "transparent");
+      context.fillStyle = wash;
+      context.fill(new Path2D(line.area));
+    }
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.strokeStyle = ink;
+    context.shadowColor = palette.solid;
+    context.shadowBlur = 6;
+    context.lineWidth = 1.45;
+    context.stroke(outline);
     values.forEach((value, index) => {
-      const x = 4 + ((width - 8) * (index / Math.max(1, values.length - 1)));
-      const y = height - 13 - (((height - 24) * value) / maximum);
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    });
-    context.stroke();
-    context.fillStyle = palette.solid;
-    values.forEach((value, index) => {
-      const x = 4 + ((width - 8) * (index / Math.max(1, values.length - 1)));
-      const y = height - 13 - (((height - 24) * value) / maximum);
+      context.fillStyle = value === maximum ? "#e5fcff" : palette.solid;
       context.beginPath();
-      context.arc(x, y, 2.2, 0, Math.PI * 2);
+      context.arc(x(index), y(value), value === maximum ? 2.4 : 1.6, 0, Math.PI * 2);
       context.fill();
     });
+    context.restore();
   }
 
   function buildGraphUrl(id, basePath = "/", returnTo = "") {
@@ -2227,6 +2389,86 @@
     }
   }
 
+  function keywordPanel(root, windowObject, options) {
+    const panel = root.querySelector("[data-keyword-panel]");
+    if (!panel || !windowObject.AIStackKeywords) return null;
+    let pending;
+    function history(index) {
+      if (pending) return pending;
+      pending = Promise.all(index.history.map(async (ref) => {
+        const raw = await fetchJson(resolveAssetUrl(root.dataset.indexUrl, ref.path, windowObject), {
+          maximumBytes: MAX_WINDOW_BYTES, expectedSha256: ref.sha256, expectedBytes: ref.bytes,
+          signal: windowObject.AbortSignal.timeout(WINDOW_REQUEST_TIMEOUT_MS),
+        }, windowObject);
+        assertExactFields(raw, ["schema_version", "as_of", "rows"], "history");
+        if (raw.schema_version !== "stack_keyword_history_v1" || !Array.isArray(raw.rows)) fail("history data");
+        timestamp(raw.as_of, "history cutoff");
+        for (const row of raw.rows) {
+          assertExactFields(row, ["at", "title", "url", "source", "terms", "kind"], "history row");
+          if (!["title", "excerpt", "abstract", "analysis", "rewrite", "article"].includes(row.kind)) fail("evidence kind");
+          timestamp(row.at, "history date");
+          canonicalText(row.title, "history title", 300);
+          canonicalText(row.source, "history source", 160);
+          if (safeInternalUrl(row.url) === "#" || !Array.isArray(row.terms) || row.terms.length > 20) fail("history row");
+          row.terms.forEach((word) => canonicalText(word, "term", 200));
+        }
+        return raw;
+      })).catch((error) => { pending = null; throw error; });
+      return pending;
+    }
+    return windowObject.AIStackKeywords.mount(panel, {
+      ...options, history, formatSourceName,
+      href(path, words) {
+        const target = withBasePath(path, root.dataset.basePath || "/");
+        const { pathname, search } = windowObject.location;
+        const back = buildTrendReturnUrl(pathname, { ...parseState(search), words });
+        return appendReturnContext(target, back);
+      },
+    });
+  }
+
+  async function initializeKeywordHome(document, windowObject = globalThis) {
+    const root = document.getElementById("home-dashboard");
+    if (!root) return;
+    const state = parseState(windowObject.location.search);
+    const update = () => windowObject.history.replaceState({}, "", serializeState(state));
+    const panel = keywordPanel(root, windowObject, {
+      onWords(words) { state.words = words; update(); },
+    });
+    if (!panel) return;
+    let index;
+    const controls = root.querySelectorAll("[data-word-window]");
+    async function load(name) {
+      controls.forEach((button) => {
+        button.disabled = true;
+        button.setAttribute("aria-pressed", String(button.dataset.wordWindow === name));
+      });
+      panel.clear();
+      try {
+        index ||= validateIndex(await fetchJson(root.dataset.indexUrl, {
+          maximumBytes: MAX_INDEX_BYTES, cache: "no-cache",
+        }, windowObject));
+        const ref = index.windows[name];
+        const raw = await fetchJson(resolveAssetUrl(root.dataset.indexUrl, ref.path, windowObject), {
+          maximumBytes: MAX_WINDOW_BYTES, expectedSha256: ref.sha256, expectedBytes: ref.bytes,
+          signal: windowObject.AbortSignal.timeout(WINDOW_REQUEST_TIMEOUT_MS),
+        }, windowObject);
+        const data = validateWindow(raw, name, index);
+        state.window = name;
+        panel.show(index, data, state.words);
+      } catch {
+        panel.error();
+      } finally {
+        controls.forEach((button) => { button.disabled = false; });
+      }
+    }
+    controls.forEach((button) => button.addEventListener("click", async () => {
+      await load(button.dataset.wordWindow);
+      update();
+    }));
+    await load(state.window);
+  }
+
   function initializeTrendsPage(document, windowObject = globalThis) {
     const root = document.getElementById("trend-workbench");
     if (!root || root.dataset.trendsReady === "true") return null;
@@ -2259,6 +2501,7 @@
     };
     if (Object.values(elements).some((element) => !element)) return null;
     const listenerCleanups = [];
+    const lights = windowObject.AIStackMatrixLight?.(elements.matrixPanel.querySelector(".trend-matrix-light"));
     let destroyed = false;
     function listen(target, type, handler, options) {
       if (typeof target?.addEventListener !== "function") return;
@@ -2277,6 +2520,7 @@
         Boolean(windowObject.matchMedia?.("(max-width: 420px)").matches),
       ),
       points: [],
+      traces: null,
       windowController: null,
       topicController: null,
       windowSequence: 0,
@@ -2284,11 +2528,33 @@
       topicCache: new LruCache(8),
       visibleEvidence: 8,
       hoveredId: "",
+      keyboardId: "",
       returnTopicId: "",
       returnToStage: false,
       resizeObserver: null,
       watchlistStore: null,
     };
+    const explorer = keywordPanel(root, windowObject, {
+      onWords(words) { model.state.words = words; updateHistory(true); },
+      onHistory(rows, data) {
+        if (data !== model.windowData) return;
+        model.overlaps = topicOverlap(rows, data);
+        const terms = data.trends.map((item) => item.topic);
+        const chart = windowObject.AIStackKeywords.series(rows, terms, data.basis.as_of, data.window, "count", terms);
+        model.traces = new Map();
+        chart.lines.forEach((line, i) => {
+          const { counts, id } = data.trends[i];
+          if (line.current === counts.current && line.previous === counts.previous) {
+            model.traces.set(id, line.values.slice(chart.span));
+          }
+        });
+        // History and topic data may arrive in either order. Only fill empty
+        // slots, preserving focus, scroll position and the opened detail.
+        elements.list.querySelectorAll("[data-trend-trace]").forEach(fillTrace);
+        elements.detail.querySelectorAll("[data-trend-trace]").forEach(fillTrace);
+        renderMatrix(filterTrends(data.trends, model.state));
+      },
+    });
     const filterMedia = windowObject.matchMedia?.("(max-width: 760px)");
 
     try {
@@ -2418,12 +2684,45 @@
       return model.windowData?.trends.find((item) => item.id === id) || null;
     }
 
+    function fillTrace(slot) {
+      const counts = model.traces?.get(slot.dataset.trendTrace);
+      if (!counts || !slot.hidden) return;
+      const detail = slot.classList.contains("trend-detail__trace");
+      const unit = model.state.window === "24h" ? "小时" : "日";
+      const label = `本期每${unit}去重事件 · 峰值 ${Math.max(...counts)} 条`;
+      if (detail) {
+        appendText(document, slot, "figcaption", "", label + (counts.includes(null) ? " · 斜纹为无收录" : ""));
+      } else {
+        slot.title = label;
+      }
+      windowObject.AIStackKeywords.miniPlot(slot, counts, detail ? 300 : 96, detail ? 60 : 28);
+      slot.hidden = false;
+    }
+
+    function addTraceSlot(parent, id, detail = false) {
+      if (!model.windowData?.basis || !explorer) return;
+      const slot = document.createElement(detail ? "figure" : "span");
+      slot.className = detail ? "trend-detail__trace" : "trend-card__trace";
+      slot.hidden = true;
+      slot.dataset.trendTrace = id;
+      parent.append(slot);
+      fillTrace(slot);
+    }
+
     function renderList(trends) {
       elements.list.replaceChildren();
       trends.forEach((item) => {
         const rank = model.windowData.trends.findIndex((candidate) => candidate.id === item.id) + 1;
         const visual = heatVisual(item.score);
         const scoreCopy = trendCardScoreCopy(item);
+        const change = item.comparison;
+        const word = model.windowData.discovery.find((entry) => entry.name === item.topic);
+        const freshness = { emerging: "✦ 档案首见", returning: "✦ 再现" }[word?.state];
+        const status = change ? [
+          freshness || scoreCopy.status,
+          `${model.windowData.basis?.previous?.total ? item.counts.previous : "—"} → ${item.counts.current} 条`,
+          change.delta_pp === null ? "" : percentagePoints(change.delta_pp),
+        ].filter(Boolean).join(" · ") : scoreCopy.status;
         const row = document.createElement("li");
         row.className = "trend-card";
         row.dataset.heat = visual.key;
@@ -2434,7 +2733,7 @@
         button.setAttribute("aria-pressed", String(model.state.topic === item.id));
         button.setAttribute(
           "aria-label",
-          `查看 ${item.topic} 趋势详情，${scoreCopy.status}，${scoreCopy.heat}，综合得分 ${scoreCopy.score}，${scoreCopy.evidence} 篇证据，${scoreCopy.sources} 个来源`,
+          `查看 ${item.topic} 趋势详情，${status}，${scoreCopy.heat}，综合得分 ${scoreCopy.score}，${scoreCopy.sources} 个来源`,
         );
         appendText(document, button, "span", "trend-card__rank", String(rank).padStart(2, "0"));
         const copy = document.createElement("span");
@@ -2445,9 +2744,10 @@
           copy,
           "small",
           "trend-card__meta",
-          scoreCopy.status,
+          status,
         );
         button.append(copy);
+        addTraceSlot(button, item.id);
         const details = document.createElement("span");
         details.className = "trend-card__focus-details";
         details.setAttribute("aria-hidden", "true");
@@ -2466,9 +2766,9 @@
     }
 
     function renderMatrix(trends) {
-      const compact = Boolean(windowObject.matchMedia?.("(max-width: 420px)").matches);
-      if (!trends.length || !shouldRenderMatrix(model.state.view, compact)) {
+      if (!trends.length || !shouldRenderMatrix(model.state.view, elements.matrixPanel.hidden)) {
         model.points = [];
+        lights?.clear();
         return;
       }
       const rect = elements.matrix.getBoundingClientRect();
@@ -2479,18 +2779,21 @@
         rect.height || 620,
         model.state.topic,
         rankById,
+        model.overlaps,
       );
-      drawMatrix(elements.matrix, model.points, model.state.topic, model.hoveredId);
+      drawMatrix(elements.matrix, model.points, model.state.topic, model.hoveredId, lights);
     }
 
     function renderResults() {
       if (!model.windowData) return;
       model.hoveredId = "";
+      model.keyboardId = "";
       renderMatrixTooltip(document, elements.matrixTooltip, null);
       const trends = filterTrends(model.windowData.trends, model.state);
       elements.resultCount.textContent = `${formatNumber(trends.length)} 个主题`;
       elements.empty.hidden = trends.length !== 0;
       elements.matrixPanel.hidden = trends.length === 0;
+      setButtonStates();
       renderList(trends);
       renderMatrix(trends);
       elements.statTopics.textContent = formatNumber(model.index.stats.windows[model.state.window].trend_count);
@@ -2505,10 +2808,11 @@
       elements.filterSummary.textContent = activeFilters.length
         ? `当前筛选：${activeFilters.join(" / ")} · 命中 ${trends.length} 个主题；场景与来源按匹配证据强度排序。`
         : `当前未启用附加筛选 · 共 ${trends.length} 个主题。`;
-      setButtonStates();
+      const limited = trends.filter((item) => item.state === "insufficient").length;
+      const coverage = limited ? `，其中 ${limited} 个样本不足，暂不判断涨跌` : "";
       setStatus(
         trends.length
-          ? `已发现 ${trends.length} 个可解释趋势；拓扑首屏显示至多 ${MAX_TOPOLOGY_CELLS} 个主题细胞域，选择即可下钻证据。`
+          ? `已发现 ${trends.length} 个可解释趋势候选${coverage}。点击主题查看同渠道占比和证据。`
           : "当前筛选没有趋势信号。",
       );
     }
@@ -2538,6 +2842,7 @@
     }
 
     function resetWindowPresentation(windowName) {
+      explorer?.clear();
       elements.statTopics.textContent = "—";
       elements.statSources.textContent = "—";
       elements.statWindow.textContent = WINDOW_LABELS[windowName];
@@ -2559,7 +2864,7 @@
       [
         ["当前证据", formatNumber(signal.unique_events)],
         ["来源覆盖", formatNumber(signal.unique_sources)],
-        ["上一周期", formatNumber(signal.counts.previous)],
+        ["上一周期", model.windowData?.basis?.previous.total === 0 ? "无收录" : formatNumber(signal.counts.previous)],
         ["前两周期", formatNumber(signal.counts.pre_previous)],
       ].forEach(([label, value]) => {
         const cell = document.createElement("div");
@@ -2570,11 +2875,47 @@
       parent.append(metrics);
     }
 
+    function appendComparison(parent, signal) {
+      const change = signal.comparison;
+      const basis = model.windowData?.basis;
+      if (!change || !basis) return;
+      const section = document.createElement("section");
+      section.className = "trend-detail-section trend-comparison";
+      appendText(document, section, "h3", "", "同渠道占比变化");
+      if (change.reason !== "matched") {
+        appendText(document, section, "p", "", COMPARISON_NOTICES[change.reason]);
+      } else {
+        appendText(document, section, "strong", "trend-share-change",
+          `${change.previous_pct.toFixed(1)}% → ${change.current_pct.toFixed(1)}%（${percentagePoints(change.delta_pp)}）`);
+        appendText(document, section, "p", "",
+          `每个渠道按两期较小的事件数加权。变化超过 ${change.threshold_pp.toFixed(2)} 个百分点才考虑方向。`);
+      }
+      appendText(document, section, "p", "",
+        `全部事件 ${basis.previous.total} → ${basis.current.total} 条，收录覆盖 ${basis.previous.active_days} → ${basis.current.active_days} 天。`);
+      if (change.channels.length) {
+        const table = document.createElement("table");
+        table.setAttribute("aria-label", "各可比渠道命中数与该渠道全部事件数");
+        const header = table.createTHead().insertRow();
+        for (const title of ["渠道", "上期命中 / 总数", "本期命中 / 总数"]) {
+          appendText(document, header, "th", "", title).scope = "col";
+        }
+        const body = table.createTBody();
+        change.channels.forEach((item) => {
+          const row = body.insertRow();
+          appendText(document, row, "th", "", formatSourceName(item.name)).scope = "row";
+          row.insertCell().textContent = `${item.previous} / ${item.previous_total}`;
+          row.insertCell().textContent = `${item.current} / ${item.current_total}`;
+        });
+        section.append(table);
+      }
+      parent.append(section);
+    }
+
     function appendComponents(parent, components) {
       if (!components) return;
       const section = document.createElement("section");
       section.className = "trend-detail-section";
-      appendText(document, section, "h3", "", "为什么形成趋势");
+      appendText(document, section, "h3", "", "综合分的组成");
       const list = document.createElement("ul");
       list.className = "trend-component-list";
       COMPONENTS.forEach((name) => {
@@ -2678,11 +3019,12 @@
       parent.append(section);
     }
 
-    function appendEvidence(parent, evidence) {
+    function appendEvidence(parent, evidence, windowName = "30d", total = evidence.length) {
       if (!evidence.length) return;
       const section = document.createElement("section");
       section.className = "trend-detail-section";
-      appendText(document, section, "h3", "", `30 天证据文章（${evidence.length}）`);
+      const label = windowName === "30d" ? "30 天证据文章" : WINDOW_LABELS[windowName] + "证据文章";
+      appendText(document, section, "h3", "", `${label}（${total > evidence.length ? "最近 " + evidence.length + " / " + total : evidence.length}）`);
       const list = document.createElement("ol");
       list.className = "trend-evidence-list";
       evidence.slice(0, model.visibleEvidence).forEach((item) => {
@@ -2787,16 +3129,23 @@
       if (signal) {
         const topline = document.createElement("div");
         topline.className = "trend-detail__topline";
-        appendText(document, topline, "strong", "trend-detail__score", Math.round(signal.score));
+        appendText(document, topline, "strong", "trend-detail__score", Math.round(signal.score) + " 分");
         const chips = document.createElement("div");
         chips.className = "trend-detail__chips";
-        appendText(document, chips, "span", "trend-signal-chip", STATE_LABELS[signal.state]);
-        appendText(document, chips, "span", "trend-confidence-chip", CONFIDENCE_LABELS[signal.confidence]);
+        const word = model.windowData?.discovery.find((entry) => entry.name === topic.topic);
+        const novelty = { emerging: "档案首见", returning: "再现" }[word?.state];
+        appendText(document, chips, "span", "trend-signal-chip", novelty || STATE_LABELS[signal.state]);
+        appendText(document, chips, "span", "trend-confidence-chip",
+          signal.unique_sources === 1 ? "单一渠道" : `${signal.unique_sources} 个渠道`);
         topline.append(chips);
         elements.detail.append(topline);
       }
 
-      if (topic.description) appendText(document, elements.detail, "p", "trend-detail__description", topic.description);
+      const entry = explorer?.definition?.(topic.topic);
+      if (entry) appendText(document, elements.detail, "p", "trend-detail__description", entry.intro);
+      if (signal?.comparison) appendText(document, elements.detail, "p", "trend-detail__description",
+        "综合分衡量主题热度。涨跌方向取决于同渠道的占比变化。");
+      else if (!entry && topic.description) appendText(document, elements.detail, "p", "trend-detail__description", topic.description);
 
       const actions = document.createElement("div");
       actions.className = "trend-detail__actions";
@@ -2809,6 +3158,20 @@
       );
       graph.textContent = "进入知识图谱聚焦";
       actions.append(graph);
+      if (entry?.path) {
+        const learn = document.createElement("a");
+        learn.className = "trend-link";
+        learn.href = entry.path;
+        learn.textContent = "主题介绍与文章";
+        actions.append(learn);
+      }
+      if (explorer && model.windowData?.basis) {
+        const compare = document.createElement("a");
+        compare.className = "trend-link";
+        compare.href = serializeState({ window: model.state.window, words: [topic.topic] }) + "#kw-heading";
+        compare.textContent = "查看关键词曲线";
+        actions.append(compare);
+      }
       if (model.watchlistStore) {
         const watchlist = document.createElement("button");
         watchlist.type = "button";
@@ -2822,7 +3185,18 @@
       elements.detail.append(actions);
 
       if (signal) {
+        if (signal.comparison) addTraceSlot(elements.detail, topic.id, true);
         appendMetricGrid(elements.detail, signal);
+        appendComparison(elements.detail, signal);
+      }
+      if (signal?.comparison) {
+        const methods = document.createElement("details");
+        methods.className = "trend-methods";
+        appendText(document, methods, "summary", "", "查看综合分明细与计算公式");
+        appendScoreExplanation(methods, signal);
+        appendComponents(methods, signal.components);
+        elements.detail.append(methods);
+      } else if (signal) {
         appendScoreExplanation(elements.detail, signal);
         const seriesSection = document.createElement("section");
         seriesSection.className = "trend-detail-section";
@@ -2834,14 +3208,23 @@
         seriesSection.append(canvas);
         elements.detail.append(seriesSection);
         drawSparkline(canvas, signal.sparkline, signal.state);
+        appendComponents(elements.detail, signal.components);
       }
 
-      if (signal) appendComponents(elements.detail, signal.components);
       appendTagSection(elements.detail, "30 天来源分布", topic.sources, "trend-source-tag", formatSourceName);
       appendTagSection(elements.detail, "30 天场景", topic.scenarios, "trend-category-tag");
       appendTagSection(elements.detail, "30 天内容分类", topic.categories, "trend-category-tag");
       appendRelatedTopics(elements.detail, topic.related_topics);
-      appendEvidence(elements.detail, topic.evidence);
+      if (signal && model.windowData?.basis) {
+        const end = Date.parse(model.windowData.basis.as_of);
+        const start = end - (model.state.window === "24h" ? 1 : parseInt(model.state.window, 10)) * 86400000;
+        appendEvidence(elements.detail, topic.evidence.filter((entry) => {
+          const at = Date.parse(entry.published_at);
+          return at >= start && at <= end;
+        }), model.state.window, signal.unique_events);
+      } else {
+        appendEvidence(elements.detail, topic.evidence);
+      }
     }
 
     function showDetailLoading() {
@@ -2919,7 +3302,9 @@
 
     function scrollDetailIntoView() {
       if (!windowObject.matchMedia?.("(max-width: 1439px)").matches) return;
-      const reduced = windowObject.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const reduced = windowObject.AIStackMotion
+        ? !windowObject.AIStackMotion.enabled
+        : windowObject.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       elements.detail.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     }
 
@@ -2988,12 +3373,15 @@
       if (options.push !== undefined) updateHistory(Boolean(options.push));
       setButtonStates();
       model.windowData = null;
+      model.overlaps = null;
+      model.traces = null;
       model.points = [];
       model.hoveredId = "";
+      model.keyboardId = "";
       elements.list.replaceChildren();
       elements.empty.hidden = true;
       renderMatrixTooltip(document, elements.matrixTooltip, null);
-      drawMatrix(elements.matrix, []);
+      drawMatrix(elements.matrix, [], "", "", lights);
       resetWindowPresentation(windowName);
       setLoadState("loading");
       setStatus(`正在加载${WINDOW_LABELS[windowName]}趋势分片…`);
@@ -3008,6 +3396,7 @@
         }, windowObject);
         if (sequence !== model.windowSequence) return;
         model.windowData = validateWindow(raw, windowName, model.index);
+        explorer?.show(model.index, model.windowData, model.state.words);
         elements.sampleNotice.hidden = !model.windowData.sample_notice;
         elements.sampleNotice.textContent = model.windowData.sample_notice || "";
         const facetsChanged = populateFacets();
@@ -3029,6 +3418,7 @@
         if (model.state.topic) {
           renderWindowState("观察窗口暂不可用", "旧窗口详情未被保留，请重试当前窗口或切换观察窗口。");
         }
+        explorer?.error();
         setLoadState("window-error");
         setStatus(
           timedOut ? "趋势窗口加载超时，请重试当前窗口或切换观察窗口。" : (error?.message || "趋势窗口加载失败。"),
@@ -3057,6 +3447,7 @@
         elements.statArticles.textContent = formatNumber(model.index.stats.eligible_articles);
         await loadWindow(model.state.window, { push: false });
       } catch (error) {
+        explorer?.error();
         setLoadState("error");
         elements.dataState.textContent = "数据异常";
         elements.dataState.dataset.freshness = "error";
@@ -3087,11 +3478,18 @@
         }
       });
     });
+    listen(root.querySelector("[data-show-matrix]"), "click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (model.state.view !== "matrix" && model.windowData) {
+        root.querySelector('[data-trend-view="matrix"]')?.click();
+      }
+    });
     document.querySelectorAll("[data-trend-view]").forEach((button) => {
       listen(button, "click", () => {
         const view = button.dataset.trendView;
         if (!VIEWS.includes(view) || view === model.state.view) return;
         model.state.view = view;
+        model.state.explicitMatrix = view === "matrix";
         updateHistory(true);
         renderResults();
       });
@@ -3126,35 +3524,69 @@
       const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
       if (point) loadTopic(point.id, { push: true, scroll: true, focus: true, returnToStage: true });
     });
+    function highlightPoint(point, x, y) {
+      const id = point?.id || "";
+      const showTip = Boolean(id && Number.isFinite(x));
+      if (id !== model.hoveredId) {
+        model.hoveredId = id;
+        for (const row of elements.list.querySelectorAll("[data-topic-id]")) {
+          row.classList.toggle("is-linked", row.dataset.topicId === id);
+        }
+        if (model.points.length) drawMatrix(elements.matrix, model.points, model.state.topic, id, lights);
+        renderMatrixTooltip(document, elements.matrixTooltip, showTip ? point : null);
+      } else if (showTip === elements.matrixTooltip.hidden) {
+        renderMatrixTooltip(document, elements.matrixTooltip, showTip ? point : null);
+      }
+      if (showTip) positionMatrixTooltip(elements.matrixTooltip, elements.matrixPanel, x, y);
+    }
+
+    function clearHighlight() {
+      model.keyboardId = "";
+      highlightPoint(null);
+    }
+
+    function previewCard(event) {
+      if (event.pointerType === "touch" || !model.points.length) return;
+      const button = event.target.closest?.("[data-topic-id]");
+      if (button && button.contains(event.relatedTarget)) return;
+      const id = button?.dataset.topicId;
+      highlightPoint(model.points.find((point) => point.id === id));
+    }
+
+    listen(elements.list, "pointerover", previewCard);
+    listen(elements.list, "pointerleave", clearHighlight);
+    listen(elements.list, "focusin", previewCard);
+    listen(elements.list, "focusout", clearHighlight);
+
     listen(elements.matrix, "keydown", (event) => {
-      if (root.dataset.loadState !== "ready") return;
-      if (event.key !== "Enter" && event.key !== " ") return;
-      const point = model.points.find((candidate) => candidate.id === model.state.topic)
-        || model.points.find((candidate) => candidate.isCenter)
-        || model.points[0];
-      if (!point) return;
-      event.preventDefault();
-      loadTopic(point.id, { push: true, scroll: true, focus: true, returnToStage: true });
+      if (root.dataset.loadState !== "ready" || !model.points.length) return;
+      const current = Math.max(0, model.points.findIndex((point) => point.id === model.keyboardId));
+      const count = model.points.length;
+      const keys = { ArrowLeft: (current + count - 1) % count, ArrowRight: (current + 1) % count,
+        Home: 0, End: count - 1 };
+      if (Object.hasOwn(keys, event.key)) {
+        event.preventDefault();
+        const point = model.points[keys[event.key]];
+        const rect = elements.matrix.getBoundingClientRect();
+        model.keyboardId = point.id;
+        highlightPoint(point, rect.left + point.x, rect.top + point.y);
+      } else if (event.key === "Escape") {
+        clearHighlight();
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        loadTopic(model.points[current].id, { push: true, scroll: true, focus: true, returnToStage: true });
+      }
     });
     listen(elements.matrix, "mousemove", (event) => {
       if (root.dataset.loadState !== "ready") return;
       const rect = elements.matrix.getBoundingClientRect();
       const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
-      const nextHoveredId = point?.id || "";
-      if (nextHoveredId !== model.hoveredId || (point && elements.matrixTooltip?.hidden)) {
-        model.hoveredId = nextHoveredId;
-        drawMatrix(elements.matrix, model.points, model.state.topic, model.hoveredId);
-        renderMatrixTooltip(document, elements.matrixTooltip, point);
-      }
+      model.keyboardId = "";
       elements.matrix.style.cursor = point ? "pointer" : "default";
-      positionMatrixTooltip(elements.matrixTooltip, elements.matrixPanel, event.clientX, event.clientY);
+      highlightPoint(point, event.clientX, event.clientY);
     });
-    listen(elements.matrix, "mouseleave", () => {
-      renderMatrixTooltip(document, elements.matrixTooltip, null);
-      if (!model.hoveredId) return;
-      model.hoveredId = "";
-      drawMatrix(elements.matrix, model.points, model.state.topic, "");
-    });
+    listen(elements.matrix, "mouseleave", () => { if (!model.keyboardId) clearHighlight(); });
+    listen(elements.matrix, "blur", clearHighlight);
     listen(elements.detail, "click", (event) => {
       const related = event.target.closest?.("[data-related-topic-id]");
       if (related) {
@@ -3202,6 +3634,7 @@
         if (model.state.topic) completeDetailTransition({ focus: true, scroll: true });
         else restoreTrendOrigin(previousTopic, Boolean(previousTopic));
       } else {
+        if (model.windowData) explorer?.show(model.index, model.windowData, next.words);
         const reconciled = reconcileFacetState(model.state, model.windowData?.facets || {});
         if (reconciled.changed) {
           model.state = reconciled.state;
@@ -3226,7 +3659,9 @@
       destroyed = true;
       model.windowController?.abort();
       invalidateTopicLoad(model);
+      explorer?.destroy();
       model.resizeObserver?.disconnect();
+      lights?.clear();
       selectMenus.forEach((menu) => menu.destroy());
       listenerCleanups.splice(0).forEach((cleanup) => cleanup());
       root.removeAttribute("data-trends-ready");
@@ -3272,6 +3707,7 @@
     heatTier,
     heatVisual,
     hitTestMatrix,
+    initializeKeywordHome,
     initializeTrendsPage,
     invalidateTopicLoad,
     layoutMatrix,
@@ -3290,6 +3726,8 @@
     safeInternalUrl,
     scoreExplanation,
     serializeState,
+    topicOverlap,
+    topologyRoute,
     shouldDestroyOnPageHide,
     shouldRenderMatrix,
     toggleWatchlistTopic,

@@ -71,7 +71,7 @@ test("rejects unsafe URL state and falls back to the honest 30 day matrix", () =
 });
 
 
-test("compact view uses the accessible list instead of claiming a hidden matrix", () => {
+test("compact view defaults to the list and remembers an explicit matrix selection", () => {
   const desktop = Trends.adaptStateForViewport(Trends.parseState("?window=30d"), false);
   const compact = Trends.adaptStateForViewport(Trends.parseState("?window=30d"), true);
 
@@ -81,6 +81,9 @@ test("compact view uses the accessible list instead of claiming a hidden matrix"
   assert.equal(Trends.shouldRenderMatrix("list", false), false);
   assert.equal(Trends.shouldRenderMatrix("matrix", true), false);
   assert.equal(Trends.shouldRenderMatrix("matrix", false), true);
+  const picked = Trends.adaptStateForViewport(Trends.parseState("?window=7d&view=matrix"), true);
+  assert.equal(picked.view, "matrix");
+  assert.equal(Trends.serializeState(picked), "?window=7d&view=matrix");
 });
 
 
@@ -629,6 +632,27 @@ test("topology matrix caps the first paint and moves the selected topic into the
   assert.equal(points[0].isSelected, true);
   assert.equal(points[0].totalCount, 18);
   assert.equal(points.filter((point) => point.isCenter).length, 1);
+});
+
+test("responsive matrix preserves real ranks and only lights shared-event paths", () => {
+  const values = Array.from({ length: 19 }, (_, index) => trend({
+    id: `tag:t-${index}`, topic: `Topic ${index}`, score: 90 - index,
+  }));
+  const shared = new Map([["Topic 17", new Map([["Topic 1", 3]])]]);
+  for (const [width, n] of [[264, 5], [347, 5], [586, 7], [800, 11], [1000, 11]]) {
+    const points = Trends.layoutMatrix(values, width, 510, "tag:t-17", null, shared);
+    assert.equal(points.length, n);
+    const [center, alone, linked] = points;
+    assert.equal(center.rank, 18);
+    assert.equal(center.totalCount, 19);
+    for (const point of points) assert.equal(Trends.hitTestMatrix(points, point.x, point.y)?.id, point.id);
+    assert.equal(Trends.topologyRoute(center, alone, 0), null);
+    const route = Trends.topologyRoute(center, linked, 1);
+    assert.equal(route.id, linked.id);
+    for (const { x, y } of [route.start, route.firstControl, route.secondControl, route.end]) {
+      assert.ok(x > 0 && x < width && y > 0 && y < 510);
+    }
+  }
 });
 
 

@@ -23,7 +23,7 @@ from ai_stack.content_quality import (
     synthetic_body_reasons,
 )
 from ai_stack.identity import canonicalize_url
-from ai_stack.tag_taxonomy import normalize_tags
+from ai_stack.topic_groups import post_subjects, topic_intro
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -386,7 +386,7 @@ class TagGraphBuilder:
         if not isinstance(raw_tags, (list, tuple, set)):
             return
 
-        tags = sorted(set(normalize_tags(raw_tags, limit=8)), key=_stable_text_key)
+        tags = sorted(post_subjects({**frontmatter, "tags": raw_tags}, content), key=_stable_text_key)
         if not tags:
             return
 
@@ -406,7 +406,7 @@ class TagGraphBuilder:
                     "name": tag,
                     "layer": "tag",
                     "category": "article_tag",
-                    "description": f"文章标签: {tag}",
+                    "description": topic_intro(tag) or f"文章标签: {tag}",
                     "article_count": 0,
                     "related_tags": set(),
                 }
@@ -1573,7 +1573,11 @@ def build_tag_graph_data(
 
     for tag_name, tag_data in builder.tags.items():
         existing_desc = existing_tag_descriptions.get(tag_name)
-        if existing_desc and not is_default_tag_description(tag_name, existing_desc):
+        if (
+            existing_desc
+            and not topic_intro(tag_name)
+            and not is_default_tag_description(tag_name, existing_desc)
+        ):
             tag_data["description"] = existing_desc
 
     enable_llm_intros = os.environ.get("TAG_INTRO_ENABLED", "1").strip().lower() not in {"0", "false", "no", "off"}
