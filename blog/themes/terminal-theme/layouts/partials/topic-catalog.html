@@ -1,0 +1,30 @@
+{{- /* Keep the completed catalog available even if per-page partials evict it.
+      In watch mode, defer invalidation to Hugo's native partial cache. */ -}}
+{{- $catalog := .Store.Get "subjectCatalog" -}}
+{{- if not $catalog -}}
+{{- $matches := newScratch -}}
+{{- $groups := newScratch -}}
+{{- $posts := (where .RegularPages "Type" "posts").ByDate.Reverse -}}
+{{- $quality := .Data.content_quality | default dict -}}
+{{- $glossary := .Data.topic_glossary | default dict -}}
+{{- range $posts -}}
+  {{- $post := . -}}
+  {{- $record := index ($quality.pages | default dict) .File.Path | default dict -}}
+  {{- if not (or .Params.archived .Params.lineage_noindex (in (slice "archived" "quarantined") ($record.status | default ""))) -}}
+    {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+    {{- range $i, $term := $info.tags -}}
+      {{- $matches.Add $term (slice $post) -}}
+      {{- $groups.Set $term (index $info.groups $i) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $items := slice -}}
+{{- range $term, $pages := $matches.Values -}}
+  {{- $entry := index $glossary $term | default dict -}}
+  {{- $items = $items | append (dict "name" $term "count" (len $pages) "group" ($groups.Get $term)
+    "pages" $pages "slug" $entry.slug "intro" $entry.intro) -}}
+{{- end -}}
+{{- $catalog = sort $items "count" "desc" -}}
+{{- if not hugo.IsServer -}}{{- .Store.Set "subjectCatalog" $catalog -}}{{- end -}}
+{{- end -}}
+{{- return $catalog -}}

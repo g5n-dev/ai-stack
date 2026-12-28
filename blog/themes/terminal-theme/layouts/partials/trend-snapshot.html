@@ -1,0 +1,24 @@
+{{- /* Use only the hash-pinned 30-day window from the same build as the interactive chart. */ -}}
+{{- $root := "static/data/stack-trends/" -}}
+{{- $file := printf "%sindex.json" $root -}}
+{{- $data := dict -}}
+{{- if fileExists $file -}}
+  {{- $manifest := readFile $file | transform.Unmarshal -}}
+  {{- with index ($manifest.windows | default dict) "30d" -}}
+    {{- if findRE "^windows/30d-[a-f0-9]{12,64}\\.json$" .path 1 -}}
+      {{- $file = printf "%s%s" $root .path -}}
+      {{- if fileExists $file -}}
+        {{- $content := readFile $file -}}
+        {{- if eq (sha256 $content) .sha256 -}}
+          {{- $window := $content | transform.Unmarshal -}}
+          {{- if and $window.basis (eq $window.data_as_of $manifest.data_as_of) -}}
+            {{- $data = $window -}}
+          {{- end -}}
+        {{- else -}}
+          {{- errorf "Inconsistent keyword snapshot: %s" $file -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $data -}}

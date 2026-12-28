@@ -608,6 +608,10 @@ def _parse_fragment(fragment_id: str, compressed: bytes) -> tuple[CatalogRecord,
     summary = _sanitize_text(
         payload.get("content"), f"{field_name} content", max_length=SUMMARY_CODEPOINTS
     )
+    if "summary" in metadata:
+        summary = _sanitize_text(
+            metadata["summary"], f"{field_name} summary", max_length=SUMMARY_CODEPOINTS
+        )
     return (
         CatalogRecord(
             fragment_id=fragment_id,

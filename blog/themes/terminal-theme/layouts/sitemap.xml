@@ -1,11 +1,32 @@
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- $quality := .Site.Data.content_quality | default dict -}}
+  {{- $topics := partialCached "topic-catalog.html" .Site .Site.Language.Lang -}}
+  {{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
   {{ range sort (where .Pages "Sitemap.Disable" "ne" true) "Permalink" }}
-    {{- if .Permalink -}}
+    {{- $blocked := or (eq .Section "search") .Params.archived .Params.lineage_noindex -}}
+    {{- $updated := .Lastmod -}}
+    {{- if and .IsPage (eq .Type "posts") .File -}}
+      {{- $record := index ($quality.pages | default dict) .File.Path | default dict -}}
+      {{- $blocked = or $blocked (in (slice "archived" "quarantined") ($record.status | default "")) -}}
+    {{- else if eq .Type "topics" -}}
+      {{- $entries := where $topics "name" .Title -}}
+      {{- $blocked = not $entries -}}
+      {{- range $entries -}}
+        {{- range first 1 .pages -}}{{- $updated = .Lastmod -}}{{- end -}}
+      {{- end -}}
+      {{- with $snapshot.data_as_of -}}
+        {{- $stamp := time.AsTime . -}}
+        {{- if $stamp.After $updated -}}{{- $updated = $stamp -}}{{- end -}}
+      {{- end -}}
+    {{- else if eq .Section "trends" -}}
+      {{- with $snapshot.data_as_of -}}{{- $updated = time.AsTime . -}}{{- end -}}
+    {{- end -}}
+    {{- if and .Permalink (not $blocked) -}}
   <url>
-    <loc>{{ .Permalink }}</loc>{{ if not .Lastmod.IsZero }}
-    <lastmod>{{ safeHTML ( .Lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}
+    <loc>{{ .Permalink }}</loc>{{ if not $updated.IsZero }}
+    <lastmod>{{ $updated.Format "2006-01-02T15:04:05-07:00" }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}
     <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge .Sitemap.Priority 0.0 }}
     <priority>{{ .Sitemap.Priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range sort .Translations "Permalink" }}
     <xhtml:link

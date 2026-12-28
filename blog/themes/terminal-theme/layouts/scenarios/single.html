@@ -2,7 +2,7 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Description" (printf "%s 相关项目" .Title) "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{ partial "site-head.html" (dict "Page" . "Description" (printf "%s 相关项目" .Title) "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))))) }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">
@@ -25,13 +25,11 @@
     </div>
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // MODE: SCENARIO_VIEW</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // VIEW: DETAIL</div>
     </div>
 
     <div class="relative flex h-screen w-full flex-col overflow-hidden z-10">

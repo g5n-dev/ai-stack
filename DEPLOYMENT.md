@@ -29,6 +29,23 @@ refresh → validate → persist → build → deploy → production-verify → 
 
 只发布现有静态站点不需要模型密钥。浏览站点或本地启动 Hugo 也不会调用模型。
 
+### PR 检查配置
+
+GitHub 默认限制公开仓库的 `pull_request_target` 事件。[GitHub 官方指引](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)说明了该事件的信任边界。本仓库需要主分支上的控制器来核对 PR 提交并写入受保护的检查结论。
+
+在 **Settings → Actions → Policies** 中，`g5n-dev/ai-stack` 使用以下仓库级执行策略。该设置保存在 GitHub，克隆代码不会复制它。
+
+| 范围 | 允许值 |
+| --- | --- |
+| 工作流文件 | 只包含 `.github/workflows/pr-gate.yml` |
+| 触发者 | 仅仓库所有者 `g5n-dev` |
+| 事件 | 仅 `pull_request_target` |
+| 生效状态 | `active` |
+
+`pr-gate.yml` 只检出受信任的主分支提交。它把 PR 编号和提交 SHA 传给控制器，实际 PR 代码由独立的只读 `ci.yml` 运行。保留 `main` 的 `Unit Tests` 必需检查与 GitHub Actions 身份绑定。自动数据发布使用独立的已验证提交流程。
+
+如果 `Protected PR Gate` 在创建作业之前就失败，先检查运行摘要中的 Annotations 和策略范围。修正后由所有者更新 PR，再核对 `trusted-ci:<PR 提交 SHA>` 的测试和对应的 `Unit Tests`。单独手动运行 `ci.yml` 可以排查测试问题，但不会自动补上控制器的检查结论。更多配置说明见 [GitHub Actions 执行策略](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)。
+
 ## 3. GitHub Actions Secrets 与 Variables
 
 在仓库 **Settings → Secrets and variables → Actions** 中配置：

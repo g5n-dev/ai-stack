@@ -1,0 +1,231 @@
+from datetime import UTC, datetime, timedelta
+
+from ai_stack.topic_groups import subject_tags, topic_categories
+from processor.trend_comparison import compare_topic, comparison_basis
+
+
+def test_subjects_exclude_metadata_before_limiting_and_keep_technical_distinctions():
+    tags = [
+        "博客与播客",
+        "Hacker News",
+        "cs.MA",
+        "来源转写",
+        "Advanced (300)",
+        "Announcements",
+        "Company",
+        "AI",
+        "工程实践",
+        "Machine learning",
+        "机器学习",
+        "ReAct",
+        "React",
+        "C++",
+        "C",
+        "AI编程",
+    ]
+    assert subject_tags(tags) == ["机器学习", "ReAct", "React", "C++", "C", "AI 编程"]
+    assert subject_tags(["arXiv", "cs.CL", "来源快报", "AI"]) == []
+    assert topic_categories(["ArXiv", "RAG", "AI Agent", "大语言模型"]) == [
+        "智能体与检索",
+        "模型与学习",
+    ]
+    assert topic_categories(["Hacker News", "AI"]) == []
+
+
+CUT = datetime(2026, 8, 30, tzinfo=UTC)
+SPAN = timedelta(days=7)
+
+
+def sample(current, previous):
+    events = []
+    for period, samples in enumerate([current, previous]):
+        for source, (total, hits) in samples.items():
+            for i in range(total):
+                key = str(len(events))
+                events.append(
+                    {
+                        "event_id": key,
+                        "canonical_event_id": key,
+                        "source": source,
+                        "occurred_at": (
+                            CUT - period * SPAN - timedelta(days=i % 7, hours=1)
+                        ).isoformat(),
+                        "topics": ["RAG"] if i < hits else [],
+                    }
+                )
+    return events
+
+
+def signal(current, previous):
+    basis = comparison_basis(sample(current, previous), cutoff=CUT, duration=SPAN)
+    return compare_topic("RAG", basis)
+
+
+def test_source_mix_and_archive_volume_do_not_imply_growth():
+    assert signal({"a": (400, 40)}, {"a": (100, 10)})["state"] == "steady"
+    # Even though the gross count rose from 17 to 73, neither channel moved.
+    adjusted = signal({"a": (90, 72), "b": (10, 1)}, {"a": (10, 8), "b": (90, 9)})
+    assert adjusted["delta_pp"] == 0
+    assert adjusted["state"] == "steady"
+    assert adjusted["current_pct"] == adjusted["previous_pct"] == 45
+    decline = signal({"a": (400, 50)}, {"a": (100, 35)})
+    assert decline["delta_pp"] == -22.5
+    assert decline["state"] == "cooling"
+
+
+def test_no_comparison_without_an_observed_baseline_or_matching_channels():
+    for prior in ({}, {"b": (40, 12)}, {"a": (4, 0)}):
+        result = signal({"a": (50, 12)}, prior)
+        assert result["state"] == "insufficient"
+        assert result["delta_pp"] is None
+    assert signal({"a": (100, 25)}, {"a": (100, 0)})["state"] == "new"
+    assert signal({"a": (100, 2)}, {"a": (100, 0)})["state"] == "insufficient"
+    assert signal({"a": (100, 3)}, {"a": (100, 0)})["state"] == "new"
+    assert signal({"a": (100, 30)}, {"a": (100, 5)})["state"] == "rising"
+
+
+def test_comparison_conserves_canonical_events_and_marks_gaps():
+    events = sample({"a": (50, 20)}, {"a": (70, 2)})
+    for row in events[:50]:
+        row["occurred_at"] = (CUT - SPAN).isoformat()
+    events += [
+        {**events[0], "event_id": "copy"},
+        {**events[0], "event_id": "future", "occurred_at": (CUT + SPAN).isoformat()},
+    ]
+    basis = comparison_basis(events, cutoff=CUT, duration=SPAN)
+    assert basis["current"]["total"] == 50
+    assert basis["current"]["active_days"] == 1
+    assert basis["previous"]["total"] == 70
+    assert compare_topic("RAG", basis)["state"] == "insufficient"
+
+
+def test_only_headlines_and_source_quotes_can_promote_a_technical_subject():
+    from ai_stack.topic_groups import post_subjects
+
+    tags = ["AI Agent", "数据库", "Python", "Prompt 工程", "来源快报", "掘金"]
+    meta = {"content_mode": "source_brief", "tags": tags, "title": "MCP 在编辑器的使用"}
+    body = (
+        "## 来源摘要/节选\n\n公开展示已截断至最多 800 个字符；请访问原始来源查看完整上下文。\n\n"
+        "> 第一段\n>\n> 使用检索增强生成，结合多模态搜索。\n\n"
+        "## 来源说明\n\n> 不要根据这里的 Python 或数据库分配主题。\n"
+    )
+    assert post_subjects(meta, body) == ["MCP", "RAG", "多模态"]
+    assert post_subjects({**meta, "source": "github_trending", "tags": ["Python"]}, "") == [
+        "MCP",
+        "Python",
+    ]
+    assert post_subjects({**meta, "tags": ["cs.CV", "计算机视觉"]}, "") == ["MCP", "计算机视觉"]
+    assert post_subjects(
+        {**meta, "tags": ["来源转写"], "content_mode": "evidence_backed_rewrite"}, body
+    ) == ["MCP"]
+
+
+def test_term_discovery_distinguishes_first_returning_unobserved_and_isolated_mentions():
+    from processor.keyword_trends import discover
+
+    events = sample({"a": (42, 4)}, {"a": (38, 0)})
+    for row in events[:4]:
+        row["topics"] += ["Returning"]
+    events[0]["topics"].append("Single")
+    events.append(
+        {
+            "event_id": "older",
+            "canonical_event_id": "older",
+            "topics": ["Returning"],
+            "occurred_at": (CUT - timedelta(days=190)).isoformat(),
+            "source": "a",
+        }
+    )
+    result = {item["name"]: item for item in discover(events, cutoff=CUT, duration=SPAN)}
+    assert result["RAG"]["state"] == "emerging"
+    assert result["Returning"]["state"] == "returning"
+    assert result["Single"]["state"] == "watch"
+    assert result["Returning"]["first"] == events[-1]["occurred_at"]
+    assert all(
+        item["state"] == "watch" for item in discover(events[:42], cutoff=CUT, duration=SPAN)
+    )
+
+
+def test_keyword_history_does_not_double_count_aliases_or_expand_registered_terms():
+    from processor.keyword_trends import chart_rows, keyword_events, keywords
+
+    assert keywords("Part 1: Llama.cpp and llama.cpp, Foundation Models") == [
+        "llama.cpp",
+        "Foundation Model",
+    ]
+    assert keywords("GPT‑5.6 for storage") == ["GPT-5.6"]
+    rows = sample({"a": (3, 1)}, {})
+    for i, row in enumerate(rows):
+        row.update(title="RAG ranking with FlashGate", internal_url=f"/posts/{i}/")
+    rows.append({**rows[0], "event_id": "alias", "title": "IgnoreThis"})
+    rows.append(
+        {
+            **rows[0],
+            "event_id": "future",
+            "canonical_event_id": "future",
+            "occurred_at": (CUT + SPAN).isoformat(),
+            "title": "NotYet",
+        }
+    )
+    events = keyword_events(rows, cutoff=CUT)
+    assert len(events) == 3
+    assert sum("RAG" in event["topics"] for event in events) == 1
+    assert sum("FlashGate" in event["topics"] for event in events) == 3
+    assert [row["url"] for row in chart_rows(events, CUT)] == [
+        "/posts/2/",
+        "/posts/1/",
+        "/posts/0/",
+    ]
+
+
+def test_explanations_cover_curated_signals_without_guessing_unknown_names():
+    from ai_stack.topic_groups import topic_intro
+
+    assert "检索增强生成" in topic_intro("RAG")
+    assert "编程智能体" in topic_intro("ACP")
+    assert "量化" in topic_intro("llama.cpp")
+    assert topic_intro("Unknown new model") == ""
+
+
+def test_graph_tags_use_the_same_definition_as_the_directory(tmp_path):
+    from ai_stack.topic_groups import topic_intro
+    from processor.tag_graph import TagGraphBuilder
+
+    builder = TagGraphBuilder(content_dir=str(tmp_path), enable_content_mining=False)
+    builder._parse_article_tags(
+        tmp_path / "demo.md", content="Demo", frontmatter={"title": "RAG", "tags": ["RAG"]}
+    )
+    assert builder.tags["RAG"]["description"] == topic_intro("RAG")
+
+
+def test_headlines_keep_models_and_vendors_distinct_from_newsletters_and_journals():
+    from ai_stack.topic_groups import evidence_subjects
+    from processor.keyword_trends import keywords
+
+    assert subject_tags(
+        ["ainews: weekday roundups", "Thought Leadership", "Release", "cond-mat.dis-nn",
+         "School of Engineering", "physics.chem-ph", "Anthropic"]
+    ) == ["Anthropic"]
+    assert subject_tags(["Generative AI", "生成式 AI", "Health care", "Health"]) == [
+        "生成式 AI", "Health"
+    ]
+    assert evidence_subjects([], "Anthropic announces Claude Opus 5.6", "") == [
+        "Claude", "Anthropic", "Opus 5.6"
+    ]
+    assert "MIT" not in keywords("MIT license on GitHub")
+    assert "AI 484" not in keywords("Import AI 484: new papers")
+    assert "GPT-6.3" in keywords("Introducing GPT‑6.3 Astra")
+
+
+def test_developer_subjects_require_a_specific_headline_or_existing_tag():
+    from ai_stack.topic_groups import evidence_subjects
+
+    assert evidence_subjects([], "Modern JavaScript and its developer tools", "") == [
+        "JavaScript", "Developer tools"
+    ]
+    assert evidence_subjects([], "从 Java 到 Kotlin 与 Android", "") == [
+        "Java", "Kotlin", "Android"
+    ]
+    assert evidence_subjects([], "Google Antigravity ACP", "") == ["ACP"]
+    assert evidence_subjects([], "ACP activity in soil", "Rust and Python") == []
+    assert evidence_subjects([], "Python on K8s", "") == ["Python", "Kubernetes"]

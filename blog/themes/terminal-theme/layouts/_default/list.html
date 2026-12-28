@@ -6,7 +6,10 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{ partial "site-head.html" (dict "Page" . "Canonical" ($paginator.URL | absURL) "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{ partial "site-head.html" (dict "Page" . "Canonical" ($paginator.URL | absURL) "Paginator" $paginator
+        "Title" (printf "AI 情报归档 · %s" .Site.Title)
+        "Description" "按收录时间浏览 AI 研究论文、开源工具、产品动态和技术解读，查看每条记录的来源、证据类型和技术主题。"
+        "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))))) }}
 
     {{- $ldHomeItem := dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL) -}}
     {{- $ldBreadcrumbItems := slice $ldHomeItem -}}
@@ -23,7 +26,7 @@
     {{- end -}}
     {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement"
     $ldBreadcrumbItems -}}
-    <script type="application/ld+json">{{ $ldBreadcrumb | jsonify }}</script>
+    <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
 
 </head>
 
@@ -47,13 +50,11 @@
     </div>
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: LIST</div>
     </div>
 
     <div class="relative flex h-screen w-full flex-col overflow-hidden z-10">
@@ -65,12 +66,14 @@
                     <div class="sticky top-6 space-y-5">
                         <header class="site-page-hero site-page-hero--rail">
                             <div class="site-page-hero__copy">
-                                <p class="site-page-kicker">INTELLIGENCE ARCHIVE / LIVE INDEX</p>
+                                <p class="site-page-kicker">INTELLIGENCE ARCHIVE</p>
                                 <h1 class="site-page-title text-off-white">情报归档</h1>
-                                <p class="site-page-lead">按时间、来源与标签整理 AI 情报；每条记录可继续进入文章、趋势与知识图谱。</p>
+                                <p class="site-page-lead">按时间浏览 AI 情报，通过标签查看技术趋势和关联文章。</p>
                             </div>
                         </header>
 
+                        <button type="button" hidden aria-expanded="true" aria-controls="archive-filters" class="archive-disclosure">展开归档筛选</button>
+                        <div id="archive-filters" class="space-y-5">
                         {{ partialCached "period-filters.html" .Site .Site.Language.Lang }}
 
                         <div class="site-panel">
@@ -92,6 +95,7 @@
                         </div>
 
                         {{ partialCached "scenario-filter.html" .Site .Site.Language.Lang }}
+                        </div>
                     </div>
                 </aside>
 
@@ -142,13 +146,14 @@
                                     </thead>
                                     <tbody>
                                         {{ range .Pages }}
+                                        {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
                                         <tr class="site-ledger-row hover:bg-muted-teal/5 transition-colors group">
                                             <td data-label="类型">
                                                 {{- $kind := lower (.Params.entry_kind | default "") -}}
                                                 {{- $isManual := or (eq $kind "manual") (and (eq $kind "") (not
                                                 .Params.source)) -}}
                                                 <span class="site-meta-text {{ if $isManual }}text-off-white/65{{ else }}text-primary/80{{ end }}">
-                                                    {{ if $isManual }}手动{{ else }}自动{{ end }}
+                                                    {{ if $isManual }}手动{{ else }}{{ $info.level }}{{ end }}
                                                 </span>
                                             </td>
                                             <td data-label="标题">
@@ -156,28 +161,29 @@
                                                     class="block min-w-0 text-off-white hover:text-primary transition-colors">
                                                     <span class="site-ledger-row__title" title="{{ .Title }}">{{ .Title }}</span>
                                                 </a>
-                                                {{ with .Description }}<p class="site-ledger-row__summary">{{ . | plainify }}</p>{{ end }}
+                                                {{ with $info.summary }}<p class="site-ledger-row__summary">{{ . | truncate 150 }}</p>{{ end }}
                                             </td>
                                             <td data-label="来源" class="site-code-text">
-                                                {{ with .Params.source }}{{ upper . }}{{ else }}本站{{ end }}
+                                                {{ $info.source }}
                                             </td>
                                             <td data-label="日期" class="site-code-text">
                                                 {{ .Date.Format "01-02" }}<span class="mt-1 block text-off-white/55">{{ printf "%dmin" .ReadingTime }}</span>
                                             </td>
                                             <td data-label="标签">
                                                 <div class="site-ledger-tags">
-                                                    {{ range first 3 (.Params.tags | default (slice)) }}
-                                                    <span class="site-ledger-tag">{{ . }}</span>
+                                                    {{ range first 3 $info.tags }}
+                                                    {{ $entry := index ($.Site.Data.topic_glossary | default dict) . | default dict }}
+                                                    <a class="site-ledger-tag" href="{{ with $entry.slug }}{{ printf "trends/%s/" . | relURL }}{{ else }}{{ "search/" | relURL }}?tag={{ . | urlquery }}{{ end }}">{{ . }}</a>
                                                     {{ end }}
                                                 </div>
                                             </td>
                                             <td data-label="操作">
                                                 <div class="site-ledger-actions">
                                                     <a href="{{ .RelPermalink }}">文章</a>
-                                                    <a href="{{ printf "trends/?query=%s" (.Title | urlquery) | relURL }}">趋势</a>
-                                                    {{ range first 1 (.Params.tags | default (slice)) }}
+                                                    {{ range first 1 $info.tags }}
+                                                    <a href="{{ "trends/" | relURL }}?word={{ . | urlquery }}">趋势</a>
                                                     {{- $nodeId := printf "tag:%s" . -}}
-                                                    <a href="{{ printf "scenarios/?mode=focus&node=%s" ($nodeId | urlquery) | relURL }}">图谱</a>
+                                                    <a href="{{ "scenarios/" | relURL }}?mode=focus&amp;node={{ $nodeId | urlquery }}">图谱</a>
                                                     {{ end }}
                                                 </div>
                                             </td>

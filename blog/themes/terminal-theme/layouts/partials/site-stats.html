@@ -1,5 +1,7 @@
 {{- $posts := where .RegularPages "Type" "posts" -}}
 {{- $posts = sort $posts "Date" "desc" -}}
+{{- $titles := newScratch -}}
+{{- range $posts -}}{{- $titles.Add .Title 1 -}}{{- end -}}
 {{- $latest := "N/A" -}}
 {{- $latestDate := "" -}}
 {{- $latestISO := "" -}}
@@ -12,6 +14,7 @@
 {{- end -}}
 {{- return (dict
     "articleCount" (len $posts)
+    "titleCounts" $titles.Values
     "latestArticle" $latest
     "latestArticleDate" $latestDate
     "latestArticleISO" $latestISO

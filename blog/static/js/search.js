@@ -19,6 +19,10 @@
 
   const CANONICAL_ORIGIN = "https://ai-stack.site";
   const FILTER_KEYS = Object.freeze(["source", "date", "entity", "tag", "scenario"]);
+  const SOURCE_LABELS = new Map([
+    ["arxiv", "arXiv"], ["hacker_news", "Hacker News"], ["blogs_podcasts", "博客与播客"],
+    ["github_trending", "GitHub"], ["juejin", "掘金"],
+  ]);
   const MAX_FILTER_VALUE_LENGTH = 200;
   const MAX_RESULTS = 20;
   const MAX_SUGGESTIONS = 100;
@@ -263,7 +267,8 @@
       link.textContent = result?.meta?.title || "无标题条目";
       item.append(link);
 
-      const metadata = [result?.meta?.source, result?.meta?.date]
+      const source = result?.meta?.source;
+      const metadata = [SOURCE_LABELS.get(source) || source, result?.meta?.date]
         .filter((value) => typeof value === "string" && value)
         .join(" · ");
       appendTextElement(
@@ -299,7 +304,7 @@
     const options = rankFilterValues(values, Number.MAX_SAFE_INTEGER).map((value) => {
       const option = document.createElement("option");
       option.value = value;
-      option.textContent = value;
+      option.textContent = SOURCE_LABELS.get(value) || value;
       return option;
     });
     select.replaceChildren(...(placeholder ? [placeholder, ...options] : options));
@@ -865,12 +870,37 @@
       listen(control, "focus", preloadFilters);
       listen(control, "pointerdown", preloadFilters, { passive: true });
     });
+    const disclosure = document.getElementById("search-filter-toggle");
+    const extra = document.getElementById("search-additional");
+    const mobile = windowObject.matchMedia?.("(max-width: 760px)");
+    function showFilters(expanded) {
+      if (!disclosure || !extra || !mobile) return;
+      const visible = expanded || !mobile.matches;
+      disclosure.hidden = !mobile.matches;
+      disclosure.setAttribute("aria-expanded", String(visible));
+      extra.hidden = !visible;
+      const labels = { source: "来源", date: "日期", entity: "实体", tag: "标签", scenario: "场景" };
+      const active = Object.entries(getFormValues(form))
+        .filter(([, value]) => value)
+        .map(([key, value]) => labels[key] + " " + (key === "source" ? SOURCE_LABELS.get(value) || value : value));
+      disclosure.textContent = visible ? "收起筛选" : active.join(" · ") || "更多筛选";
+    }
+    listen(mobile, "change", () => showFilters(false));
+    listen(disclosure, "click", () => showFilters(extra.hidden));
     listen(form, "submit", (event) => {
       event.preventDefault();
+      showFilters(false);
       runSearch();
     });
     listen(form, "reset", () => {
       searchSequence += 1;
+      if (windowObject.history?.replaceState && windowObject.location?.href) {
+        const address = new URL(windowObject.location.href);
+        if (address.searchParams.has("tag")) {
+          address.searchParams.delete("tag");
+          windowObject.history.replaceState(windowObject.history.state, "", address);
+        }
+      }
       windowObject.clearTimeout(resetTimer);
       resetTimer = windowObject.setTimeout(() => {
         if (destroyed) return;
@@ -878,10 +908,19 @@
         status.textContent = "输入关键词或至少选择一个过滤条件。";
         sourceMenu?.refresh();
         autocompleteMenus.forEach((menu) => menu.refresh());
+        showFilters(false);
         query.focus();
       }, 0);
     });
 
+    // A topic link can open a filtered archive without an artificial text query.
+    const params = new URLSearchParams(windowObject.location?.search || "");
+    const tagInput = document.getElementById("search-tag");
+    if (tagInput && params.has("tag")) {
+      tagInput.value = (params.get("tag") || "").slice(0, MAX_FILTER_VALUE_LENGTH);
+      runSearch();
+    }
+    showFilters(false);
     return Object.freeze({
       getCatalog,
       getPagefind,

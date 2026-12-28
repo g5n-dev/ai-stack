@@ -41,7 +41,16 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- /* In plain-text source excerpts, an indexed function call can be parsed
+       as a Markdown link. Require the identifier directly before the brackets. */ -}}
+{{- $identifier := "^[A-Za-z_][A-Za-z0-9_]*$" -}}
+{{- if and (eq $page.Params.content_mode "source_brief") (not .Title)
+      (findRE $identifier $label 1) (findRE $identifier $href 1)
+      (findRE (printf `[A-Za-z_][A-Za-z0-9_]*\[%s\]\(%s\)` $label $href) $page.RawContent 1) -}}
+  {{- printf "[%s](%s)" $label $href -}}
+{{- else -}}
 <a href="{{ $href }}"
   {{- with .Title }} title="{{ . }}"{{ end -}}
   {{- if (urls.Parse $href).IsAbs }} rel="external"{{ end -}}
 >{{- .Text -}}</a>
+{{- end -}}

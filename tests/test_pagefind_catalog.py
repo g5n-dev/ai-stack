@@ -95,6 +95,18 @@ def _write_fragment(
     return path
 
 
+def test_source_preview_overrides_boilerplate_without_bypassing_text_limits(tmp_path: Path) -> None:
+    public = tmp_path / "public"
+    payload = _fragment_payload(content="基本信息 来源 原文链接")
+    payload["meta"]["summary"] = "论文摘要 · 测试\u200b文本 " + "深" * 180
+    _write_fragment(public, payload=payload)
+    convert_pagefind_fragments(public, release_basis_path=_write_release_basis(tmp_path))
+    catalog = json.loads((public / "pagefind/catalog.json").read_text(encoding="utf-8"))
+    preview = catalog["records"][FRAGMENT_ID]["summary"]
+    assert preview.startswith("论文摘要 · 测试文本")
+    assert len(preview) == pagefind_catalog.SUMMARY_CODEPOINTS
+
+
 def test_converts_complete_catalog_binds_basis_then_removes_only_fragments(
     tmp_path: Path,
 ) -> None:

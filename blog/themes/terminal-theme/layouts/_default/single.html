@@ -23,23 +23,50 @@
     {{- end -}}
 {{- end -}}
 {{- $pagefindBlocked := or $isQualityBlocked $lineageNoindex -}}
+{{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+{{- $definitions := slice -}}
+{{- if not $pagefindBlocked -}}
+    {{- range first 2 $info.tags -}}
+        {{- $entry := index ($.Site.Data.topic_glossary | default dict) . | default dict -}}
+        {{- if and $entry.intro $entry.slug -}}
+            {{- $definitions = $definitions | append (dict "@type" "DefinedTerm" "name" . "description" $entry.intro "url" (printf "trends/%s/" $entry.slug | absURL)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
     {{- $blockedDescription := cond $isArchived "该历史条目仅保留透明归档记录与原始来源入口。" "该历史条目的旧生成正文未通过来源完整性检查，正文已隔离并保留原始来源入口。" -}}
-    {{- $metaDescription := cond $isQualityBlocked $blockedDescription .Description -}}
-    {{- if not $metaDescription -}}
-    {{- $metaDescription = (.Plain | plainify | truncate 200) -}}
+    {{- $metaDescription := $info.summary -}}
+    {{- $title := printf "%s - %s" .Title .Site.Title -}}
+    {{- $stats := partialCached "site-stats.html" .Site .Site.Language.Lang -}}
+    {{- if gt (index $stats.titleCounts .Title | default 0) 1 -}}
+        {{- $title = printf "%s · %s %s - %s" .Title $info.source (.Date.Format "2006-01-02") .Site.Title -}}
     {{- end -}}
+    {{- if $isQualityBlocked -}}
+        {{- $metaDescription = $blockedDescription -}}
+    {{- else if $isSourceBrief -}}
+        {{- if and $info.summary (ne $info.level "仅标题") -}}
+            {{- $metaDescription = printf "%s · %s｜%s" $info.source $info.level $info.summary -}}
+        {{- else -}}
+            {{- $metaDescription = printf "《%s》来自 %s，本站于 %s 收录。仅保留标题、时间与来源链接。" .Title $info.source (.Date.Format "2006-01-02") -}}
+        {{- end -}}
+    {{- else if not $metaDescription -}}
+        {{- $metaDescription = .Plain | plainify -}}
+    {{- end -}}
+    {{- $metaDescription = $metaDescription | replaceRE "\\s+" " " | strings.TrimSpace | truncate 165 | htmlUnescape -}}
+    {{- $image := .Params.og_image | default .Params.image -}}
     {{- $lineageVersion := md5 (readFile "static/css/lineage.css") -}}
     {{ partial "site-head.html" (dict
         "Page" .
+        "Title" $title
         "Description" $metaDescription
         "Type" "article"
+        "Image" $image
         "Canonical" $lineageCanonical
         "Styles" (slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion))
-        "Scripts" (slice ("js/terminal.js" | relURL) ("js/lineage.js" | relURL))
+        "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) ("js/lineage.js" | relURL))
     ) }}
     {{- if not $pagefindBlocked -}}
     {{ partial "pagefind-metadata.html" . }}
@@ -50,21 +77,22 @@
     <meta name="robots" content="noindex, follow">
     {{- end }}
 
-    {{- $ldImage := (.Params.og_image | default .Params.image | default .Site.Params.default_og_image | default
+    {{- if not $pagefindBlocked -}}
+    {{- $ldImage := ($image | default .Site.Params.default_og_image | default
     .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
-    {{- $ldLogo := (.Site.Params.default_og_image | default .Site.Params.profile_image | default
-    `/img/profile-holo.png`) | absURL -}}
+    {{- $ldLogo := "img/stack-mark.svg" | absURL -}}
     {{- $ldDescription := $metaDescription -}}
     {{- $ldAuthorName := .Params.author | default .Site.Params.author | default .Site.Title -}}
     {{- $ldPublished := .Date.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- $ldModified := .Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- $ldPublisher := dict "@type" "Organization" "name" .Site.Title "logo" (dict "@type" "ImageObject" "url" $ldLogo)
     -}}
-    {{- $ldArticle := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" .Title "description"
+    {{- $ldArticle := dict "@context" "https://schema.org" "@type" (cond (eq $info.level "仅标题") "WebPage" "BlogPosting") "name" .Title "headline" .Title "description"
     $ldDescription "image" (slice $ldImage) "datePublished" $ldPublished "dateModified" $ldModified "author" (dict
-    "@type" "Person" "name" $ldAuthorName) "publisher" $ldPublisher "mainEntityOfPage" (dict "@type" "WebPage" "@id"
+    "@type" (cond (eq $ldAuthorName .Site.Title) "Organization" "Person") "name" $ldAuthorName) "publisher" $ldPublisher "mainEntityOfPage" (dict "@type" "WebPage" "@id"
     $lineageCanonical) "inLanguage" .Site.LanguageCode "url" $lineageCanonical -}}
-    <script type="application/ld+json">{{ $ldArticle | jsonify }}</script>
+    {{- with $definitions -}}{{- $ldArticle = merge $ldArticle (dict "about" .) -}}{{- end -}}
+    <script type="application/ld+json">{{ $ldArticle }}</script>
     {{- $ldHomeItem := dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL) -}}
     {{- $ldBreadcrumbItems := slice $ldHomeItem -}}
     {{- with .Site.GetPage "section" .Section -}}
@@ -78,7 +106,8 @@
     {{- end -}}
     {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement"
     $ldBreadcrumbItems -}}
-    <script type="application/ld+json">{{ $ldBreadcrumb | jsonify }}</script>
+    <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
+    {{- end -}}
 
 </head>
 
@@ -103,13 +132,11 @@
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
 
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: READ_ONLY</div>
     </div>
 
     <div class="relative flex h-screen w-full flex-col overflow-hidden z-10">
@@ -192,7 +219,8 @@
                         <div>
                             <p><span class="site-code-text tracking-widest text-primary">SOURCE BRIEF</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
                             <p class="mt-2 text-sm leading-6 text-off-white/65">
-                                该条目是外部情报源的简报卡片，本站保留已有摘要，不补写无法核验的细节；事实与完整上下文请以原始来源为准。
+                                {{ if eq $info.level "仅标题" }}本站仅收录了标题、时间与来源链接，尚无原文摘要。请到原始来源核对具体内容。
+                                {{ else }}本站保留了{{ $info.level }}。如需查看完整论述、数据和上下文，请打开原始来源。{{ end }}
                             </p>
                         </div>
                         <a class="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/30 px-4 text-sm text-primary hover:bg-primary/10 md:mt-0"
@@ -213,15 +241,36 @@
                     </div>
                     {{- end }}
 
-                    {{ with .GetTerms "tags" }}
-                    <div class="mt-12 pt-8 border-t border-muted-teal/10 flex flex-wrap items-center gap-2">
+                    {{ with $definitions }}
+                    <details class="article-glossary" data-pagefind-ignore="all" {{ if eq $info.level "仅标题" }}open{{ end }}>
+                        <summary>术语速览 <span>本站词条</span></summary>
+                        <dl>
+                            {{ range . }}
+                            <div>
+                                <dt><a href="{{ (urls.Parse .url).Path }}">{{ .name }} ↗</a></dt>
+                                <dd>{{ .description }}</dd>
+                            </div>
+                            {{ end }}
+                        </dl>
+                    </details>
+                    {{ end }}
+                    {{ if and .Site.Data.topic_groups (not $isQualityBlocked) }}
+                    {{ with $info.tags }}
+                    <nav class="article-topics" aria-label="主题与趋势">
+                        <h2 class="site-section-title">相关主题</h2>
                         {{ range . }}
-                        <a href="{{ .RelPermalink }}"
-                            class="site-meta-text inline-flex min-h-8 items-center rounded border border-muted-teal/15 bg-terminal-bg/40 px-2.5 text-muted-teal/70 transition-colors hover:bg-muted-teal/10 hover:text-primary">
-                            {{ .Data.Term }}
-                        </a>
+                        {{ $entry := index ($.Site.Data.topic_glossary | default dict) . | default dict }}
+                        <span><a href="{{ with $entry.slug }}{{ printf "trends/%s/" . | relURL }}{{ else }}{{ "search/" | relURL }}?tag={{ . | urlquery }}{{ end }}"{{ with $entry.intro }} title="{{ . }}"{{ end }}>{{ . }}</a>
+                        <a href="{{ "trends/" | relURL }}?word={{ . | urlquery }}" aria-label="查看 {{ . }} 趋势">↗</a></span>
                         {{ end }}
-                    </div>
+                    </nav>
+                    {{ end }}
+                    {{ else if not $isQualityBlocked }}
+                    {{ with .GetTerms "tags" }}
+                    <nav class="article-topics" aria-label="文章标签">
+                        {{ range . }}<a href="{{ .RelPermalink }}">{{ .Data.Term }}</a>{{ end }}
+                    </nav>
+                    {{ end }}
                     {{ end }}
 
                     <!-- 应用场景展示区 -->

@@ -9,7 +9,6 @@ import pytest
 
 from scripts import verify_stack_trends_live
 
-
 NOW = datetime(2026, 7, 16, 4, 0, tzinfo=UTC)
 
 
@@ -371,7 +370,7 @@ def test_network_loader_rejects_cross_origin_redirect_and_oversized_body(
             self.body = body
             self.final_url = final_url
 
-        def __enter__(self) -> "Response":
+        def __enter__(self) -> Response:
             return self
 
         def __exit__(self, *_args: object) -> None:
@@ -415,3 +414,40 @@ def test_network_loader_rejects_cross_origin_redirect_and_oversized_body(
         verify_stack_trends_live.load_url(
             "https://ai-stack.site/data/stack-trends/index.json", 64
         )
+
+
+def test_keyword_history_is_included_in_v2_snapshot_verification() -> None:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "blog/static/data/stack-trends"
+    index = json.loads((root / "index.json").read_bytes())
+    base = "https://example.test/data/stack-trends/"
+    checked: list[str] = []
+
+    def loader(url: str, maximum: int) -> bytes:
+        path = url.removeprefix(base)
+        assert url.startswith(base)
+        checked.append(path)
+        raw = (root / path).read_bytes()
+        assert len(raw) <= maximum
+        return raw
+
+    # The fixture clock is the snapshot's timestamp. The live CLI uses wall time.
+    at = datetime.fromisoformat(index["data_as_of"])
+    report = verify_stack_trends_live.verify_live_release(
+        base + "index.json", now=at, max_age_hours=12, loader=loader
+    )
+    assert report["schema_version"] == "stack_trends_index_v2"
+    assert report["asset_count"] == len(checked) - 1
+    assert all(item["path"] in checked for item in index["history"])
+    if index["history"]:
+        history_path = index["history"][0]["path"]
+
+        def changed(url: str, maximum: int) -> bytes:
+            raw = loader(url, maximum)
+            return raw[:-1] + b"x" if url.endswith(history_path) else raw
+
+        with pytest.raises(verify_stack_trends_live.TrendMonitoringError, match="hash mismatch"):
+            verify_stack_trends_live.verify_live_release(
+                base + "index.json", now=at, max_age_hours=12, loader=changed
+            )

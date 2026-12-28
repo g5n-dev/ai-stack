@@ -1,0 +1,63 @@
+{{- $topic := .Title -}}
+{{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
+{{- with partialCached "topic-history.html" .Site .Site.Language.Lang -}}
+  {{- $counts := .counts -}}
+  {{- $coverage := .coverage -}}
+  {{- $previous := index $counts (printf "%s/previous" $topic) | default 0 -}}
+  {{- $current := index $counts (printf "%s/current" $topic) | default 0 -}}
+  {{- $peak := 1 -}}
+  {{- $days := slice -}}
+  {{- $start := .start -}}
+  {{- $end := .end -}}
+  {{- range seq 0 59 -}}
+    {{- $count := index $counts (printf "%s/%d" $topic .) | default 0 -}}
+    {{- if gt $count $peak -}}{{- $peak = $count -}}{{- end -}}
+    {{- $days = $days | append (dict "count" $count "total" (index $coverage (printf "%d" .) | default 0)) -}}
+  {{- end -}}
+  <section class="topic-trace" aria-labelledby="topic-trace-title">
+    <div class="home-section-title">
+      <h2 id="topic-trace-title" class="site-section-title">近 30 天走势</h2>
+      <a href="{{ "trends/" | relURL }}?window=30d&amp;word={{ $topic | urlquery }}">对比其他词 ↗</a>
+    </div>
+    <div class="topic-plot">
+      <div class="topic-plot__counts">
+        <span>上期 <strong>{{ if $coverage.previous }}{{ $previous }}{{ else }}—{{ end }}</strong> 条</span>
+        <span>本期 <strong>{{ if $coverage.current }}{{ $current }}{{ else }}—{{ end }}</strong> 条</span>
+      </div>
+      <div class="topic-bars" role="img" aria-label="前后两个 30 天窗口的每日去重事件数，斜纹为无收录时段。">
+        {{- range $i, $day := $days -}}
+          {{- $stamp := add $start (mul 86400 $i) -}}
+          {{- $date := (time.In "Asia/Shanghai" (time.AsTime $stamp)).Format "01/02 15:04" -}}
+          <span class="{{ if not $day.total }}is-gap{{ else if ge $i 30 }}is-current{{ end }}" title="{{ $date }} 起 24 小时 · {{ if $day.total }}命中 {{ $day.count }} / {{ $day.total }} 条{{ else }}无收录{{ end }}">
+            {{ if $day.count }}<i style="height:{{ math.Round (div (mul 100.0 $day.count) $peak) }}%"></i>{{ end }}
+          </span>
+        {{- end -}}
+      </div>
+      <div class="topic-axis">
+        {{ range slice $start (add $start (mul 30 86400)) $end }}
+        <span>{{ (time.In "Asia/Shanghai" (time.AsTime .)).Format "01/02" }}</span>
+        {{ end }}
+      </div>
+      {{- $interpretation := "可比样本不足，暂不判断涨跌。" -}}
+      {{- if and (eq $previous 0) (eq $current 0) -}}
+        {{- $interpretation = "这两个窗口均未命中该主题，可查看更早的归档记录。" -}}
+      {{- end -}}
+      {{- range where $snapshot.trends "topic" $topic -}}
+        {{- $match := .comparison -}}
+        {{- if in (slice "rising" "cooling" "steady") $match.state -}}
+          {{- $interpretation = printf "同渠道占比从 %.1f%% 变为 %.1f%%，%s" (float $match.previous_pct) (float $match.current_pct)
+              (index (dict "rising" "达到上升阈值。" "cooling" "达到下降阈值。" "steady" "未达到涨跌阈值。") $match.state) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range where $snapshot.discovery "name" $topic -}}
+        {{- if eq .state "emerging" -}}
+          {{- $interpretation = printf "本站档案中首次出现，来自 %d 个渠道。首见日期以收录证据为准。" (int .sources) -}}
+        {{- else if eq .state "returning" -}}
+          {{- $interpretation = "上期无命中，本期再次出现。更早的档案中已有相关记录。" -}}
+        {{- end -}}
+      {{- end -}}
+      <p class="topic-reading">{{ $interpretation }}</p>
+      <p class="topic-footnote">每日去重事件数 · 斜纹表示无收录<br>截至 {{ (time.In "Asia/Shanghai" (time.AsTime $end)).Format "2006-01-02 15:04" }} 北京时间</p>
+    </div>
+  </section>
+{{- end -}}

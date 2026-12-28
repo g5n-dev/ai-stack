@@ -3,6 +3,7 @@
 {{- $termTitle := .Data.Term | default .Title -}}
 {{- $plural := .Data.Plural | lower -}}
 {{- $isTags := eq $plural "tags" -}}
+{{- $entry := index (.Site.Data.topic_glossary | default dict) $termTitle | default dict -}}
 {{- $taxonomyTitle := cond $isTags "标签索引" "分类索引" -}}
 {{- $taxonomyPath := cond $isTags "tags/" "categories/" -}}
 {{- $kicker := cond $isTags "TAG TAXONOMY / TERM INDEX" "CATEGORY TAXONOMY / TERM INDEX" -}}
@@ -14,7 +15,8 @@
         "Title" (printf "%s - %s" $termTitle .Site.Title)
         "Description" (printf "浏览归入“%s”的 AI Stack 情报文章。" $termTitle)
         "Canonical" ($paginator.URL | absURL)
-        "Scripts" (slice ("js/terminal.js" | relURL))
+        "Paginator" $paginator
+        "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))))
     ) }}
 </head>
 <body data-pagefind-ignore="all" class="bg-deep-navy font-display text-off-white selection:bg-muted-teal selection:text-deep-navy">
@@ -28,7 +30,8 @@
                         <div class="site-page-hero__copy">
                             <p class="site-page-kicker">{{ $kicker }}</p>
                             <h1 class="site-page-title break-words text-off-white">{{ $termTitle }}</h1>
-                            <p class="site-page-lead">追踪该主题下的历史文章、来源与发布时间。</p>
+                            <p class="site-page-lead">{{ $entry.intro | default "按原始标签浏览历史文章、来源与发布时间。" }}</p>
+                            {{ with $entry.slug }}<a class="text-muted-teal" href="{{ printf "trends/%s/" . | relURL }}">查看主题介绍与趋势 →</a>{{ end }}
                         </div>
                     </header>
 
@@ -55,10 +58,10 @@
                             <a href="{{ $taxonomyPath | relURL }}" class="site-control-text flex min-h-[44px] items-center justify-between border-b border-muted-teal/10 text-off-white/75 hover:text-primary">
                                 <span>返回{{ $taxonomyTitle }}</span><span class="site-code-text">INDEX</span>
                             </a>
-                            <a href="{{ "trends/" | relURL }}?{{ if $isTags }}topic{{ else }}scenario{{ end }}={{ $termTitle | urlquery }}" class="site-control-text flex min-h-[44px] items-center justify-between border-b border-muted-teal/10 text-off-white/75 hover:text-primary">
-                                <span>查看趋势</span><span class="site-code-text">TREND</span>
+                            <a href="{{ if $isTags }}{{ "trends/" | relURL }}?word={{ $termTitle | urlquery }}{{ else }}{{ "tags/" | relURL }}{{ end }}" class="site-control-text flex min-h-[44px] items-center justify-between border-b border-muted-teal/10 text-off-white/75 hover:text-primary">
+                                <span>{{ if $isTags }}查看词趋势{{ else }}浏览技术主题{{ end }}</span><span class="site-code-text">↗</span>
                             </a>
-                            <a href="{{ "scenarios/" | relURL }}?focus={{ printf "%s:%s" (cond $isTags "tag" "concept") $termTitle | urlquery }}" class="site-control-text flex min-h-[44px] items-center justify-between text-off-white/75 hover:text-primary">
+                            <a href="{{ "scenarios/" | relURL }}{{ if $isTags }}?mode=focus&amp;node={{ printf "tag:%s" $termTitle | urlquery }}{{ end }}" class="site-control-text flex min-h-[44px] items-center justify-between text-off-white/75 hover:text-primary">
                                 <span>进入图谱</span><span class="site-code-text">GRAPH</span>
                             </a>
                         </div>

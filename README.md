@@ -2,9 +2,9 @@
 
 <h1>AI Stack · AI 史塔克</h1>
 
-<p><strong>AI 情报长期档案与动态场景知识图谱</strong></p>
-<p>从多源采集、历史去重、AI 精炼，到文章归档、趋势洞察、图谱探索与自动发布，一个仓库跑通最小闭环。</p>
-<p><em>From AI firehose to a living knowledge graph.</em></p>
+<p><strong>追踪 AI 技术新词，比较热度，回到原文核实。</strong></p>
+<p>从论文、开源项目和社区讨论中发现新趋势。把四个关键词放到同一条时间轴上，点开峰值就能查看当天的文章和来源。</p>
+<p><em>Explore emerging AI topics and trace each signal to its sources.</em></p>
 
 <a href="https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml"><img alt="Build and Deploy" src="https://img.shields.io/github/actions/workflow/status/g5n-dev/ai-stack/deploy.yml?branch=main&label=Build%20%26%20Deploy&style=for-the-badge&logo=githubactions&logoColor=white" /></a>
 <a href="https://github.com/g5n-dev/ai-stack/actions/workflows/monitoring.yml"><img alt="Freshness Monitor" src="https://img.shields.io/github/actions/workflow/status/g5n-dev/ai-stack/monitoring.yml?branch=main&label=Freshness%20Monitor&style=for-the-badge&logo=githubactions&logoColor=white" /></a>
@@ -14,9 +14,11 @@
 <p>
   <a href="https://ai-stack.site/"><strong>🚀 在线体验</strong></a>
   ·
-  <a href="https://ai-stack.site/scenarios/"><strong>🕸️ 探索图谱</strong></a>
+  <a href="https://ai-stack.site/trends/"><strong>📈 关键词趋势</strong></a>
   ·
-  <a href="https://ai-stack.site/trends/"><strong>📈 查看趋势</strong></a>
+  <a href="https://ai-stack.site/tags/"><strong>技术词典</strong></a>
+  ·
+  <a href="https://ai-stack.site/scenarios/"><strong>🕸️ 探索图谱</strong></a>
   ·
   <a href="#-60-秒开始"><strong>⚡ 60 秒开始</strong></a>
   ·
@@ -25,11 +27,18 @@
 
 </div>
 
-<a href="https://ai-stack.site/scenarios/">
-  <img src="./docs/assets/readme/graph-community.webp" alt="AI Stack 标签社区知识图谱真实界面" width="100%" />
+<a href="https://ai-stack.site/trends/">
+  <img src="./docs/assets/readme/trends-overview.webp" alt="AI Stack 趋势洞察，三条关键词曲线与新出现、快速上升、热门和线索四个词榜" width="100%" />
 </a>
 
-<p align="center"><sub>生产快照 · 2026-07-27 · 社区聚类、语义缩放、图层筛选与按需加载</sub></p>
+<p align="center"><sub>2026-12-28 站内快照 · 3,482 篇可分析文章 · 曲线按去重事件统计，线上结果随收录更新</sub></p>
+
+<p align="center">
+  <a href="https://ai-stack.site/trends/?window=7d&amp;word=Anthropic&amp;word=OpenAI&amp;word=AI%20Agent&amp;word=Claude">试试四词对比</a> ·
+  <a href="https://ai-stack.site/trends/?view=matrix#trend-stage-title">打开动态矩阵</a> ·
+  <a href="https://ai-stack.site/trends/rag/">查看 RAG 词条</a> ·
+  <a href="./docs/README.md#趋势洞察">了解计算方法</a>
+</p>
 
 ## ⚡ 为什么是 AI Stack
 
@@ -37,7 +46,7 @@
 | --- | --- |
 | **采集 → 精炼 → 归档 → 发布** 全部在一个仓库完成，不依赖数据库、消息队列或常驻服务；最小系统也能独立运行。 | 先按 URL 去重，再用有限来源证据识别跨 URL 的转载、衍生与同事件观察；原始来源和谱系关系都可回查。 |
 | <div align="center"><strong>📈 可解释趋势</strong></div> | <div align="center"><strong>🕸️ 活的知识图谱</strong></div> |
-| 用证据数量、增长、加速度、来源多样性与新颖度识别信号，可从排名下钻到文章证据。 | 以“技术总览 → 标签社区 → 节点邻域”渐进探索，只加载当前需要的子图。 |
+| 区分档案首见、再现与快速上升。按同一组渠道比较相邻两期的事件占比，逐条核对证据。 | 以“技术总览 → 标签社区 → 节点邻域”渐进探索，只加载当前需要的子图。 |
 
 > [!IMPORTANT]
 > 公开仓库使用标准 GitHub-hosted runner 与 GitHub Pages 时，托管和调度的固定基础设施成本可以接近 **0**。模型 API 与可选自定义域名可能产生外部费用；只浏览线上站点或本地启动 UI 不需要模型密钥。
@@ -67,11 +76,27 @@ flowchart LR
 
 ## 🎬 看见它在工作
 
+<a href="https://ai-stack.site/trends/?view=matrix#trend-stage-title">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/trends-overview.webp" />
+    <img src="./docs/assets/readme/trends-matrix.webp" alt="光点沿 OpenAI 与其他主题的共同事件连线移动，节点光环随时间明暗变化" width="100%" />
+  </picture>
+</a>
+
+<p align="center"><sub>趋势矩阵 · 5 秒循环 · 光点沿共同事件连线移动。点击图片进入可操作的矩阵。</sub></p>
+
+<details>
+<summary>查看场景图谱演示与标签社区</summary>
+
 <a href="https://ai-stack.site/scenarios/">
   <img src="./docs/assets/readme/graph-demo.gif" alt="AI Stack 动态场景知识图谱演示" width="100%" />
 </a>
 
 <p align="center"><sub>8.3 秒生产交互快照 · 2026-07-27：技术总览 → 标签社区 → 搜索 → 节点邻域 → 详情联动</sub></p>
+
+<img src="./docs/assets/readme/graph-community.webp" alt="标签社区聚类、语义缩放、图层筛选与按需加载" width="100%" />
+
+</details>
 
 ## 🛰️ 从信息洪流到可追溯洞察
 
@@ -79,7 +104,7 @@ flowchart LR
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="https://ai-stack.site/"><img src="./docs/assets/readme/archive-feed.webp" alt="AI Stack 情报归档界面" width="100%" /></a><br /><sub><strong>01 · 长期归档</strong><br />跨来源内容沉淀为可搜索、可按日期回看的技术档案。</sub></td>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/posts/"><img src="./docs/assets/readme/archive-feed.webp" alt="AI Stack 情报归档界面" width="100%" /></a><br /><sub><strong>01 · 长期归档</strong><br />按日期回看文章，按来源和技术主题继续检索。</sub></td>
     <td width="50%" valign="top"><img src="./docs/assets/readme/article-detail.webp" alt="AI Stack 文章详情与来源摘要界面" width="100%" /><br /><sub><strong>02 · 文章精炼</strong><br />来源摘要、结构化正文、标签与元数据保留在同一页面。</sub></td>
   </tr>
 </table>
@@ -103,11 +128,28 @@ flowchart LR
 
 ### 04 · 趋势洞察
 
-<a href="https://ai-stack.site/trends/">
-  <img src="./docs/assets/readme/trends-overview.webp" alt="AI Stack 趋势洞察工作台真实界面" width="100%" />
-</a>
+1. 在[新词榜](https://ai-stack.site/trends/)选一个词，或直接[对比 RAG 与 MCP](https://ai-stack.site/trends/?window=30d&word=RAG&word=MCP)。可选 24 小时、7 天或 30 天，最多同时比较四个词。
+2. 悬停或按 Tab 聚焦词名，单独突出一条曲线。点按峰值，或在图上按方向键再按回车，查看该时段的原文和来源。切到「事件数」核对峰值由几条记录构成。
+3. 复制当前链接分享选词和窗口。接收者看到的是这些条件下的最新快照。
 
-<p align="center"><sub>生产快照 · 2026-07-27 · 24h / 7d / 30d 窗口、证据矩阵、评分解释、文章与图谱双通道下钻</sub></p>
+在主题矩阵上按左右方向键切换节点，按回车打开详情。内圈和辉光表示综合热度，金色外环标记中心主题。流光沿本期共同事件形成的虚线往返，方向和速度没有数值含义。窄屏默认显示列表，也可点「矩阵」查看精简视图，全部主题保留在排行里。
+
+页头粒子波会跟随鼠标和触摸位置。导航、卡片、曲线和矩阵共用全站动效开关，浏览器会记住选择。系统启用「减少动态效果」时默认静止，点「开启动效」即可恢复。暂停后仍可读图、筛选和查看证据。
+
+- **相对热度**按每段内命中事件的占比计算。前后两期的所有选词共用一个峰值 100，斜纹表示该段没有收录。数据来自站内去重事件，无法推算 Google 搜索量。
+- **档案首见**和**再现**均要求上期零命中、本期可比渠道至少 3 条。再现的词能在更早的档案中找到。只有一两条的新词单独列为线索。
+- **快速上升**比较相邻等长窗口的同渠道占比。每期至少 12 个事件，覆盖至少一半日段。渠道两期各至少 3 个事件，按两期较小样本数加权，权重合计至少 12。升幅需超过 1 个百分点和 1.96 倍合并标准误。
+
+### 05 · 技术词条与搜索
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/tags/"><img src="./docs/assets/readme/topic-list.webp" alt="按技术方向筛选词条，也可搜索简介" width="100%" /></a><br /><sub><strong>标签索引</strong><br />按分类、词名和简介查找技术。原始标签和栏目仍有独立地址。</sub></td>
+    <td width="50%" valign="top"><a href="https://ai-stack.site/trends/rag/"><img src="./docs/assets/readme/topic-detail.webp" alt="RAG 简介、关联文章与最近两期的每日记录" width="100%" /></a><br /><sub><strong>主题详情</strong><br />看术语解释、两期走势和关联技术，点篇数进入站内搜索。</sub></td>
+  </tr>
+</table>
+
+Hugo 在构建时输出趋势简报、词条和文章链接。首页、趋势、主题与文章页提供 JSON-LD。站点地图排除搜索页、仅归档、已隔离和标为 `noindex` 的记录。词条页不计入 Pagefind 的文章数量。
 
 ## ⚡ 60 秒开始
 
@@ -121,7 +163,7 @@ cd ai-stack/blog
 hugo server -D
 ```
 
-打开 [http://localhost:1313](http://localhost:1313)，或直接访问 [ai-stack.site](https://ai-stack.site/)。
+打开 [http://localhost:1313](http://localhost:1313)，或直接访问 [ai-stack.site](https://ai-stack.site/)。要在本地使用全文搜索，请按[完整静态构建](./docs/README.md#完整静态构建)生成 Pagefind 索引并预览构建目录。
 
 ### 路径 B：运行完整情报流水线
 
@@ -156,6 +198,10 @@ bash scripts/run_local.sh --serve
 
 ## 🚦 自动化与可靠性
 
+面向 `main` 的代码 PR 由 [Protected PR Gate](./.github/workflows/pr-gate.yml) 触发受信任的 [PR CI](./.github/workflows/ci.yml)。必需检查 `Unit Tests` 绑定 PR 的具体提交，包含趋势分片重建、JavaScript 测试、Hugo 与 Pagefind 构建和 Chromium 端到端检查。
+
+合并后可在 [Build and Deploy](https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml) 跟踪发布。核对[线上版本](https://ai-stack.site/ai_stack_release_v1.json)的 `exact_sha` 与构建使用的提交，再看 `production-verify` 的结果。[详细验证步骤](./docs/README.md#github-actions)
+
 | 触发方式 | 执行内容 | 设计目的 |
 | --- | --- | --- |
 | Push 到 `main` | 验证并部署已提交快照，不执行抓取与模型处理 | 代码与样式更新快速上线 |
@@ -182,6 +228,8 @@ bash scripts/run_local.sh --serve
 - [`config/sources.yaml`](./config/sources.yaml)：来源、抓取数量、超时与搜索兜底。
 - [`config/anthropic.yaml`](./config/anthropic.yaml)：模型参数、筛选、摘要、生成、标签与场景分析。
 - [`config/stack_trends.yaml`](./config/stack_trends.yaml)：趋势窗口、评分输入、标签排除与静态分片预算。
+- [`blog/data/topic_groups.yaml`](./blog/data/topic_groups.yaml) 统一技术分类、别名、标题与节选的匹配条件。渠道、栏目和学科代码保留在原始归档中。
+- [`blog/data/topic_glossary.yaml`](./blog/data/topic_glossary.yaml) 提供曲线、文章、图谱和词条页共用的简介。带 `slug` 的词会生成 `/trends/<slug>/`，已发布的路径应保持稳定。
 - [`config/lineage.yaml`](./config/lineage.yaml)：有限来源证据指纹、跨 URL 事件谱系与公开分片预算。
 - [`config/publisher.yaml`](./config/publisher.yaml)：微信、X/Twitter、Telegram 发布器，默认关闭。
 - [`runtime_profile.py`](./runtime_profile.py)：本地与 CI 的来源预算、并发与生成档位。

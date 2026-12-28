@@ -1,96 +1,110 @@
 {{- $terms := sort .Pages "Data.Term" -}}
 {{- $paginator := .Paginate $terms 50 -}}
-{{- $plural := .Data.Plural | lower -}}
-{{- $isTags := eq $plural "tags" -}}
+{{- $isTags := eq (.Data.Plural | lower) "tags" -}}
 {{- $pageTitle := cond $isTags "标签索引" "分类索引" -}}
-{{- $kicker := cond $isTags "TAG TAXONOMY / LIVE INDEX" "CATEGORY TAXONOMY / LIVE INDEX" -}}
 {{- $itemLabel := cond $isTags "标签" "分类" -}}
+{{- $registry := .Site.Data.topic_groups | default dict -}}
+{{- $browse := and $isTags (eq $paginator.PageNumber 1) $registry.groups -}}
+{{- $items := partialCached "topic-catalog.html" .Site .Site.Language.Lang -}}
+{{- $description := .Description | default (printf "按%s浏览 AI Stack 情报归档。" $itemLabel) -}}
+{{- if $browse -}}
+  {{- $description = printf "查阅 %d 个 AI 技术主题的中文简介、相关文章和关键词趋势，按智能体与检索、模型与学习、编程工具等分类浏览。" (len $items) -}}
+{{- end -}}
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 <head>
     {{ partial "site-head.html" (dict
         "Page" .
         "Title" (printf "%s - %s" $pageTitle .Site.Title)
-        "Description" (.Description | default (printf "按%s浏览 AI Stack 情报归档。" $itemLabel))
+        "Description" $description
         "Canonical" ($paginator.URL | absURL)
-        "Scripts" (slice ("js/terminal.js" | relURL))
+        "Paginator" $paginator
+        "Styles" (slice (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css"))))
+        "Scripts" (slice (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))) (printf "%s?v=%s" ("js/discovery.js" | relURL) (md5 (readFile "static/js/discovery.js"))))
     ) }}
+    {{ if $browse }}
+      {{- $terms := slice -}}
+      {{- range $items -}}
+        {{- if .slug -}}
+          {{- $terms = $terms | append (dict "@type" "ListItem" "position" (add 1 (len $terms)) "name" .name "url" (printf "trends/%s/" .slug | absURL)) -}}
+        {{- end -}}
+      {{- end -}}
+      <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "CollectionPage" "url" .Permalink "name" "AI 技术主题目录" "description" $description "inLanguage" .Site.LanguageCode "mainEntity" (dict "@type" "ItemList" "itemListElement" $terms) }}</script>
+    {{ end }}
 </head>
-<body data-pagefind-ignore="all" class="bg-deep-navy font-display text-off-white selection:bg-muted-teal selection:text-deep-navy">
-    <div class="relative flex min-h-screen w-full flex-col">
-        {{ partial "site-header.html" . }}
-
-        <main id="main-content" class="site-shell site-shell--workbench flex-1">
-            <div class="site-layout site-layout--split">
-                <aside class="site-rail" aria-label="{{ $itemLabel }}索引概览">
-                    <header class="site-page-hero site-page-hero--rail">
-                        <div class="site-page-hero__copy">
-                            <p class="site-page-kicker">{{ $kicker }}</p>
-                            <h1 class="site-page-title text-off-white">{{ $pageTitle }}</h1>
-                            <p class="site-page-lead">
-                                {{ if $isTags }}按主题标签进入文章脉络，并继续下钻趋势与知识图谱。{{ else }}按内容类别浏览长期情报归档与来源分布。{{ end }}
-                            </p>
-                        </div>
-                    </header>
-
-                    <section class="site-panel mt-6" aria-labelledby="taxonomy-status-heading">
-                        <h2 id="taxonomy-status-heading" class="site-panel__heading">
-                            <span>01 / INDEX STATUS</span>
-                            <span class="site-code-text">LIVE</span>
-                        </h2>
-                        <div class="site-panel__body grid grid-cols-2 gap-4">
-                            <div>
-                                <p class="site-meta-text m-0 text-off-white/60">{{ $itemLabel }}总数</p>
-                                <p class="site-code-text mt-1 text-lg text-primary">{{ len $terms }}</p>
-                            </div>
-                            <div>
-                                <p class="site-meta-text m-0 text-off-white/60">当前页</p>
-                                <p class="site-code-text mt-1 text-lg text-primary">{{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <nav class="site-panel mt-4" aria-labelledby="taxonomy-routes-heading">
-                        <h2 id="taxonomy-routes-heading" class="site-panel__heading">02 / RELATED ROUTES</h2>
-                        <div class="site-panel__body grid gap-2">
-                            <a class="site-control-text flex min-h-[44px] items-center justify-between border-b border-muted-teal/10 text-off-white/75 hover:text-primary" href="{{ "posts/" | relURL }}">
-                                <span>文章归档</span><span class="site-code-text">POSTS</span>
-                            </a>
-                            <a class="site-control-text flex min-h-[44px] items-center justify-between border-b border-muted-teal/10 text-off-white/75 hover:text-primary" href="{{ "search/" | relURL }}">
-                                <span>检索归档</span><span class="site-code-text">SEARCH</span>
-                            </a>
-                            <a class="site-control-text flex min-h-[44px] items-center justify-between text-off-white/75 hover:text-primary" href="{{ "trends/" | relURL }}">
-                                <span>趋势洞察</span><span class="site-code-text">TRENDS</span>
-                            </a>
-                        </div>
-                    </nav>
-                </aside>
-
-                <section class="site-main" aria-labelledby="taxonomy-ledger-heading">
-                    <header class="flex min-h-[56px] items-end justify-between gap-5 border-b border-muted-teal/15 pb-4">
-                        <div>
-                            <p class="site-page-kicker mb-1">03 / TAXONOMY LEDGER</p>
-                            <h2 id="taxonomy-ledger-heading" class="site-section-title m-0 text-off-white">{{ $itemLabel }}目录</h2>
-                        </div>
-                        <p class="site-page-summary m-0">每页最多 <span class="text-primary">50</span> 项</p>
-                    </header>
-
-                    <ul class="site-panel site-ledger mt-4 grid list-none grid-cols-1 p-0 sm:grid-cols-2">
-                        {{ range $paginator.Pages }}
-                        <li class="site-ledger-row border-muted-teal/10 sm:odd:border-r">
-                            <a href="{{ .RelPermalink }}" data-term-link="{{ .RelPermalink }}"
-                                class="group flex min-h-[72px] items-center justify-between gap-4 px-5 py-3 text-off-white/80 hover:bg-muted-teal/[0.035] hover:text-primary focus-visible:bg-muted-teal/[0.055]">
-                                <span class="site-body-copy min-w-0 truncate font-semibold">{{ .Data.Term }}</span>
-                                <span class="site-code-text shrink-0 text-muted-teal/70">{{ len .RegularPages }} 篇</span>
-                            </a>
-                        </li>
-                        {{ end }}
-                    </ul>
-
-                    {{ partial "pagination.html" $paginator }}
-                </section>
-            </div>
-        </main>
+<body data-pagefind-ignore="all" class="topic-page">
+  {{ partial "site-header.html" . }}
+  <main id="main-content" class="site-shell">
+    <header class="site-page-hero pulse-hero">
+      {{ partial "particle-field.html" . }}
+      <div class="pulse-hero__copy">
+        <p class="site-page-kicker">{{ if $isTags }}TOPIC DIRECTORY{{ else }}ARCHIVE CATEGORIES{{ end }}</p>
+        <h1 class="site-page-title">{{ $pageTitle }}</h1>
+        <p class="site-page-lead">{{ if $browse }}点主题读简介，点篇数查文章，点曲线对比趋势。{{ else }}按文章原始{{ $itemLabel }}浏览档案。{{ end }}</p>
+      </div>
+    </header>
+    {{ if $browse }}
+    <div class="topic-container" data-topics>
+      <aside class="topic-tools">
+        <label for="topic-query">搜索技术主题</label>
+        <input type="search" id="topic-query" placeholder="搜索名称或简介" maxlength="100" autocomplete="off">
+        <nav class="topic-filters" aria-label="主题分类">
+          <button type="button" data-topic-group="" aria-pressed="true">全部主题 <span>{{ len $items }}</span></button>
+          {{ range $registry.groups }}
+            {{- $name := .name -}}
+            {{- with where $items "group" $name }}
+              <button type="button" data-topic-group="{{ $name }}" aria-pressed="false">{{ $name }} <span>{{ len . }}</span></button>
+            {{ end }}
+          {{ end }}
+        </nav>
+        <div class="topic-routes">
+          <a href="{{ "categories/" | relURL }}">原始分类 ↗</a>
+          <a href="{{ "scenarios/" | relURL }}">知识图谱 ↗</a>
+        </div>
+      </aside>
+      <div>
+        <div class="topic-hint">
+          <span role="status" data-topic-count>{{ len $items }} 个主题</span>
+          <span>计数为可检索文章数 · 同一篇可有多个主题</span>
+        </div>
+        {{ range $registry.groups }}
+        {{- $name := .name -}}
+        {{- with where $items "group" $name }}
+        <section class="topic-block" data-topic-block="{{ $name }}">
+          <h2 class="site-section-title">{{ $name }}</h2>
+          <ul class="topic-tiles">
+            {{ range . }}
+              <li data-topic-name="{{ .name }}">
+                <a href="{{ if .slug }}{{ printf "trends/%s/" .slug | relURL }}{{ else }}{{ "search/" | relURL }}?tag={{ .name | urlquery }}{{ end }}"><span>{{ .name }}</span></a>
+                <a href="{{ "search/" | relURL }}?tag={{ .name | urlquery }}" aria-label="检索 {{ .name }} 的 {{ .count }} 篇文章"><small>{{ .count }} 篇</small></a>
+                <a href="{{ "trends/" | relURL }}?word={{ .name | urlquery }}" aria-label="查看 {{ .name }} 趋势" title="查看词趋势">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17l7-7 4 4 9-10m-7 0h7v7"/></svg>
+                </a>
+                {{ with .intro }}<p>{{ . }}</p>{{ end }}
+              </li>
+            {{ end }}
+          </ul>
+        </section>
+        {{ end }}
+        {{ end }}
+        <p data-topic-empty hidden>没有匹配主题。<a href="{{ "search/" | relURL }}">试试全文检索 →</a></p>
+      </div>
     </div>
+    {{ end }}
+    <details class="topic-raw" {{ if not $browse }}open{{ end }}>
+      <summary>原始{{ $itemLabel }}目录 · {{ len $terms }} 项{{ if $isTags }}（含来源、文章形式与学科代码）{{ end }}</summary>
+      <ul class="topic-tiles">
+        {{ range $paginator.Pages }}
+        <li>
+          <a href="{{ .RelPermalink }}" data-term-link="{{ .RelPermalink }}">
+            <span>{{ .Data.Term }}</span><small>{{ len .RegularPages }} 篇</small>
+          </a>
+        </li>
+        {{ end }}
+      </ul>
+      {{ partial "pagination.html" $paginator }}
+    </details>
+    {{ if not $browse }}<a class="kw-route" href="{{ "tags/" | relURL }}">返回技术主题 →</a>{{ end }}
+  </main>
 </body>
 </html>
