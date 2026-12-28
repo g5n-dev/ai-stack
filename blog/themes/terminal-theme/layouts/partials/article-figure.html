@@ -1,0 +1,65 @@
+{{- /* Data figures always carry visible text. The marks are decorative.
+      Sequential and parallel illustrations use distinct connectors. */ -}}
+{{- $kind := .kind -}}
+<figure class="story-diagram" data-kind="{{ $kind }}">
+  <figcaption>
+    <svg viewBox="0 0 22 22" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5">
+      {{ if eq $kind "change" }}<path d="M3 4v14h16M7 14V9m5 5V4m5 10v-3" stroke-linecap="round"/>{{ else }}<path d="m11 2 9 5-9 5-9-5zm-9 9 9 5 9-5M2 15l9 5 9-5"/>{{ end }}
+    </svg>
+    <span>{{ with .example }}<small class="story-example">概念示例 · {{ . }}</small>{{ end }}{{ .name }}</span>
+  </figcaption>
+  {{ if eq $kind "change" }}
+  <dl class="story-bars">
+    {{- range $n, $pair := .items -}}
+      {{- $v := float (index $pair 1) -}}
+      <div>
+        <dt>{{ index $pair 0 }}</dt>
+        <dd>
+          <span class="story-bar-value">{{ index $pair 1 }}%</span>
+          <svg aria-hidden="true" viewBox="0 0 1000 24" preserveAspectRatio="none" width="100%" height="22">
+            <defs>
+              <pattern id="bar-ticks-{{ $n }}" patternUnits="userSpaceOnUse" width="20" height="24">
+                <rect width="17" height="24" rx="3" fill="white"/>
+              </pattern>
+              <mask id="bar-mask-{{ $n }}"><rect width="1000" height="24" fill="url(#bar-ticks-{{ $n }})"/></mask>
+              <linearGradient id="bar-ink-{{ $n }}"><stop stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor"/></linearGradient>
+            </defs>
+            <g mask="url(#bar-mask-{{ $n }})">
+              <rect width="1000" height="24" fill="#21384a"/>
+              <rect class="story-bar-fill" width="{{ mul $v 10 }}" height="24" fill="url(#bar-ink-{{ $n }})"/>
+            </g>
+          </svg>
+        </dd>
+      </div>
+    {{- end -}}
+  </dl>
+  {{ else if eq $kind "scale" }}
+    <dl class="story-scale">
+      {{- range .items -}}
+        <div><dt>{{ index . 0 }}</dt><dd>{{ index . 1 }}</dd></div>
+      {{- end -}}
+    </dl>
+  {{ else }}
+  <ol class="story-process">
+    {{- range $i, $item := .items }}
+      <li>
+        <svg viewBox="0 0 46 46" aria-hidden="true" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="23" cy="23" r="21" stroke-opacity=".28"/>
+          <path d="M2 23A21 21 0 0 1 23 2M44 23A21 21 0 0 1 23 44"/>
+          {{ if eq $i 0 }}
+            <path d="m12 18 11-6 11 6-11 6zM12 23l11 6 11-6M12 28l11 6 11-6"/>
+          {{ else if eq $i 1 }}
+            <path d="m23 11 11 6v12l-11 6-11-6V17zm-11 6 11 6 11-6M23 23v12"/>
+            <circle cx="23" cy="23" r="2" fill="currentColor"/>
+          {{ else }}
+            <path d="M14 15h18v16H14zM18 20h10M18 25h6"/>
+            <path d="M11 11h5m14 0h5M11 35h5m14 0h5"/>
+          {{ end }}
+        </svg>
+        <div><b>{{ index $item 0 }}</b><span>{{ index $item 1 }}</span></div>
+      </li>
+    {{ end -}}
+  </ol>
+  {{ end }}
+  <p>{{ .caption }}</p>
+</figure>

@@ -1,0 +1,10 @@
+{{- $line := "" -}}
+{{- $span := .span -}}
+{{- if and (reflect.IsSlice $span) (eq (len $span) 2) (findRE "^\\[[0-9]{1,4} [0-9]{1,3}\\]$" (printf "%v" $span) 1) -}}
+  {{- $offset := int (index $span 0) -}}
+  {{- $length := int (index $span 1) -}}
+  {{- if and (ge $offset 0) (gt $length 0) (le $length 280) (le (add $offset $length) (strings.RuneCount .passage)) -}}
+    {{- $line = substr .passage $offset $length | htmlUnescape | replaceRE `\\([\\()\[\]{}_#*<>%])` "$1" | replaceRE `\\%` "%" | replaceRE `\*\*([^*]+)\*\*` "$1" -}}
+  {{- end -}}
+{{- end -}}
+{{- return $line -}}

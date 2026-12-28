@@ -6,6 +6,22 @@ const require = createRequire(import.meta.url);
 const Words = require("../../blog/static/js/keywords.js");
 const Trends = require("../../blog/static/js/trends.js");
 
+test("brands have their own board and never use up one of the twenty technical spots", () => {
+  const names = ["机构甲", "品牌乙", ...Array.from({ length: 21 }, (_, i) => "技术" + i)];
+  const kinds = new Map([["机构甲", "机构"], ["品牌乙", "品牌"]]);
+  const discovery = names.map((name, i) => ({ name, current: 30 - i, sources: 1, state: "rising" }));
+  const groupNames = (group) => Words.ranking(discovery, group, kinds).map((row) => row.name);
+  assert.deepEqual(groupNames("brands"), names.slice(0, 2));
+  assert.deepEqual(groupNames("popular"), names.slice(2, 22));
+  assert.deepEqual(groupNames("rising"), names.slice(2));
+  const trends = names.map((topic) => ({ topic, id: "tag:" + topic, state: "rising" }));
+  const board = Trends.matrixRanking({ discovery, trends }, { signal: "rising" }, Words, kinds);
+  assert.deepEqual(board.trends.map((t) => t.topic), [...names.slice(2), ...names.slice(0, 2)]);
+  assert.equal(board.ranks.get("tag:技术0"), 1);
+  assert.deepEqual(groupNames("all"), names);
+  assert.deepEqual(trends.map((t) => t.topic), names);
+});
+
 test("new and rising share board ranks, independent of heat, titles and search filters", () => {
   const entry = (name, state, current) => ({ name, state, current, sources: 1 });
   const discovery = [entry("New title", "emerging", 3), entry("New model", "emerging", 3),

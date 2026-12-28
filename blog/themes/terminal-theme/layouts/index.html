@@ -55,7 +55,7 @@
                 <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "01/02 15:04" }}</time>
               </div>
               <h3><a href="{{ .RelPermalink }}" data-entry-link="{{ .RelPermalink }}" data-entry-title="{{ .Title }}">{{ .Title }}</a></h3>
-              {{ with $info.summary }}<p>{{ . | truncate 190 }}</p>{{ end }}
+              {{ with $info.teaser }}<p>{{ . | truncate 190 }}</p>{{ end }}
               {{ with $info.tags }}<div class="entry-tags">{{ range first 4 . }}
                 {{ $term := index ($.Site.Data.topic_glossary | default dict) . | default dict }}
                 <a href="{{ with $term.slug }}{{ printf "trends/%s/" . | relURL }}{{ else }}{{ "trends/" | relURL }}?word={{ . | urlquery }}{{ end }}" title="{{ $term.intro | default (printf "对比 %s 的趋势" .) }}">{{ . }}</a>

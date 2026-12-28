@@ -29,8 +29,9 @@
   --site-text-muted: rgba(var(--off-white), 0.64);
   --site-text-subtle: rgba(var(--off-white), 0.56);
   --site-accent-muted: rgba(var(--primary), 0.8);
-  --site-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --site-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
+  /* Prefer the installed CJK family on Linux before per-glyph fallback. */
+  --site-font-sans: ui-sans-serif, system-ui, "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --site-font-mono: ui-monospace, "Liberation Mono", "Noto Sans CJK SC", "SFMono-Regular", Menlo, Monaco, Consolas, "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
   --site-heading-color: #edf5ff;
   --site-copy-color: #bacbdf;
   --site-meta-color: #98afc6;
@@ -2092,3 +2093,19 @@ a {
   scroll-behavior: auto !important;
   animation: none !important;
 }
+
+/* Tokens and inline trend lines shared by the home feed, discovery and graph. */
+:root {
+  --pulse-text: var(--site-heading-color);
+  --pulse-copy: var(--site-copy-color);
+  --pulse-muted: var(--site-meta-color);
+  --pulse-cyan: var(--site-accent-color);
+  --pulse-border: rgba(148, 186, 229, .155);
+  --pulse-background: #09121f;
+  --pulse-selected: linear-gradient(145deg, #2de5cf23, #1f899a0d);
+}
+.kw-mini { width: 100%; overflow: visible; color: var(--line-color, #7fb5dc); }
+.kw-mini-ink { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.12; filter: drop-shadow(0 0 1.4px currentColor); }
+.kw-leads { font-size: 12px; padding: 9px 0; color: var(--pulse-muted); }
+.kw-leads + li { border-top: none; }
+.kw-no-results { margin-top: 32px; color: var(--pulse-muted); }

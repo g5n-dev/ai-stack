@@ -1,0 +1,3 @@
+# CPU inference during PR CI and full refresh. Static builds need no weights.
+onnxruntime==1.23.2
+tokenizers==0.22.1

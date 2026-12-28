@@ -1,0 +1,389 @@
+# Editorial copy keyed by SHA-256 of title, LF and the public passage.
+# On the science of autonomous research and discovery I
+bd780d0aa60e9a5b1e000663f287742f8e9cecc9ce08455c69479194dad6cc14:
+  title: 把自主发现本身当作一个研究问题
+  focus: 自主研究
+# Training Expressive Video Diffusion World Models from Scratch in Under 50 GPU Hours
+8b42d2f5c0c1b5ec8029cb440597af245aa757082f20e43c3ad5f6d92974ec77:
+  title: 从零训练视频扩散世界模型，要花多少算力？
+  focus: 训练预算
+# Non-penetrating World Models
+74924a31dd6e24f34ddb824339a4c63adb8bc76a3e303b41d04c6a44bb52fc2d:
+  title: 怎样让生成的物体相互接触又不穿模？
+  focus: 物体接触
+# Training Reasoning Models in Simulation to Natively Use Real Robots
+7e1c345d3c9f5b9980d94f5f532de1115faecf72c6f16151044bce00bbdd804b:
+  title: 先在模拟器里练习，推理模型能直接操控真机吗？
+  focus: 模拟训练
+# CoReMem: Cost-Internalizing Memory for Successive Coding Tasks with Prospective Valuation
+ca4cf902c0c8bae806a344dba756fb1312958e21f03c37dd3b0fdf09aa4ce5db:
+  title: 做完编程任务，哪些经验值得留给下一次？
+  focus: 记忆成本
+# Contrastive Discovery: Open-Ended Scientific Discovery over Competing Explanations
+cd2b2a10e7926ee431c4101f9d1b38f7dd774ee8eaa0bc9a7a90fb9c8999202e:
+  title: 同一个现象有几种解释，下一步该验证哪种？
+  focus: 竞争假说
+# Academia is for Ambition — Alex Zhang, MIT
+26e9b62f22f30383e052b963e8280ff82b83a54dec8ebb800e2671304715dd76:
+  title: 研究人员怎样挑选值得冒险的难题？
+  focus: 研究选题
+# Build agent memory with NVIDIA NeMo Agent Toolkit and Amazon S3 Vectors
+55eebcdfc028255318b7b276ca7fa88879a53374e96dd566ab26b0c9931d203e:
+  title: 用 NeMo 和 S3 Vectors 搭建助手记忆
+  focus: 向量存储
+# [AINews] AMD buys World Labs for $8.2B, as Atlas solves sparse reconstruction problem for roboti
+e0541081177b1ac548a0da4c5f25826aa3f8cf69e538de278b3e1d4e28977f15:
+  title: 从有限的观察重建空间，Atlas 讨论了哪些应用？
+  focus: 稀疏重建
+# Underwater C3-JEPA: An Object-Centric Cross-View World Model for ROV Salvage
+effdef9e579be3d7cb4708477797c44cd3c1b8a01c8b438858726d5e0aabe8ed:
+  title: 换个视角，水下机器人还能认出目标吗？
+  focus: 水下观察
+# RAPID: Robot Agentic Programming from Demonstrations
+7aaf232c5bc73622b8b9632385ab59b3476b430179840c7b50edfe11129563e9:
+  title: 看过一次示范，怎样把动作变成机器人程序？
+  focus: 示范学习
+# AD-WM: Action-Discriminative World Models for Counterfactual Model Predictive Control
+1ba2129ae4f82c32de1c4c3bd77ae90f3bbbb0bf891a779dafef9c8e08d51d8d:
+  title: 不同选择会怎样改变下一幕？
+  focus: 动作预测
+# WorldCrafter: Consistent Video World Model with Implicit 3D-aware Memory
+d82ba151ab57aa01ccf415b446d682917e50a093252de010ce48e5ed0b10b7e5:
+  title: WorldCrafter 怎样在视频中保留空间记忆
+  focus: 三维记忆
+# 「AI学习笔记」Agent Memory（二）跨会话记忆：从聊天记录到可演化的长期记忆
+6acf17829517202dfd9274c559587bee12b72e4a21939f4bc940b730ab940ad2:
+  title: 聊天记录怎样变成能不断更新的长期记忆
+  focus: 跨会话
+# 💫 给金鱼建图书馆（下）：Milvus 向量数据库，让 AI 拥有长期记忆
+1f5b9998e55a6de5205150055960bac09819a29fa9a720f15aad9e61e77e4447:
+  title: 给金鱼建图书馆，试着用 Milvus 保存长期记忆
+  focus: 向量数据库
+# Legibility is Not Interpretability: Comparing Judged and Actual Importance in Chain-Of-Thought R
+7d08b0322b43d218760478dc82a46ccc493d5515f96803ed37de3699e1a89179:
+  title: 一眼看懂的解题步骤，真是答对的关键吗？
+  focus: 推理步骤
+# Designing lifecycle policies for AgentCore memory
+331e1ed28d436f8a2c07942548f80d617b5b56b071455e35948cae85eb4b5fc6:
+  title: AgentCore 记忆何时该过期？
+  focus: 生命周期
+# Discriminative World Models for Web Agents
+1eaf4ed1e7001df585f592af23cfbc43b8fa98f51fb7d58fe83208682d66048d:
+  title: 怎样为网页助手训练能判断行动后果的模型
+  focus: 网页操作
+# Beyond Scores: Understanding LLM-as-a-Judge Mechanisms in Summarization Evaluation
+00a63adef1f04b4faefff243e0ffa952448b9676b425251cce4639f896e21af0:
+  title: 摘要得分的背后，模型裁判在看什么？
+  focus: 摘要评测
+# An Enclosed Mode Is a Gauge Choice: Topology Relative to Reach in Certified Code World Models
+429098bdcb0a538de63642f2c4f0ca51b1fdd014a97953410d8e615a519b4491:
+  title: 代码世界模型里，哪些区域真的能到达？
+  focus: 代码空间
+# CLAP: Cross-Embodiment Video World Models are Zero-Shot Physical Simulators
+5d34691346fa8ebb0d8d339c9df6d815a94b82282ac1f97da8f8768accc547ed:
+  title: 换一种机器人，视频世界模型还能模拟物理动作吗？
+  focus: 物理模拟
+# Structurally-bounded Agentic Graph Exploration for Evidence-Grounded Scholarly DeepSearch
+f8c6a6627d5578bd84f6456bbe8a6b01ec935ce9a609c58fdf9e5ddcecc6042b:
+  title: 沿文献关系查证据，搜索路径走多远才合适？
+  focus: 证据检索
+# Correcting a learned physical invariant improves world-model rollouts
+1bbacabe55f209b19b05c93c485960a052fd8b6c97f95ffc4710c9fff8ae3cde:
+  title: 修正学到的物理规律，会怎样改变后续预测？
+  focus: 物理规律
+# ReWorld: An Interactive World Model with Long-Horizon Memory
+8e90ef0e3dbb153d7a9ceba0a9e0b3ec3661bd628ec06d2e50d314f6f5c14ea2:
+  title: ReWorld 如何记住交互很久以前的画面
+  focus: 长期记忆
+# OmniScientist: An Omni-Modal Omni-Discipline AI Scientist
+6ba5ecdaba52f232301694abf82f3c8a0b94cc739a48809a4ea5afa81b81d8b0:
+  title: OmniScientist 尝试把不同学科的材料放进同一个助手
+  focus: 跨学科
+# Energy-Structured Latent World Models with Neural Time Fields for Physically Constistent Open-Wo
+cb5354cf4a0a3a05ede64156e9a400855d244117ccdc71ea573b3f0848a99d82:
+  title: 借助能量和时间信息，怎样规划符合物理规律的运动？
+  focus: 运动规划
+# Beyond Naturalness: Probing Automated Text-To-Speech Evaluators on Linguistically Grounded Dimen
+5beab98a7d14450ea4cbc25ea6af13068f78ba0efc5412c27335ffd03f47e2c4:
+  title: 合成语音有多自然，自动评委听得准吗？
+  focus: 合成语音
+# PsychoAgent: An Affect-Sensitive Cognitive Architecture for Conflict-Aware Memory in LLM Agents
+d65ada3c76c6d805bd4d5e0b10d35e879ebe6096394e14c7aae40e238ef225af:
+  title: PsychoAgent 如何处理互相冲突的记忆
+  focus: 记忆冲突
+# Benchmarking the Benchmarks: Evaluating Benchmarks for Conversational Agents
+3a363e39ebee0b8cc2f6718a087f897225e39b843812acf20ac5adc7dff4e3e7:
+  title: 给评测本身打分，聊天机器人的考题靠谱吗？
+  focus: 对话基准
+# 开源项目第178期：OptMem — 426 个 token 的提示词，给 AI Agent 跨会话的持久记忆
+449204e19d99bf23b8b01e3321356e16e9b06df6935c3617e0137f8eebee16dd:
+  title: OptMem 用一段提示词管理跨会话记忆
+  focus: 提示词
+# SM4RT: Learning Structured Motion Geometry for 4D Reconstruction
+03b0ef50ed3f712734b797d8cd8368b724d955f16dc0ebc5a09f324a9e02ea53:
+  title: 用运动的几何结构重建随时间变化的场景
+  focus: 动态重建
+# 🔬Causal Models Need Causal Data - Xaira’s X-Cell model for Drug Discovery (Bo Wang & Ci Chu, Chi
+0c55f7da0273d198a1a22647d1f88fc8be3a6ac58c55732fc73a8f5fee6242cc:
+  title: 一场关于因果数据与模型的访谈
+  focus: 因果数据
+# 我开源了 BeeWeave，给 AI Agent 搭一个越用越懂你的知识创作台
+4dcbd11454779e3a95f9440d8d9fa3c9439e717c3d480b604096103fb1e18a88:
+  title: BeeWeave 怎样让创作助手记住你的偏好
+  focus: 创作助手
+# ELSA3D: Elastic Semantic Anchoring for Unified 3D Understanding and Generation
+c80087a4fb67d329ea7d4ebd464267a338c974e1550be4493bf4cf34b1ae62f3:
+  title: ELSA3D 用语义锚点连接三维理解和生成
+  focus: 三维语义
+# Learning Action Priors for Cross-embodiment Robot Manipulation
+3b7d28e5830d2cef6dfa62bced4e7ad08bedb0761adbe545ecbb65613c11f237:
+  title: 给不同身体的机器人一份共同的动作经验
+  focus: 动作迁移
+# 告别“黑盒进化”：基于阿里云 AgentLoop 实现 AI Agent 全栈自进化闭环
+0419ed60dc03bd9ccd1b62e817de8aa64d0342ff026f208a2e1a21412d0e8ed7:
+  title: 在 AgentLoop 里，助手怎样从上次执行中学习？
+  focus: 经验反馈
+# New in Amazon Bedrock AgentCore: Build agents with broader knowledge and continuous learning | A
+d6d92e32313513855e1839a54c9933ec0de6268806755b88b65342e0131fa7aa:
+  title: AgentCore 怎样扩展助手的知识来源
+  focus: 持续学习
+# Scale Robot Reinforcement Learning with NVIDIA Isaac Lab on Amazon SageMaker AI | Amazon Web Ser
+fce5101aa7bdeb0be2f434ed147ef88879c5dc0e51a717be04927e1026c05bfb:
+  title: 在云端用 Isaac Lab 扩展机器人的训练规模
+  focus: 训练规模
+# Teaching AI agents to ask better questions by playing “Battleship”
+c1ac4903a623d6750625c7fe4b0f7c778ca43fd615ac9dfc1eb015687ba4688d:
+  title: 玩一局猜舰艇位置的游戏，助手能学会更好地提问吗？
+  focus: 主动提问
+# Mitigating Perceptual Judgment Bias in Multimodal LLM-as-a-Judge via Perceptual Perturbation and
+314aa005899edf7b7b6039d950b6e1dba78087c5ec0ab365f3338a912562de09:
+  title: 改变一处画面，能找出多模态裁判的偏见吗？
+  focus: 视觉偏差
+# IVGT: Implicit Visual Geometry Transformer for Neural Scene Representation
+080d2e48940600aca7fffeb536d80d2ea3f571f41706afe1d9f45c97f2dba636:
+  title: IVGT 用隐式几何表示记录场景
+  focus: 场景表示
+# Spring AI 实战：用 JdbcChatMemory + MySQL 给 AI 接上「长期记忆」
+116dff3f09f79a10301b383ef97166c80428ea8829e169e429ceae42fd3a4601:
+  title: 在 Spring AI 里用 MySQL 保存对话记忆
+  focus: 会话存储
+# 《「潇楠WEB3哨兵」Agent 全栈架构：从记忆系统到技能扩展，桌面端 AI 投研助手的完整技术实现》
+7e02c3c96ebec74399dec10e5b7fffda065ed7d534ac3eb19591c8cacaeeec4d:
+  title: 桌面投研助手怎样组织记忆和技能
+  focus: 桌面助手
+# Reinforcement fine-tuning with LLM-as-a-judge | Amazon Web Services
+4f4b7b76121133cd79c5116903a44d2dea075e6b7008e3963c7f78f9c0030856:
+  title: 把裁判给出的分数用作训练奖励
+  focus: 强化微调
+# Organizing Agents’ memory at scale: Namespace design patterns in AgentCore Memory | Amazon Web S
+86a9ac4e1d81426f6db3124e2fca89010cf077af7e4a53cbbb8f0d39acb3cb81:
+  title: 许多助手共用存储，怎样分清谁的记忆？
+  focus: 命名空间
+# SpatialEvo: Self-Evolving Spatial Intelligence via Deterministic Geometric Environments
+468101b83848d9d43b7b92ce8d2ccb9b0deb98b69460a03e4ea2312d7155e458:
+  title: 让模型在规则明确的几何环境里练习空间推理
+  focus: 几何推理
+# How to build effective reward functions with AWS Lambda for Amazon Nova model customization | Am
+c8fcfc98dcb97b9791586d0a6eb68a9d825a9b97a25219f103cf70f12cb8705f:
+  title: 用 AWS Lambda 为模型定制设计奖励函数
+  focus: 自定义评分
+# Fast Spatial Memory with Elastic Test-Time Training
+d79b5f02b4e6eb9e0ea4d79226503165f6693242761e72afc3b5d39ab066d18c:
+  title: 在使用时更新模型，怎样更快地记住空间？
+  focus: 空间记忆
+# Loc3R-VLM: Language-based Localization and 3D Reasoning with Vision-Language Models
+e59dbf829b74cf083c3fcb45ed77dc3daed02d31a883261cf3200ccaa36081e3:
+  title: 读完位置描述，视觉语言模型能在三维空间里找到目标吗？
+  focus: 空间定位
+# Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memo
+28b08e40ee934ba1c08dd47030fbc0846ea49c294b691f08273823ffd7720d28:
+  title: Chronos 按事件找回对话，能分清先后吗？
+  focus: 时间线
+# From Passive Observer to Active Critic: Reinforcement Learning Elicits Process Reasoning for Rob
+db5c2ca71c819e449741ec3986f7de3bc224b554be6dd0943eab2f27c32369d4:
+  title: 让机器人从旁观操作到点评每一步
+  focus: 过程判断
+# RS-WorldModel: a Unified Model for Remote Sensing Understanding and Future Sense Forecasting
+2c24f047b9bf8ce6d7f46ccfbdcf31e8393d9c135a83910c6d3d3a66606cf7d6:
+  title: 读懂一幅遥感影像，能推测它今后的变化吗？
+  focus: 遥感预测
+# Visual-ERM: Reward Modeling for Visual Equivalence
+3b6f86cbd57af82d569361784ffb2e24bad85b3c716026d30dc46969f3daaf90:
+  title: 两幅图意思一样吗？训练奖励模型来判断
+  focus: 视觉等价
+# 本地 AI Agent Memory 系统建设方案
+f2adef85945c8d5fc94de2889cce5bcd63621ac95594bd6b571843e07cc4e95a:
+  title: 在本地搭一套智能体记忆系统
+  focus: 本地部署
+# EndoCoT: Scaling Endogenous Chain-of-Thought Reasoning in Diffusion Models
+68181f67741946e8293a12c294351d6035d1de54537ac5b034b477261cccf7a2:
+  title: EndoCoT 怎样让扩散模型在内部连续推理
+  focus: 扩散推理
+# Examining Reasoning LLMs-as-Judges in Non-Verifiable LLM Post-Training
+a771c4411970fdaa74d99f553728272febbacd6051c50c716ba70387fb6ef9c3:
+  title: 没有标准答案时，推理模型能当好裁判吗？
+  focus: 开放问题
+# Spatial-TTT: Streaming Visual-based Spatial Intelligence with Test-Time Training
+2b4bbdaa99ccd9e14cb7e195fd7e7f2becb840f7770942fda8136001f1b7ea8a:
+  title: Spatial-TTT 怎样一边接收画面一边学习空间
+  focus: 视觉流
+# Beyond the Illusion of Consensus: From Surface Heuristics to Knowledge-Grounded Evaluation in LL
+7b0f58f08c6e579b60e5abba301d3e447f9b6ca87047121e0e8d37d4dd5066af:
+  title: 几个裁判异口同声，就算找对了依据吗？
+  focus: 依据核对
+# 化工厂气体泄漏怎么用AI检测？30张图3D重建气体泄漏场景——美国国家实验室NeRF新研究
+6fa8f2bb0d51affebe4239fb4196bcee88bb54d0c2bd8ac9aa3e649d40c7b2ba:
+  title: 从多张图像重建气体泄漏场景
+  focus: 气体可视化
+# BEVLM: Distilling Semantic Knowledge from LLMs into Bird's-Eye View Representations
+e5becbfc5b86153d9a4a064d3bb0435962545d7006c9050e63497694f3f8d1b8:
+  title: BEVLM 怎样把语言知识带进俯视图
+  focus: 俯视视角
+# Boosting deep Reinforcement Learning using pretraining with Logical Options
+3a58d8f63c03a441b5410adf5c51dc63e626330bd1b3483ff7112fa1e5b41697:
+  title: 用逻辑选项做预训练，怎样影响后续决策？
+  focus: 预训练
+# Towards Provably Unbiased LLM Judges via Bias-Bounded Evaluation
+bd0c882219802fdad0a6d414d1dc99eaafa0d08939f3d5b7e7bb18a4f25b1bf5:
+  title: 给模型裁判的偏差划一道上限
+  focus: 误差估计
+# AgentIR: Reasoning-Aware Retrival for Deep Research Agents
+ab22336f147067ada97fb03a031bf2c24d0b271f379b6c3feed48d195f6ba164:
+  title: AgentIR 怎样让检索跟上研究中的推理过程
+  focus: 研究检索
+# TaxonRL: Reinforcement Learning with Intermediate Rewards for Interpretable Fine-Grained Visual 
+aa9b8d5b065526fdeb4079d561fbfba727a354499ad2400ed583e6df15d7f8d3:
+  title: 精细识图时，该给推理的哪一步加分？
+  focus: 中间奖励
+# ZipMap: Linear-Time Stateful 3D Reconstruction with Test-Time Training
+4f8f05f5eb932c2cae85d8b6ef53387aeec1c6ab16b9a60351a0e5d8b9a52954:
+  title: ZipMap 如何边看边更新三维地图
+  focus: 测试时训练
+# BioProAgent: Neuro-Symbolic Grounding for Constrained Scientific Planning
+2c6bcf274c6a1fd51ed3e5e9e964035b905cb9cc01bdf047ded91025ace79185:
+  title: 在明确约束下组织研究计划
+  focus: 研究规划
+# 一天一个开源项目（第36篇）：EverMemOS - 跨 LLM 与平台的长时记忆 OS，让 Agent 会记忆更会推理
+5f35fee26033966e0db90e24713d39029dfb5de773eb1ed098c3d2f0c9709930:
+  title: 在不同模型和平台之间延续一份记忆
+  focus: 跨平台
+# Mitigating Legibility Tax with Decoupled Prover-Verifier Games
+7e92cf5d4341c7e3d86b12308819d2bf2ab8b612e10bc2dea03395d84cc2e645:
+  title: 把证明和验证分开，怎样兼顾推理与可读性？
+  focus: 推理验证
+# Risk-Aware World Model Predictive Control for Generalizable End-to-End Autonomous Driving
+7de8243e82648600eca96ab6d39be1f79f4c4bc9cfcdf22a261cfcbb1e6b03a7:
+  title: 自动驾驶怎样用世界模型预估行动风险？
+  focus: 驾驶风险
+# Recovered in Translation: Efficient Pipeline for Automated Translation of Benchmarks and Dataset
+40c2a509be6f287ab829df3fd7eaf7eabbcd4c864d3a3e86f3eaa3c151d6bb8d:
+  title: 评测题换了语言，怎样自动翻译整套数据？
+  focus: 题库翻译
+# Aletheia tackles FirstProof autonomously
+c62f9f8bcfaf6a03c02cefe6e3ff5d39bd7bdbf84108ed5dc79c18f2021fb103:
+  title: Aletheia 的 FirstProof 自主解题记录
+  focus: 数学研究
+# Squint: Fast Visual Reinforcement Learning for Sim-to-Real Robotics
+838c180b4edc53b30f0494c7fcce7b255c1ca7525ba0e762cbd32b895ede13c1:
+  title: Squint 如何把视觉强化学习从仿真带到真机
+  focus: 迁移训练
+# Dex4D: Task-Agnostic Point Track Policy for Sim-to-Real Dexterous Manipulation
+9eee493e11cd3908f5095d5a5ee0a448e598ff0461474d4dc07f199a1e0a9422:
+  title: Dex4D 怎样借助跟踪点把灵巧操作带到真机
+  focus: 灵巧操作
+# Cold-Start Personalization via Training-Free Priors from Structured World Models
+11b519b62b3b1ed2e841a3ecf9aff51d54abd8cebee9e13728a752024e49fd4e:
+  title: 没有用户历史时，怎样用世界模型做个性化推荐？
+  focus: 个性化
+# Hunt Globally: Deep Research AI Agents for Drug Asset Scouting in Investing, Business Developmen
+26ec997ee1b0ab8ff167b9f858c4ddbbd674d968c800f7f019833a19ae8447be:
+  title: 跨语言检索药物项目，怎样用专家意见校准评分？
+  focus: 专家校准
+# When Benchmarks Lie: Evaluating Malicious Prompt Classifiers Under True Distribution Shift
+92d97f804c096570dc6b04dabdc9f722b7e93a67dd88dc73bdeaa07abfe21888:
+  title: 换一批提示词，模型还能识别风险吗？
+  focus: 分布变化
+# Asynchronous Verified Semantic Caching for Tiered LLM Architectures
+73868c14d50e72134995e3f56b9987556012adb377a3faa8608fd8023d8a1e84:
+  title: 先读语义缓存，再异步核验回答
+  focus: 语义缓存
+# 字节发力，豆包大模型2.0 震撼来袭（附 Trae 实测）
+056383980bd586136b60be027cbe0a55f14f989770ed5cd0178511edfa1fd7e5:
+  title: 豆包大模型与 Trae 的上手记录
+  focus: 产品实测
+# P-GenRM: Personalized Generative Reward Model with Test-time User-based Scaling
+753b0c230414824374acc22072b856b9d58a5f5ab9b1e1745d43a079d835c727:
+  title: 把用户偏好带进生成式奖励模型
+  focus: 个性偏好
+# Beyond VLM-Based Rewards: Diffusion-Native Latent Reward Modeling
+68bf72f50041e4d154e65345e1f7143509b570957e1399249ecb010c28e98576:
+  title: 用扩散模型内部的表示给图像打分
+  focus: 扩散模型
+# Agent World Model: Infinity Synthetic Environments for Agentic Reinforcement Learning
+5597d47ca53d8d4c1d95c5d6c41b2d8a3b36fd082b3aae5f3e0dbc4a18a90443:
+  title: 用世界模型为智能体生成练习环境
+  focus: 训练环境
+# Olaf-World: Orienting Latent Actions for Video World Modeling
+4f3bbe010a74b33fca2b9f0341ef9de50068fe6f05878061b8103e7fbe9c0fab:
+  title: Olaf-World 如何在视频里区分潜在动作的方向
+  focus: 动作方向
+# Code2World: A GUI World Model via Renderable Code Generation
+b439b4a47cd57097fd4a9532b46723abdc71ba9e7e9069827d324c75d40e8b79:
+  title: Code2World 用能渲染的代码预测界面变化
+  focus: 界面预测
+# Accelerate agentic application development with a full-stack starter template for Amazon Bedrock
+1d104acdee6e0f7e9bd87e9dfa78e5a4996ed25a2985b718181955ed2d33ba1a:
+  title: 用 AgentCore 的全栈模板搭建助手应用
+  focus: 应用开发
+# DreamDojo: A Generalist Robot World Model from Large-Scale Human Videos
+a260fc2292b8b761d203e7b52feb48ab72b9e09c4c5f30b8d3db9de13b3785ba:
+  title: DreamDojo 从人类视频中学习机器人的世界模型
+  focus: 动作学习
+# Learning Query-Aware Budget-Tier Routing for Runtime Agent Memory
+17cd4c4052cacda4a29830858ebdebcd96ad36ba59b550ac1652613f3e6dc438:
+  title: 根据问题的需要，分配运行时的记忆预算
+  focus: 预算分配
+# CRoSS: A Continual Robotic Simulation Suite for Scalable Reinforcement Learning with High Task D
+d0afa06cb69bebc06713aec37006ac577c42a76fdba40d0da74fc9c9e3bb90d5:
+  title: CRoSS 把怎样的连续任务搬进了仿真环境？
+  focus: 多任务
+# Accelerating Scientific Research with Gemini: Case Studies and Common Techniques
+0603b9c3962d1004ecf2ea1afb966133df792a41435e0a249dd702a78de8923e:
+  title: 从几个 Gemini 案例看科研助手适合哪一步
+  focus: 研究案例
+# Flow Policy Gradients for Robot Control
+be750b39e28178b53d39eae8de27ff63de02dacdcaa587b2685e3be9b6a52037:
+  title: 用流策略梯度训练机器人控制器
+  focus: 控制策略
+# MemSkill: Learning and Evolving Memory Skills for Self-Evolving Agents
+434e3c9f1dfefda32847fd5609e7fe02fef1615de3a5809192acde47b349bd23:
+  title: MemSkill 把记忆操作变成可以练习的技能
+  focus: 记忆技能
+# RE-TRAC: REcursive TRAjectory Compression for Deep Search Agents
+ac88445f56e0e6ed2c214eae4119adc013f5ae3d0e6dad6a75eb4cfc2bb5d368:
+  title: RE-TRAC 为什么要反复压缩搜索记录？
+  focus: 过程压缩
+# PaperBanana: Automating Academic Illustration for AI Scientists
+2641f3777148aba03fefad9ed35a5212d19fc4f6bd3586577a7cf0da27afdbf9:
+  title: PaperBanana 怎样帮研究者绘制学术插图
+  focus: 论文配图
+# From Similarity to Vulnerability: Key Collision Attack on LLM Semantic Caching
+4d36f22e5f81dcade56ecc756d77784e7cdacbd5fc570646ec233448dde5cda2:
+  title: 语义缓存里的两道不同问题，为什么会撞车？
+  focus: 键冲突
+# DynaWeb: Model-Based Reinforcement Learning of Web Agents
+23b80684cff9995820a24833359a677fc75aa0bc35418cd6d4e32568aa2a9375:
+  title: DynaWeb 怎样用世界模型训练网页助手
+  focus: 网页操作
+# UEval: A Benchmark for Unified Multimodal Generation
+4753f9319e6108e0a8c21e1df17e01cc495db17144521c381b60abdf8d1765ec:
+  title: 用一套考题评测多模态生成
+  focus: 多模态生成
+# Deep Researcher with Sequential Plan Reflection and Candidates Crossover (Deep Researcher Reflec
+19ad04a7a9441d4bac3be441ea7e41fb3cc2874c2f78941a80ebe5e33a059b3c:
+  title: 研究助手如何回看计划、组合备选思路
+  focus: 研究规划
+# Spatial-Agent: Agentic Geo-spatial Reasoning with Scientific Core Concepts
+7698024c162fc109a36db8a14ecef255e530f778de8b1548f2cf3a255fe1b79a:
+  title: Spatial-Agent 怎样运用科学概念做地理推理
+  focus: 地理空间

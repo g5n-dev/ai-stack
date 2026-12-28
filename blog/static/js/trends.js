@@ -1,12 +1,12 @@
 (function trendsModule(root, factory) {
   const api = factory();
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_GRAPH_ONLY === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
     return;
   }
 
   root.AIStackTrends = Object.freeze(api);
-  if (root.document) {
+  if (root.document && api.initializeTrendsPage) {
     const start = () => {
       api.initializeTrendsPage(root.document, root);
       api.initializeKeywordHome(root.document);
@@ -89,25 +89,19 @@
     github_trending: "GitHub Trending",
   });
   const MAX_TOPOLOGY_CELLS = 11;
+  // Irregular clearings leave room for tall labels and the centre's
+  // captions. Coordinates are deterministic so a selected link stays put.
   const TOPOLOGY_SLOTS = Object.freeze([
-    Object.freeze([0.2, 0.18]),
-    Object.freeze([0.5, 0.15]),
-    Object.freeze([0.8, 0.18]),
-    Object.freeze([0.91, 0.41]),
-    Object.freeze([0.88, 0.68]),
-    Object.freeze([0.69, 0.85]),
-    Object.freeze([0.46, 0.88]),
-    Object.freeze([0.24, 0.84]),
-    Object.freeze([0.09, 0.66]),
-    Object.freeze([0.1, 0.406]),
-  ]);
+    [.217, .217], [.477, .147], [.753, .206], [.91, .375], [.85, .659],
+    [.704, .872], [.442, .827], [.214, .895], [.115, .646], [.087, .429],
+  ].map(Object.freeze));
   const MAX_INDEX_BYTES = 64 * 1024;
   const MAX_WINDOW_BYTES = 128 * 1024;
   const MAX_TOPIC_BYTES = 96 * 1024;
   const WINDOW_REQUEST_TIMEOUT_MS = 12 * 1000;
   const MAX_MATRIX_PIXELS = 8 * 1024 * 1024;
   const MAX_TOPICS = 100;
-  const MAX_TRENDS = 24;
+  const MAX_TRENDS = 31; // Up to 27 technical subjects and four brands per window.
   const MAX_EVIDENCE = 30;
   const MAX_FACETS = 100;
   const MAX_TEXT = 400;
@@ -1117,10 +1111,16 @@
 
   // Preserve the rank of a term in its full board even if a search hides
   // earlier rows. Discovery can also contain named terms without graph nodes.
-  function matrixRanking(data, state, keywords = globalThis.AIStackKeywords) {
+  function matrixRanking(data, state, keywords = globalThis.AIStackKeywords, kinds) {
     const trends = filterTrends(data?.trends, state);
     const byWord = ["new", "rising"].includes(state.signal) && data?.discovery?.length;
     const board = byWord ? keywords?.ranking(data.discovery, state.signal) || [] : [];
+    // New/rising word boards give every technical candidate its own rank.
+    // The full trend list keeps institutions too, grouped after those terms.
+    if (kinds && board.length) {
+      const brand = (entry) => Number(["机构", "品牌"].includes(kinds.get(entry.name)));
+      board.sort((a, b) => brand(a) - brand(b));
+    }
     const positions = new Map(board.map((entry, i) => [entry.name, i + 1]));
     const ranks = new Map();
     for (const item of data?.trends || []) {
@@ -1137,6 +1137,19 @@
     const query = normalizeCompare(state.query);
     const candidates = (data?.discovery || []).filter((item) => normalizeCompare(item.name).includes(query));
     return { trends, ranks, center, preferred, label, candidates };
+  }
+
+  // The full heat order belongs to the list. By default, reserve the
+  // diagram for technical topics, retaining their actual published ranks.
+  // Search, explicit comparisons and deep links can still request a brand.
+  function matrixSubjects(ranking, kinds, state) {
+    if (!ranking || ranking.matrix || !kinds || state.query) return ranking;
+    const visible = ranking.trends.filter((item) =>
+      !["机构", "品牌"].includes(kinds.get(item.topic))
+      || item.id === state.topic || ranking.preferred.includes(item));
+    if (!visible.length || visible.length === ranking.trends.length) return ranking;
+    const center = visible.includes(ranking.center) ? ranking.center : visible[0];
+    return { ...ranking, trends: visible, center };
   }
 
   function scoreExplanation(signal, windowName = "30d", formula = "") {
@@ -1189,8 +1202,8 @@
     const rank = String(Number(point?.rank) || 0).padStart(2, "0");
     const topic = truncateLabel(point?.topic, active ? 18 : 14);
     return Object.freeze({
-      title: `${rank}  ${topic}`,
-      status: changeLabel(point),
+      title: `${point?.showShared ? point.kind || "主题" : rank}  ${topic}`,
+      status: point?.showShared ? `同现 ${point.shared}` : changeLabel(point),
     });
   }
 
@@ -1215,8 +1228,9 @@
     const copy = matrixBadgeCopy(point, active);
     const titleSize = width >= 900 ? 13 : 12;
     const showTrace = (width >= 820 || active) && Boolean(point.trace?.length);
-    const showKind = (width >= 820 || active) && Boolean(point.kind);
-    const counts = `${point.hasPrevious === false ? "—" : point.previous} → ${point.current}`;
+    const showKind = !point.showShared && (width >= 820 || active) && Boolean(point.kind);
+    const counts = point.showShared ? `共 ${point.current} 条`
+      : `${point.hasPrevious === false ? "—" : point.previous} → ${point.current}`;
     const estimateTextWidth = (value, size) => [...String(value || "")]
       .reduce((total, character) => total + (/[\u2E80-\u9FFF\uF900-\uFAFF]/u.test(character) ? size : size * 0.62), 0);
     const badgeWidth = Math.min(
@@ -1302,18 +1316,33 @@
   function topicTraces(rows, data, keywords, kinds = new Map()) {
     const terms = data.trends.map((item) => item.topic);
     const chart = keywords.series(rows, terms, data.basis.as_of, data.window, "count", terms);
-    const traces = new Map(), related = new Map();
+    const traces = new Map(), related = new Map(), details = new Map();
+    const roles = new Set(["场景", "方法", "协议", "架构", "工艺"]);
+    const compareNames = new Intl.Collator("en").compare;
     chart.lines.forEach((line, i) => {
       const { counts, id } = data.trends[i];
       if (line.current === counts.current && line.previous === counts.previous) {
         traces.set(id, line.values.slice(chart.span));
-        related.set(id, keywords.relatedWords(line.evidence.slice(chart.span).flat(), line.name, data.discovery || [], kinds));
+        const events = line.evidence.slice(chart.span).flat();
+        related.set(id, keywords.relatedWords(events, line.name, data.discovery || [], kinds));
+        // Inner satellites describe what was done or how. Only terms from
+        // the same event qualify, even if they are too rare to rank.
+        const hits = new Map();
+        for (const event of events) {
+          for (const name of new Set(event.terms)) {
+            if (name !== line.name && roles.has(kinds.get(name))) {
+              hits.set(name, (hits.get(name) || 0) + 1);
+            }
+          }
+        }
+        details.set(id, [...hits].map(([name, count]) => ({ name, count, role: kinds.get(name) }))
+          .sort((a, b) => b.count - a.count || compareNames(a.name, b.name)));
       }
     });
-    return { traces, overlaps: topicOverlap(rows, data), related };
+    return { traces, overlaps: topicOverlap(rows, data), related, details };
   }
 
-  function layoutMatrix(trends, width, height, selectedId = "", rankById = null, overlaps = null, preferred = []) {
+  function layoutMatrix(trends, width, height, selectedId = "", rankById = null, overlaps = null, preferred = [], details = null) {
     const safeWidth = Math.round(Math.max(240, Number(width) || 0));
     const safeHeight = Math.round(Math.max(220, Number(height) || 0));
     const source = Array.isArray(trends) ? trends : [];
@@ -1335,12 +1364,13 @@
     if (!ranked.length) return [];
 
     const selected = ranked.find((item) => item.id === selectedId) || ranked[0];
-    // Reserve the middle strip for the selected topic and its source labels.
+    // Reserve the middle strip for the selected topic and its technical labels.
     // Keep every rank in the list even where the canvas has room for fewer.
     const narrow = safeWidth < 520;
     const compact = safeWidth < 680;
     const capacity = narrow ? 5 : compact ? 7 : MAX_TOPOLOGY_CELLS;
     const visible = [...new Set([selected, ...preferred, ...ranked])].slice(0, capacity);
+    const visibleNames = new Set(visible.map((item) => item.topic));
     const maxEvents = Math.max(1, ...visible.map((item) => Number(item.counts?.current) || 0));
     const maxLog = Math.log1p(maxEvents);
     const quantitativeLeft = 28;
@@ -1350,17 +1380,27 @@
     const outerCount = Math.max(0, visible.length - 1);
     const slotFor = (index) => {
       if (compact) {
-        const upper = .18, lower = .855;
-        if (outerCount === 1) return [.5, upper];
-        if (outerCount === 2) return [[.25, upper], [.75, lower]][index];
-        if (outerCount === 3) return [[.25, upper], [.75, upper], [.5, lower]][index];
-        if (outerCount === 4) return [[.25, upper], [.75, upper], [.75, lower], [.25, lower]][index];
-        if (outerCount === 5) return [[.18, upper], [.5, upper], [.82, upper], [.75, lower], [.25, lower]][index];
-        return [[.18, upper], [.5, upper], [.82, upper], [.82, lower], [.5, lower], [.18, lower]][index];
+        const short = safeHeight < 540;
+        const up = short ? .195 : .16;
+        const down = short ? .872 : .897;
+        const ul = [.245, up], ur = [.738, short ? .227 : .25];
+        const ll = [.264, short ? .829 : .793], lr = [.748, down];
+        if (outerCount === 1) return [.38, up];
+        if (outerCount === 2) return [ul, lr][index];
+        if (outerCount === 3) return [ul, ur, [.56, down]][index];
+        if (outerCount === 4) return [ul, ur, lr, ll][index];
+        const top = [[.173, .267], [.475, up], [.817, .228]];
+        if (outerCount === 5) return [...top, lr, ll][index];
+        return [...top, [.845, .776], [.516, down], [.178, .818]][index];
       }
-      if (outerCount >= 8) return TOPOLOGY_SLOTS[index] || TOPOLOGY_SLOTS[TOPOLOGY_SLOTS.length - 1];
+      if (outerCount >= 8) {
+        const [x, y] = TOPOLOGY_SLOTS[index] || TOPOLOGY_SLOTS.at(-1);
+        return [x, Math.max(y, Math.min(.205, 98 / safeHeight))];
+      }
       const angle = (-Math.PI / 2) + ((Math.PI * 2 * index) / Math.max(1, outerCount));
-      return [0.5 + (Math.cos(angle) * 0.4), 0.5 + (Math.sin(angle) * 0.35)];
+      const shift = .088 * Math.sin(1.9 + index * 7.6);
+      return [.5 + Math.cos(angle + shift) * (.38 + shift / 3),
+        .523 + Math.sin(angle + shift) * (.345 - shift / 4)];
     };
 
     return visible.map((item, index) => {
@@ -1388,22 +1428,9 @@
           safeHeight * (0.062 + (normalizedEvidence * 0.016)),
           safeWidth * 0.105,
         ));
-      const facets = [
-        ...(Array.isArray(item.sources) ? item.sources : []).map((facet) => ({
-          role: "source",
-          name: String(facet.name || ""),
-          count: Number(facet.count) || 0,
-        })),
-        ...(Array.isArray(item.scenarios) ? item.scenarios : []).map((facet) => ({
-          role: "scenario",
-          name: String(facet.name || ""),
-          count: Number(facet.count) || 0,
-        })),
-      ]
-        .filter((facet) => facet.name)
-        .sort((left, right) => right.count - left.count || left.name.localeCompare(right.name))
-        .slice(0, isCenter ? 10 : 7)
-        .map((facet) => Object.freeze(facet));
+      const facets = (details?.get(item.id) || [])
+        .filter((facet) => !visibleNames.has(facet.name))
+        .slice(0, isCenter ? 3 : 5);
       const normalizedX = Math.max(0, Math.min(1, 0.5 + (direction * 0.43)));
       const previousNormalizedX = Math.max(0, Math.min(1, 0.5 + (previousDirection * 0.43)));
       const rank = resolvedRanks.get(item.id) || (ranked.findIndex((candidate) => candidate.id === item.id) + 1);
@@ -1543,7 +1570,9 @@
     const coordinates = [];
     for (let index = 0; index < segments; index += 1) {
       const angle = (Math.PI * 2 * index) / segments;
-      const perturbation = 0.94 + (hashUnit(point.id, (seedOffset * 31) + index) * 0.12);
+      const ripple = .095 * Math.sin(3 * angle + hashUnit(point.id, 9) * 6.28)
+        + .052 * Math.cos(5 * angle - seedOffset * .4);
+      const perturbation = .92 + ripple + hashUnit(point.id, (seedOffset * 31) + index) * .13;
       coordinates.push({
         x: point.x + (Math.cos(angle) * point.cellRadiusX * scale * perturbation),
         y: point.y + (Math.sin(angle) * point.cellRadiusY * scale * perturbation),
@@ -1563,12 +1592,6 @@
   function drawStarfield(context, width, height) {
     const count = Math.max(84, Math.min(190, Math.round((width * height) / 4200)));
     context.save();
-    context.fillStyle = "rgba(129,180,221,.11)";
-    for (let x = Math.round(width / 2) % 24; x < width; x += 24) {
-      for (let y = Math.round(height / 2) % 24; y < height; y += 24) {
-        context.fillRect(x, y, 1, 1);
-      }
-    }
     for (let index = 0; index < count; index += 1) {
       const x = hashUnit("trend-star-x", index) * width;
       const y = hashUnit("trend-star-y", index) * height;
@@ -1753,10 +1776,6 @@
     context.restore();
   }
 
-  function facetLabel(facet) {
-    return facet.role === "source" ? formatSourceName(facet.name) : facet.name;
-  }
-
   function truncateLabel(value, maximum) {
     const characters = Array.from(String(value || ""));
     return characters.length <= maximum ? characters.join("") : `${characters.slice(0, maximum).join("")}…`;
@@ -1843,7 +1862,7 @@
       context.arc(node.x, node.y, Math.max(1.2, radius * 0.26), 0, Math.PI * 2);
       context.fill();
       context.restore();
-      const label = truncateLabel(facetLabel(node.facet), point.viewportWidth < 350 ? 8 : 14);
+      const label = truncateLabel(node.facet.name, point.viewportWidth < 350 ? 8 : 14);
       const deltaX = node.x - point.x;
       const centered = Math.abs(deltaX) < point.cellRadiusX * 0.14
         && (node.y < point.y || point.viewportHeight >= 460);
@@ -1897,14 +1916,14 @@
   function drawTerminalBadge(context, point, active, hovered) {
     const bounds = terminalBadgeBounds(point);
     const { left, top, width, right, height, counts } = bounds;
-    const accent = active ? "#ffc473" : "#64ebda";
+    const accent = active ? "#ffc473" : point.isPair ? "#9be5ff" : "#64ebda";
     const wide = point.viewportWidth >= 900;
     const first = top + (wide ? 16 : 15), second = top + height - 8;
     context.save();
     // Open captions share the graph's hairline accent. No border crosses
     // the starfield and the whole label remains a single hit target.
     const wash = context.createLinearGradient(left, top, right, top);
-    wash.addColorStop(0, hovered ? "#173743" : active ? "#251e16" : "#0e2031");
+    wash.addColorStop(0, hovered ? "#173743" : active ? "#251e16" : point.isPair ? "#14425c" : "#0e2031");
     wash.addColorStop(.78, "#081321dc");
     wash.addColorStop(1, "#08132120");
     context.fillStyle = wash;
@@ -1920,7 +1939,9 @@
     context.textBaseline = "alphabetic";
     context.font = canvasFont(11, 400, "mono");
     context.fillStyle = accent;
-    context.fillText(String(point.rank).padStart(2, "0"), left + 7, first);
+    const prefix = point.showShared ? point.kind || "主题" : String(point.rank).padStart(2, "0");
+    const prefixWidth = point.showShared ? Math.min(context.measureText(prefix).width, 31) : 13;
+    context.fillText(prefix, left + 7, first, prefixWidth);
     context.font = canvasFont(wide ? 13 : 12, 600, "sans");
     // Keep the distinguishing suffix of model and product names on narrow
     // screens. The optional category yields first to the full name.
@@ -1935,7 +1956,7 @@
       context.restore();
     }
     context.fillStyle = active ? "#ffd18c" : "#e5f3ff";
-    const limit = width - 32;
+    const limit = width - 19 - prefixWidth;
     if (context.measureText(title).width > limit) {
       const words = title.split(/\s+/);
       if (words.length > 2) {
@@ -1952,8 +1973,8 @@
           + letters.slice(letters.length - tail).join("").trimStart();
       } while (keep > 1 && context.measureText(title).width > limit);
     }
-    context.fillText(title, left + 26, first);
-    const status = changeLabel(point).replace("档案首见", "首见");
+    context.fillText(title, left + 13 + prefixWidth, first, limit);
+    const status = matrixBadgeCopy(point).status.replace("档案首见", "首见");
     context.font = canvasFont(11, 400, "mono");
     const statusWidth = context.measureText(status).width;
     const available = width - statusWidth - 20;
@@ -1984,7 +2005,8 @@
     tooltip.dataset.heat = point.heat?.key || heatTier(point.score);
     const header = document.createElement("div");
     header.className = "trend-matrix-tooltip__header";
-    appendText(document, header, "span", "trend-matrix-tooltip__rank", copy.rank);
+    appendText(document, header, "span", "trend-matrix-tooltip__rank",
+      point.showShared ? point.kind || "主题" : copy.rank);
     appendText(document, header, "strong", "trend-matrix-tooltip__topic", copy.topic);
     const change = [copy.status, `${point.hasPrevious === false ? "—" : point.previous} → ${copy.evidence} 条`,
       Number.isFinite(point.delta) && percentagePoints(point.delta)].filter(Boolean);
@@ -2002,8 +2024,8 @@
       metrics.append(cell);
     });
     tooltip.append(header);
-    const context = [point.kind, point.rankLabel, copy.heat,
-      point.shared !== null && `与中心共现 ${point.shared} 条`].filter(Boolean);
+    const context = [!point.showShared && point.kind, point.rankLabel, copy.heat,
+      !point.showShared && point.shared !== null && `与中心共现 ${point.shared} 条`].filter(Boolean);
     appendText(document, tooltip, "small", "trend-matrix-tooltip__heat", context.join(" · "));
     tooltip.append(metrics);
     if (point.related?.length) {
@@ -2055,7 +2077,8 @@
       return;
     }
     const outer = points.filter((point) => point !== center);
-    const routes = outer.map((point, index) => drawTopologyRoute(context, center, point, index)).filter(Boolean);
+    const routes = outer.map((point, index) => drawTopologyRoute(context, center, point, index,
+      point.isPair ? { width: 2, opacity: 1, dash: [] } : null)).filter(Boolean);
     outer.forEach((point) => drawOuterNetwork(context, point, point.id === hoveredId));
     const masks = [];
     drawCentralNetwork(context, center, center.id === hoveredId, masks);
@@ -2073,7 +2096,9 @@
     masks.push({ left: 10, top: height - 24, width: 8 + context.measureText(budget).width, height: 18 });
     if (width >= 500) {
       context.textAlign = "right";
-      const hint = "← → 切换主题    Enter 查看详情";
+      const hint = center.graphMode ?
+        (width >= 590 ? "← → 选点    Enter 换中心    Shift + Enter 看连线" : "← → 选点    Enter 换中心")
+        : "← → 切换主题    Enter 查看详情";
       context.fillText(hint, width - 14, height - 15);
       const span = 8 + context.measureText(hint).width;
       masks.push({ left: width - span - 10, top: height - 24, width: span, height: 18 });
@@ -2177,9 +2202,10 @@
     return new Intl.NumberFormat("zh-CN").format(Number(value) || 0);
   }
 
+  let timestampFormatter, dateFormatter;
   function formatTimestamp(value) {
     try {
-      return new Intl.DateTimeFormat("zh-CN", {
+      timestampFormatter ||= new Intl.DateTimeFormat("zh-CN", {
         timeZone: "Asia/Shanghai",
         year: "numeric",
         month: "2-digit",
@@ -2187,7 +2213,8 @@
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
-      }).format(new Date(value));
+      });
+      return timestampFormatter.format(new Date(value));
     } catch (error) {
       return value;
     }
@@ -2195,12 +2222,13 @@
 
   function formatDate(value) {
     try {
-      return new Intl.DateTimeFormat("zh-CN", {
+      dateFormatter ||= new Intl.DateTimeFormat("zh-CN", {
         timeZone: "Asia/Shanghai",
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
-      }).format(new Date(value));
+      });
+      return dateFormatter.format(new Date(value));
     } catch (error) {
       return value.slice(0, 10);
     }
@@ -2251,7 +2279,9 @@
     return value;
   }
 
-  function createTrendSelect(document, select, windowObject = globalThis) {
+  // Hugo defines AI_STACK_GRAPH_ONLY for /scenarios/. Drop page-specific
+  // UI at build time while keeping the same data and matrix code.
+  const createTrendSelect = typeof AI_STACK_GRAPH_ONLY === "undefined" && function createTrendSelect(document, select, windowObject = globalThis) {
     const host = select?.closest?.("[data-trend-select]");
     if (!host || host.dataset.enhanced === "true" || !document.body) return null;
 
@@ -2556,7 +2586,7 @@
         else select.setAttribute("tabindex", previousTabIndex);
       },
     });
-  }
+  };
 
   class LruCache {
     constructor(limit = 8) {
@@ -2643,7 +2673,7 @@
     });
   }
 
-  async function initializeKeywordHome(document, windowObject = globalThis) {
+  const initializeKeywordHome = typeof AI_STACK_GRAPH_ONLY === "undefined" && async function initializeKeywordHome(document, windowObject = globalThis) {
     const root = document.getElementById("home-dashboard");
     if (!root) return;
     const state = parseState(windowObject.location.search);
@@ -2677,9 +2707,10 @@
       update();
     }));
     await load(state.window);
-  }
+  };
 
   function renderTrendMatrix(elements, model, lights, ranking) {
+    ranking = matrixSubjects(ranking, model.wordPanel?.kinds, model.state);
     const center = ranking?.center;
     model.wordPanel?.show(ranking && model.windowData, ranking, model);
     if (!center || elements.matrixPanel.hidden) {
@@ -2689,17 +2720,21 @@
     }
     const rect = elements.matrix.getBoundingClientRect();
     model.points = layoutMatrix(
-      ranking.trends,
+      ranking.matrix || ranking.trends,
       rect.width || 900,
       rect.height || 620,
       center.id,
       ranking.ranks,
       model.overlaps,
       ranking.preferred,
+      model.details,
     ).map((point) => ({
       ...point,
       kind: model.wordPanel?.kinds.get(point.topic),
-      rankLabel: ranking.label,
+      rankLabel: ranking.matrix && !point.isCenter ? "技术关联" : ranking.label,
+      graphMode: Boolean(ranking.matrix),
+      isPair: ranking.pair?.target.id === point.id,
+      showShared: Boolean(ranking.matrix) && !point.isCenter,
       hasPrevious: model.windowData.basis?.previous.total !== 0,
       trace: model.traces?.get(point.id),
       related: model.related?.get(point.id),
@@ -2707,12 +2742,53 @@
     drawMatrix(elements.matrix, model.points, center.id, model.hoveredId, lights);
   }
 
-  function bindMatrixInteractions({ document, elements, listen, model, lights, isReady, onSelect }) {
+  // The paths and badges are stationary while particles travel. Keep one
+  // short polyline per visible edge until the next layout, including resizes.
+  const edgeSegments = new WeakMap();
+  function hitTestConnection(points, x, y, reach = 9) {
+    const center = points.find((p) => p.isCenter);
+    if (!center) return null;
+    if (!edgeSegments.has(points)) {
+      const segments = [];
+      points.filter((p) => p !== center).forEach((point, i) => {
+        const route = topologyRoute(center, point, i);
+        if (!route) return;
+        const { start: a, firstControl: b, secondControl: c, end: d } = route;
+        let from = a;
+        for (let step = 1; step <= 20; step++) {
+          const t = step / 20, s = 1 - t;
+          const at = (key) => s ** 3 * a[key] + 3 * s * s * t * b[key] + 3 * s * t * t * c[key] + t ** 3 * d[key];
+          const to = { x: at("x"), y: at("y") };
+          segments.push({ point, from, dx: to.x - from.x, dy: to.y - from.y });
+          from = to;
+        }
+      });
+      edgeSegments.set(points, segments);
+    }
+    let nearest = null, best = reach ** 2;
+    for (const { point, from, dx, dy } of edgeSegments.get(points)) {
+      const px = x - from.x, py = y - from.y;
+      const t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+      const distance = (px - t * dx) ** 2 + (py - t * dy) ** 2;
+      if (distance < best) {
+        best = distance;
+        nearest = point;
+      }
+    }
+    return nearest;
+  }
+
+  function bindMatrixInteractions({ document, elements, listen, model, lights, isReady, onSelect, onLink }) {
     listen(elements.matrix, "click", (event) => {
       if (!isReady()) return;
       const rect = elements.matrix.getBoundingClientRect();
       const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
       if (point) onSelect(point.id);
+      else if (onLink) {
+        const link = hitTestConnection(model.points, event.clientX - rect.left, event.clientY - rect.top,
+          event.pointerType === "touch" ? 16 : 9);
+        if (link) onLink(link.id);
+      }
     });
     function highlightPoint(point, x, y) {
       const id = point?.id || "";
@@ -2764,13 +2840,16 @@
         clearHighlight();
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        onSelect(model.points[current].id);
+        const point = model.points[current];
+        if (onLink && event.shiftKey && point.shared) onLink(point.id);
+        else onSelect(point.id);
       }
     });
     listen(elements.matrix, "mousemove", (event) => {
       if (!isReady()) return;
       const rect = elements.matrix.getBoundingClientRect();
-      const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      const point = hitTestMatrix(model.points, x, y) || (onLink && hitTestConnection(model.points, x, y));
       model.keyboardId = "";
       elements.matrix.style.cursor = point ? "pointer" : "default";
       highlightPoint(point, event.clientX, event.clientY);
@@ -2779,7 +2858,7 @@
     listen(elements.matrix, "blur", clearHighlight);
   }
 
-  function initializeTrendsPage(document, windowObject = globalThis) {
+  const initializeTrendsPage = typeof AI_STACK_GRAPH_ONLY === "undefined" && function initializeTrendsPage(document, windowObject = globalThis) {
     const root = document.getElementById("trend-workbench");
     if (!root || root.dataset.trendsReady === "true") return null;
     root.dataset.trendsReady = "true";
@@ -3067,7 +3146,11 @@
       });
     }
 
-    function renderMatrix(ranking = matrixRanking(model.windowData, model.state)) {
+    function currentBoard() {
+      return matrixRanking(model.windowData, model.state, windowObject.AIStackKeywords, model.wordPanel?.kinds);
+    }
+
+    function renderMatrix(ranking = currentBoard()) {
       renderTrendMatrix(elements, model, lights, model.state.view === "matrix" ? ranking : null);
     }
 
@@ -3076,7 +3159,7 @@
       model.hoveredId = "";
       model.keyboardId = "";
       renderMatrixTooltip(document, elements.matrixTooltip, null);
-      const ranking = matrixRanking(model.windowData, model.state);
+      const ranking = currentBoard();
       const { trends } = ranking;
       elements.resultCount.textContent = `${formatNumber(trends.length)} 个主题`;
       elements.empty.hidden = trends.length !== 0;
@@ -3094,9 +3177,14 @@
         : `共 ${trends.length} 个主题，按综合热度排序。`;
       const limited = trends.filter((item) => item.state === "insufficient").length;
       const coverage = limited ? `，其中 ${limited} 个样本不足，暂不判断涨跌` : "";
+      const visible = model.state.view === "matrix"
+        ? matrixSubjects(ranking, model.wordPanel?.kinds, model.state).trends.length : trends.length;
+      const guidance = visible < trends.length
+        ? `矩阵从 ${visible} 个主题中选取节点。其余 ${trends.length - visible} 个机构或品牌可在列表查看。`
+        : "点击主题查看同渠道占比和证据。";
       setStatus(
         trends.length
-          ? `已发现 ${trends.length} 个可解释趋势候选${coverage}。点击主题查看同渠道占比和证据。`
+          ? `已发现 ${trends.length} 个可解释趋势候选${coverage}。${guidance}`
           : "当前筛选没有趋势信号。",
       );
     }
@@ -3646,7 +3734,7 @@
       setButtonStates();
       model.windowData = null;
       model.wordPanel?.show(null);
-      model.related = model.wordTraces = model.wordRows = null;
+      model.details = model.related = model.wordTraces = model.wordRows = null;
       model.overlaps = null;
       model.traces = null;
       model.points = [];
@@ -3889,7 +3977,7 @@
     setLoadState("loading");
     initialise();
     return Object.freeze({ model, loadWindow, loadTopic, destroy });
-  }
+  };
 
   return {
     TrendDataError,
@@ -3901,6 +3989,7 @@
     traceLabel,
     trendRowText,
     windowEvidence,
+    windowRange,
     formatTimestamp,
     adaptStateForViewport,
     appendReturnContext,
@@ -3921,6 +4010,7 @@
     heatTier,
     heatVisual,
     hitTestMatrix,
+    hitTestConnection,
     initializeKeywordHome,
     initializeTrendsPage,
     invalidateTopicLoad,
@@ -3930,6 +4020,7 @@
     canvasFont,
     matrixBadgeCopy,
     matrixRanking,
+    matrixSubjects,
     matrixTooltipCopy,
     nodeGlowVisual,
     topologyNodeVisual,

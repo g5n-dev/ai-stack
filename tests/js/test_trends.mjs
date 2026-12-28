@@ -7,6 +7,26 @@ import test from "node:test";
 const require = createRequire(import.meta.url);
 const Trends = require("../../blog/static/js/trends.js");
 
+test("the heat matrix keeps technical ranks, explicit brands and graph projections intact", () => {
+  const company = { topic: "OpenAI", id: "tag:OpenAI" };
+  const brand = { topic: "Mistral", id: "tag:Mistral" };
+  const method = { topic: "强化学习", id: "tag:强化学习" };
+  const trends = [company, brand, method];
+  const kinds = new Map([["OpenAI", "机构"], ["Mistral", "品牌"], ["强化学习", "方法"]]);
+  const ranks = new Map(trends.map((item, index) => [item.id, index + 1]));
+  const board = { trends, ranks, center: company, preferred: [] };
+  const view = Trends.matrixSubjects(board, kinds, {});
+  assert.deepEqual(view.trends, [method]);
+  assert.equal(view.center, method);
+  assert.equal(view.ranks.get(method.id), 3);
+  assert.equal(board.trends.length, 3);
+  assert.equal(Trends.matrixSubjects(board, kinds, { topic: company.id }).center, company);
+  assert.equal(Trends.matrixSubjects(board, kinds, { query: "OpenAI" }), board);
+  assert.deepEqual(Trends.matrixSubjects({ ...board, preferred: [brand], center: brand }, kinds, {}).trends, [brand, method]);
+  const projected = { ...board, matrix: [company, method] };
+  assert.equal(Trends.matrixSubjects(projected, kinds, {}), projected);
+});
+
 
 function trend(overrides = {}) {
   return {

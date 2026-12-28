@@ -25,7 +25,13 @@ import yaml
 
 from ai_stack.content_quality import analyze_post, markdown_frontmatter
 from ai_stack.identity import canonicalize_url
-from ai_stack.topic_groups import post_subjects, topic_categories, topic_intro
+from ai_stack.topic_groups import (
+    post_subjects,
+    topic_categories,
+    topic_intro,
+    topic_kind,
+    topic_scenarios,
+)
 from processor.intelligence import TREND_FORMULA, WINDOWS, calculate_trends
 from processor.keyword_trends import chart_rows, discover, keyword_events, keyword_summary
 from processor.trend_comparison import compare_topic, comparison_basis, public_basis
@@ -50,7 +56,8 @@ DEFAULT_LINEAGE_ROOT = (
 
 DEFAULT_WINDOW = "30d"
 MINIMUM_UNIQUE_EVENTS = 3
-WINDOW_TREND_LIMIT = 24
+TECHNICAL_TREND_LIMIT = 27
+BRAND_TREND_LIMIT = 4
 TOPIC_EVIDENCE_LIMIT = 30
 RELATED_TOPIC_LIMIT = 12
 SPARKLINE_BUCKETS = 12
@@ -765,7 +772,13 @@ def _candidate_from_post(
         "summary": summary,
         "evidence_kind": evidence_kind,
         "internal_url": _safe_internal_url(path, metadata),
-        "scenarios": _facet_values(metadata.get("scenarios")),
+        # Historical automation wrote generic categories (e.g. AI/ML项目)
+        # here. Project the same concrete tasks as new evidence-bound posts.
+        "scenarios": (
+            topic_scenarios(topics)
+            if mode in {"source_brief", "interpreted_brief", "evidence_backed_rewrite"}
+            else _facet_values(metadata.get("scenarios"))
+        ),
         "categories": topic_categories(topics) or _facet_values(metadata.get("categories")),
     }
     return canonical_url, event
@@ -1470,6 +1483,23 @@ def _history_shards(
     return refs
 
 
+def _window_candidates(trends: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Separate quotas keep company mentions from displacing technical subjects.
+
+    Preserve the original order for the heat board and its validation. Evidence
+    and projections must use exactly the same set. The total is bounded even
+    when three windows contain entirely different topics.
+    """
+    slots = {True: BRAND_TREND_LIMIT, False: TECHNICAL_TREND_LIMIT}
+    selected = []
+    for trend in trends:
+        brand = topic_kind(trend["topic"]) in {"品牌", "机构"}
+        if slots[brand]:
+            selected.append(trend)
+            slots[brand] -= 1
+    return selected
+
+
 def build_stack_trends(
     *,
     content_root: str | Path,
@@ -1497,10 +1527,14 @@ def build_stack_trends(
     )
     durations = _duration_by_name()
 
+    candidates = {
+        name: _window_candidates(calculated["windows"][name]["trends"])
+        for name, _ in WINDOWS
+    }
     projected_by_window: dict[str, dict[str, dict[str, Any]]] = {}
     ordered_by_window: dict[str, list[dict[str, Any]]] = {}
     for window_name, _ in WINDOWS:
-        trends = calculated["windows"][window_name]["trends"][:WINDOW_TREND_LIMIT]
+        trends = candidates[window_name]
         projected = [
             _trend_projection(
                 trend,
@@ -1557,7 +1591,7 @@ def build_stack_trends(
             )
         evidence_ids = {
             event_id
-            for trend in calculated["windows"][window_name]["trends"][:WINDOW_TREND_LIMIT]
+            for trend in candidates[window_name]
             for event_id in trend["event_ids"]
         }
         evidence = [

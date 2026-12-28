@@ -1,0 +1,59 @@
+# No article body is available. Ask how to verify the headline at the
+# linked source. Match topics first, then use the publisher as a fallback.
+- title: '(?i)\b(price(s|d)?|pricing|subscription(s)?|paywall|cheaper|usage limits?|rate limits?|quota(s)?)\b|价格|订阅|配额|降价'
+  ask: 换成你一个月的用量，账单会少多少？
+  inspect: 先查新版价目表的生效日期，区分月租、按量计费和赠送额度。用最近一月的实际请求量重算，别忘了超额部分和重试。
+- title: '(?i)\b(jobs|jobless|unemployment|layoffs?|lay(s|ing)? off|laid off|workforce|hiring (rates?|slump|freeze|trend)|headcount|job cuts?)\b|岗位|裁员|就业|招聘'
+  ask: 变化的是招聘广告的数量，还是实际在岗的人数？
+  inspect: 看样本覆盖了哪些公司、行业和月份。把岗位发布量、实际入职和离职人数分开，核对作者怎样排除季节性变化。
+- title: '(?i)\b(lawsuit|legal action|antitrust|ruling|court|judge orders?|sues?|suing|copyright|settlement)\b|起诉|诉讼|判决|版权'
+  ask: 这件事走到了哪一步，哪些说法还有争议？
+  inspect: 找原始文件的日期和适用地区，分清当事人主张、临时决定与正式裁决。再查看有没有更新、上诉或更正。
+- title: '(?i)\b(acqui(sition|re[ds]?|ring)|merger|buyout|to join)\b|收购|并购'
+  ask: 双方谈到哪一步，哪些条件已经生效？
+  inspect: 回到双方公告或公开文件，看日期、金额口径和生效条件。再确认用户正在使用的产品、合同或支持渠道有没有调整。
+- title: '(?i)\b(funding rounds?|valuation|investment in|rais(es|ed|ing) \$[0-9]+[A-Z]?)\b|融资|估值'
+  ask: 这笔钱是新到账的资金，还是对整家公司的估价？
+  inspect: 核对币种、融资轮次、投前或投后估值。再看看公告里有多少是已经完成的交易，有多少仍是承诺或意向。
+- title: '(?i)\b(energy|electricity|power consumption|water usage|carbon emissions?|power grid)\b|用电|能耗|耗水|碳排放'
+  ask: 算的是一次请求的用量，还是整个机房的开销？
+  inspect: 查统计周期和计量边界，留意训练、在线服务、散热各算了哪些。再对照同样的任务量和服务质量，看看数据能否直接比较。
+- title: '(?i)\b(license[sd]?|licensing|relicensing|relicensed|open weights?|public domain)\b|授权许可|许可证|开源协议'
+  ask: 把成果放进自己的产品，许可允许走到哪一步？
+  inspect: 找到对应版本的许可原文。代码、模型权重和训练数据可能各有要求，逐项核对商用、分发、署名与修改条件。
+- title: '(?i)\b(outage|service disruption|downtime|service incident|outage postmortem)\b|停机|宕机|故障复盘|服务中断'
+  ask: 哪些用户受了影响，服务何时真正恢复？
+  inspect: 从状态页找开始、缓解和恢复三个时间点。用自己的服务区域和调用记录交叉核对，再看复盘里有没有可验证的改进。
+- title: '(?i)\b(shut(s|ting)? down (the |its )?(api|platform|service|app)|discontinu(e[ds]?|ing)|sunset(s|ting)?|no longer support(s|ed)?|deprecat(e[ds]?|ion))\b|停止支持|下线|停止服务'
+  ask: 哪一天开始受影响，还留了多长的迁移时间？
+  inspect: 查公告是否区分新用户和老用户。核对停止注册、停止服务和数据保留的时间，关注已有用户还能怎样导出或迁移。
+- title: '(?i)\b(user data|personal data|data sharing|privacy|opt[- ]out|tracking users?|surveillance|data breach)\b|个人数据|用户隐私|数据泄露'
+  ask: 哪些数据会被留下，用户能自己决定吗？
+  inspect: 先核对涉及的产品、地区和默认设置，再到隐私说明或正式公告确认数据用途、保留期限及用户可用的控制选项。
+- title: '(?i)\b((?:faster (?:inference|training|retrieval|LLM|AI)|(?:inference|training|retrieval) faster|[0-9]+[x×] faster)|speedup|speed-up|throughput|latency|tokens? per second|inference speed)\b|吞吐量|延迟|提速'
+  ask: 跑得更快的那一段，占了总等待时间的多少？
+  inspect: 找到硬件、输入和输出长度、并发数与对照版本。区分首个字出现的时间、完整结果耗时和批量吞吐，再看质量有没有变化。
+- title: '(?i)\b(on (an? |my )?(iphone|ipad|macbook|laptop|android|phone)|on[- ]device|run (it )?locally|runs? offline)\b|端侧部署|离线运行'
+  ask: 断开网络后，设备上还能独立完成哪些步骤？
+  inspect: 查演示所用的机型、内存、模型版本和联网条件。对比首次启动和连续运行时的速度、耗电与发热。
+- title: '(?i)\b(AI in education|AI in (elementary |secondary )?schools?|classroom|students? writing|students? essays|teachers?|homework)\b|课堂|在校生|家庭作业'
+  ask: 拿掉工具再做一道新题，学生还能独立答出来吗？
+  inspect: 查学习者的起点、实际使用时长和对照组。把工具辅助下的作业分数与之后独立完成的测验分开看。
+- title: '(?i)\b(survey|poll|opinion poll|questionnaire)\b|问卷|民调|调查显示'
+  ask: 这个结论问了谁，又漏掉了谁？
+  inspect: 找到问卷原文、样本规模、抽样方式与调查日期。看看没有参与回答的人，是否恰好和你关心的人群相似。
+- title: '(?i)\b(benchmark(s|ing)?|leaderboard|evaluation results?|swe[- ]bench|outperforms?)\b|排行榜|跑分|基准测试'
+  ask: 榜单上的一次通过，离真实任务做完还差几步？
+  inspect: 找出题目、评分方式和失败样例。核对是否允许重试、人工协助或额外工具，再决定分数能否代表你的实际工作。
+- host: '^(?:www\.)?(?:github\.com|gitlab\.com|codeberg\.org)$'
+  ask: 顺着链接打开仓库，今天还能复现吗？
+  inspect: 先确认链接指向主仓库、某次提交还是讨论串。对齐演示时的版本和依赖，再查当前许可与最近一次维护记录。
+- host: '^(?:www\.)?(?:arxiv\.org|openreview\.net|nature\.com|science\.org)$'
+  ask: 原文里哪一项实验或推导支撑了这个标题？
+  inspect: 核对论文版本和发表状态。找到结论对应的原文，再看适用条件、局限和作者有无后续更正。
+- host: '^(?:www\.)?(?:x\.com|twitter\.com|bsky\.app|reddit\.com|threads\.net)$'
+  ask: 顺着讨论往前翻，最初那句话是在回答什么？
+  inspect: 找到首发账号、时间和前后对话。若提到研究、公告或统计，沿原始链接核对，留意后续补充和修正。
+- host: '^(?:www\.)?(?:openai\.com|anthropic\.com|blog\.google|mistral\.ai|qwen\.ai|deepmind\.google|ai\.meta\.com|claude\.com)$'
+  ask: 发布方确认了哪些变化，哪些还在计划中？
+  inspect: 找发布日期和具体版本，区分已经开放的能力、演示和未来计划。涉及效果时，先看作者使用的样本与比较对象。

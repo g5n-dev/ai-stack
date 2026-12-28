@@ -24,6 +24,20 @@
 {{- end -}}
 {{- $pagefindBlocked := or $isQualityBlocked $lineageNoindex -}}
 {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+{{- $links := slice -}}
+{{- $story := dict -}}
+{{- $displayTitle := .Title -}}
+{{- /* Strip only the old generator's exact end-of-document list, including
+      its publisher tags. A heading or list inside the article is not enough. */ -}}
+{{- $trailer := "(?m)^---\\n## 站内链接\\n+- 分类： [^\\n]+\\n(?:- 标签： [^\\n]+\\n)?\\n### 相关文章[ \\t]*\\n+(?:- \\[[^\\n]*\\]\\(/posts/[^\\n]+\\)[ \\t]*(?:\\n|$))+\\s*\\z" -}}
+{{- $oldLinks := and (eq $contentMode "evidence_backed_rewrite") (findRE $trailer .RawContent 1) -}}
+{{- if not $pagefindBlocked -}}
+    {{- $links = partialCached "reading-links.html" . .RelPermalink -}}
+    {{- if $info.note -}}
+        {{- $story = (partialCached "reading-context.html" . .RelPermalink).story -}}
+        {{- with $story }}{{ $displayTitle = .title }}{{ end -}}
+    {{- end -}}
+{{- end -}}
 {{- $definitions := slice -}}
 {{- if not $pagefindBlocked -}}
     {{- range first 2 $info.tags -}}
@@ -58,6 +72,19 @@
     {{- $metaDescription = $metaDescription | replaceRE "\\s+" " " | strings.TrimSpace | truncate 165 | htmlUnescape -}}
     {{- $image := .Params.og_image | default .Params.image -}}
     {{- $lineageVersion := md5 (readFile "static/css/lineage.css") -}}
+    {{- $styles := slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion) -}}
+    {{- if and (not $pagefindBlocked) (ne .Params.source_capture_mode "metadata_only") -}}
+        {{- $styles = $styles | append (printf "%s?v=%s" ("css/article-story.css" | relURL) (md5 (readFile "static/css/article-story.css"))) -}}
+    {{- end -}}
+    {{- $scripts := slice
+        (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js")))
+        ("js/lineage.js" | relURL)
+        (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")))
+    -}}
+    {{- if $links -}}
+        {{- $styles = $styles | append (printf "%s?v=%s" ("css/reading-tree.css" | relURL) (md5 (readFile "static/css/reading-tree.css"))) -}}
+        {{- $scripts = $scripts | append (printf "%s?v=%s" ("js/reading-tree.js" | relURL) (md5 (readFile "static/js/reading-tree.js"))) -}}
+    {{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .
         "Title" $title
@@ -65,12 +92,8 @@
         "Type" "article"
         "Image" $image
         "Canonical" $lineageCanonical
-        "Styles" (slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion))
-        "Scripts" (slice
-            (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js")))
-            ("js/lineage.js" | relURL)
-            (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")))
-        )
+        "Styles" $styles
+        "Scripts" $scripts
     ) }}
     {{- if not $pagefindBlocked -}}
     {{ partial "pagefind-metadata.html" . }}
@@ -124,8 +147,9 @@
             {{- $isManual := or (eq $kind "manual") (and (eq $kind "") (not .Params.source)) -}}
             {{- $toc := "" -}}
             {{- if not $isQualityBlocked -}}
-                {{- $toc = partial "article-outline.html" .Fragments.Headings -}}
+                {{- $toc = partial "article-outline.html" (dict "headings" .Fragments.Headings "omitRelated" $oldLinks) -}}
             {{- end -}}
+            {{- $readerToc := partial "reader-outline.html" (dict "toc" $toc "story" $story "links" $links) -}}
             <div class="site-layout">
                 <article class="site-main order-2 site-panel overflow-hidden p-6 md:p-10 relative">
                     <nav class="article-path site-control-text" aria-label="面包屑导航">
@@ -138,8 +162,9 @@
                     <header class="site-page-hero site-wave article-hero">
                         <canvas class="site-wave__field" data-particles aria-hidden="true"></canvas>
                         <div class="site-page-hero__copy">
-                            <p class="site-page-kicker">INTELLIGENCE RECORD</p>
-                            <h1 class="site-reading-title">{{ .Title }}</h1>
+                            <p class="site-page-kicker">{{ if $story }}AI STACK / 技术解读{{ else }}INTELLIGENCE RECORD{{ end }}</p>
+                            <h1 class="site-reading-title">{{ $displayTitle }}</h1>
+                            {{ if $story }}<p class="article-original-title" data-original-title>{{ .Title }}</p>{{ end }}
                             <div class="article-facts">
                                 <span>{{ $info.source }}</span>
                                 <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">收录于 {{ .Date.Format "2006-01-02 15:04" }}</time>
@@ -149,10 +174,10 @@
                             </div>
                         </div>
                     </header>
-                    {{ with $toc }}
+                    {{ if or $toc $links }}
                     <details class="article-outline article-outline--mobile" data-pagefind-ignore="all">
                         <summary class="site-control-text">文章目录</summary>
-                        <nav aria-label="文章目录">{{ . }}</nav>
+                        <nav aria-label="文章目录">{{ $readerToc }}</nav>
                     </details>
                     {{ end }}
                     {{- if $isArchived }}
@@ -182,31 +207,24 @@
                         {{- end }}
                     </div>
                     {{- else }}
+                    {{- if in (slice "source_brief" "interpreted_brief" "evidence_backed_rewrite") $contentMode -}}
+                        {{ partial "article-reading.html" . }}
+                    {{- end }}
+                    {{- $foldSource := and $story (or $isInterpretedBrief $isSourceBrief) -}}
+                    {{ if $foldSource }}
+                    <details class="article-record" id="source-record">
+                      <summary>展开收录材料 <span>{{ $info.source }} · {{ $info.level }}</span></summary>
+                    {{ end }}
                     {{- if $isInterpretedBrief }}
-                    <aside data-content-mode="interpreted-brief"
-                        class="mb-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 md:flex md:items-center md:justify-between md:gap-6">
-                        <div>
-                            <p><span class="site-page-kicker">SOURCE BRIEF + 解读</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
-                            <p class="site-body-copy mt-2">
-                                页面上的「基本信息」与「来源摘要/节选」是抓取时保存的原始证据；「要点解读」由本站依据这些证据整理，标注「推测：」的部分是编辑判断。完整上下文请以原始来源为准。
-                            </p>
-                        </div>
-                        <a class="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/30 px-4 text-sm text-primary hover:bg-primary/10 md:mt-0"
-                            href="{{ .Params.external_url }}" rel="noopener noreferrer nofollow">打开原始来源</a>
+                    <aside data-content-mode="interpreted-brief" class="reading-source-note">
+                        <strong>来源快报 · 要点解读</strong> 解读由本站依据保存的资料整理。标有「推测」的内容是编辑判断，事实以原始来源为准。
                     </aside>
                     {{- else if $isSourceBrief }}
-                    <aside data-content-mode="source-brief"
-                        class="mb-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 md:flex md:items-center md:justify-between md:gap-6">
-                        <div>
-                            <p><span class="site-page-kicker">SOURCE BRIEF</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
-                            <p class="site-body-copy mt-2">
-                                {{ if eq $info.level "仅标题" }}本站仅收录了标题、时间与来源链接，尚无原文摘要。请到原始来源核对具体内容。
-                                {{ else }}本站保留了{{ $info.level }}。如需查看完整论述、数据和上下文，请打开原始来源。{{ end }}
-                            </p>
-                        </div>
-                        <a class="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/30 px-4 text-sm text-primary hover:bg-primary/10 md:mt-0"
-                            href="{{ .Params.external_url }}" rel="noopener noreferrer nofollow">打开原始来源</a>
+                    {{ if ne .Params.source_capture_mode "metadata_only" }}
+                    <aside data-content-mode="source-brief" class="reading-source-note">
+                        <strong>来源快报</strong> 以下收录{{ $info.level }}，完整上下文以原始来源为准。
                     </aside>
+                    {{ end }}
                     {{- else if $isLegacyAnalysis }}
                     <aside data-content-mode="legacy-analysis"
                         class="mb-8 rounded-2xl border border-amber-400/20 bg-amber-400/[0.035] p-5">
@@ -218,8 +236,14 @@
                     {{- end }}
                     <div data-pagefind-body
                         class="post-content site-reading-body prose prose-invert text-slate-300">
-                        {{ .Content }}
+                        {{- if $oldLinks -}}
+                            {{- .RenderString (dict "display" "block") (replaceRE $trailer "" .RawContent) -}}
+                        {{- else -}}
+                            {{ .Content }}
+                        {{- end -}}
                     </div>
+                    {{ if $foldSource }}</details>{{ end }}
+                    {{ if $links }}{{ partial "reading-tree.html" (dict "page" . "title" $displayTitle "links" $links) }}{{ end }}
                     {{- end }}
 
                     {{ with $definitions }}
@@ -366,10 +390,10 @@
 
                 <aside class="site-rail article-rail order-1 hidden space-y-4 lg:block lg:sticky lg:top-6"
                     data-pagefind-ignore="all" aria-label="阅读导航">
-                    {{ with $toc }}
+                    {{ if or $toc $links }}
                     <section class="site-panel article-outline">
                         <h2 class="site-panel__heading">文章目录</h2>
-                        <nav aria-label="文章目录">{{ . }}</nav>
+                        <nav aria-label="文章目录">{{ $readerToc }}</nav>
                     </section>
                     {{ end }}
                     <section class="site-panel">
@@ -410,7 +434,7 @@
                     {{- end -}}
                     {{- end -}}
 
-                    {{ if gt (len $related) 0 }}
+                    {{ if and (not $links) (gt (len $related) 0) }}
                     <div class="site-panel"
                         data-related-source="offline-index">
                         <div class="site-panel__heading">相关条目</div>

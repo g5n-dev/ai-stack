@@ -4,7 +4,7 @@
  */
 (function graphWorkbenchModule(root, factory) {
   const api = factory();
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_GRAPH_ONLY === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
     return;
   }
@@ -246,7 +246,7 @@
       const url = new URL(global.location.href);
       const state = atlas.model.state;
       const topic = mode === "trends" ? global.graphRenderer?.trendTopicId?.() || state.topic : node || state.topic;
-      url.search = global.AIStackTrends.serializeState(topic ? atlas.topicState(topic) : state);
+      url.search = atlas.serialize(topic ? atlas.topicState(topic) : state);
       const path = mode === "focus" && node
         ? focusRequestUrl(url, node)
         : modeRequestUrl(url, mode === "focus" ? "overview" : mode);
@@ -292,9 +292,11 @@
     if (!document || document.documentElement?.dataset.graphWorkbenchBound === "true") return;
     if (document.documentElement) document.documentElement.dataset.graphWorkbenchBound = "true";
 
-    document.addEventListener("DOMContentLoaded", () => {
-      mountViews(document, global);
-    }, { once: true });
+    // With defer the entire document is already parsed. Do not wait for
+    // unrelated deferred scripts (e.g. the site clock) to start the graph.
+    const start = () => mountViews(document, global);
+    if (document.readyState === "interactive" || document.readyState === "complete") start();
+    else document.addEventListener("DOMContentLoaded", start, { once: true });
 
     document.addEventListener("visibilitychange", () => {
       const engine = global.graphEngine;

@@ -78,6 +78,32 @@ jobs:
       - name: Install refresh dependencies
         run: python3 -m pip install --disable-pip-version-check -r requirements.txt
 
+      # No tokens or article data in this cache. Check both model files on
+      # every restore. Publishing and verification never require inference.
+      - name: Cache pinned multilingual sentence ranker
+        if: ${{ env.AI_STACK_REFRESH_DATA == 'true' && vars.AI_STACK_LOCAL_READING != 'off' }}
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/ai-stack-gte
+          key: gte-cpu-${{ hashFiles('processor/reading_model.py') }}
+
+      - name: Verify multilingual reading inference before the hourly crawl
+        if: ${{ env.AI_STACK_REFRESH_DATA == 'true' && vars.AI_STACK_LOCAL_READING != 'off' }}
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TOKENIZERS_PARALLELISM: "false"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-reading.txt
+          python3 scripts/prepare_reading_model.py "$RUNNER_TEMP/ai-stack-gte"
+          python3 scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci
+          echo "AI_STACK_READING_MODEL_DIR=$RUNNER_TEMP/ai-stack-gte" >> "$GITHUB_ENV"
+          echo "TOKENIZERS_PARALLELISM=false" >> "$GITHUB_ENV"
+          echo "OPENBLAS_NUM_THREADS=1" >> "$GITHUB_ENV"
+
       # Production sources (config/sources.yaml) are HTTP/RSS/API only. Chromium
       # belongs to the optional local Twitter crawler and the CI browser smoke
       # tests, never to this release-critical job. The 2026-10-05 outage began

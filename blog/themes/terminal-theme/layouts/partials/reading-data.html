@@ -1,0 +1,23 @@
+{{- /* Resolve only the index entry bound to this title and public passage.
+      A changed or withdrawn capture cannot inherit a different article's links. */ -}}
+{{- $passage := partial "reading-passage.html" . -}}
+{{- $key := "" -}}
+{{- $spans := slice -}}
+{{- $outline := dict -}}
+{{- $branches := slice -}}
+{{- if $passage -}}
+  {{- $key = sha256 (printf "%s\n%s" .Title $passage) -}}
+  {{- with .Site.Data.reading_guides -}}
+    {{- $spans = index .selections $key | default slice -}}
+    {{- $outline = index (.outlines | default dict) $key | default dict -}}
+    {{- $branches = index (.branches | default dict) $key | default slice -}}
+  {{- end -}}
+  {{- with .Params.reading_hint -}}
+    {{- if and (reflect.IsMap .) (eq .digest $key) (reflect.IsSlice .spans) -}}
+      {{- $spans = .spans -}}
+      {{- $outline = .outline | default dict -}}
+      {{- $branches = .branches | default slice -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "digest" $key "passage" $passage "spans" $spans "outline" $outline "branches" $branches) -}}

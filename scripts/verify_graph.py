@@ -239,11 +239,22 @@ def _open_archive_from_matrix(page: Any, failures: list[str]) -> None:
     )
     result = page.evaluate(
         """() => {
-          const { index, windowData, points } = window.graphSignals.model;
-          const count = index.stats.windows[windowData.window].trend_count;
+          const { index, windowData, points, wordPanel, hits } = window.graphSignals.model;
+          const names = windowData.trends.filter(row =>
+            !['机构', '品牌'].includes(wordPanel.kinds.get(row.topic))).map(row => row.id);
+          const rows = [...document.querySelectorAll('#signal-list [data-topic-id]')];
+          const total = index.stats.windows[windowData.window].trend_count;
+          const brands = Number(document.querySelector('[data-signal-filter=brands] span').textContent);
+          const selected = points.find(point => point.isPair);
+          const proof = document.querySelectorAll('#signal-events a').length;
           return {
-            count, window: windowData.window, points: points.length,
-            rows: document.querySelectorAll('#signal-list [data-topic-id]').length,
+            count: names.length, window: windowData.window, points: points.length,
+            partitioned: brands + names.length === total &&
+              rows.every(row => names.includes(row.dataset.topicId)) &&
+              points.every(point => names.includes(point.id) && (point.isCenter || point.shared > 0)),
+            backed: !names.length || !index.history || (Boolean(hits) && proof > 0 &&
+              (!selected || proof === Math.min(5, selected.shared))),
+            rows: rows.length,
             canvas: document.querySelector('#trend-matrix').clientWidth,
             empty: !document.querySelector('#signal-message').hidden,
             worker: Boolean(window.graphEngine?.worker || window.cytoscape)
@@ -253,6 +264,8 @@ def _open_archive_from_matrix(page: Any, failures: list[str]) -> None:
     if (
         result["window"] != "30d"
         or result["worker"]
+        or not result["partitioned"]
+        or not result["backed"]
         or result["rows"] != result["count"]
         or result["empty"] != (result["count"] == 0)
         or (result["count"] and (result["canvas"] < 240 or result["points"] < 1))

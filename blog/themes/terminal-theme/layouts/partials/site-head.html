@@ -68,5 +68,5 @@
 {{- end }}
 <script src="{{ printf "%s?v=%s" ("js/motion.js" | relURL) (md5 (readFile "static/js/motion.js")) }}" defer></script>
 {{- range (index . "Scripts" | default (slice)) }}
-<script src="{{ . }}" defer></script>
+<script src="{{ . }}"{{ if index $ "PrioritizeScripts" }} fetchpriority="high"{{ end }} defer></script>
 {{- end }}

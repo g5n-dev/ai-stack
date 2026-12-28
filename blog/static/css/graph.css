@@ -74,53 +74,6 @@
   outline-offset: 2px;
 }
 
-.graph-atmosphere {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.graph-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.22;
-  background-image:
-    linear-gradient(rgba(77, 182, 172, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 182, 172, 0.09) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 60% 45%, #000 8%, transparent 72%);
-}
-
-.graph-glow {
-  position: absolute;
-  width: 48vw;
-  height: 48vw;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.1;
-}
-
-.graph-glow--teal {
-  top: 14%;
-  left: 38%;
-  background: var(--graph-teal-muted);
-}
-
-.graph-glow--amber {
-  right: -24%;
-  bottom: -34%;
-  background: var(--graph-amber);
-  opacity: 0.06;
-}
-
-.graph-scanlines {
-  position: absolute;
-  inset: 0;
-  opacity: 0.08;
-  background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(207, 255, 250, 0.09) 4px);
-}
-
 .graph-shell {
   position: relative;
   z-index: 1;

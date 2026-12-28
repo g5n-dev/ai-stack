@@ -23,7 +23,7 @@ from ai_stack.content_quality import (
     synthetic_body_reasons,
 )
 from ai_stack.identity import canonicalize_url
-from ai_stack.topic_groups import post_subjects, topic_intro
+from ai_stack.topic_groups import post_subjects, topic_intro, topic_kind
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -380,7 +380,7 @@ class TagGraphBuilder:
             content = md_file.read_text(encoding="utf-8")
         if frontmatter is None:
             frontmatter = self._extract_frontmatter(content)
-        raw_tags = frontmatter.get("tags")
+        raw_tags = frontmatter.get("tags") or []
         if isinstance(raw_tags, str):
             raw_tags = raw_tags.split(",")
         if not isinstance(raw_tags, (list, tuple, set)):
@@ -405,7 +405,7 @@ class TagGraphBuilder:
                     "id": tag,
                     "name": tag,
                     "layer": "tag",
-                    "category": "article_tag",
+                    "category": topic_kind(tag) or "article_tag",
                     "description": topic_intro(tag) or f"文章标签: {tag}",
                     "article_count": 0,
                     "related_tags": set(),
@@ -1069,6 +1069,9 @@ def build_weighted_tag_communities(
         leader_id = min(
             member_ids,
             key=lambda node_id: (
+                # Name mixed communities after a subject, even when the most
+                # frequent member is the publisher or a company.
+                node_lookup[node_id].get("category") in {"机构", "品牌"},
                 -int(node_lookup[node_id].get("article_count", 0) or 0),
                 -float(node_lookup[node_id].get("weighted_degree", 0) or 0),
                 *_stable_text_key(node_lookup[node_id].get("name") or node_id),

@@ -1,0 +1,586 @@
+# Reading questions, not claims about an article. A direct title match takes
+# priority over a supporting topic. Unrelated terms never select a guide.
+# evidence allows a match in the first verified source sentence when the
+# title has no specific guide. general allows that more precise match to win.
+- title: '(?i)\bsemantic cach(e|es|ing)\b|语义缓存'
+  evidence: true
+  subjects: [语义缓存]
+  lead: 两个问题只差一个日期，缓存会不会把昨天的答案交给今天的人？
+  why: 做问答服务的人，可以把改写同一个问题和改变查询条件分开测试。前一种命中省了钱，后一种误命中却可能让人拿错数据。
+  label: 看看省在哪一步
+  trade: 从少调用模型省下的费用里，减去建索引、更新缓存和处理错误答案的开销。别忘了分别验证不同用户的访问权限。
+- title: '(?i)\b(LLMs?[- ]as[- ](a[- ])?judges?|LLM judges?|language models? as judges?)\b|模型裁判|大模型(作|做)为?(评委|裁判)'
+  evidence: true
+  subjects: [模型裁判]
+  lead: 把两个答案调换顺序，评委还会把票投给同一个吗？
+  why: 用语言模型评卷时，顺序、文风和篇幅都可能影响选择。先找一组有人独立打过分的答案，对照着读更容易发现偏差。
+  label: 值得补一组盲测
+  trade: 隐去模型名，交换答案顺序，把判分反复的题交给人复查。统计省下的评审时间时，也算上这些难题。
+- title: '(?i)\b(long[- ]context|context windows?|context (engineering|compaction|compression))\b|长上下文|上下文(工程|压缩|窗口)'
+  evidence: true
+  subjects: [长上下文, 上下文工程]
+  lead: 合同第一段埋了一个例外条款。读到最后一页，助手还记得吗？
+  why: 处理长文档时，能放进多少字只是起点。把关键信息分别移到开头、中段和结尾，比较回答能否指回正确的那一句。
+  label: 多放一页值不值
+  trade: 用同一批问题比较全文输入和按需取段，核对遗漏、错误引用、等待时间与总费用。
+- title: '(?i)\b(prompt (engineering|optimization|tuning|templates?)|system prompts?)\b|提示词(工程|优化|模板)|系统提示词'
+  subjects: [Prompt 工程]
+  lead: 提示词改到第十版，最早那批问题还能答好吗？
+  why: 写指令的人，可以顺着一次改动去找它解决的具体错误。有时多加一句约束能救回一类题，也容易让另一类答案变得生硬。
+  label: 先留一份旧答案
+  trade: 把旧版、新版交给同一批没参与调试的样例，记下哪些变好、哪些退步。新增的输入长度也会出现在每次调用的账单里。
+- title: '(?i)text[- ]to[- ]sql|nl2sql|自然语言转\s*sql'
+  evidence: true
+  subjects: [Text-to-SQL]
+  lead: 这条查询跑通了，查出来的真是你问的那笔数吗？
+  why: 做自助分析时，最容易漏掉的是能执行却算错口径的 SQL。看作者怎么校验表、日期和筛选条件，往往比看一条成功示例更有用。
+  trade: 对同一批问题，记下答对数、重试次数和人工改写时间。把数据库与模型费用都摊到答对的问题上。
+- title: '(?i)KV[- ]?cache|KV 缓存|KV缓存'
+  evidence: true
+  subjects: [KV Cache]
+  lead: 对话越聊越长，显存先满了。哪些旧内容还能留，哪些可以放手？
+  why: 做长对话服务时，缓存策略会影响下一轮能否接住前文。尤其值得看作者怎样检查那些隔了很久才重新用到的信息。
+  trade: 固定上下文长度和并发数，同时比较峰值显存、首字等待和长程问题的正确率。漏掉关键细节的代价也要算进去。
+- title: '(?i)agent(ic)? memor|memory for .{0,20}agents|智能体记忆|agent 记忆'
+  evidence: true
+  subjects: [智能体记忆]
+  lead: 上次的经验，这次会帮忙，还是添乱？
+  why: 维护长期助手的人，可以顺着一条记录看它如何被写入、找回和纠正。过时的记录最容易暴露问题。
+  trade: 同一组任务分别开关记忆，统计多做对了几件事、误用了几次旧信息，再把检索和更正的时间一起算上。
+- title: '(?i)code review|代码(审查|评审)'
+  evidence: true
+  subjects: [代码审查]
+  lead: 评审意见多了，真正漏到线上的错误少了吗？
+  why: 如果你负责合并代码，值得看作者怎样区分真实缺陷和风格意见。翻出一条误报，比数评论总量更能看出工具是否合手。
+  trade: 挑几次已经修过的变更做盲测，记录找回的缺陷和逐条确认误报花的时间。
+- title: '(?i)\b(code generation|generating code|program synthesis)\b|代码生成|生成代码'
+  evidence: true
+  subjects: [代码生成]
+  lead: 生成的函数跑通了示例，遇到空输入和旧数据会怎样？
+  why: 把代码生成用在已有工程里，最难补的是需求里没明说的约定。先找失败用例和回归测试，看看谁来确认生成的代码保留了旧行为。
+  label: 算到测试通过
+  trade: 固定同一组任务和隐藏测试，记录首次通过的比例、重试次数和人工补丁。多生成的候选也要有人挑。
+- title: '(?i)\b(speculative (decod(ing|ers?)|sampl(ing|ers?))|draft models?)\b|推测解码|投机(解码|采样)|草稿模型'
+  evidence: true
+  lead: 小模型先打草稿，大模型批改时能留下几个字？
+  why: 搭推理服务的人可以先找草稿被接受的比例。同一套办法遇到重复性很强的代码和开放式写作，省下的工作量可能不同。
+  label: 哪一步最费时间
+  trade: 固定输出长度和并发数，把起草、核对和重算的时间都算进去。最后还要比较首字等待和额外显存。
+- title: '(?i)\b(hallucinati(ons?|ng)|factuality|factual (errors?|accuracy|consistency)|faithfulness)\b|模型幻觉|事实性|事实一致性'
+  evidence: true
+  lead: 回答写得很流畅，哪一句能在材料里找到出处？
+  why: 做问答或摘要时，先看作者怎样界定错误。一个名字写错、漏掉限定条件和凭空补出一件事，对读者的影响各不相同。
+  label: 拿原句对一遍
+  trade: 抽几段答案，给每个可核查的说法标上依据。对有意留空的问题也要计数，避免把少回答误当成更准确。
+- title: '(?i)\b(confidence calibration|uncertainty (estimation|quantification)|calibrat(ed|ing) (confidence|uncertainty|predictions?)|selective prediction)\b|置信度校准|不确定性估计'
+  evidence: true
+  lead: 模型说自己很有把握，这种话能信几次？
+  why: 需要把难题交给人工复核时，判断模型何时没把握，和提升平均分一样有用。找一找高置信度的错误集中在哪些任务上。
+  label: 试着画一张对照表
+  trade: 按模型自报的把握程度分组，逐组计算实际正确率。再移动转人工的分界线，比较漏掉的错误和复核工作量。
+- title: '(?i)\b(interpretab(ility|le)|explainab(ility|le)|feature attribution|activation steering|sparse autoencoders?)\b|可解释性|特征归因|稀疏自编码器'
+  lead: 听起来合理的解释，能预测模型下一步的行为吗？
+  why: 排查模型错误时，可以先看作者能否用解释提出一个可检验的预测。对比调整前后的同一组输入，才能判断解释有没有实际用处。
+  label: 给解释出一道新题
+  trade: 留出几条没参与分析的样本，先根据解释预判哪些会出错，再和模型结果对照。记录解释失效的情况。
+- title: '(?i)\b(sparse|linear|flash|sliding[- ]window|block|efficient|multi[- ]head|self)[- ]?attention\b|\battention (layers?|mechanisms?|kernels?|heads?|sinks?|patterns?)\b|稀疏注意力|线性注意力|注意力机制'
+  subjects: [Attention]
+  evidence: true
+  lead: 少看一部分上下文，模型会先漏掉哪条线索？
+  why: 看注意力计算的改动时，可以把远处的信息和手边的上下文分开考察。先看模型如何选择、保留或合并信息，再读平均分。
+  label: 把输入逐步拉长
+  trade: 用相同长度的输入和输出测峰值显存与耗时。再把关键线索移到不同位置，观察质量变化是否集中在某一段。
+- title: '(?i)\b(tokeni[sz](ation|ers?|ing)|vocabulary expansion|subword)\b|分词器|词表扩展|切词'
+  unless: '(?i)\b(EEG|microstates?|visual|audio|speech|images?|video|3D|codebooks?)\b|视觉分词|图像分词|语音分词'
+  evidence: true
+  lead: 同一个意思换门语言，为什么可能要多付一截输入费？
+  why: 做多语言产品时，可以看看一行中文、一段代码或一个专名分别被切成多少个词元。切分方式还会改变一屏上下文能装下的内容。
+  label: 先数词元，再看效果
+  trade: 取几组语义相同的材料，比较词元数量、截断位置和任务完成率。按实际计价单位算费用，别只比较词表大小。
+- title: '(?i)\b((machine|speech|simultaneous|voice) translation|translating (text|documents?|languages?)|translation (tasks?|models?|systems?)|live translate)\b|机器翻译|同声传译|实时翻译'
+  evidence: true
+  lead: 把一句带有否定和数字的话翻过去，意思还完整吗？
+  why: 做跨语言沟通时，术语、人名、计量单位和否定词尤其值得单独检查。一个细小的漏译，就可能把建议的方向翻过来。
+  label: 试一轮双人复核
+  trade: 请熟悉两种语言的人分别标注影响理解的错误和单纯的文风问题。把需要返工的分钟数计入每页翻译成本。
+- title: '(?i)\b(synthetic (data|examples?|datasets?)|data (synthesis|curation|selection|filtering|mixture)|training data quality|dataset (quality|curation)|label noise)\b|合成数据|数据(合成|筛选|配比|清洗)|标签噪声'
+  evidence: true
+  lead: 多收一批相似样本，能教会模型新的东西吗？
+  why: 负责训练数据的人可以看哪些样本被留下、哪些被剔除。尤其留意出现次数很少、却会改变决策的例外情况。
+  label: 给数据记一笔账
+  trade: 在相同训练预算下，对比处理前后的数据。把生成、人工检查、去重的成本和困难样本上的提升放在一起看。
+- title: '(?i)\b(datasets?|test sets?|training corpora|data contamination|data leakage)\b|数据集|评测污染|训练集'
+  lead: 这套题从哪儿来，模型以前见过吗？
+  why: 选训练或评测材料时，优先看采集范围、标注者和拆分方式。来自同一作者、同一时间或同一设备的样本，可能比想象中更相似。
+  label: 随机打开几条
+  trade: 抽查标签和许可，按来源或时间重新划分一小组样本。若结果差得很远，先查重叠和分布变化，再谈能否迁移。
+- title: '(?i)\b(forecast(ing|s)?|time[- ]series prediction|demand prediction|temporal prediction)\b|时间序列预测|销量预测|需求预测|负荷预测'
+  evidence: true
+  lead: 把时钟拨回上周，模型当时真能拿到这些数据吗？
+  why: 做预测时，一条事后补录的信息就可能让历史成绩显得格外好。沿着时间轴检查每个输入何时可用，能帮你判断回测是否可信。
+  label: 和简单办法比一次
+  trade: 固定预测时点与跨度，按时间向前滚动测试。把沿用上一周期数值的误差也列出来，分别看平常日和突发变化。
+- title: '(?i)\b(recommender systems?|recommendation (systems?|models?|engines?)|personalized recommendations?|collaborative filtering|sequential recommendation)\b|推荐系统|个性化推荐|协同过滤'
+  evidence: true
+  lead: 换成一个没有浏览记录的新用户，第一屏该放什么？
+  why: 负责排序的人可以把老用户、新用户和刚加入的内容分开看。一个整体数字容易掩盖系统根本没有机会了解的那部分需求。
+  label: 多看一次后续行为
+  trade: 除了点击，记录是否完成任务、是否重复看到相似内容。加入新特征前，也要看数据授权、刷新延迟与服务成本。
+- title: '(?i)\b(anomaly detection|outlier detection|fraud detection|defect detection|failure prediction)\b|异常检测|故障预测|缺陷检测|欺诈检测'
+  evidence: true
+  lead: 一天收到这么多告警，哪几条真的值得叫醒值班的人？
+  why: 异常很少时，总体准确率尤其容易误导。先看漏掉了哪些重要事件，再看误报集中在哪些场景。
+  label: 按天算人力
+  trade: 用接近实际发生频率的样本测试。把每天误报数乘以单次处理时间，再看调节阈值后能多找回多少事件。
+- title: '(?i)\b(video (understanding|reasoning|retrieval|question answering|captioning|analysis)|long[- ]form videos?|temporal grounding|action recognition)\b|视频理解|视频检索|动作识别'
+  evidence: true
+  lead: 把关键动作的先后顺序调换，模型还会给出同一个答案吗？
+  why: 做视频问答或检索时，可以检查答案究竟依赖哪几秒。找准发生时间有助于区分读懂动作和猜中场景。
+  label: 少看几帧试试
+  trade: 固定视频与问题，改变采样间隔。一起记录定位误差、短动作遗漏和每分钟视频的处理时间。
+- title: '(?i)\b(object (detection|tracking)|multi[- ]object tracking|visual tracking|pedestrian detection|pose estimation)\b|目标检测|目标跟踪|姿态估计'
+  evidence: true
+  lead: 光线变暗、目标被挡住一半，还能认准它吗？
+  why: 做视觉系统时，可以按目标尺寸、遮挡和拍摄环境拆开读结果。把漏掉目标和认错目标分别计数，有助于判断哪类错误更难补救。
+  label: 带着真实画面复核
+  trade: 使用经过授权的样本，在目标设备上记录识别结果、帧率和峰值内存。确认预处理和后处理也包含在计时里。
+- title: '(?i)\b(robot(ic|s)? (learning|polic(y|ies)|control|navigation)|embodied (AI|agents?|intelligence|navigation)|sim[- ]to[- ]real|vision[- ]language[- ]action|imitation learning)\b|具身智能|机器人(控制|导航|学习)|模仿学习'
+  evidence: true
+  lead: 在仿真里学会了，换到没见过的场地会怎样？
+  why: 研究机器人行为时，先看训练和评测共用了哪些场景、物体与传感器。新环境里的失败案例，往往更能说明迁移有多难。
+  label: 复核一次成功的代价
+  trade: 把采集示范、训练、环境重置和人工干预分别列出。确认报告的成功率来自仿真、受控实物测试还是实际使用。
+- title: '(?i)\b(optimization (algorithms?|problems?|methods?|solvers?)|convergence (rate|analysis|guarantees?)|convex (relaxations?|optimization)|gradient descent|sample complexity|approximation (algorithms?|ratio)|combinatorial optimization|vehicle routing)\b|收敛速度|凸优化|梯度下降|组合优化'
+  evidence: true
+  lead: 纸面上的保证成立，手里的问题满足那些前提吗？
+  why: 选算法时可以先把假设一项项写下来，看看数据规模、噪声和可用的计算条件是否对得上。理论界限和实测结果需要分别读。
+  label: 试跑几个规模
+  trade: 给不同方法相同的时间或误差预算，观察问题变大时耗时、内存和结果质量如何变化。把初始化的时间也算进去。
+- title: '(?i)\b(test generation|unit tests?|software testing|regression tests?|test coverage|end[- ]to[- ]end tests?|pytest)\b|自动化测试|单元测试|测试用例|回归测试'
+  lead: 多写一批测试，真能拦下上次漏过的错误吗？
+  why: 维护代码库的人可以找一条已经修好的缺陷，看新测试能否在旧版本上失败、在修复后通过。这样比只看覆盖率更接近日常工作。
+  label: 算一算每次提交的负担
+  trade: 比较发现的真实问题、偶发失败和流水线耗时。把排查误报的时间也记上，观察哪些测试值得长期保留。
+- title: '(?i)\b(refactoring|code migration|application modernization|technical debt|legacy (code|systems?)|codebase migration)\b|代码(重构|迁移)|技术债|遗留系统|老项目|屎山'
+  evidence: true
+  lead: 重写一个老模块，怎么知道原有行为还在？
+  why: 接手旧项目时，可以先看作者怎样找出隐含依赖。一个很少有人调用的接口，可能恰好承载着重要业务。
+  label: 小步验收
+  trade: 挑一个边界清楚的模块，对照旧版的输入输出和异常情况。除了改动时间，还要估算双版本并行和回退的成本。
+- title: '(?i)\b((agent|conversational|autonomous) memory management|memory (polic(y|ies)|lifecycle)|long[- ]term memor(y|ies)|agentcore memory|memory (retrieval|consolidation)|memory[- ]augmented)\b|长期记忆|记忆管理|记忆压缩|跨会话记忆|自动记忆'
+  evidence: true
+  lead: 用户改了主意，助手还会按上个月的偏好办事吗？
+  why: 设计跨会话功能时，别漏看记忆怎样更新和过期。找一条先写入、再更正、最后删除的记录，比单测能否记住更能暴露问题。
+  label: 把过期也算进去
+  trade: 对比保留历史和重新询问两种做法。除了节省的输入和沟通时间，还要记录旧信息导致的返工，并核对用户能否撤销授权。
+- title: '(?i)\b(voice agents?|conversational voice|telephony|voice assistants?|speech[- ]to[- ]speech|real[- ]time voice|full[- ]duplex|voice (APIs?|AI))\b|语音(对话|交互|助手|智能体|客服)|全双工'
+  subjects: [语音交互]
+  evidence: true
+  lead: 用户话说到一半改口，助手来得及停下来吗？
+  why: 做实时语音产品时，打断、停顿和环境噪声都可能改变一次对话。找一段有来回确认的真实任务，比听一段顺畅的独白更有参考价值。
+  label: 让两端用同一只表
+  trade: 从用户说完到听见回答开始计时，加上重说和纠错。再按一次成功办结的通话核对识别、生成与合成费用。
+- title: '(?i)\b(customer (service|support|care)|contact cent(er|re)s?|support (tickets?|operations)|IT help ?desk)\b|客服|工单(流转|分类|处理)|呼叫中心'
+  evidence: true
+  lead: 系统已经回复了，用户的问题解决了吗？
+  why: 做客服自动化时，先找一次从提问到办结的完整记录。看重复咨询、再次开单和转人工时，前文是否跟得上。
+  label: 以办结为单位
+  trade: 把自动回复、人工接手和返工的成本合并，再除以真正解决的请求数。对照同一类问题原来需要的时间。
+- title: '(?i)\b(document (processing|understanding|extraction|intelligence|analysis)|invoice processing|form extraction|textract|structured data extraction)\b|文档(理解|解析|抽取|处理)|票据识别|表格提取'
+  evidence: true
+  lead: 换一张版式不同的表，金额还会落在正确的那一栏吗？
+  why: 需要把材料送进业务系统时，识别出文字只是第一步。看字段能否追溯到原页，缺失值和跨页内容又是怎样处理的。
+  label: 按字段估算复核量
+  trade: 把关键字段和普通字段分开统计，记录每批需要人修正的份数、耗时与重复处理的费用。
+- title: '(?i)\b(content moderation|content safety|moderation policies|toxic(ity| content)|harmful content)\b|内容(审核|治理|安全)|误拦截'
+  evidence: true
+  lead: 同一句话换个上下文，审核结果该不该变？
+  why: 负责内容治理时，引用、否定和语言差异都值得单独看。用真实政策条款对照边界样本，更容易判断误拦和漏判各会落到谁身上。
+  label: 看申诉怎样收尾
+  trade: 分类别记录误判、复核量和处理时间。给难判断的情况留出人工渠道，并检查申诉结果能否帮助改进规则。
+- title: '(?i)\b(observability|distributed tracing|agent tracing|log analysis|agent monitoring|model monitoring|production monitoring|monitoring agents?)\b|可观测性|链路追踪|日志分析|线上监控|智能体监控'
+  evidence: true
+  lead: 请求在第三步变慢了，一条记录能帮你找到原因吗？
+  why: 负责线上运维的人可以挑一次失败，顺着时间和请求编号往回查。模型响应、工具调用和排队等待需要不同的处理办法。
+  label: 成本和隐私一起看
+  trade: 计算采样、存储、告警和定位一次故障的时间。核对采集范围、脱敏和保留期限，避免把敏感输入长期写进日志。
+- title: '(?i)\b(model serving|inference (endpoints?|serving|infrastructure|engines?|optimization|costs?)|serverless inference|batch inference|deploy(ing)? (an? |your )?(LLMs?|models?|open[- ]weight)|model deployment|vLLM|llama\.cpp)\b|推理(服务|成本|引擎|框架)|模型部署|私有化部署|本地部署|端侧部署'
+  evidence: true
+  lead: 一个人试用很快，一群人同时用还要等多久？
+  why: 选部署方式时，把排队、模型加载、首字响应和完整输出分开看。对交互产品和夜间批处理来说，最在意的时间点往往不同。
+  label: 算每个合格结果的成本
+  trade: 固定模型、输入长度与质量底线，分别测空闲和高峰。把机器闲置、扩容和失败重试的开销分摊到成功请求上。
+- title: '(?i)\b(model routing|model selection|LLM routing|router models?|routing (models?|LLMs?))\b|模型(路由|选型)|大模型网关'
+  evidence: true
+  lead: 哪些问题可以放心交给小模型，哪些值得多花钱？
+  why: 负责模型选型的人，可以先看路由器怎么判断难度。简单任务选得便宜，复杂任务还能及时交给更合适的模型，才有机会兼顾质量和预算。
+  label: 别漏掉第二次调用
+  trade: 比较固定用一个模型和分流两种方案。把分流判断、失败重试、升级模型和人工返工的费用全部计入。
+- title: '(?i)\b(data integration|data migration|data pipelines?|database migration|data (replication|synchronization)|change data capture|ETL)\b|数据(集成|同步|迁移|管道)|增量同步|异构同步|数据库迁移'
+  evidence: true
+  lead: 数据搬到一半断了，再启动会多一条还是少一条？
+  why: 做跨系统同步时，最值得看的是更新、删除、重复投递和断点恢复。只展示首次导入，很难判断长期运行是否可靠。
+  label: 做一轮小规模对账
+  trade: 用能逐条核对的样本比较两端记录，量出更新延迟和失败后的恢复时间。再把双写、存储和人工补录纳入预算。
+- title: '(?i)\b(streaming responses?|server[- ]sent events|SSE|WebSockets?|token streaming)\b|流式(输出|响应|传输|渲染|对话)|断线重连'
+  evidence: true
+  lead: 答案出到一半断了，重连后从哪个字继续？
+  why: 写聊天界面时，先看服务端如何标识一轮输出，前端如何处理重复片段、取消和中断。读起来顺畅也得保证最后的内容完整。
+  label: 慢网里试一遍
+  trade: 记录首段到达、整段完成和断开恢复的时间。对比最终保存的内容，检查取消请求后是否仍在产生费用。
+- title: '(?i)\b(structured (outputs?|generation)|constrained decoding|JSON schema|schema validation)\b|结构化输出|约束解码|格式校验'
+  evidence: true
+  lead: 格式校验过关，字段里的值就一定对吗？
+  why: 把模型接到下游系统时，先分开读语法正确率和业务正确率。比如日期格式完全合法，也可能填成了另一个月。
+  label: 考考缺项和例外
+  trade: 用缺字段、空值和冲突信息测试，检查系统能否明确报告不确定。把自动重试和手动修正纳入每条记录的成本。
+- title: '(?i)\b(data privacy|PII|personal (data|information)|privacy[- ]preserving|data protection|data residency|data retention)\b|用户隐私|隐私保护|个人信息|数据驻留|数据留存|脱敏'
+  evidence: true
+  lead: 用户点了删除，这份数据还会留在哪些地方？
+  why: 负责数据管理的人可以顺着一条记录检查收集、传输、保存和共享。留意处理者、授权范围和用户撤回许可后的安排。
+  label: 核对数据生命周期
+  trade: 将实际的数据流与公开条款逐项对照，确认访问权限、保留期限和删除流程都有责任人。只用合规的测试数据做验证。
+- title: '(?i)\b(computer[- ]using|browser (agents?|automation)|WebMCP|web agents?|web navigation)\b|网页(代理|自动化|智能体)|浏览器(控制|自动化|智能体)'
+  evidence: true
+  lead: 网页换了个布局，助手还能找到正确的按钮吗？
+  why: 把表单交给助手前，先看它怎样识别页面状态、处理异常和确认操作。填对一页表和办完一整件事之间，常常还隔着几次跳转。
+  label: 用测试账户核对
+  trade: 在授权的测试环境里记录任务完成率、误操作和人工接手次数。涉及提交、付款或删除时，要有明确确认和退出方式。
+- title: '(?i)\b(coding agents?|agentic coding|vibe coding|AI[- ]?(coding|programming)|Claude Code|Codex)\b|AI\s*编程|编程智能体'
+  general: true
+  subjects: [AI 编程, 代码生成, Claude Code, Codex]
+  lead: 助手几秒钟写完一段代码，离能合并还差几步？
+  why: 给团队选编程工具时，沿着一次真实改动读下去。它能否找对文件、跑通测试、处理失败，决定了开发者还要接手多少活。
+  trade: 从领任务计时到合并，算上模型调用、审查和返工。和手工完成同类改动的耗时比较，才能看出省在哪一步。
+- title: '(?i)\bmulti[- ]?agent|多智能体'
+  evidence: true
+  subjects: [Multi-Agent]
+  lead: 多叫来几个助手，哪一步反而要等得更久？
+  why: 在拆分复杂任务之前，先看各个角色交接什么、谁来发现错误。能并行完成的工作和必须等上一步的工作，适合不同的分工。
+  trade: 让单个助手和协作组各做一遍同样的任务，比较最终通过率、总调用量和等待时间。
+- title: '(?i)computer[- ]use|GUI agents?|桌面智能体'
+  evidence: true
+  subjects: [Computer Use]
+  lead: 按钮挪了位置，助手还能把这件事办完吗？
+  why: 搭建桌面流程的人，值得看界面变化后助手怎样确认操作结果，尤其是弹窗、加载延迟和失败重试。
+  trade: 统计一批任务里真正办完的数量和人工接管时间。需要人守着屏幕的步骤也要计入成本。
+- title: '(?i)agent.*(bench|eval)|(bench|evaluat).*agents?|智能体评(测|估)'
+  evidence: true
+  subjects: [智能体评测]
+  lead: 同样叫任务成功，是给出了一段答案，还是把事情办完了？
+  why: 如果你正给助手选型，先看评分标准，再看失败样本。只有成功条件和实际工作贴近，榜单才有参考价值。
+  trade: 把重试、工具费用和人工确认摊到每个真正完成的任务上，看排名还会不会变。
+- title: '(?i)agent.*(sandbox|permission|guardrail|policy)|智能体.{0,8}(权限|安全|沙箱)'
+  evidence: true
+  subjects: [智能体沙箱]
+  lead: 助手准备动手时，谁能判断这一步该不该放行？
+  why: 做产品接入时，可以重点读权限边界、审批和失败记录。能解释一次拦截的来由，团队才知道接下来该改哪里。
+  trade: 在得到授权的测试环境里，统计误拦、漏拦和人工复核时间。先明确哪些错误绝不能接受。
+- title: '(?i)\b(tool[- ](calling|use|using)|function calling)\b|工具调用|函数调用'
+  evidence: true
+  subjects: [工具调用]
+  lead: 工具说“成功了”，最后那笔记录真的写进去了吗？
+  why: 让助手代办任务时，选对工具、填对参数和确认结果是三件事。沿着一次调用看完前后状态，往往能找到反复重试的原因。
+  label: 从一次失败看起
+  trade: 用测试数据观察工具超时后怎样恢复，有没有重复操作。把对账和人工收尾计入每次成功办理的成本。
+- title: '(?i)\bMCP\b|model context protocol|模型上下文协议'
+  evidence: true
+  subjects: [MCP]
+  lead: 接上第一个工具很容易。换一个客户端，还能照样用吗？
+  why: 要维护多套集成的人，可以检查接口约定、异常返回和权限边界。换工具时哪些部分可以复用，直接影响后续维护量。
+  trade: 选两个已有工具，比较直接接入和统一接口各要写多少适配、补多少测试、花多久排错。
+- title: '(?i)\b(re-?ranking|re-?rankers?|vector search|dense retrieval|vector databases?|text embeddings?)\b|向量检索|重排序|向量数据库|文本向量'
+  evidence: true
+  subjects: [向量检索, 重排序]
+  lead: 搜索终于找到了正确文档，可它排在第几页？
+  why: 如果你在改搜索体验，先找出用户想点却没看到的结果。是第一轮就漏掉了，还是后面把它排到了看不见的地方？
+  label: 把搜索时间算全
+  trade: 固定候选数量和索引大小，看前几条能解决多少问题。统计建库、更新和每轮排序的开销，再比较用户的总等待时间。
+- title: '(?i)\bRAG\b|retrieval[- ]augmented|检索增强'
+  evidence: true
+  subjects: [RAG]
+  lead: 答案错了，问题出在没找到资料，还是模型读错了？
+  why: 做知识库问答的人可以分两步看。先核对命中文档能否回答问题，再检查最后一句话能不能指回证据。这样更容易找到值得改的环节。
+  trade: 固定文档库和问题集，把建索引、更新、检索和生成都计入成本，再看每个有据可查的答案花了多少。
+- title: '(?i)knowledge graph|知识图谱|知识本体'
+  evidence: true
+  subjects: [知识图谱]
+  lead: 两个名字之间画一条线，到底能帮人回答什么问题？
+  why: 整理知识库时，先找一条能从关系追到出处的查询。看同名对象怎么区分，错误关系又怎么纠正。
+  trade: 拿同一组跨文档问题比较关键词搜索与图谱查询，别漏掉实体对齐、人工校对和增量更新的工作量。
+- title: '(?i)robot(ic)? manipulation|robot[- ]use|机器人操作|机器人抓取'
+  evidence: true
+  subjects: [机器人操作]
+  lead: 在训练场里练熟的动作，换个物体还能成功吗？
+  why: 做机器人控制的人可以重点看测试环境变了多少。位置、物体和机械臂分别变化，考验的能力也不同。
+  trade: 分开记录仿真时长、实机试验次数和陌生物体上的成功率。省下仿真算力和减少实机试错是两笔账。
+- title: '(?i)reinforcement learning|\bRLHF\b|强化学习'
+  evidence: true
+  subjects: [强化学习]
+  lead: 奖励分涨了，任务真的做得更好了吗？
+  why: 设计训练流程时，先对照奖励信号和最终目标。那些得分高却没有完成任务的样本，往往最能说明问题。
+  trade: 固定交互次数或训练预算，看不同方法在独立任务上各能取得什么结果，补上采样和评估开销。
+- title: '(?i)\b(knowledge |model |self[- ])?distill(ation|ing)\b|知识蒸馏'
+  evidence: true
+  subjects: [知识蒸馏]
+  lead: 小模型从老师那里学到了哪些本领，又漏掉了哪些？
+  why: 如果你想把服务搬到更小的设备上，值得找出那些大模型能答对、小模型却反复出错的样本。
+  trade: 先算生成训练数据和训练学生模型的投入，再看每次调用能省多少。预期调用量决定了有没有机会回本。
+- title: '(?i)\b(weight|post[- ]training|model|LLM|[248][- ]bit) quanti[zs]ation|quanti[zs]ed (models?|LLMs?|weights?)|量化模型|模型量化|权重量化'
+  evidence: true
+  subjects: [模型量化]
+  lead: 权重变小了，眼前这台机器能跑得更好吗？
+  why: 准备本地部署时，留意作者用的是哪套硬件和推理引擎。文件大小只能回答能否放得下，跑起来还要看算子支持。
+  trade: 在同一台设备上比较峰值显存、首字延迟和任务正确率，尤其留意少见输入上的质量损失。
+- title: '(?i)\b(fine[- ]?tun(ing|ed)|Q?LoRA)\b|模型微调|参数高效微调'
+  evidence: true
+  unless: '(?i)\b(without( any)?|no|avoiding) (.{0,16} )?fine[- ]?tuning\b|\bfine[- ]?tuning[- ]free\b|无需微调|免微调'
+  subjects: [模型微调]
+  lead: 为一类问题专门训练模型，这笔投入什么时候收得回来？
+  why: 有少量领域样本的团队，先看作者如何划分训练集和测试集。能处理没见过的案例，才有理由考虑迁移。
+  trade: 拿相同任务对照提示词方案，算上标注、训练、评估和以后每次更新的成本。
+- title: '(?i)\b((LLM|model|language model|efficient|fast|accelerating|CPU[- ]only) inference|inference (engine|acceleration|speed|latency|cost|serving)|speculative decoding)\b|推理加速|推理引擎'
+  evidence: true
+  unless: '(?i)\b(causal|Bayesian|statistical|variational|social) inference\b'
+  subjects: [推理加速, 模型推理]
+  lead: 服务器每秒多吐出几个字，用户要等的时间就短了吗？
+  why: 做在线服务的人要分开看首字等待和持续生成速度。请求排队时的表现，单次演示不容易看出来。
+  trade: 固定输入长度、输出长度、并发和质量要求，在同款硬件上比较慢请求的等待时间和每次成功响应的费用。
+- title: '(?i)mixture[- ]of[- ]experts|\bMoE\b|混合专家'
+  evidence: true
+  subjects: [MoE]
+  lead: 每次只用一部分参数，部署时又要为多少参数留位置？
+  why: 规划模型服务时，区分总参数和每次实际参与计算的参数。再看看请求集中到少数专家时，其他设备在做什么。
+  trade: 把显存占用、跨设备通信和每秒完成的请求数摆在一起，才能判断能否用更少的机器交付同样质量。
+- title: '(?i)video (generation|editing|synthesis)|text[- ]to[- ]video|视频(生成|编辑)|文生视频'
+  evidence: true
+  subjects: [视频生成, 视频编辑]
+  lead: 一小段视频看起来惊艳，能直接剪进成片的有几秒？
+  why: 做视频的人可以留意人物和物体跨镜头是否连贯，局部修改会不会连带改变其他画面。试着找出需要重做的那一帧。
+  trade: 用拿到一段可交付素材的总耗时和费用来比，把废片、反复生成和手工修补都算进去。
+- title: '(?i)text[- ]to[- ]image|image (editing|generation)|文生图|图像(生成|编辑)'
+  evidence: true
+  subjects: [文生图, 图像编辑]
+  lead: 第一张图很漂亮。只改一处细节，其他地方还能保持原样吗？
+  why: 需要反复改稿的设计师，可以找同一输入的多次输出，检查构图、文字和主体能否按要求保留。
+  trade: 记录从需求到定稿的总轮数与修图时间。单张生成便宜，如果经常要重来，整单未必省钱。
+- title: '(?i)\b(video|image|instance|object|semantic|3D|scene) segmentation\b|object tracking|目标跟踪|图像分割'
+  evidence: true
+  unless: '(?i)(text|word|audio|speech|conversation) segmentation'
+  subjects: [图像分割]
+  lead: 目标被挡住又出现，系统还认得它吗？
+  why: 做视觉标注的人可以从遮挡、细边缘和相似物体入手。这些位置的错误往往比平均分更能解释为什么需要人工返修。
+  trade: 拿一组有难例的素材，比较自动处理后逐帧修正的时间和从头标注的时间。
+- title: '(?i)\b(speech (synthesis|generation)|text[- ]to[- ]speech|TTS)\b|语音合成|文本转语音'
+  evidence: true
+  subjects: [语音合成]
+  lead: 第一遍听着很自然，碰上人名、数字和长停顿呢？
+  why: 挑配音方案时，一个读错的金额就能让整段重录。先听和自己业务相近的句子，再比较语速、断句和发音是否稳定。
+  label: 按成片分钟数计价
+  trade: 用获准使用的声音和同一份文稿，记录重念、剪辑和复核时间。最后用总费用除以能直接交付的分钟数。
+- title: '(?i)\b(speech (recognition|denoising|enhancement|model|processing)|speech[- ]to[- ](speech|text)|voice (assistant|agent)s?|full[- ]duplex (speech|voice)|ASR)\b|语音(识别|降噪|交互|助手)'
+  evidence: true
+  subjects: [语音识别, 语音交互, 语音降噪]
+  lead: 把一句话放进嘈杂的房间，再加一点停顿，还能听清吗？
+  why: 做语音产品时，值得把安静环境的样例和真实录音分开看。口音、噪声和说话节奏都会影响体验。
+  trade: 同一批录音分别测响应时间、需要重复的次数和人工修订时间，再比较每分钟处理费用。
+- title: '(?i)\b(OCR|optical character recognition|document (parsing|recognition|extraction))\b|文字识别|文档(识别|解析)|票据识别'
+  evidence: true
+  lead: 一张发票识别对了每个字，金额和项目名还能落在同一行吗？
+  why: 处理扫描件的人，可以先找多栏、斜拍、合并单元格这些难例。文字、位置和字段对应关系都正确，结果才能直接交给下一步。
+  label: 复核要花多久
+  trade: 每类文档抽出几张手工对照，记录整页无需修改的比例和平均纠错时间，再看批量处理划不划算。
+- title: '(?i)\b(chain[- ]of[- ]thought|reasoning traces?|reasoning models?|mathematical reasoning|test[- ]time (compute|scaling))\b|推理模型|思维链|数学推理'
+  evidence: true
+  lead: 同一道难题，多想一会儿能救回多少次错误？
+  why: 评估推理能力时，把本来就能做对的题分开，重点追踪第一次答错、后来改对的案例。也要看看有没有题越改越偏。
+  label: 给思考定个预算
+  trade: 在几个固定的时间或词元预算下分别计分，再用额外花费除以新增的正确答案数。若没有多答对，延长等待就需要别的理由。
+- title: '(?i)\b(model (pre[- ]?)?training|pre[- ]training|pretraining|training (data|datasets?|LLMs?)|synthetic data)\b|预训练|训练数据|合成数据'
+  lead: 又添一批训练材料，下一轮模型能学到什么新东西？
+  why: 如果你在分配训练预算，先看样本哪里来、重复内容怎样清理、评测题有没有混进训练。独立测试集上的变化更能说明新材料是否有用。
+  label: 怎么比较投入
+  trade: 固定算力或样本总量，比较新旧方案，单列数据清理、授权和验证成本。把这些条件记下来，方便下一轮复用。
+- title: '(?i)\b(diffusion (models?|transformers?|polic(y|ies)|language models?)|latent diffusion|diffusion[- ]based)\b|扩散模型'
+  evidence: true
+  subjects: [扩散模型]
+  lead: 生成时少走几步，哪个细节最先丢掉？
+  why: 研究扩散模型的人可以看作者如何安排每一轮更新，哪些计算被重用。把逐步变化和最终输出放在一起，比较容易看清速度和质量怎样互相影响。
+  label: 试两种预算
+  trade: 先在相同时间内比质量，再让两种方法达到相近质量，比一次生成要花多久。把初始化和额外模型一起计时。
+- title: '(?i)\b(3D reconstruction|3D scene|neural rendering|Gaussian splatting|point clouds?)\b|三维重建|三维场景|点云'
+  evidence: true
+  lead: 镜头转到背面，刚才没拍到的地方长什么样？
+  why: 做三维应用时，最值得看的是没用来建模的视角。把它和真实画面对照，能看出哪些结构被还原了，哪些只是从一个方向看着像。
+  label: 别只看一帧
+  trade: 记录采集素材、恢复几何和连续渲染分别花的时间，再按最终要用的视角和精度选方案。
+- title: '(?i)\b(self[- ]driving|autonomous driving|autonomous vehicles?)\b|自动驾驶|无人驾驶'
+  evidence: true
+  subjects: [自动驾驶]
+  lead: 路口的灯变了，旁边又有车挡住视线，系统会怎样判断？
+  why: 读驾驶研究时，先把仿真、录制回放和实车数据分开。不同环境里出现的少见情况，往往比全程平均分更值得细看。
+  label: 有哪些边界
+  trade: 核对道路条件、天气、人工接管口径和样本量。有限测试里的结果无法单独证明实际道路安全。
+- title: '(?i)\b(prompt injection|AI (safety|security|alignment)|LLM (safety|security)|guardrails?|jailbreak(s|ing)?)\b|提示词注入|模型安全|大模型对齐'
+  evidence: true
+  subjects: [AI 安全]
+  lead: 需要拦下的请求少漏了几个，正常用户又多碰到几次误拦？
+  why: 负责上线审核的人，先看测试记录代表哪些真实场景，再比较漏报和误报。两种错误的代价通常由不同的人承担。
+  label: 给复核留多少时间
+  trade: 核对正常请求占比、风险分级和人工复核能力。结合本地业务分布估算每天会收到多少条待处理记录。
+- title: '(?i)\b(agents? skills?|skills?\.md|skills? for (agents?|claude)|[A-Za-z-]+[- ]skill)\b|(?:写|装|用|做|造|改|个|套|款|的)\\s*skills?\\b|技能(包|库)|自定义技能'
+  lead: 同一个技能换个项目，还知道从哪一步开始吗？
+  why: 想把一次成功操作留下来复用时，先检查所需输入、依赖和运行权限。最容易出错的，往往是原作者机器上早已准备好的东西。
+  label: 试一次干净安装
+  trade: 在独立的测试项目里用公开样例跑一遍。把准备环境、检查权限和纠正错误的时间与手动完成任务的时间对照。
+- title: '(?i)\b(benchmark(s|ing)?|evaluat(e|ing|ion)|leaderboard)\b|排行榜|评测|基准测试'
+  general: true
+  subjects: [模型评测]
+  lead: 榜上多拿的几分，能解决你手头最难的那类问题吗？
+  why: 准备选模型时，先看试题从哪里来、怎样判对错，再看失分都落在哪些题上。这能帮你判断榜单和实际工作有多接近。
+  trade: 用自己的样本盲测，统一提示、重试次数和评分方式。把每次答对的花费和出错后的修正时间放在分数旁边。
+- title: '(?i)\b(agent skills?|skills?\.md|agents?\.md|harness engineering)\b|智能体技能|技能包|自定义\s*Skills?'
+  lead: 一周后再打开项目，助手还知道什么时候该用这条规则吗？
+  why: 整理团队工具时，值得找一项有明确触发条件和交付结果的任务。再加一个相似却不该触发的反例，能更快看出边界清不清楚。
+  label: 算算维护时间
+  trade: 对照启用前后的返工次数，也记录规则更新、冲突排查和额外输入长度。稳定复用才有机会收回维护成本。
+- title: '(?i)\b(dashboards?|business intelligence)\b|仪表板|数据看板|商业智能'
+  lead: 两张图都写着“上月收入”，图里的数字能对上吗？
+  why: 维护看板的人可以从一个业务指标往回追，看看它经过了哪些筛选、聚合和权限检查。图表越容易生成，这条核对路径就越重要。
+  label: 先试一张旧报表
+  trade: 回放一次已有核算结果的月报，记录找出差异和改好口径需要多长时间。把这些步骤加回制表成本。
+- title: '(?i)\b(education|teaching|teachers?|classrooms?|tutoring|students?|schoolwork|homework)\b|课堂|学生|教师|辅导|作业批改|教学'
+  unless: '(?i)\b(student models?|teacher models?|teacher[- ]student|student[- ]teacher|distill(ing|ation))\b|蒸馏|学生模型|教师模型'
+  lead: 助手拿走以后，学习者还能独立做对下一题吗？
+  why: 做教学工具时，可以把完成作业和真正学会分开观察。尤其要看换一批题或者隔几天再试，效果还能保留多少。
+  label: 看看谁多做了工作
+  trade: 对比学生实际练习时间、独立完成率和教师复核时间。涉及未成年人时，先确认数据使用与保护安排。
+- title: '(?i)\b(medical (AI|advice|assist(ance|ants?)|imaging|records?)|clinical (trials?|decisions?|practice|notes?)|patients?|radiolog(y|ists?)|healthcare|hospitals?)\b|医疗|临床|患者|医学影像'
+  lead: 研究里的人群和使用环境，和你关心的情况有多接近？
+  why: 读医疗技术消息时，可以先查研究对象、比较方法和独立评审情况。特别留意是否报告了不同人群的局限与不确定性。
+  label: 先分清证据阶段
+  trade: 区分研究观察、专业评估和实际获批用途。个人健康决定请与合格的医疗专业人员讨论。
+- title: '(?i)\b(hiring|interviewing|job (search|applications?)|time[- ]to[- ]hire|recruiting|job market|layoffs?|workforce)\b|求职|招聘|裁员|就业|转行'
+  lead: 说岗位变了，变的是招聘人数，还是每天做的事？
+  why: 关心职业变化的人可以先看地区、行业、岗位层级和统计周期。招聘启事、实际入职和员工自述，能回答的问题各不相同。
+  label: 对照自己的岗位
+  trade: 选几项经常做的任务，记下哪些环节变短、哪些增加了审核工作。判断趋势时，别漏掉样本以外的人。
+- title: '(?i)\b(regulations?|legislation|court (ruling|case)|lawsuits?|copyright|licensing|license|legal (risk|issues?|terms)|AI (laws?|policy|regulation))\b|版权|监管|诉讼|授权协议|许可协议'
+  lead: 这条变化已经生效了吗，适用于谁？
+  why: 准备发布或引入一个项目时，先区分提案、正式条文和个案解释。版本、适用地区与使用方式，都可能改变最后的判断。
+  label: 追到正式文本
+  trade: 记录文件日期、适用对象和例外条款。涉及具体法律责任时，请熟悉当地规则的专业人员核实。
+- title: '(?i)\b(outages?|incident report|service disruption|post[- ]mortem|downtime|root cause)\b|故障复盘|宕机|服务中断|事故复盘'
+  lead: 从第一位用户报错到服务恢复，中间最耗时的是哪一步？
+  why: 维护在线服务时，顺着故障时间线读，比较容易找到可以提前发现、缩小影响或更快恢复的环节。
+  label: 对照自己的应急流程
+  trade: 分别记录发现、判断和恢复用时。先查已有监控和回退流程是否覆盖相同情形，再决定要增加什么保障。
+- title: '(?i)\b(AI[- ]generated (content|images?|art|music|video|text)|deepfakes?|synthetic media|AI (slop|art)|content provenance)\b|生成式内容|内容溯源|深度伪造|AI\s*(绘画|生成的|短剧)'
+  lead: 作品的来源，读者能从哪一步开始核对？
+  why: 读生成内容的报道时，可以寻找作品首次发布的记录、作者说明和授权信息。把对作品风格的看法与对来源的判断分开。
+  label: 发布前多看一眼
+  trade: 查使用条款、署名和标注要求。估算整体投入时，还要加上选稿、核实、修改和取得许可的时间。
+- title: '(?i)\b(data analysis|data analytics|business analytics|business intelligence|generative BI|Amazon Quick (Suite|Sight)|Amazon QuickSight)\b|数据分析|经营分析|智能报表'
+  lead: 报表里的两个总数对不上，谁能说清差在哪一行？
+  why: 负责分析的人可以先看数据来源、过滤条件和统计周期。对话式查询很方便，但每个指标仍需要明确、可复查的定义。
+  label: 拿一张旧表复算
+  trade: 用一份已核准的历史报表作对照，检查结果与访问权限。把准备数据、追查偏差和刷新报表的时间都算上。
+- title: '(?i)open[- ]source|open[- ]weight|开源'
+  general: true
+  subjects: [Open Source]
+  lead: 能下载到手的东西，够你把演示跑起来吗？
+  why: 准备复用项目的人可以先核对开放了哪些部分。代码、权重、训练资料和授权范围会影响你能改什么、能把它用在哪里。
+  trade: 从干净环境开始试装，记下依赖排查和部署耗时。再把后续升级、机器和维护工时与现有方案比较。
+- title: '(?i)pricing|cheaper|cost[- ]effective|per token|降价|涨价|价格|收费|便宜|省钱|性价比'
+  lead: 价目表上少了一位数，月底的账单也会跟着少吗？
+  why: 给产品做预算时，先核对计费单位、适用版本和优惠期限。一次请求和一次成功交付的成本可能差得很远。
+  trade: 把上月的真实用量代进去，包括失败重试、缓存、输出费用和最低消费。缺少计费口径时先别下结论。
+- title: '(?i)\bGPUs?\b|data cent(?:er|re)|AI chips?|算力|数据中心|芯片'
+  general: true
+  subjects: [GPU, Computer chips]
+  lead: 从芯片的纸面指标，到一台机器能干多少活，中间差了什么？
+  why: 做容量规划的人，先区分产能、已交付设备和实际可用算力。它们对应不同的约束，不能直接互换。
+  trade: 估算实际负载下的利用率，同时计入电力、散热、租用时长和等待时间，再比较每个任务的总成本。
+- title: '(?i)database|data warehouse|数据库|数据仓库'
+  general: true
+  subjects: [数据库]
+  lead: 查询变快了，写入和维护会不会更费劲？
+  why: 负责数据服务的人可以先找读写比例、数据量和热点分布。对照自己的流量，才知道结果能否照搬。
+  trade: 回放一次高峰期的请求，记录慢查询、写入耗时和新增存储。迁移时保留回滚这一步的预算。
+- title: '(?i)\bworld models?\b|世界模型'
+  evidence: true
+  unless: '(?i)\breal[- ]world models?\b'
+  subjects: [世界模型]
+  lead: 一步预测看着合理，接着往前推，画面还能对得上吗？
+  why: 做交互环境的人可以看动作怎样影响后续状态，尤其是离开再返回同一地点时，之前发生的变化还在不在。
+  trade: 统一分辨率和交互时长，比较连续运行开销、响应延迟和需要重置环境的次数。
+- title: '(?i)multimodal|vision[- ]language|多模态|视觉语言模型'
+  evidence: true
+  subjects: [视觉语言模型, 多模态]
+  lead: 把图换掉、文字不变，答案会跟着变吗？
+  why: 做图文理解的人可以找一组只改动一种输入的例子。这样更容易判断模型究竟用上了哪些信息。
+  trade: 保持问题和评分方式一致，比较增加图片、音频等输入后多答对了多少题，又增加多少延迟与处理费用。
+- title: '(?i)\b(now available|generally available|public preview|introducing|announcing|launches|rollout)\b|正式上线|正式发布|开放预览|全面开放'
+  general: true
+  lead: 公告里这项新功能，你今天就能用上吗？
+  why: 准备试用的人可以把发布说明拆成几项来读。开放给谁、在哪些地区可用、哪些能力仍在预览，直接决定接下来的测试能不能开始。
+  label: 先查开通条件
+  trade: 对照现有账号、依赖版本和计费方式，找一项能用现有材料复现的任务。试用期后再按常态价格算一次。
+- title: '(?i)^\[AINews\]|^Import AI \d+|^AI (news|roundup)|AI\s*(早报|周报|日刊|日报)'
+  lead: 一期通讯里，哪条消息值得点回原文？
+  why: 快速跟进进展时，优先找能改变手头决定的那一条。沿着链接分清发布者的原话、作者的判断和第三方的实测。
+  label: 时间紧就核对两件事
+  trade: 先看事情发生的日期，再看现在能否获得产品、论文或代码。报道里的预测还需要后续证据。
+- title: '(?i)\b(agent(ic)? (orchestration|workflows?|frameworks?|harness(es)?)|LangChain|LangGraph|Spring AI|agents? SDK|AI SDK)\b|智能体(编排|框架|工作流)|工作流(编排|框架)'
+  evidence: true
+  lead: 工作流在中间停下，能从出错的那一步继续吗？
+  why: 挑选开发框架时，可以先顺着一个请求追踪状态、工具结果和异常处理。看清这些信息放在哪儿，就知道调试或更换模型时要改动多少地方。
+  label: 用同一条流程比
+  trade: 分别记录接入所需的代码、失败恢复时间和运行开销。把框架升级、测试和维护状态存储的工作量也列进去。
+- title: '(?i)\b(OpenClaw|ArkClaw|Open Interpreter|personal AI assistants?)\b|个人助理|个人助手'
+  lead: 助手接进自己的账户之前，哪些权限可以先不给？
+  why: 试用个人助理时，可以从一件读操作就能完成的小事开始。看清它会接触哪些文件、联系人和消息，再决定是否开放更多权限。
+  label: 看清常驻成本
+  trade: 按一周的实际使用频率估算调用、托管和看护时间。检查停用、撤销授权与清除历史是否同样方便。
+- title: '(?i)\b(SageMaker (HyperPod|Studio|Unified Studio|AI)|Amazon SageMaker)\b'
+  general: true
+  lead: 第二个人接手实验，能用同样的数据和环境重新跑出结果吗？
+  why: 评估托管开发环境时，可以顺着一次作业找数据版本、依赖、算力和输出位置。交接顺不顺，往往取决于这些细节能否留下记录。
+  label: 按一轮实验结算
+  trade: 列出准备环境、等待资源、运行、保存结果和关闭实例的时间。核对所用区域的计算、存储和传输价格。
+- title: '(?i)\b(Bedrock AgentCore|Amazon (Bedrock )?Agents?|AgentCore (Runtime|Gateway|Identity|Browser))\b'
+  general: true
+  lead: 把本地助手交给托管服务以后，哪些事仍要团队自己负责？
+  why: 准备上线的人可以顺着一次请求查身份、工具授权、状态保存和出错后的恢复方式。这样容易看清哪些基础工作可以交给平台。
+  label: 给一次任务算全价
+  trade: 记录模型调用、运行时长、外部工具和日志费用。按成功办结的任务分摊，和自己维护同样流程的成本对照。
+- title: '(?i)\b(Amazon Bedrock|Amazon Nova|AWS Lambda|AWS Marketplace|Amazon Web Services)\b'
+  general: true
+  lead: 跟着示例做一遍，需要先开通哪些服务？
+  why: 把云端示例放进已有项目之前，可以先画出一次请求经过的服务。标出账户、区域、权限与数据传输要求，往往能提前发现接入障碍。
+  label: 从试用算到常用
+  trade: 用自己的调用频率估算运行、存储和网络成本，查清哪些资源闲置时仍会计费。结束测试后核对资源清单。
+- title: '(?i)\b(AI (adoption|strategy|transformation|investment|value|productivity)|enterprise AI|return on investment|business (transformation|reinvention)|productivity gains?)\b|企业(落地|应用|转型)|降本增效|生产力|商业化|运营效率'
+  general: true
+  lead: 团队每天省下来的时间，最后用到了哪里？
+  why: 读企业案例时，可以先找改动前后的同一条流程。工作量、人员经验和质量标准一起变化时，很难把全部收益都归给一个工具。
+  label: 把一次性投入摊开
+  trade: 先列培训、接入和数据整理成本，再看稳定运行后的产出、审核工作量和订阅费用。用持续多久能收回投入来判断是否值得试。
+- title: '(?i)\b(hands[- ]on|workshops?|masterclass|tutorials?|online courses?|getting started|quickstart|step[- ]by[- ]step)\b|从零|新手|入门|上手指南|一步步|手把手|保姆级|零基础'
+  general: true
+  lead: 关掉教程，你能从空目录再做一遍吗？
+  why: 选学习材料时，可以先找最后的成品和最小示例。确认依赖、示例数据和预期结果都能拿到，再决定是否值得跟完整个过程。
+  label: 给自己留一道练习
+  trade: 把示例中的一个输入换成自己的材料，记下需要额外查阅的步骤。开始前核对版本和试用额度，做完后关闭不用的资源。
+- title: '(?i)\bagents?\b|agentic|智能体'
+  general: true
+  subjects: [AI Agent]
+  lead: 让助手接手一件事，最需要人盯着的是哪一步？
+  why: 如果你在设计自动化流程，可以从任务的完成条件往回读。找出助手在哪一步作决定、依据来自哪里，以及出错时谁能接手。
+  trade: 选一段平时常做的流程，比较交付时间、正确率和中途接管次数。把失败后的重试与人工收尾也算上。
+- title: '(?i)\bLLMs?\b|language models?|大语言模型|大模型'
+  general: true
+  subjects: [大语言模型]
+  lead: 这个模型最擅长的题，和你每天遇到的是一类吗？
+  why: 准备把模型放进工作流时，可以带着一个经常出错的任务读这篇文章。留意输入要满足什么条件，以及输出还需不需要人检查。
+  trade: 在相同输入和质量要求下，比较完成一次任务的调用费用、等待与人工修改时间。把失败重试也记下来。

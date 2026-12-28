@@ -161,7 +161,7 @@
                                                     class="block min-w-0 text-off-white hover:text-primary transition-colors">
                                                     <span class="site-ledger-row__title" title="{{ .Title }}">{{ .Title }}</span>
                                                 </a>
-                                                {{ with $info.summary }}<p class="site-ledger-row__summary">{{ . | truncate 150 }}</p>{{ end }}
+                                                {{ with $info.teaser }}<p class="site-ledger-row__summary">{{ . | truncate 150 }}</p>{{ end }}
                                             </td>
                                             <td data-label="来源" class="site-code-text">
                                                 {{ $info.source }}

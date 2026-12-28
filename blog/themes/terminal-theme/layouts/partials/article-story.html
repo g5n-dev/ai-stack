@@ -1,0 +1,8 @@
+{{- $story := .story -}}
+<p class="story-opening">{{ $story.opening }}</p>
+<h3 id="story-concept">{{ $story.concept }}</h3>
+<p>{{ $story.body }}</p>
+{{ partial "article-figure.html" $story.figure }}
+<h3 id="story-decision">{{ $story.section }}</h3>
+<p>{{ $story.insight }}</p>
+<p class="story-closing">{{ .note.trade }}</p>

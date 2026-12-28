@@ -1,0 +1,7 @@
+{{- with .story -}}
+  <a href="#reading-title" data-level="2">编辑导读</a>
+  <a href="#story-concept" data-level="3">{{ .concept }}</a>
+  <a href="#story-decision" data-level="3">{{ .section }}</a>
+{{- end -}}
+{{- .toc -}}
+{{- if .links -}}<a href="#相关文章" data-level="2">相关文章</a>{{- end -}}

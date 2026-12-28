@@ -16,12 +16,18 @@ def test_trends_page_is_a_progressive_shared_header_workbench() -> None:
     include = '{{ partial "trend-matrix.html" . }}'
     assert include in source
     matrix_template = TEMPLATE.parents[1] / "partials/trend-matrix.html"
-    source = source.replace(include, matrix_template.read_text(encoding="utf-8"))
+    matrix_source = matrix_template.read_text(encoding="utf-8")
+    # BeautifulSoup parses HTML, not Hugo directives embedded in attributes.
+    # Render the trend page's shortcut value here. E2E covers both outputs.
+    matrix_source = matrix_source.replace('{{ if eq .Section "scenarios" }} Shift+Enter{{ end }}', "")
+    source = source.replace(include, matrix_source)
     soup = BeautifulSoup(source, "html.parser")
 
     assert '{{ partial "site-head.html"' in source
     assert '{{ partial "site-header.html" . }}' in source
-    assert '"css/trends.css" | relURL' in source
+    assert 'readFile "static/css/trends.css"' in source
+    assert 'readFile "static/css/matrix.css"' in source
+    assert '$trendSheet.RelPermalink' in source
     assert '"js/trends.js" | relURL' in source
     assert '"js/watchlist.js" | relURL' in source
     assert soup.select_one('main[id="trend-workbench"]') is not None
@@ -65,7 +71,7 @@ def test_trends_page_is_a_progressive_shared_header_workbench() -> None:
 
 
 def test_trends_styles_are_scoped_and_share_site_tokens() -> None:
-    source = CSS.read_text(encoding="utf-8")
+    source = CSS.with_name("matrix.css").read_text(encoding="utf-8") + CSS.read_text(encoding="utf-8")
 
     assert ".site-header" not in source
     for token in (

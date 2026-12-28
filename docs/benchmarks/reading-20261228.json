@@ -1,0 +1,331 @@
+[
+  {
+    "key": "e5",
+    "model": "Xenova/multilingual-e5-small",
+    "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+    "onnx/model_quantized.onnx": [
+      118308185,
+      "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"
+    ],
+    "tokenizer.json": [
+      17082730,
+      "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+    ],
+    "download": 135390915,
+    "cold_ms": 4323,
+    "ms": [
+      846,
+      842,
+      882
+    ],
+    "peak_mib": 549,
+    "results": {
+      "zh": [
+        16,
+        19
+      ],
+      "en": [
+        14,
+        20
+      ],
+      "en-zh": [
+        13,
+        21
+      ],
+      "zh-en": [
+        12,
+        20
+      ],
+      "match-zh": [
+        21,
+        23
+      ],
+      "match-en": [
+        20,
+        22
+      ]
+    }
+  },
+  {
+    "key": "mini",
+    "model": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "2c4055b12046f11709e9df2c122e59ffbdc2f900",
+    "onnx/model_quantized.onnx": [
+      118308126,
+      "66fc00f5f29afcaff34092e1bdd20008ca3918265a82fb9695a551e510cc4ebc"
+    ],
+    "tokenizer.json": [
+      17082913,
+      "b60b6b43406a48bf3638526314f3d232d97058bc93472ff2de930d43686fa441"
+    ],
+    "download": 135391039,
+    "cold_ms": 2666,
+    "ms": [
+      636,
+      565,
+      639
+    ],
+    "peak_mib": 548,
+    "results": {
+      "zh": [
+        12,
+        21
+      ],
+      "en": [
+        17,
+        21
+      ],
+      "en-zh": [
+        15,
+        19
+      ],
+      "zh-en": [
+        15,
+        21
+      ],
+      "match-zh": [
+        20,
+        24
+      ],
+      "match-en": [
+        20,
+        24
+      ]
+    }
+  },
+  {
+    "key": "bge",
+    "model": "Xenova/bge-small-zh-v1.5",
+    "revision": "75c43b069aac4d136ba6bc1122f995fedcfd2781",
+    "onnx/model_quantized.onnx": [
+      24010842,
+      "15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc"
+    ],
+    "tokenizer.json": [
+      439125,
+      "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+    ],
+    "download": 24449967,
+    "cold_ms": 359,
+    "ms": [
+      519,
+      456,
+      616
+    ],
+    "peak_mib": 146,
+    "results": {
+      "zh": [
+        18,
+        22
+      ],
+      "en": [
+        8,
+        13
+      ],
+      "en-zh": [
+        6,
+        9
+      ],
+      "zh-en": [
+        7,
+        12
+      ],
+      "match-zh": [
+        9,
+        15
+      ],
+      "match-en": [
+        13,
+        17
+      ]
+    }
+  },
+  {
+    "key": "jina",
+    "model": "Xenova/jina-embeddings-v2-base-zh",
+    "revision": "7cb68f86f20ff10431b272eb2142f242d911ab5f",
+    "onnx/model_quantized.onnx": [
+      161565239,
+      "0a221ee9e6a6647ccc59cee7bdd26a7b8cf0c0cd3481a65f358d9585a23f02f4"
+    ],
+    "tokenizer.json": [
+      2030772,
+      "0046da43cc8c424b317f56b092b0512aaaa65c4f925d2f16af9d9eeb4d0ef902"
+    ],
+    "download": 163596011,
+    "cold_ms": 1289,
+    "ms": [
+      1869,
+      2052,
+      1863
+    ],
+    "peak_mib": 313,
+    "results": {
+      "zh": [
+        16,
+        23
+      ],
+      "en": [
+        12,
+        19
+      ],
+      "en-zh": [
+        12,
+        20
+      ],
+      "zh-en": [
+        14,
+        19
+      ],
+      "match-zh": [
+        16,
+        23
+      ],
+      "match-en": [
+        18,
+        21
+      ]
+    }
+  },
+  {
+    "key": "snow",
+    "model": "Snowflake/snowflake-arctic-embed-m-v2.0",
+    "revision": "95c2741480856aa9666782eb4afe11959938017f",
+    "onnx/model_quantized.onnx": [
+      310916060,
+      "03d923bb1850ebdccb068e2f3abd8aa43fe81c50d07d037ef103fe3d0fb78e3b"
+    ],
+    "tokenizer.json": [
+      17083009,
+      "f1cc44ad7faaeec47241864835473fd5403f2da94673f3f764a77ebcb0a803ec"
+    ],
+    "download": 327999069,
+    "cold_ms": 4809,
+    "ms": [
+      2202,
+      2016,
+      1945
+    ],
+    "peak_mib": 830,
+    "results": {
+      "zh": [
+        16,
+        21
+      ],
+      "en": [
+        18,
+        22
+      ],
+      "en-zh": [
+        18,
+        21
+      ],
+      "zh-en": [
+        14,
+        19
+      ],
+      "match-zh": [
+        19,
+        22
+      ],
+      "match-en": [
+        17,
+        19
+      ]
+    }
+  },
+  {
+    "key": "gte",
+    "model": "onnx-community/gte-multilingual-base",
+    "revision": "2edbf5e672aab465f9ed4c154a8b61791c082c69",
+    "onnx/model_quantized.onnx": [
+      340318797,
+      "ab2bd164ebd8ca9003dc49a981b611e849b5d326f504c8873ba76e07fa6c0082"
+    ],
+    "tokenizer.json": [
+      17082734,
+      "3a56def25aa40facc030ea8b0b87f3688e4b3c39eb8b45d5702b3a1300fe2a20"
+    ],
+    "download": 357401531,
+    "cold_ms": 5577,
+    "ms": [
+      3176,
+      3173,
+      2859
+    ],
+    "peak_mib": 884,
+    "results": {
+      "zh": [
+        17,
+        22
+      ],
+      "en": [
+        19,
+        23
+      ],
+      "en-zh": [
+        22,
+        24
+      ],
+      "zh-en": [
+        19,
+        21
+      ],
+      "match-zh": [
+        23,
+        24
+      ],
+      "match-en": [
+        22,
+        24
+      ]
+    }
+  },
+  {
+    "key": "q3",
+    "model": "onnx-community/Qwen3-Embedding-0.6B-ONNX",
+    "revision": "c25a394dd583836952667c12f008335071b3f43d",
+    "onnx/model_quantized.onnx": [
+      613527631,
+      "87cd124e0ef1fd1f223ebc283efccbaeac386d0b08344701c46975d0657b591f"
+    ],
+    "tokenizer.json": [
+      11423705,
+      "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+    ],
+    "download": 624951336,
+    "cold_ms": 5554,
+    "ms": [
+      13794,
+      11913,
+      8890
+    ],
+    "peak_mib": 1145,
+    "results": {
+      "zh": [
+        19,
+        23
+      ],
+      "en": [
+        19,
+        23
+      ],
+      "en-zh": [
+        20,
+        24
+      ],
+      "zh-en": [
+        16,
+        21
+      ],
+      "match-zh": [
+        22,
+        24
+      ],
+      "match-en": [
+        21,
+        24
+      ]
+    }
+  }
+]
