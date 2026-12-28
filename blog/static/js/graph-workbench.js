@@ -113,13 +113,13 @@
     setText(document, "graph-live-state", "连接失败");
   }
 
-  function showReady(document, root) {
+  function showReady(document, root, snapshotLabel) {
     const loading = document.getElementById("graph-loading");
     const panel = document.getElementById("graph-error");
     if (loading) loading.hidden = true;
     if (panel) panel.hidden = true;
     root.classList.add(READY_CLASS);
-    setText(document, "graph-live-state", "在线");
+    setText(document, "graph-live-state", snapshotLabel || "图谱已就绪");
   }
 
   function destroyCurrent(global) {
@@ -198,9 +198,9 @@
       const request = parseGraphRequest(search);
       const outcome = await applyGraphRequest(engine, request);
       if (global.graphEngine !== engine) return null;
-      showReady(document, root);
+      showReady(document, root, global.graphSignals?.snapshotLabel);
       if (!outcome.applied) {
-        setText(document, "graph-live-state", "在线 · 已回到总览");
+        setText(document, "graph-live-state", "已回到总览");
         setText(document, "graph-search-status", `无法聚焦请求节点，已返回技术总览：${outcome.message}`);
         global.console?.warn("Graph deep link fallback", outcome.message);
       }

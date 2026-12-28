@@ -11,8 +11,37 @@
     <span data-heat="signal">强信号</span>
     <span data-key="metric">圈径：证据量</span>
     <span data-key="facet">节点：来源 / 场景</span>
-    <span data-key="state">符号：变化状态</span>
-    <span>虚线表示与中心主题在本期有共同事件</span>
+    <span data-key="state" title="符号：变化状态">上期 → 本期（条）</span>
+    <span>虚线表示本期共同事件</span>
   </div>
-  <p class="trend-matrix-note">位置用于主题分组与排名轨道，中心为固定放大展开态。内圈颜色 / 辉光：综合热度。金色外环标记中心，流光沿共现路径往返。</p>
+  <p class="trend-matrix-note">位置用于主题分组与排名轨道，中心为固定放大展开态。内圈颜色 / 辉光：综合热度。金色外环标记中心。标签显示两期去重事件数，升降按同渠道占比判断。</p>
+</div>
+{{- $kinds := dict -}}
+{{- $subjects := slice -}}
+{{- range $name, $entry := .Site.Data.topic_glossary -}}
+  {{- with $entry.kind -}}{{- $kinds = merge $kinds (dict $name .) -}}{{- end -}}
+  {{- if $entry.slug -}}{{- $subjects = $subjects | append $name -}}{{- end -}}
+{{- end -}}
+<div class="matrix-words" hidden data-matrix-words data-kinds="{{ $kinds | jsonify }}"
+     data-subjects="{{ $subjects | jsonify }}" data-base="{{ "trends/" | relURL }}">
+  <div class="matrix-peers" data-matrix-peers></div>
+  <button type="button" data-words-open aria-haspopup="dialog" aria-controls="matrix-word-dialog">关键词榜 ↗</button>
+  <dialog id="matrix-word-dialog" class="matrix-word-dialog" aria-labelledby="matrix-word-title">
+    <div>
+      <header>
+        <h3 id="matrix-word-title">关键词榜</h3>
+        <button type="button" data-words-close aria-label="关闭关键词榜">×</button>
+      </header>
+      <p data-words-note></p>
+      <div class="matrix-word-tabs" role="group" aria-label="选择词榜">
+        <button type="button" data-board="new">新出现</button>
+        <button type="button" data-board="rising">快速上升</button>
+        <button type="button" data-board="popular">热门</button>
+        <button type="button" data-board="watch">线索</button>
+        <button type="button" data-board="all">全部</button>
+      </div>
+      <p data-words-rule role="status"></p>
+      <ol data-words-list></ol>
+    </div>
+  </dialog>
 </div>

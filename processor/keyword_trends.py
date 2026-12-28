@@ -14,9 +14,11 @@ from processor.trend_comparison import compare_topic, comparison_basis
 # Use only bounded technical phrases, versioned names and distinctive identifiers.
 # A new product does not need to be in the tag taxonomy before it can surface.
 _NAMED = re.compile(
-    r"(?<![A-Za-z0-9])(?:[A-Z][a-zA-Z]{1,20}[- ]\d+(?:\.\d+){0,3}[A-Za-z]?\b"
+    r"(?<![A-Za-z0-9])(?:"
+    r"[A-Z][A-Z0-9]{1,8}-[A-Z][A-Z0-9]{1,11}\b"
+    r"|(?:Gemini Live(?: Duplex)?|[A-Z][a-zA-Z]{1,20})[- ]\d+(?:\.\d+){0,3}[A-Za-z]?\b"
     r"|[A-Z][a-z]+(?:[A-Z][a-zA-Z0-9]*)+\b|[A-Z]{2,9}\d*\b)"
-    r"(?![A-Za-z0-9])",
+    r"(?![A-Za-z0-9]|\.\d)",  # Never publish a version fragment like GPT6 for GPT6.3Astra.
     re.ASCII,
 )
 _PHRASES = (
@@ -102,6 +104,10 @@ _NOISE = frozenset(
         "MIT",  # Academic publisher and software licence share this acronym.
         "GiB",
         "MiB",
+        "KB",
+        "MB",
+        "GB",
+        "TB",
         "GHz",
         "MHz",
         "RAM",
@@ -111,6 +117,7 @@ _NOISE = frozenset(
         "NLP",
         "CV",
         "VLM",
+        "SOTA",
     }
 )
 
@@ -121,7 +128,7 @@ def keywords(title: str) -> list[str]:
     names = [
         m[0]
         for m in _NAMED.finditer(title)
-        if not re.match(r"(?:Part|Vol|Version|Chapter|Episode|Week|Day|AI) \d", m[0])
+        if not re.match(r"(?:Part|Vol|Version|Chapter|Episode|Week|Day|Top|Under|Over|AI) \d", m[0])
     ]
     return normalize_tags([t for t in phrases + names if t not in _NOISE], limit=12)
 
@@ -213,7 +220,16 @@ def discover(
         if state in ("rising", "cooling"):
             group.sort(key=lambda x: -abs(x["delta_pp"]))
         elif state == "watch":
-            group.sort(key=lambda x: datetime.fromisoformat(x["first"]) < start)
+            # First sightings, then the strongest evidence. Break ties by
+            # freshness so the first page is not dominated by A–G titles.
+            group.sort(
+                key=lambda x: (
+                    datetime.fromisoformat(x["first"]) < start,
+                    -x["current"],
+                    -x["sources"],
+                    -datetime.fromisoformat(x["first"]).timestamp(),
+                )
+            )
         selected.extend(group[:limit])
     # Keep the volume ranking accurate even when a state-specific list is full.
     names = {item["name"] for item in selected}

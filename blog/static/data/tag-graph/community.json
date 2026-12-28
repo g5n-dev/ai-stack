@@ -4,14 +4,14 @@
     {
       "article_count": 2387,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-eb6f0e367550.json",
+      "hotspot_file": "community-hotspots/01-346949952e01.json",
       "id": "community:tag:大语言模型",
       "leader_id": "tag:AI Agent",
       "name": "AI Agent",
       "node_count": 70,
       "rank": 1,
-      "tag_occurrences": 4348,
-      "weighted_degree": 6821.8
+      "tag_occurrences": 4349,
+      "weighted_degree": 6823.8
     },
     {
       "article_count": 85,
@@ -28,7 +28,7 @@
     {
       "article_count": 29,
       "hotspot_count": 12,
-      "hotspot_file": "community-hotspots/03-bee41c11fca6.json",
+      "hotspot_file": "community-hotspots/03-f94a4473c4b1.json",
       "id": "community:tag:Amazon EventBridge",
       "leader_id": "tag:Amazon Quick Suite",
       "name": "Amazon Quick Suite",
@@ -40,7 +40,7 @@
     {
       "article_count": 7,
       "hotspot_count": 8,
-      "hotspot_file": "community-hotspots/04-7cf61542a963.json",
+      "hotspot_file": "community-hotspots/04-e182c3206ec1.json",
       "id": "community:tag:Medicine",
       "leader_id": "tag:Safety",
       "name": "Safety",
@@ -52,7 +52,7 @@
     {
       "article_count": 5,
       "hotspot_count": 6,
-      "hotspot_file": "community-hotspots/05-32a6ebc1fdd5.json",
+      "hotspot_file": "community-hotspots/05-f5d0835d6545.json",
       "id": "community:tag:Open Source",
       "leader_id": "tag:Data Infrastructure",
       "name": "Data Infrastructure",
@@ -112,7 +112,7 @@
     {
       "article_count": 2,
       "hotspot_count": 3,
-      "hotspot_file": "community-hotspots/10-c97dcdd0d121.json",
+      "hotspot_file": "community-hotspots/10-d2fb1bd62b7e.json",
       "id": "community:tag:Drug discovery",
       "leader_id": "tag:Chemistry",
       "name": "Chemistry",
@@ -124,7 +124,7 @@
     {
       "article_count": 13,
       "hotspot_count": 2,
-      "hotspot_file": "community-hotspots/11-475ecb2a80ca.json",
+      "hotspot_file": "community-hotspots/11-6daad00cd8b7.json",
       "id": "community:tag:Mistral 5",
       "leader_id": "tag:Mistral",
       "name": "Mistral",

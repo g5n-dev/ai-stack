@@ -66,7 +66,11 @@
         "Image" $image
         "Canonical" $lineageCanonical
         "Styles" (slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion))
-        "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) ("js/lineage.js" | relURL))
+        "Scripts" (slice
+            (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js")))
+            ("js/lineage.js" | relURL)
+            (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")))
+        )
     ) }}
     {{- if not $pagefindBlocked -}}
     {{ partial "pagefind-metadata.html" . }}
@@ -112,74 +116,51 @@
 </head>
 
 <body{{ if $pagefindBlocked }} data-pagefind-ignore="all"{{ end }} class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">
-    <div class="rain-container">
-        <div class="rain-streak r1"></div>
-        <div class="rain-streak r2"></div>
-        <div class="rain-streak r3"></div>
-        <div class="rain-streak r4"></div>
-        <div class="rain-streak r5"></div>
-        <div class="rain-streak r6"></div>
-        <div class="rain-streak r7"></div>
-        <div class="rain-streak r8"></div>
-        <div class="rain-streak r9"></div>
-        <div class="rain-streak r10"></div>
-    </div>
-    <div class="fog-container">
-        <div class="fog-cloud animate-fog" style="top: 10%; left: -20%;"></div>
-        <div class="fog-grey animate-fog-slow" style="top: 40%; right: -20%;"></div>
-        <div class="fog-cloud animate-fog" style="bottom: -10%; left: 10%; opacity: 0.03;"></div>
-    </div>
-    <div class="ambient-glow"></div>
-    <div class="scanlines"></div>
-
-    <div class="frame-overlay hidden md:block" aria-hidden="true">
-        <div class="frame-corner tl"></div>
-        <div class="frame-corner tr"></div>
-        <div class="frame-corner bl"></div>
-        <div class="frame-corner br"></div>
-    </div>
-
     <div class="relative flex h-screen w-full flex-col overflow-hidden z-10">
         {{ partial "site-header.html" . }}
 
         <main class="site-shell flex-1 w-full overflow-y-auto custom-scrollbar">
             {{- $kind := lower (.Params.entry_kind | default "") -}}
             {{- $isManual := or (eq $kind "manual") (and (eq $kind "") (not .Params.source)) -}}
-            {{- $source := .Params.source | default (cond $isManual "manual" "system") -}}
-
+            {{- $toc := "" -}}
+            {{- if not $isQualityBlocked -}}
+                {{- $toc = partial "article-outline.html" .Fragments.Headings -}}
+            {{- end -}}
             <div class="site-layout">
                 <article class="site-main order-2 site-panel overflow-hidden p-6 md:p-10 relative">
-                    <div class="site-code-text flex flex-wrap items-center gap-3 border-b border-muted-teal/10 pb-4 tracking-wide">
-                        <a class="text-primary/40 hover:text-primary" href="{{ .Site.Home.RelPermalink }}">ROOT</a>
-                        <span class="text-primary/20">/</span>
-                        <a class="text-primary/40 hover:text-primary" href="{{ "posts/" | relURL }}">POSTS</a>
-                        <span class="text-primary/20">/</span>
-                        <span class="text-primary/80">ENTRY</span>
-                    </div>
-
-                    <header class="site-page-hero mb-8">
+                    <nav class="article-path site-control-text" aria-label="面包屑导航">
+                        <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="{{ "posts/" | relURL }}">情报归档</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page">文章详情</span>
+                    </nav>
+                    <header class="site-page-hero site-wave article-hero">
+                        <canvas class="site-wave__field" data-particles aria-hidden="true"></canvas>
                         <div class="site-page-hero__copy">
-                            <p class="site-page-kicker">INTELLIGENCE RECORD / READ ONLY</p>
+                            <p class="site-page-kicker">INTELLIGENCE RECORD</p>
                             <h1 class="site-reading-title">{{ .Title }}</h1>
-                            <div class="mt-4 flex flex-wrap items-center gap-3 tracking-wide">
-                            <span class="site-code-text text-primary/80">SRC: {{ $source | upper }}</span>
-                            <span class="text-primary/20">•</span>
-                            <span class="site-code-text text-muted-teal/70">TS: {{ .Date.Format "2006-01-02 15:04" }}</span>
-                            <span class="text-primary/20">•</span>
-                            <span class="site-code-text text-off-white/55">MODE:</span>
-                            <span class="site-meta-text {{ if $isManual }}text-off-white/70{{ else }}text-primary/80{{ end }}">{{ if $isManual }}手动{{ else }}自动{{ end }}</span>
-                            <span class="text-primary/20">•</span>
-                            <span class="site-code-text text-off-white/60">ETA: {{ printf "%dmin" .ReadingTime }}</span>
+                            <div class="article-facts">
+                                <span>{{ $info.source }}</span>
+                                <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">收录于 {{ .Date.Format "2006-01-02 15:04" }}</time>
+                                {{- if not $isQualityBlocked }}
+                                <span>约 {{ math.Max 1 .ReadingTime }} 分钟阅读</span>
+                                {{- end }}
                             </div>
                         </div>
                     </header>
-
+                    {{ with $toc }}
+                    <details class="article-outline article-outline--mobile" data-pagefind-ignore="all">
+                        <summary class="site-control-text">文章目录</summary>
+                        <nav aria-label="文章目录">{{ . }}</nav>
+                    </details>
+                    {{ end }}
                     {{- if $isArchived }}
                     <div data-content-quality-status="archived"
                         class="rounded-2xl border border-primary/25 bg-primary/5 p-6 md:p-8">
                         <p class="font-mono text-[10px] tracking-widest text-primary">TRANSPARENT ARCHIVE</p>
-                        <h2 class="mt-3 text-xl font-semibold text-off-white">历史条目已归档</h2>
-                        <p class="mt-4 max-w-3xl text-sm leading-7 text-off-white/75">
+                        <h2 class="site-section-title mt-3">历史条目已归档</h2>
+                        <p class="site-body-copy mt-4 max-w-3xl">
                             现有历史副本均未通过来源完整性检查，无法在不编造内容的前提下恢复正文。本站已移除不可核验文本，仅保留标题、时间与原始来源入口。
                         </p>
                         {{- with .Params.external_url }}
@@ -191,8 +172,8 @@
                     <div data-content-quality-status="quarantined"
                         class="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-6 md:p-8">
                         <p class="font-mono text-[10px] tracking-widest text-amber-300">ARCHIVE QUALITY GATE</p>
-                        <h2 class="mt-3 text-xl font-semibold text-off-white">历史正文已隔离</h2>
-                        <p class="mt-4 max-w-3xl text-sm leading-7 text-off-white/75">
+                        <h2 class="site-section-title mt-3">历史正文已隔离</h2>
+                        <p class="site-body-copy mt-4 max-w-3xl">
                             该条目的旧生成正文包含无法由原始来源验证的推演内容，已从正文展示、全文搜索和知识图谱中隔离。标题、时间与原始来源入口继续保留，避免把推测当成事实。
                         </p>
                         {{- with .Params.external_url }}
@@ -205,8 +186,8 @@
                     <aside data-content-mode="interpreted-brief"
                         class="mb-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 md:flex md:items-center md:justify-between md:gap-6">
                         <div>
-                            <p><span class="site-code-text tracking-widest text-primary">SOURCE BRIEF + 解读</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
-                            <p class="mt-2 text-sm leading-6 text-off-white/65">
+                            <p><span class="site-page-kicker">SOURCE BRIEF + 解读</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
+                            <p class="site-body-copy mt-2">
                                 页面上的「基本信息」与「来源摘要/节选」是抓取时保存的原始证据；「要点解读」由本站依据这些证据整理，标注「推测：」的部分是编辑判断。完整上下文请以原始来源为准。
                             </p>
                         </div>
@@ -217,8 +198,8 @@
                     <aside data-content-mode="source-brief"
                         class="mb-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 md:flex md:items-center md:justify-between md:gap-6">
                         <div>
-                            <p><span class="site-code-text tracking-widest text-primary">SOURCE BRIEF</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
-                            <p class="mt-2 text-sm leading-6 text-off-white/65">
+                            <p><span class="site-page-kicker">SOURCE BRIEF</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
+                            <p class="site-body-copy mt-2">
                                 {{ if eq $info.level "仅标题" }}本站仅收录了标题、时间与来源链接，尚无原文摘要。请到原始来源核对具体内容。
                                 {{ else }}本站保留了{{ $info.level }}。如需查看完整论述、数据和上下文，请打开原始来源。{{ end }}
                             </p>
@@ -230,7 +211,7 @@
                     <aside data-content-mode="legacy-analysis"
                         class="mb-8 rounded-2xl border border-amber-400/20 bg-amber-400/[0.035] p-5">
                         <p><span class="site-code-text tracking-widest text-amber-300">LEGACY ANALYSIS</span><span class="site-meta-text text-amber-300"> / 历史分析</span></p>
-                        <p class="mt-2 text-sm leading-6 text-off-white/65">
+                        <p class="site-body-copy mt-2">
                             正文已通过结构完整性与异常文本检查，但生成时未保存可逐条核验的来源快照，因此不等同于原文全文。事实性信息请以原始来源为准。
                         </p>
                     </aside>
@@ -383,81 +364,33 @@
                     </div>
                 </article>
 
-                <aside class="site-rail order-1 hidden space-y-4 lg:block lg:sticky lg:top-6">
-                    <div
-                        class="site-panel overflow-hidden flex flex-col h-80 relative">
-                        <div
-                            class="px-4 py-3 bg-primary/5 border-b border-primary/10 flex items-center justify-between">
-                            <span class="text-[10px] font-mono font-bold text-primary tracking-wide">Decryption
-                                Log</span>
-                            <span
-                                class="size-1.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_5px_#22c55e]"></span>
-                        </div>
-                        <div class="flex-1 relative overflow-hidden bg-black/30">
-                            <div class="log-mask">
-                                <div
-                                    class="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-terminal-bg to-transparent">
-                                </div>
-                                <div
-                                    class="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-terminal-bg to-transparent">
-                                </div>
-                            </div>
-                            <div
-                                class="absolute inset-0 overflow-hidden px-4 py-3 font-mono text-[10px] leading-loose text-primary/60">
-                                <div class="log-scroller">
-                                    <div class="opacity-60">&gt; STATIC_ARTIFACT_LOADED</div>
-                                    <div class="text-primary">&gt; RENDER_PIPELINE: HUGO</div>
-                                    <div>&gt; CONTENT_POLICY: MARKDOWN_ONLY</div>
-                                    <div>&gt; ACTIVE_HTML: BLOCKED</div>
-                                    <div class="text-muted-teal">&gt; SECURITY_GATE: ENABLED</div>
-                                    <div>&gt; SOURCE_SUPPORT: SEE CITATIONS</div>
-                                    <br />
-                                    <div class="opacity-60">&gt; STATIC_ARTIFACT_LOADED</div>
-                                    <div class="text-primary">&gt; RENDER_PIPELINE: HUGO</div>
-                                    <div>&gt; CONTENT_POLICY: MARKDOWN_ONLY</div>
-                                    <div>&gt; ACTIVE_HTML: BLOCKED</div>
-                                    <div class="text-muted-teal">&gt; SECURITY_GATE: ENABLED</div>
-                                    <div>&gt; SOURCE_SUPPORT: SEE CITATIONS</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="site-panel">
-                        <div class="site-panel__heading">条目元数据</div>
+                <aside class="site-rail article-rail order-1 hidden space-y-4 lg:block lg:sticky lg:top-6"
+                    data-pagefind-ignore="all" aria-label="阅读导航">
+                    {{ with $toc }}
+                    <section class="site-panel article-outline">
+                        <h2 class="site-panel__heading">文章目录</h2>
+                        <nav aria-label="文章目录">{{ . }}</nav>
+                    </section>
+                    {{ end }}
+                    <section class="site-panel">
+                        <h2 class="site-panel__heading">来源与收录</h2>
                         <div class="site-panel__body">
-                        <div class="space-y-3 text-[11px] text-off-white/70">
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">MODE</span>
-                                <span
-                                    class="site-meta-text {{ if $isManual }}text-off-white/70{{ else }}text-primary/80{{ end }} tracking-wide">{{
-                                    if $isManual }}手动{{ else }}自动{{ end }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">SOURCE</span>
-                                <span class="site-code-text text-primary/70 tracking-wide">{{ $source | upper }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">TIME</span>
-                                <span class="site-code-text text-muted-teal/70 tracking-wide">{{ .Date.Format "2006-01-02"
-                                    }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">READ</span>
-                                <span class="site-code-text text-muted-teal/70 tracking-wide">{{ printf "%dmin" .ReadingTime
-                                    }}</span>
-                            </div>
+                            <dl class="article-source">
+                                <div><dt>来源</dt><dd>{{ $info.source }}</dd></div>
+                                <div><dt>收录方式</dt><dd>{{ if $isManual }}手动{{ else }}自动{{ end }}</dd></div>
+                                {{ if $isQualityBlocked }}
+                                <div><dt>状态</dt><dd>{{ if $isArchived }}已归档{{ else }}已隔离{{ end }}</dd></div>
+                                {{ else }}
+                                {{ with $info.level }}<div><dt>收录内容</dt><dd>{{ . }}</dd></div>{{ end }}
+                                {{ end }}
+                                <div><dt>收录时间</dt><dd class="site-code-text">{{ .Date.Format "2006-01-02 15:04" }}</dd></div>
+                            </dl>
                             {{ with .Params.external_url }}
-                            <div class="pt-3 border-t border-primary/10">
-                                <a href="{{ . }}" target="_blank" rel="noopener noreferrer"
-                                    class="block px-4 py-2 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-lg text-[10px] font-mono tracking-[0.3em] uppercase text-primary/70 hover:text-primary transition-colors">
-                                    Open_External_Link
-                                </a>
-                            </div>
+                            <a class="article-original site-control-text" href="{{ . }}" target="_blank"
+                               rel="noopener noreferrer nofollow">打开原始来源 ↗</a>
                             {{ end }}
                         </div>
-                        </div>
-                    </div>
+                    </section>
 
                     {{- $related := slice -}}
                     {{- $relatedIndex := .Site.Data.related.index -}}
@@ -486,9 +419,9 @@
                             <a class="block group" href="{{ .route }}" data-entry-link="{{ .route }}"
                                 data-entry-title="{{ .title }}">
                                 <div
-                                    class="text-[11px] text-off-white/80 font-medium group-hover:text-primary transition-colors">
+                                    class="article-related-title">
                                     {{ .title }}</div>
-                                <div class="text-[10px] text-muted-teal/40 font-mono tracking-wide mt-1">{{
+                                <div class="site-code-text mt-1">{{
                                     time.Format "2006-01-02" .published_at }}</div>
                             </a>
                             {{ end }}
@@ -499,25 +432,7 @@
             </div>
         </main>
 
-        <footer
-            class="h-14 border-t border-muted-teal/10 bg-deep-navy/80 backdrop-blur-2xl flex items-center px-6 gap-0 z-20">
-            <div class="terminal-label text-primary font-mono text-sm font-bold tracking-tight">CMD://</div>
-            <div class="flex-1 terminal-caret-host flex items-center">
-                <span class="terminal-caret text-primary font-mono text-sm font-bold tracking-tight"
-                    aria-hidden="true">█</span>
-                <input
-                    class="terminal-input flex-1 min-w-0 bg-transparent border-none focus:ring-0 text-primary font-mono text-sm placeholder:text-muted-teal/30"
-                    placeholder="输入命令…（posts / tags / open 1 / search 关键词）" type="text" autocomplete="off"
-                    spellcheck="false" />
-                <div class="hidden md:flex gap-6 items-center border-l border-muted-teal/10 pl-6 ml-6 h-full">
-                    <span class="text-muted-teal/40 font-mono text-[9px] tracking-widest uppercase">Link: STABLE</span>
-                    <div class="flex items-center gap-2 text-primary/60">
-                        <span class="material-symbols-outlined text-base">cloud_queue</span>
-                        <span class="text-[9px] font-bold tracking-widest uppercase">Snapshot_Mode</span>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        <footer class="terminal-footer">{{ partial "terminal-command.html" . }}</footer>
     </div>
 </body>
 

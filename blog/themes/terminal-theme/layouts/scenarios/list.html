@@ -105,14 +105,14 @@
         </div>
         <div class="signal-browser" id="signal-browser">
           <div class="signal-filter">
-            <label for="signal-query" class="sr-only">搜索本期趋势主题</label>
-            <input type="search" id="signal-query" placeholder="搜索本期主题" autocomplete="off" spellcheck="false">
+            <label for="signal-query" class="sr-only">搜索本期主题或候选词</label>
+            <input type="search" id="signal-query" placeholder="搜索本期主题或候选词" autocomplete="off" spellcheck="false">
             <kbd>⌘ K</kbd>
             <button id="signal-clear" type="button" hidden>清除筛选</button>
           </div>
           <p id="signal-context" hidden></p>
           <div class="signal-list-heading" role="group" aria-label="按信号状态筛选">
-            <button type="button" data-signal-filter="all" aria-pressed="true">全部 <span></span></button>
+            <button type="button" data-signal-filter="all" aria-pressed="true">综合 <span></span></button>
             <button type="button" data-signal-filter="new" aria-pressed="false">✦ 新出现 <span></span></button>
             <button type="button" data-signal-filter="rising" aria-pressed="false">↑ 上升 <span></span></button>
           </div>
@@ -171,7 +171,7 @@
       <section class="signal-stage" id="graph-signals" aria-labelledby="signal-title">
         <div class="signal-heading">
           <div>
-            <h2 id="signal-title">趋势矩阵</h2>
+            <h2 id="signal-title" class="site-section-title">趋势矩阵</h2>
             <span id="signal-stats"></span>
           </div>
           <time id="signal-as-of"></time>
@@ -179,9 +179,10 @@
             <summary>读图说明</summary>
             <div>
               <strong>如何看趋势矩阵</strong>
-              <p>选择一个主题放到中心。金色外环表示当前选择，内圈颜色代表综合热度，外围大小反映证据量。</p>
-              <p>虚线连接本期有共同事件的主题。流光沿连线往返，方向没有因果含义。</p>
-              <p>条数按事件去重。升降按同一组渠道的占比变化判断。一个事件可以涉及多个主题。</p>
+              <p>综合榜按热度排序。新出现、上升沿用趋势词榜的名次。主题要有至少 3 条独立证据，样本不足的词可在词榜查看。</p>
+              <p>金色外环标记中心，内圈颜色代表综合热度，外围大小反映证据量。移入光点可看细节，星尘随指针移动。</p>
+              <p>标签显示上期 → 本期去重事件数，升降按同渠道占比判断。首见指档案中首次出现，再现指上期没有、更早出现过。</p>
+              <p>虚线表示本期共同事件。“同现 / 本期”分别是该词与中心主题共同出现的事件数和该词的本期总数。点击词名可对比完整趋势。</p>
               <p>进入邻域后，节点和连线展示全期关系。只有趋势、曲线与证据随时间窗口切换。</p>
               <small>仅基于本站收录，不能代表全网搜索量。</small>
             </div>
@@ -213,7 +214,7 @@
         {{ partial "trend-matrix.html" . }}
         <div class="signal-selection" id="signal-selection" hidden>
           <div class="signal-selected">
-            <h3 id="signal-topic"></h3>
+            <h3 id="signal-topic" class="site-section-title"></h3>
             <span id="signal-change"></span>
             <span id="signal-summary"></span>
             <a id="signal-intro" hidden></a>

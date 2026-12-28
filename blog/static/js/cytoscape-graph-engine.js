@@ -3234,7 +3234,7 @@
             if (this._signalWindow === data) return;
             this._signalWindow = data;
             this._signalMap = new Map((data?.trends || []).map((item, index) =>
-                [item.graph_node_id, { item, rank: index + 1 }]
+                [item.graph_node_id, { item, rank: index + 1, hasPrevious: data.basis?.previous.total !== 0 }]
             ));
             this._scheduleCommunityFieldDraw();
         }

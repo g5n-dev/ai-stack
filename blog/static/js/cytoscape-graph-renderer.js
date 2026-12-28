@@ -288,7 +288,7 @@
                 }
                 if (failure) this._showError(failure);
                 else if (this.engine?.mode === "focus") {
-                    setText(this.elements.liveState, "节点邻域已就绪");
+                    setText(this.elements.liveState, global.graphSignals?.snapshotLabel || "节点邻域已就绪");
                     this._focusGraphStage();
                 }
             });
@@ -329,7 +329,7 @@
             this._listen(container, "graph:progress", (event) => {
                 const progress = Number(event.detail?.progress);
                 if (Number.isFinite(progress)) {
-                    setText(this.elements.liveState, progress >= 100 ? "在线" : `同步 ${Math.max(0, progress)}%`);
+                    setText(this.elements.liveState, progress >= 100 ? this._readyLabel() : `同步 ${Math.max(0, progress)}%`);
                 }
             });
         }
@@ -578,12 +578,19 @@
             return this._signalData?.trends.find((item) => item.graph_node_id === id)?.id || "";
         }
 
+        _readyLabel() {
+            return global.graphSignals?.snapshotLabel || "图谱已就绪";
+        }
+
         refreshSignals() {
             const atlas = global.graphSignals;
             if (!atlas || !this.engine) return;
             const data = atlas.model.windowData;
             const changed = this._signalData !== data;
             this._signalData = data;
+            if (!this._busy && this.elements.liveState?.textContent !== "连接失败") {
+                setText(this.elements.liveState, this._readyLabel());
+            }
             this.engine.subjectId = atlas.model.state.topic;
             this.engine.setTrendWindow?.(data);
             if (this._detailNode) this._renderSignal(this._detailNode, changed);
@@ -791,7 +798,7 @@
             }
             if (this._busy) setText(this.elements.liveState, message);
             else {
-                if (this.elements.liveState?.textContent !== "连接失败") setText(this.elements.liveState, "在线");
+                if (this.elements.liveState?.textContent !== "连接失败") setText(this.elements.liveState, this._readyLabel());
                 const origin = this._busyFocusOrigin;
                 this._busyFocusOrigin = null;
                 if (origin && !origin.disabled && typeof origin.focus === "function") {
@@ -833,7 +840,7 @@
             if (!this.engine?.cy || this.engine.isDestroyed) return;
             if (this.elements.loading) this.elements.loading.hidden = true;
             if (this.elements.error) this.elements.error.hidden = true;
-            setText(this.elements.liveState, "在线");
+            setText(this.elements.liveState, this._readyLabel());
             this._setActiveMode(this.engine.mode || "overview");
             this._syncLayerInputs();
             this._syncFocusControls(Boolean(this.engine.selectedNodeId));

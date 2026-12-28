@@ -64,7 +64,7 @@
           {{ with $subject.group }}<span>/</span><a href="{{ "tags/" | relURL }}?group={{ . | urlquery }}">{{ . }}</a>{{ end }}
         </nav>
         <h1 class="site-page-title">{{ $topic }}</h1>
-        <p class="topic-definition">{{ .Params.intro }}</p>
+        <p class="site-page-lead topic-definition">{{ .Params.intro }}</p>
         <div class="topic-actions">
           <a href="{{ "trends/" | relURL }}?window=30d&amp;word={{ $topic | urlquery }}">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17l7-7 4 4 9-10m-7 0h7v7"/></svg>查看交互趋势

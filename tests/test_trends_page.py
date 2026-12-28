@@ -39,7 +39,8 @@ def test_trends_page_is_a_progressive_shared_header_workbench() -> None:
     assert soup.select_one('[id="trend-status"][aria-live="polite"]') is not None
     assert soup.select_one('[id="trend-filter-summary"][aria-live="polite"]') is not None
     assert soup.select_one('a[href="#trend-controls"]') is not None
-    assert soup.select_one('button.trend-mobile-filter-toggle[aria-controls="trend-filter-body"]') is not None
+    mobile_toggle = 'button.trend-mobile-filter-toggle[aria-controls="trend-filter-body"]'
+    assert soup.select_one(mobile_toggle) is not None
     assert soup.select_one('[id="trend-filter-body"]') is not None
     enhanced_selects = soup.select('[data-trend-select] > select')
     assert [select.get("id") for select in enhanced_selects] == [
@@ -83,7 +84,9 @@ def test_trends_styles_are_scoped_and_share_site_tokens() -> None:
         assert token in source
     assert "@media (prefers-reduced-motion: reduce)" in source
     assert "min-height: 44px" in source
-    assert "--trend-faint: rgba(var(--off-white), 0.58)" in source
+    assert "--trend-faint: var(--site-meta-color)" in source
+    assert "--trend-muted: var(--site-copy-color)" in source
+    assert "--trend-copy: var(--site-heading-color)" in source
     assert not any(f"font-size: {size}px" in source for size in (8, 9, 10))
     assert ".trend-evidence-link" in source
     assert ".trend-mobile-filter-toggle" in source

@@ -217,6 +217,37 @@ def test_headlines_keep_models_and_vendors_distinct_from_newsletters_and_journal
     assert "GPT-6.3" in keywords("Introducing GPT‑6.3 Astra")
 
 
+def test_keyword_discovery_preserves_project_names_and_exact_model_versions():
+    from ai_stack.topic_groups import evidence_subjects
+    from processor.keyword_trends import keyword_events, keywords
+
+    assert keywords("MO-GEPA: RUA‑R1 and AHa-3D") == ["MO-GEPA", "RUA-R1", "AHa-3D"]
+    assert keywords("Gemini Live 1 and Gemini Live Duplex 1") == [
+        "Gemini", "Gemini Live 1", "Gemini Live Duplex 1"
+    ]
+    assert keywords("Top 100 SOTA models Under 50 MB") == []
+    for title in ("GPT-6.30", "GPT-6.3.1", "AGPT6.3", "GPT-6.3Beta"):
+        assert "GPT-6.3" not in evidence_subjects([], title, "")
+    rows = sample({"a": (3, 0)}, {})
+    for row, title in zip(
+        rows, ["体验GPT6.3Astra建模", "GPT‑6.3 Astra", "GPT-6.3."], strict=True
+    ):
+        row.update(title=title, topics=evidence_subjects([], title, ""))
+    assert [e["topics"] for e in keyword_events(rows, cutoff=CUT)] == [["GPT-6.3"]] * 3
+
+
+def test_recent_discoveries_are_not_displaced_by_alphabetical_order():
+    from processor.keyword_trends import discover
+
+    events = sample({"a": (24, 0)}, {"a": (24, 0)})
+    for i, event in enumerate(events[:24]):
+        event["occurred_at"] = (CUT - timedelta(hours=i + 1)).isoformat()
+        event["topics"] = [f"Word{24 - i:02d}"]
+    board = discover(events, cutoff=CUT, duration=SPAN)
+    assert [row["name"] for row in board[:3]] == ["Word24", "Word23", "Word22"]
+    assert all(row["state"] == "watch" for row in board)
+
+
 def test_developer_subjects_require_a_specific_headline_or_existing_tag():
     from ai_stack.topic_groups import evidence_subjects
 

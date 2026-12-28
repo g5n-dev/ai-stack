@@ -174,14 +174,7 @@
                     <p>SESSION ID: {{ $buildTime.Format "20060102-150405" }}</p>
                     <p>© {{ $buildTime.Year }} {{ .Site.Title }}</p>
                 </div>
-                <div class="flex min-w-0 flex-1 items-center border border-muted-teal/15 px-4 md:max-w-2xl">
-                    <div class="terminal-label font-mono text-sm font-bold tracking-tight text-primary">CMD://</div>
-                    <div class="terminal-caret-host flex min-w-0 flex-1 items-center">
-                        <span class="terminal-caret font-mono text-sm font-bold text-primary" aria-hidden="true">█</span>
-                        <input class="terminal-input min-w-0 flex-1 border-none bg-transparent py-3 font-mono text-sm text-off-white placeholder:text-muted-teal/30 focus:ring-0"
-                            placeholder="输入命令…（home / posts / tags / help）" type="text" autocomplete="off" spellcheck="false" />
-                    </div>
-                </div>
+                <div class="terminal-about">{{ partial "terminal-command.html" . }}</div>
                 <p class="site-code-text text-primary">SYSTEM STATUS: ONLINE</p>
             </div>
         </footer>

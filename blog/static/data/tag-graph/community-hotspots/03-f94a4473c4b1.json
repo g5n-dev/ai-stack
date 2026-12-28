@@ -347,7 +347,7 @@
       "legacy_id": "Amazon CloudWatch",
       "level": 6,
       "name": "Amazon CloudWatch",
-      "rank": 107,
+      "rank": 108,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -364,7 +364,7 @@
       "legacy_id": "Amazon EventBridge",
       "level": 6,
       "name": "Amazon EventBridge",
-      "rank": 108,
+      "rank": 109,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -381,7 +381,7 @@
       "legacy_id": "AWS Secrets Manager",
       "level": 6,
       "name": "AWS Secrets Manager",
-      "rank": 109,
+      "rank": 110,
       "related_count": 4,
       "weighted_degree": 4
     },
