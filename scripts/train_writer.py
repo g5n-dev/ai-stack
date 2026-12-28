@@ -1,6 +1,6 @@
-"""Read-only Qwen CPU workshop. Teacher references are labels, never model inputs.
+"""Local Qwen CPU workshop. Teacher references are labels, never model inputs.
 
-Run on an explicit CI dispatch. The output directory is a review artifact.
+Run outside CI. The output directory is a review artifact.
 Neither training nor evaluation edits Posts or approves an adapter for use.
 """
 from __future__ import annotations
@@ -101,7 +101,6 @@ def train(tok, base, parts, out: Path):
         "batch": BATCH, "epochs": EPOCHS, "trainable": sum(p.numel() for p in params),
         "lessons": stats(parts), "tasks": dict(Counter(t[-1] for t in training)),
         "train_rejections": skipped, "dev_rejections": dev_skipped,
-        "run": os.getenv("GITHUB_RUN_ID"), "commit": os.getenv("GITHUB_SHA"),
     }
     print("setup", report)
     report["history"] = [{"epoch": 0, "dev": dev_loss(model, dev)}]
@@ -179,6 +178,8 @@ def evaluate(tok, model, rows, out: Path, name: str, *, raw=False, guides_only=F
 
 
 def main():
+    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+        raise SystemExit("Run training locally. CI only loads reviewed adapters.")
     from peft import PeftModel
 
     parser = argparse.ArgumentParser(description=__doc__)

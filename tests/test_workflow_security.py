@@ -45,11 +45,7 @@ def test_pr_ci_runs_only_as_a_trusted_main_dispatch_for_one_exact_target() -> No
                     "description": "Exact commit SHA tested by the trusted main workflow",
                     "required": "true",
                     "type": "string",
-                },
-                "train_writer": {
-                    "description": "Run the Qwen 0.5B teacher/student workshop on this ref",
-                    "type": "boolean", "required": "false", "default": "false",
-                },
+                }
             }
         }
     }
@@ -59,15 +55,7 @@ def test_pr_ci_runs_only_as_a_trusted_main_dispatch_for_one_exact_target() -> No
     }
     assert workflow["permissions"] == {"contents": "read"}
     jobs = _jobs(workflow)
-    assert tuple(jobs) == ("unit-tests", "writer-workshop")
-    workshop = jobs["writer-workshop"]
-    assert workshop["if"] == "${{ inputs.train_writer && github.sha == inputs.target_sha }}"
-    assert workshop["permissions"] == {"contents": "read"}
-    assert "persist-credentials': 'false" in str(workshop["steps"])
-    assert "secrets." not in text
-    assert "actions/cache@" not in text
-    assert "actions/upload-artifact@" in str(workshop["steps"])
-    assert "git status --porcelain -- blog data" in text
+    assert tuple(jobs) == ("unit-tests",)
     assert jobs["unit-tests"]["name"] == "PR Test Suite"
     assert "pytest==9.0.3" in text
     assert "tests/test_content_freshness.py" in text

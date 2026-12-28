@@ -1,4 +1,4 @@
-"""Pinned CPU-only Qwen student shared by the CI workshop and full refresh."""
+"""Pinned CPU-only Qwen student shared by local training and CI inference."""
 from __future__ import annotations
 
 import hashlib
