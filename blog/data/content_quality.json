@@ -1,8 +1,8 @@
 {
-  "active_count": 3482,
+  "active_count": 3486,
   "archived_count": 276,
   "complete_count": 122,
-  "interpreted_brief_count": 429,
+  "interpreted_brief_count": 430,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25501,6 +25501,33 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261229-arxiv-waterproof-river-an-ai-tutor-for-waterproof-5-68315666c5.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261229-github_trending-dongrixinyu-jionlp-11-6b01c323af.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261229-hacker_news-anthropic-is-stealing-researchers-work-and-banning-3-cd9c7ff0f3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261229-juejin-ai-写给我的一封信-0-a07ab347f5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -25535,11 +25562,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2931,
-  "source_file_count": 3758,
-  "source_tree_sha256": "e621362dbdf8621cde88763889ce4a28e86c3f0df4077e659b2b6ccfe95ae0e7",
-  "verified_provenance_count": 3482,
+  "source_brief_count": 2934,
+  "source_file_count": 3762,
+  "source_tree_sha256": "f2fd88c0d6e4d972d577aee49905ade6a8fe0aa3999d3b1d97a85b54687f1656",
+  "verified_provenance_count": 3486,
   "warning_counts": {
-    "source_excerpt_truncated": 859
+    "source_excerpt_truncated": 860
   }
 }
