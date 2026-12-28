@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:09537f53e8906b526d0bf9afcc26f87ba8aee7a8dade88860
 description: "该研究提出“循环权重空间编程”：让大语言模型把算法的一步写入 Transformer 权重，再由循环结构按输入需求反复执行。实验中，写入式模型能解决多种算法任务，而常规梯度训练即使扩大规模仍可能失败。"
 external_url: http://arxiv.org/abs/2612.41432v1
 parent_observation_id: null
-last_seen_at: 2026-12-27T00:00:00Z
+last_seen_at: 2026-12-28T00:00:00Z
 ---
 
 ## 基本信息
