@@ -40,13 +40,13 @@
     const name = data.name || data.id;
     const rank = item ? String(node.rank).padStart(2, "0") + "  " : "";
     const signal = item && T.trendCardScoreCopy(item);
-    const change = signal && `${signal.status} · ${signal.evidence} 条`;
+    const change = signal && `${signal.status} · ${node.hasPrevious ? item.counts.previous : "—"} → ${signal.evidence} 条`;
     if (data.layer === "community") {
       return [name, `${hub.isCenter ? "展开中 · " : ""}${data.node_count} 个标签`];
     }
     if (hub?.scene === "overview") {
       return [data.overviewLayerName + " · " + hub.memberCount + " 节点", name,
-        signal && `#${node.rank}  ${change}`].filter(Boolean);
+        signal && `综合 ${node.rank}  ${change}`].filter(Boolean);
     }
     if (hub || hot) {
       const meta = change || (data.article_count ? `全期 · ${data.article_count} 篇` : data.layerName);
@@ -68,7 +68,7 @@
     const h = main ? 8 + lines.length * 17 : 21;
     const maxWidth = width < 550 ? Math.max(138, width * .43) : width < 810 ? 169 : 212;
     const w = Math.ceil(Math.min(maxWidth, Math.max(...lines.map((line, i) => {
-      g.font = i ? "400 11px monospace" : main ? "600 13px sans-serif" : "500 11px sans-serif";
+      g.font = i ? T.canvasFont(11) : T.canvasFont(main ? 13 : 11, 600, "sans");
       return g.measureText(line).width + (main ? 29 : 17);
     }))));
     const dy = hub ? hub.cellRadiusY + 5 : r + 5;
@@ -127,7 +127,7 @@
         const priority = hovered === id ? 10 : selected === id ? 9 : descriptor?.anchor ? 8
           : descriptor ? 7 : data.focusSceneRole === "inner" ? 6 : cyNode.hasClass("community-hotspot") ? 5
           : cyNode.hasClass("overview-key") ? 4 : item ? 3 : 0;
-        const member = { data, id, x, y, r, item, rank, heat, hot, priority };
+        const member = { data, id, x, y, r, item, rank, heat, hot, priority, hasPrevious: match?.hasPrevious };
         if (descriptor) {
           const radius = descriptor.scene === "overview"
             ? descriptor.radius + descriptor.contourStep * 3.3

@@ -896,8 +896,9 @@
       searchSequence += 1;
       if (windowObject.history?.replaceState && windowObject.location?.href) {
         const address = new URL(windowObject.location.href);
-        if (address.searchParams.has("tag")) {
+        if (address.searchParams.has("tag") || address.searchParams.has("q")) {
           address.searchParams.delete("tag");
+          address.searchParams.delete("q");
           windowObject.history.replaceState(windowObject.history.state, "", address);
         }
       }
@@ -913,13 +914,14 @@
       }, 0);
     });
 
-    // A topic link can open a filtered archive without an artificial text query.
+    // Terminal commands and topic links share the same archive search.
     const params = new URLSearchParams(windowObject.location?.search || "");
     const tagInput = document.getElementById("search-tag");
     if (tagInput && params.has("tag")) {
       tagInput.value = (params.get("tag") || "").slice(0, MAX_FILTER_VALUE_LENGTH);
-      runSearch();
     }
+    if (params.has("q")) query.value = params.get("q").slice(0, MAX_FILTER_VALUE_LENGTH);
+    if (query.value || tagInput?.value) runSearch();
     showFilters(false);
     return Object.freeze({
       getCatalog,

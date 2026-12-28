@@ -6,11 +6,11 @@
   --graph-border: #17303d;
   --graph-border-strong: #2a5d67;
   --graph-teal: #59c6bd;
-  --graph-teal-bright: #7af1e4;
+  --graph-teal-bright: var(--site-accent-color);
   --graph-teal-muted: #26a69a;
   --graph-amber: #d97706;
-  --graph-white: #e5e7eb;
-  --graph-muted: #8c9aa8;
+  --graph-white: var(--site-heading-color);
+  --graph-muted: var(--site-meta-color);
   --graph-danger: #f87171;
   --graph-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
   --graph-mono: var(--site-font-mono);
@@ -165,20 +165,17 @@
   margin-bottom: 6px;
 }
 
-.console-kicker,
 .graph-detail__header p {
   margin: 0;
-  color: var(--graph-teal);
-  font-family: var(--graph-mono);
-  font-size: var(--site-meta-size, 11px);
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.16em;
+  color: var(--site-accent-color);
+  font: var(--site-kicker-font);
+  letter-spacing: var(--site-kicker-spacing);
 }
+
+.console-kicker { margin: 0; }
 
 .console-heading h1 {
   margin: 0;
-  color: #f3f7f7;
 }
 
 .console-state {
@@ -233,7 +230,7 @@
   background: linear-gradient(90deg, rgba(77, 182, 172, 0.15), rgba(77, 182, 172, 0.035));
   box-shadow: inset 1px 0 0 #6df7df, inset 14px 0 20px -12px #50ebce38, 0 0 16px #53efd30a;
 }
-.mode-button.is-active span { color: #65e7d3; text-shadow: 0 0 9px #56ebc77a; }
+.mode-button.is-active span { color: var(--site-accent-color); }
 
 .mode-button:disabled {
   cursor: not-allowed;
@@ -250,7 +247,7 @@
 .graph-search > label {
   display: block;
   margin-bottom: 8px;
-  color: #8fa0ac;
+  color: var(--site-copy-color);
   font: 600 var(--site-control-size, 13px)/var(--site-control-line-height, 1.5) var(--graph-sans);
 }
 
@@ -269,13 +266,13 @@
   background: rgba(3, 8, 15, 0.78);
   font-family: var(--graph-sans);
   font-size: var(--site-control-size, 13px);
-  font-weight: 500;
+  font-weight: var(--site-control-weight);
   line-height: var(--site-control-line-height, 1.5);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .graph-search input::placeholder {
-  color: #526471;
+  color: var(--site-meta-color);
 }
 
 .graph-search input:focus {
@@ -368,7 +365,7 @@
 
 .console-section summary,
 .section-heading h3 {
-  color: #8fa0ac;
+  color: var(--site-copy-color);
   font: 600 var(--site-meta-size, 11px)/var(--site-meta-line-height, 1.45) var(--graph-sans);
   letter-spacing: 0.02em;
 }
@@ -395,7 +392,7 @@
   color: #91a0aa;
   font-family: var(--graph-sans);
   font-size: var(--site-control-size, 13px);
-  font-weight: 500;
+  font-weight: var(--site-control-weight);
   line-height: var(--site-control-line-height, 1.5);
   cursor: pointer;
 }
@@ -868,7 +865,7 @@
 .graph-detail__header h2 {
   margin: 0;
   overflow-wrap: anywhere;
-  color: #f1f7f6;
+  color: var(--site-heading-color);
   font-family: var(--graph-sans);
   font-size: var(--site-section-title-size, 18px);
   font-weight: var(--site-section-title-weight, 600);

@@ -40,6 +40,7 @@ test("Chinese IME fragmented Latin commands recover without changing their argum
 test("Chinese aliases resolve to the same canonical commands", () => {
   assert.equal(terminalCommands.resolveCommand("帮助").command, "help");
   assert.equal(terminalCommands.resolveCommand("首页").command, "home");
+  assert.equal(terminalCommands.resolveCommand("趋势").command, "trends");
   assert.equal(terminalCommands.resolveCommand("搜索 RAG").command, "search");
   assert.deepEqual(
     terminalCommands.resolveCommand("图谱 聚焦 AI Agent"),
@@ -140,7 +141,7 @@ test("IME composition suspends suggestions and failed commands do not accumulate
   );
   assert.match(submitBlock, /input\.value = "";/u);
   assert.match(submitBlock, /await runCommand\(value\);/u);
-  assert.match(terminalSource, /input\.inputMode = "latin";/u);
+  assert.match(terminalSource, /input\.inputMode = "text";/u);
 });
 
 test("IME composition cannot submit through the execution button or duplicate initialization", () => {

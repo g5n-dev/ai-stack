@@ -31,6 +31,51 @@
     return "other";
   };
 
+  function canonicalWords(requested, choices) {
+    return [...new Set(requested.map((word) => {
+      const matches = choices.filter((term) => norm(term) === norm(word));
+      return matches.length === 1 ? matches[0] : word;
+    }))];
+  }
+
+  // All charts, matrices and keyword lists read the same ranked candidates.
+  // A single observation may be a useful lead but never a new trend.
+  function ranking(items, group) {
+    if (group === "all") return items;
+    if (group === "popular") return [...items]
+      .sort((a, b) => b.current - a.current || b.sources - a.sources).slice(0, 20);
+    if (group === "watch") return items.filter((item) => item.state === "watch");
+    return items.filter((item) => groupFor(item.state) === group);
+  }
+
+  function earlyLeads(data, group, length) {
+    if (group !== "new" || length >= 5) return [];
+    const days = data.window === "24h" ? 1 : parseInt(data.window, 10);
+    const start = Date.parse(data.basis.as_of) - days * 24 * HOUR;
+    return data.discovery.filter((row) => row.state === "watch" && row.current < 3
+      && row.previous === 0 && Date.parse(row.first) >= start).slice(0, 5 - length);
+  }
+
+  // Count joint events separately from a word's full-window total. Prefer
+  // product/version detail over catch-all subjects without changing ranks.
+  function relatedWords(records, topic, candidates, kinds) {
+    const counts = new Map();
+    for (const row of records) {
+      for (const name of new Set(row.terms)) {
+        if (name !== topic) counts.set(name, (counts.get(name) || 0) + 1);
+      }
+    }
+    const tier = (name) => {
+      const kind = kinds.get(name);
+      if (["版本", "工具", "平台", "协议"].includes(kind)) return 0;
+      if (kind === "领域" || kind === "机构") return 2;
+      return 1;
+    };
+    return candidates.filter(({ name }) => counts.has(name))
+      .map(({ name, current }) => ({ name, count: counts.get(name), current }))
+      .sort((a, b) => tier(a.name) - tier(b.name) || b.count - a.count);
+  }
+
   function titleMatch(title, key) {
     if (!key) return false;
     const text = norm(title);
@@ -324,6 +369,140 @@
     return { left, step, x, y, top, bottom, cursor, metric };
   }
 
+  const boardRules = {
+    new: "上期未出现，本期至少 3 条。首见优先。",
+    rising: "按同渠道占比增幅排序，单位为百分点。",
+    popular: "按本期去重事件数排序，右侧为上期 → 本期。",
+    watch: "样本或覆盖不足，仅列线索。首见优先。",
+    all: "包含技术主题和标题专名。右侧为上期 → 本期去重事件数。",
+  };
+
+  function mountMatrix(root) {
+    const bar = root.querySelector("[data-matrix-words]");
+    if (!bar) return null;
+    const kinds = new Map(Object.entries(JSON.parse(bar.dataset.kinds)));
+    const subjects = JSON.parse(bar.dataset.subjects);
+    const peers = bar.querySelector("[data-matrix-peers]");
+    const open = bar.querySelector("[data-words-open]");
+    const dialog = bar.querySelector("dialog");
+    const list = dialog.querySelector("[data-words-list]");
+    const tabs = [...dialog.querySelectorAll("[data-board]")];
+    let data, center, traces, signal, selection;
+
+    function compareLink(name, comparison) {
+      const params = new URLSearchParams({ window: data.window });
+      params.append("word", name);
+      const others = (comparison || (center ? [center.topic] : [])).filter((word) => word !== name);
+      for (const word of others) params.append("word", word);
+      const link = node("a", "");
+      link.href = bar.dataset.base + "?" + params.toString() + "#kw-heading";
+      link.title = others.length ? "与 " + others.join("、") + " 对比趋势" : "查看趋势与证据";
+      return link;
+    }
+
+    function render(group) {
+      const entries = ranking(data.discovery, group);
+      tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.board === group)));
+      dialog.querySelector("[data-words-rule]").textContent = boardRules[group];
+      list.replaceChildren();
+      if (!entries.length) list.append(node("li", "kw-no-results", "本期没有达到条件的词。"));
+      function appendEntry(entry, i, lead = false) {
+        const row = node("li", "");
+        const link = compareLink(entry.name);
+        const kind = kinds.get(entry.name);
+        const status = { emerging: "档案首见", returning: "再现", watch: "线索",
+          rising: "上升", steady: "稳定", cooling: "降温" }[entry.state];
+        const name = node("span", "matrix-word-name");
+        name.append(node("strong", "", entry.name), node("small", "",
+          [kind, status, entry.sources + " 个渠道"].filter(Boolean).join(" · ")));
+        const detail = node("span", "matrix-word-change");
+        detail.append(node("b", "", countPair(entry, data.basis) + " 条"));
+        if (entry.delta_pp !== null && entry.state !== "watch") {
+          detail.append(node("small", "", signed(entry.delta_pp) + " 个百分点"));
+        }
+        link.append(node("span", "matrix-word-rank", lead || group === "all" ? "·" : String(i + 1).padStart(2, "0")), name);
+        miniPlot(link, traces.get(entry.name));
+        link.append(detail, node("span", "matrix-word-arrow", "↗"));
+        row.append(link);
+        list.append(row);
+      }
+      entries.forEach((entry, i) => appendEntry(entry, i));
+      const leads = earlyLeads(data, group, entries.length);
+      if (leads.length) {
+        list.append(node("li", "kw-leads", "首见线索 · 本期少于 3 条"));
+        leads.forEach((entry, i) => appendEntry(entry, i, true));
+      }
+      list.scrollTop = 0;
+    }
+
+    function show(next, ranking, model) {
+      if (!next?.discovery.length || !model.wordTraces || (!ranking.center && !ranking.candidates.length)) {
+        if (dialog.open) dialog.close();
+        bar.hidden = true;
+        data = center = traces = null;
+        peers.replaceChildren();
+        list.replaceChildren();
+        return;
+      }
+      signal = model.state.signal;
+      const key = JSON.stringify([model.state.query, model.state.words]);
+      if (data === next && center === ranking.center && traces === model.wordTraces && selection === key) return;
+      if (dialog.open) dialog.close();
+      list.replaceChildren();
+      selection = key;
+      data = next;
+      center = ranking.center;
+      traces = model.wordTraces;
+      bar.hidden = false;
+      const related = model.related?.get(center?.id) || [];
+      const entries = related.length ? related : ranking.candidates;
+      peers.replaceChildren();
+      peers.scrollLeft = 0;
+      // Keep explicit comparisons visible even when a user-entered term has
+      // no ranked topic. A count here is the whole period, never a co-hit.
+      if (model.state.words?.length && !model.state.query) {
+        const choices = [...new Set([...model.wordRows.flatMap((row) => row.terms), ...subjects])];
+        const words = canonicalWords(model.state.words, choices);
+        const chart = series(model.wordRows, words, data.basis.as_of, data.window, "count", subjects);
+        peers.append(node("span", "", "对比词"));
+        for (const line of chart.lines) {
+          const link = compareLink(line.name, words);
+          link.style.setProperty("--word-color", line.color);
+          link.append(node("strong", "", line.name), node("small", "", countPair(line, data.basis)));
+          peers.append(link);
+        }
+      }
+      const label = related.length ? "同现 / 本期" : model.state.query ? "匹配词" : data.trends.length ? "本期词榜" : "本期线索";
+      if (entries.length) peers.append(node("span", "", label));
+      for (const entry of entries.slice(0, 4)) {
+        const link = compareLink(entry.name);
+        const value = related.length ? `${entry.count} / ${entry.current}` : `${entry.current} 条`;
+        link.append(node("strong", "", entry.name), node("small", "", value));
+        if (related.length) link.title += ` · 与${center.topic}同现 ${entry.count} 条，本期共 ${entry.current} 条`;
+        link.setAttribute("aria-label", `${entry.name}，${link.title}`);
+        peers.append(link);
+      }
+      open.textContent = `词榜 ${data.discovery.length} ↗`;
+    }
+
+    open.onclick = () => {
+      const groups = [signal, "new", "rising", "watch", "popular"].filter((g) => g !== "all" && boardRules[g]);
+      const group = groups.find((g) => ranking(data.discovery, g).length) || "all";
+      const period = data.window === "24h" ? "24 小时" : parseInt(data.window, 10) + " 天";
+      dialog.querySelector("[data-words-note]").textContent =
+        `近 ${period} · ${data.discovery.length} 个候选词 · ${data.trends.length} 个上榜主题。`
+        + (center ? `选词和「${center.topic}」对比。` : "选词查看趋势与证据。");
+      render(group);
+      dialog.showModal();
+    };
+    for (const tab of tabs) tab.onclick = () => render(tab.dataset.board);
+    dialog.querySelector("[data-words-close]").onclick = () => dialog.close();
+    dialog.onclick = (event) => {
+      if (event.target === dialog || event.target.closest("a")) dialog.close();
+    };
+    return { kinds, show };
+  }
+
   function mount(panel, { history, onWords, onHistory, href, formatSourceName }) {
     const get = (key) => panel.querySelector("[data-kw-" + key + "]");
     const status = get("status"), body = get("body"), plot = get("plot"), tip = get("tip");
@@ -340,7 +519,7 @@
       const entry = glossary.get(name);
       if (!entry) return null;
       const path = /^[a-z0-9-]+$/u.test(entry.slug || "") ? panel.dataset.kwRoot + entry.slug + "/" : "";
-      return { intro: entry.intro, path };
+      return { intro: entry.intro, kind: entry.kind, path };
     }
     function explain(line) {
       const wrap = get("intro");
@@ -584,17 +763,8 @@
       const list = get("ranking");
       list.replaceChildren();
       tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.kwGroup === activeGroup)));
-      let entries = data.discovery.filter((item) => groupFor(item.state) === activeGroup);
-      if (activeGroup === "popular") entries = [...data.discovery]
-        .sort((a, b) => b.current - a.current || b.sources - a.sources).slice(0, 20);
-      if (activeGroup === "watch") entries = data.discovery.filter((item) => item.state === "watch");
-      const description = {
-        new: "上期未出现，本期至少 3 条。首见优先。",
-        rising: "按同渠道占比增幅排序，单位为百分点。",
-        popular: "按本期去重事件数排序，右侧为上期 → 本期。",
-        watch: "样本或覆盖不足，仅列线索。首见优先。",
-      };
-      get("rule").textContent = description[activeGroup];
+      const entries = ranking(data.discovery, activeGroup);
+      get("rule").textContent = boardRules[activeGroup];
       if (!entries.length) list.append(node("li", "kw-no-results", data.basis.current.total < 12 || data.basis.previous.total < 12
         ? "本期或上期不足 12 个事件，暂不判断趋势。" : "该窗口没有达到条件的词。"));
       function appendItem(item, index, isLead = false) {
@@ -611,7 +781,8 @@
         if (entry) btn.title += "\n" + entry.intro;
         const name = node("span", "kw-name");
         name.append(node("strong", "", item.name), node("small", "",
-          `${firstHere && activeGroup === "watch" ? "首见 · " : ""}${source} · ${item.current} 条`));
+          [firstHere && activeGroup === "watch" && "首见", entry?.kind, source, item.current + " 条"]
+            .filter(Boolean).join(" · ")));
         const value = isLead ? "待观察" : activeGroup === "new" ? (item.state === "emerging" ? "首见" : "再现")
           : activeGroup === "rising" ? signed(item.delta_pp) : countPair(item, data.basis);
         btn.setAttribute("aria-label", operation + item.name + "，" + name.lastChild.textContent + "，" +
@@ -627,14 +798,10 @@
         list.append(li);
       }
       entries.forEach((item, index) => appendItem(item, index));
-      if (activeGroup === "new" && entries.length < 5) {
-        const leads = data.discovery.filter((row) => row.state === "watch" && row.current < 3
-          && row.previous === 0 && Date.parse(row.first) >= chart.start + chart.size * chart.span)
-          .slice(0, 5 - entries.length);
-        if (leads.length) {
-          list.append(node("li", "kw-leads", "首见线索 · 本期少于 3 条"));
-          leads.forEach((item, index) => appendItem(item, index, true));
-        }
+      const leads = earlyLeads(data, activeGroup, entries.length);
+      if (leads.length) {
+        list.append(node("li", "kw-leads", "首见线索 · 本期少于 3 条"));
+        leads.forEach((item, index) => appendItem(item, index, true));
       }
       list.scrollTop = 0;
     }
@@ -687,7 +854,7 @@
       const active = chart.totals.slice(chart.span).filter(Boolean).length;
       const volume = (period) => period.total ? period.total + " 条" : "无收录";
       get("coverage").textContent = `上期 ${volume(basis.previous)} → 本期 ${volume(basis.current)} · 覆盖 ${active}/${chart.span} ${chart.hourly ? "小时" : "天"}`;
-      get("span").textContent = `${day(chart.start)} – ${day(Date.parse(basis.as_of))} · 北京时间`;
+      get("span").textContent = `趋势截止 ${formatTime(Date.parse(basis.as_of))} · 北京时间`;
       get("period").textContent = `${formatTime(chart.start)} – ${formatTime(chart.start + chart.span * chart.size)} 对比 ${formatTime(chart.start + chart.span * chart.size)} – ${formatTime(Date.parse(basis.as_of))}。本期有记录的日段为 ${basis.current.active_days}/${chart.hourly ? 1 : chart.span}。`;
       const details = get("deep");
       if (details) {
@@ -762,19 +929,16 @@
         rows = chunks.flatMap((chunk) => chunk.rows);
         const items = data.discovery;
         suggestions = [...new Set([...items.map((item) => item.name), ...rows.flatMap((row) => row.terms)])];
-        const rising = items.filter((item) => item.state === "rising");
-        const fresh = items.filter((item) => groupFor(item.state) === "new");
+        const rising = ranking(items, "rising");
+        const fresh = ranking(items, "new");
         activeGroup = fresh.length ? "new" : rising.length ? "rising" : "watch";
         const preferred = [...fresh.slice(0, 1), ...rising.slice(0, 2), ...items];
         defaults = [...new Set(preferred.map((row) => row.name))].slice(0, 3);
         if (!defaults.length) defaults = suggestions.slice(0, 2);
         suggestions = [...new Set([...suggestions, ...subjects])];
-        words = requested?.length ? [...new Set(requested.map((word) => {
-          const matches = suggestions.filter((term) => norm(term) === norm(word));
-          return matches.length === 1 ? matches[0] : word;
-        }))] : defaults;
+        words = requested?.length ? canonicalWords(requested, suggestions) : defaults;
         traces = checkedTraces(rows, data);
-        onHistory?.(rows, data);
+        onHistory?.(rows, data, traces);
         if (!words.length) {
           status.textContent = "暂无可比较的词，请切换时间窗口。";
           return;
@@ -792,5 +956,5 @@
     }
     return { show, clear, error, definition, destroy() { version++; observer.disconnect(); } };
   }
-  return { series, checkedTraces, countPair, trace, miniPlot, mount };
+  return { series, checkedTraces, countPair, ranking, relatedWords, trace, miniPlot, mount, mountMatrix };
 });

@@ -6,6 +6,51 @@ const require = createRequire(import.meta.url);
 const Words = require("../../blog/static/js/keywords.js");
 const Trends = require("../../blog/static/js/trends.js");
 
+test("new and rising share board ranks, independent of heat, titles and search filters", () => {
+  const entry = (name, state, current) => ({ name, state, current, sources: 1 });
+  const discovery = [entry("New title", "emerging", 3), entry("New model", "emerging", 3),
+    entry("Fast", "rising", 4), entry("Large", "rising", 19),
+    entry("Back", "returning", 9), entry("Early", "watch", 1)];
+  const topic = (name, state) => ({ id: "tag:" + name, topic: name, state });
+  const trends = [topic("Large", "rising"), topic("Back", "new"), topic("Fast", "rising"),
+    topic("New model", "new")];
+  const board = (signal, filters) => Trends.matrixRanking({ discovery, trends }, { signal, ...filters }, Words);
+  assert.deepEqual(board("all").trends, trends);
+  assert.equal(board("all", { words: ["Early", "fast"] }).center.topic, "Fast");
+  assert.equal(board("all", { words: ["Fast"], topic: "tag:Back" }).center.topic, "Back");
+  assert.deepEqual(board("new").trends.map((row) => row.topic), ["New model", "Back"]);
+  assert.equal(board("new").ranks.get("tag:New model"), 2);
+  assert.equal(board("rising").center.topic, "Fast");
+  assert.equal(board("rising", { query: "Large" }).ranks.get("tag:Large"), 2);
+  assert.equal(Words.ranking(discovery, "popular")[0].name, "Large");
+  assert.equal(Words.ranking(discovery, "watch")[0].name, "Early");
+  assert.equal(Trends.matrixBadgeCopy({ state: "new", novelty: "returning" }).status, "✦ 再现");
+  assert.equal(Trends.matrixBadgeCopy({ state: "new", novelty: "emerging" }).status, "✦ 档案首见");
+});
+
+test("specific co-terms count only joint events, once each, within the selected window", () => {
+  const data = {
+    window: "7d", basis: { as_of: "2026-05-09T00:00:00Z" },
+    trends: [{ id: "tag:Company", topic: "Company", counts: { current: 2, previous: 1 } }],
+    discovery: ["Company", "Field", "Model 2", "Tool", "Old"].map((name, i) =>
+      ({ name, current: [2, 2, 2, 1, 0][i] })),
+  };
+  const rows = [
+    { at: "2026-05-01T12:00:00Z", terms: ["Company", "Old"] },
+    { at: "2026-05-02T00:00:00Z", terms: ["Company", "Field", "Tool", "Tool"] },
+    { at: "2026-05-08T00:00:00Z", terms: ["Model 2", "Other"] },
+    { at: "2026-05-09T00:00:00Z", terms: ["Company", "Model 2", "Field", "Noise"] },
+  ];
+  const kinds = new Map([["Model 2", "版本"], ["Tool", "工具"], ["Field", "领域"]]);
+  const { related, traces } = Trends.topicTraces(rows, data, Words, kinds);
+  assert.deepEqual(related.get("tag:Company"), [
+    { name: "Model 2", count: 1, current: 2 },
+    { name: "Tool", count: 1, current: 1 },
+    { name: "Field", count: 2, current: 2 },
+  ]);
+  assert.deepEqual(traces.get("tag:Company"), [1, null, null, null, null, null, 1]);
+});
+
 test("glowing strokes break at missing bins, preserve isolated dots and flat tops", () => {
   const draw = (values) => Words.trace(values, (i) => 3 * i, (n) => 9 - n, 9);
   const line = draw([null, 0, 8, 8, 0, null, 5, null, 3, 4]);

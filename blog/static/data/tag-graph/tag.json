@@ -3845,7 +3845,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:GPU->tag:Rust",
@@ -6826,7 +6826,7 @@
       "legacy_id": "Amazon CloudWatch",
       "level": 6,
       "name": "Amazon CloudWatch",
-      "rank": 107,
+      "rank": 108,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -6843,7 +6843,7 @@
       "legacy_id": "Amazon Connect",
       "level": 6,
       "name": "Amazon Connect",
-      "rank": 120,
+      "rank": 121,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -6877,7 +6877,7 @@
       "legacy_id": "Amazon EC2",
       "level": 6,
       "name": "Amazon EC2",
-      "rank": 104,
+      "rank": 105,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -6945,7 +6945,7 @@
       "legacy_id": "Amazon EventBridge",
       "level": 6,
       "name": "Amazon EventBridge",
-      "rank": 108,
+      "rank": 109,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -7489,7 +7489,7 @@
       "legacy_id": "AWS Secrets Manager",
       "level": 6,
       "name": "AWS Secrets Manager",
-      "rank": 109,
+      "rank": 110,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -7591,7 +7591,7 @@
       "legacy_id": "Chemistry",
       "level": 6,
       "name": "Chemistry",
-      "rank": 121,
+      "rank": 122,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -7710,7 +7710,7 @@
       "legacy_id": "Data Center Engineering",
       "level": 6,
       "name": "Data Center Engineering",
-      "rank": 116,
+      "rank": 117,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -7795,7 +7795,7 @@
       "legacy_id": "DevOps",
       "level": 6,
       "name": "DevOps",
-      "rank": 117,
+      "rank": 118,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -8089,7 +8089,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 2,
+      "article_count": 3,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -8101,9 +8101,9 @@
       "legacy_id": "GPT-6.3",
       "level": 6,
       "name": "GPT-6.3",
-      "rank": 122,
+      "rank": 104,
       "related_count": 2,
-      "weighted_degree": 3
+      "weighted_degree": 4
     },
     {
       "article_count": 24,
@@ -8152,7 +8152,7 @@
       "legacy_id": "Health",
       "level": 6,
       "name": "Health",
-      "rank": 105,
+      "rank": 106,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -8373,7 +8373,7 @@
       "legacy_id": "Medicine",
       "level": 6,
       "name": "Medicine",
-      "rank": 110,
+      "rank": 111,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -8424,7 +8424,7 @@
       "legacy_id": "Mistral 5",
       "level": 6,
       "name": "Mistral 5",
-      "rank": 106,
+      "rank": 107,
       "related_count": 2,
       "weighted_degree": 4
     },
@@ -8441,7 +8441,7 @@
       "legacy_id": "Mobile devices",
       "level": 6,
       "name": "Mobile devices",
-      "rank": 118,
+      "rank": 119,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -8475,7 +8475,7 @@
       "legacy_id": "Neuroscience",
       "level": 6,
       "name": "Neuroscience",
-      "rank": 111,
+      "rank": 112,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -9021,7 +9021,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 83,
-      "weighted_degree": 1201.2
+      "weighted_degree": 1202.2
     },
     {
       "article_count": 128,

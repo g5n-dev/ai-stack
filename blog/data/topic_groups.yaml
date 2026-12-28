@@ -100,7 +100,9 @@ headlines:
   - {term: Mistral, pattern: '\bMistral\b'}
   - {term: Opus 5.6, pattern: '(?i)\bOpus 5\.6\b'}
   - {term: Mistral 5, pattern: '(?i)\bMistral 5\b', unless: '(?i)\bMistral 5\.\d'}
-  - {term: GPT-6.3, pattern: '(?i)\bGPT[-‐‑‒–—]6\.3\b'}
+  # Compact spelling in Chinese titles, including GPT6.3Astra. Keep longer
+  # version numbers such as 6.30 and 6.3.1 outside this exact model.
+  - {term: GPT-6.3, pattern: '(?i)\bGPT[- ‐‑‒–—]?6\.3(Astra)?\b($|[^.]|\.($|[^0-9]))'}
 
 # These hints can only confirm an existing subject, never add one. For example,
 # a versioned model in a headline may substantiate an LLM tag, but the mere

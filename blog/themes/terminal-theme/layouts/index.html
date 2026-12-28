@@ -20,14 +20,14 @@
         <div class="pulse-hero__copy">
           <p class="site-page-kicker"><span aria-hidden="true"></span> INTELLIGENCE OVERVIEW</p>
           <h1 class="site-page-title">情报总览</h1>
-          <p class="pulse-intro">追踪论文、开源项目和社区里的 AI 新趋势。</p>
+          <p class="site-page-lead pulse-intro">追踪论文、开源项目和社区里的 AI 新趋势。</p>
           <div class="pulse-facts">
             <a href="{{ "posts/" | relURL }}"><strong>{{ lang.FormatNumber 0 (len $posts) }}</strong> 条归档</a>
             <span><strong>{{ len ($posts.GroupByParam "source") }}</strong> 个渠道</span>
             <a href="{{ "tags/" | relURL }}">标签索引 ↗</a>
           </div>
         </div>
-        <time class="pulse-stamp" title="最近归档时间">SNAPSHOT {{ if $latestPost }}{{ $buildTime.Format "2006-01-02 15:04" }}{{ else }}N/A{{ end }}</time>
+        <time class="pulse-stamp" title="最近归档时间">最近归档 {{ if $latestPost }}{{ $buildTime.Format "2006-01-02 15:04" }}{{ else }}N/A{{ end }}</time>
       </header>
       {{ partial "keywords.html" . }}
       <div class="discovery-columns">
@@ -81,13 +81,7 @@
           </details>
         </aside>
       </div>
-      <footer class="pulse-command">
-        <label class="terminal-label" for="terminal-input">CMD://</label>
-        <div class="terminal-caret-host">
-          <span class="terminal-caret" aria-hidden="true">█</span>
-          <input id="terminal-input" class="terminal-input" placeholder="输入命令…（help / ls / open 1 / search 关键词）" type="text" autocomplete="off" spellcheck="false">
-        </div>
-      </footer>
+      <footer class="pulse-command">{{ partial "terminal-command.html" . }}</footer>
     </main>
 </body>
 </html>

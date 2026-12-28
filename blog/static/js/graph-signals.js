@@ -26,8 +26,14 @@
     const lifecycle = new AbortController();
     const listen = (element, type, handler) => element.addEventListener(type, handler, { signal: lifecycle.signal });
     const model = { state: {}, index: null, windowData: null, points: [], hoveredId: "", keyboardId: "" };
-    let active = false, current = [], selected = null, request;
+    model.wordPanel = keywords.mountMatrix(root);
+    let active = false, current = [], selected = null, request, ranking;
     let phase = "loading", historyError = false;
+
+    function snapshotLabel() {
+      return model.windowData ? T.freshnessStatus(model.index.data_as_of).label
+        : phase === "error" ? "趋势载入失败" : "同步中";
+    }
 
     function persist(push = false) {
       const url = new URL(location.href);
@@ -56,13 +62,12 @@
     }
 
     function paint() {
-      if (active) T.renderTrendMatrix(elements, model, lights, current);
+      if (active) T.renderTrendMatrix(elements, model, lights, ranking);
     }
 
     function renderSelection() {
       const data = model.windowData;
-      selected = current.find((item) => item.id === model.state.topic)
-        || data?.trends.find((item) => current.includes(item)) || null;
+      selected = ranking.center || null;
       get("signal-selection").hidden = !selected;
       const entry = glossary.get(selected?.id);
       const intro = get("signal-intro");
@@ -85,16 +90,17 @@
       const copy = T.trendCardScoreCopy(selected);
       const shared = model.overlaps?.get(selected.topic);
       const change = T.trendRowText(selected, data);
-      const rank = data.trends.indexOf(selected) + 1;
+      const rank = ranking.ranks.get(selected.id);
       get("signal-topic").textContent = selected.topic;
       get("signal-change").textContent = change;
-      const summary = [copy.heat + " · " + copy.score + " 分", copy.sources + " 个来源"];
+      const summary = [model.wordPanel?.kinds.get(selected.topic), copy.heat + " · " + copy.score + " 分",
+        copy.sources + " 个来源"].filter(Boolean);
       if (shared) summary.push("与 " + shared.size + " 个主题共现");
       if (historyError) summary.push("共现与曲线暂不可用");
       get("signal-summary").textContent = summary.join("　");
       get("signal-trend").href = T.withBasePath("/trends/", base)
         + T.serializeState({ ...model.state, topic: selected.id }) + "#trend-detail";
-      get("signal-status").textContent = "第 " + rank + " 名，" + selected.topic + "，" + change + "。" + summary.join("，");
+      get("signal-status").textContent = ranking.label + "第 " + rank + " 名，" + selected.topic + "，" + change + "。" + summary.join("，");
       get("signal-focus").setAttribute("aria-label", "进入 " + selected.topic + " 节点邻域");
     }
 
@@ -109,6 +115,7 @@
     function select(id) {
       if (!current.some((item) => item.id === id)) return;
       model.state.topic = id;
+      ranking = T.matrixRanking(model.windowData, model.state);
       persist(true);
       listOpen(false);
       highlightReset();
@@ -131,7 +138,7 @@
         button.style.setProperty("--trend-card-heat", visual.rgb);
         const rank = document.createElement("span");
         rank.className = "signal-rank";
-        rank.textContent = String(data.trends.indexOf(item) + 1).padStart(2, "0");
+        rank.textContent = String(ranking.ranks.get(item.id)).padStart(2, "0");
         const name = document.createElement("strong");
         name.textContent = item.topic;
         const change = document.createElement("small");
@@ -165,9 +172,8 @@
       }
       const state = model.state;
       const label = T.WINDOW_LABELS[state.window];
-      current = T.filterTrends(data?.trends, state);
-      // When a facet orders the list by strength, the matrix still centres
-      // the highest global rank, exactly as on the trends page.
+      ranking = T.matrixRanking(data, state);
+      current = ranking.trends;
       if (state.topic && data && !current.some((item) => item.id === state.topic)) {
         state.topic = "";
         if (active) persist();
@@ -180,8 +186,7 @@
       refresh();
       if (!active) return;
       root.classList.toggle("is-ready", phase === "ready");
-      get("graph-live-state").textContent = data ? T.freshnessStatus(model.index.data_as_of).label
-        : phase === "error" ? "载入失败" : "同步中";
+      get("graph-live-state").textContent = snapshotLabel();
       get("signal-as-of").dateTime = data?.data_as_of || "";
       get("signal-as-of").textContent = data ? "数据截止 " + T.formatTimestamp(data.data_as_of) : "";
       const stats = model.index?.stats.windows[state.window];
@@ -213,7 +218,10 @@
       else if (!data.trends.length) message("近 " + label + " 暂无上榜主题",
         (data.basis ? "本期收录 " + data.basis.current.total + " 条去重事件。" : "")
         + "单个主题至少需要 " + data.minimum_unique_events + " 条独立证据。可以切换时间窗口。");
-      else if (!current.length) message("没有匹配的主题", "换个关键词，或清除来自趋势页的筛选。", "清除筛选");
+      else if (!current.length && state.query && ranking.candidates.length && model.wordTraces) {
+        message("找到 " + ranking.candidates.length + " 个匹配词",
+          "当前筛选下没有对应的上榜主题。点击下方词名查看两期曲线和证据。", "清除筛选");
+      } else if (!current.length) message("没有匹配的主题", "换个关键词，或清除来自趋势页的筛选。", "清除筛选");
       else message("", "");
     }
 
@@ -222,7 +230,8 @@
       const controller = new AbortController();
       request = controller;
       model.state.window = name;
-      model.windowData = model.traces = model.overlaps = null;
+      model.windowData = model.traces = model.overlaps = model.wordTraces = model.related = model.wordRows = null;
+      model.wordPanel?.show(null);
       model.points = [];
       historyError = false;
       phase = "loading";
@@ -247,19 +256,21 @@
       }
       render();
       const data = model.windowData;
-      if (!data.trends.length || !model.index.history || !data.basis) return;
+      if (!model.index.history || !data.basis) return;
       try {
         const chunks = await source.history(model.index);
         if (request !== controller) return;
         if (chunks.some((chunk) => chunk.as_of !== data.basis.as_of)) throw new Error("history cutoff");
         const rows = chunks.flatMap((chunk) => chunk.rows);
-        keywords.checkedTraces(rows, data);
-        Object.assign(model, T.topicTraces(rows, data, keywords));
+        model.wordTraces = keywords.checkedTraces(rows, data);
+        model.wordRows = rows;
+        Object.assign(model, T.topicTraces(rows, data, keywords, model.wordPanel?.kinds));
       } catch {
         if (request !== controller) return;
         historyError = true;
       }
       if (active) {
+        if (!current.length) return render();
         fillTraces();
         renderSelection();
         paint();
@@ -272,6 +283,7 @@
       listOpen(false);
       if (!active) {
         highlightReset();
+        model.wordPanel?.show(null);
         model.points = [];
         lights?.clear();
       }
@@ -347,7 +359,7 @@
       if (button) select(button.dataset.topicId);
     });
     listen(document, "keydown", (event) => {
-      if (!active) return;
+      if (!active || root.querySelector(".matrix-word-dialog[open]")) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (toggle.offsetWidth) listOpen(true);
@@ -367,6 +379,7 @@
       restore, source, model, topicState,
       get selected() { return selected; },
       get phase() { return phase; },
+      get snapshotLabel() { return snapshotLabel(); },
       destroy() {
         lifecycle.abort();
         observer.disconnect();

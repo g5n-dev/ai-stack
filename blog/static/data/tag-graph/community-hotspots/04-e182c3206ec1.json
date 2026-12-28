@@ -182,7 +182,7 @@
       "legacy_id": "Health",
       "level": 6,
       "name": "Health",
-      "rank": 105,
+      "rank": 106,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -199,7 +199,7 @@
       "legacy_id": "Medicine",
       "level": 6,
       "name": "Medicine",
-      "rank": 110,
+      "rank": 111,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -216,7 +216,7 @@
       "legacy_id": "Neuroscience",
       "level": 6,
       "name": "Neuroscience",
-      "rank": 111,
+      "rank": 112,
       "related_count": 4,
       "weighted_degree": 4
     },

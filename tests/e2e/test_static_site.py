@@ -151,6 +151,136 @@ def _basic_wcag_violations(page: Page) -> list[str]:
     )
 
 
+@pytest.mark.parametrize(
+    ("route", "width"), [("/", 320), ("/posts/", 390), ("/about/", 360), ("/archive/", 1280)]
+)
+def test_terminal_has_one_text_line_and_a_native_caret(
+    page: Page, site_url: str, route: str, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(site_url + route, wait_until="domcontentloaded")
+    prompt = page.get_by_role("combobox", name="终端命令输入")
+    prompt.click()
+    expect(page.locator(".terminal-suggestions")).to_be_visible()
+    assert prompt.evaluate(
+        """input => {
+          const host = input.closest(".terminal-command-bar");
+          const label = host.querySelector("label");
+          const a = getComputedStyle(input), b = getComputedStyle(label);
+          const center = el => el.getBoundingClientRect().top + el.offsetHeight / 2;
+          const menu = host.querySelector(".terminal-suggestions").getBoundingClientRect();
+          return !host.querySelector(".terminal-caret") && input.offsetHeight >= 44
+            && Math.abs(center(input) - center(label)) < 1
+            && a.fontFamily === b.fontFamily && a.fontSize === b.fontSize
+            && a.lineHeight === b.lineHeight && a.caretColor !== "rgba(0, 0, 0, 0)"
+            && menu.left >= 0 && menu.right <= innerWidth && menu.bottom < center(input);
+        }"""
+    )
+    long_text = "search " + "中英 Agent 🚀 " * 16
+    prompt.fill(long_text)
+    prompt.press("End")
+    page.wait_for_function("document.querySelector('.terminal-input').scrollLeft > 0")
+    prompt.press("Home")
+    prompt.press("Shift+ArrowRight")
+    page.keyboard.insert_text("S")
+    expect(prompt).to_have_value("S" + long_text[1:])
+    prompt.fill("hel")
+    prompt.press("Tab")
+    expect(prompt).to_have_value("help ")
+    expect(prompt).to_have_attribute("aria-expanded", "false")
+    page.locator(".terminal-exec").click()
+    expect(prompt).to_be_focused()
+    expect(page.locator(".terminal-line-cmd")).to_have_text("CMD:// help")
+    expect(page.locator(".terminal-overlay")).to_be_visible()
+
+
+def test_terminal_composition_suggestions_and_history(page: Page, site_url: str) -> None:
+    page.goto(site_url + "/", wait_until="domcontentloaded")
+    field = page.locator(".terminal-input")
+    field.click()
+    # Exercise the actual Chromium IME pre-edit and commit events.
+    session = page.context.new_cdp_session(page)
+    session.send(
+        "Input.imeSetComposition", {"text": "bang", "selectionStart": 4, "selectionEnd": 4}
+    )
+    expect(field).to_have_attribute("aria-expanded", "false")
+    field.dispatch_event("keydown", {"key": "Enter", "isComposing": True})
+    expect(page.locator(".terminal-line-cmd")).to_have_count(0)
+    session.send("Input.insertText", {"text": "帮助"})
+    expect(field).to_have_value("帮助")
+    field.press("Enter")
+    expect(page.locator(".terminal-line-cmd")).to_have_text("CMD:// 帮助")
+    field.fill("open 0")
+    field.press("Enter")
+    expect(page.locator(".terminal-line-err")).to_be_visible()
+    field.fill("search 草稿")
+    for key, value in (
+        ("ArrowUp", "open 0"),
+        ("ArrowUp", "帮助"),
+        ("ArrowDown", "open 0"),
+        ("ArrowDown", "search 草稿"),
+    ):
+        field.press(key)
+        expect(field).to_have_value(value)
+    field.fill("clear")
+    field.press("Enter")
+    expect(page.locator(".terminal-overlay")).to_be_hidden()
+    field.fill("h")
+    field.press("ArrowDown")
+    selected = page.locator('.terminal-suggestion[aria-selected="true"] strong').inner_text()
+    field.press("Enter")
+    expect(field).to_have_value(selected + " ")
+    expect(page.locator(".terminal-overlay")).to_be_hidden()
+    session.detach()
+
+
+def test_terminal_routes_words_to_search_trends_and_graph(page: Page, site_url: str) -> None:
+    def execute(text: str) -> None:
+        field = page.locator("#terminal-input")
+        field.fill(text)
+        field.press("Enter")
+
+    page.goto(site_url + "/posts/", wait_until="domcontentloaded")
+    rows = page.locator(".posts-month-group tbody tr")
+    original = page.locator("#posts-count").inner_text()
+    execute("筛选 x-nonexistent-subject-x")
+    expect(page.locator("#posts-count")).to_have_text("0")
+    expect(page.locator("#posts-empty")).to_be_visible()
+    expect(rows.first).to_be_hidden()
+    execute("filter")
+    expect(page.locator("#posts-count")).to_have_text(original)
+    expect(rows.first).to_be_visible()
+    assert "q" not in parse_qs(urlparse(page.url).query)
+    execute("搜索 VideoGPA")
+    expect(page.locator("#search-query")).to_have_value("VideoGPA")
+    expect(page.locator("#search-results")).to_contain_text("VideoGPA", timeout=15_000)
+    page.locator('button[type="reset"]').click()
+    expect(page.locator("#search-query")).to_have_value("")
+    assert "q" not in parse_qs(urlparse(page.url).query)
+    page.goto(site_url + "/", wait_until="domcontentloaded")
+    execute("趋势 A,B,C,D,E")
+    expect(page.locator(".terminal-line-err")).to_contain_text("最多对比 4 个词")
+    execute("趋势 GPT-6.3，OpenAI,AI Agent")
+    expect(page.locator("[data-kw-body]")).to_be_visible()
+    assert parse_qs(urlparse(page.url).query)["word"] == ["GPT-6.3", "OpenAI", "AI Agent"]
+    page.goto(site_url + "/about/", wait_until="domcontentloaded")
+    execute("图谱 搜索 GPT-6.3")
+    expect(page.locator("#signal-query")).to_have_value("GPT-6.3")
+    assert parse_qs(urlparse(page.url).query)["query"] == ["GPT-6.3"]
+
+
+def test_missing_page_can_search_the_archive(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.goto(site_url + "/404.html", wait_until="domcontentloaded")
+    field = page.get_by_role("searchbox", name="站内关键词")
+    expect(field).to_have_css("font-size", "16px")
+    field.fill("VideoGPA")
+    field.press("Enter")
+    expect(page.locator("#search-query")).to_have_value("VideoGPA")
+    expect(page.locator("#search-results")).to_contain_text("VideoGPA", timeout=15_000)
+    assert urlparse(page.url).path == "/search/"
+
+
 def test_search_is_keyboard_operable_filtered_and_same_origin(page: Page, site_url: str) -> None:
     external_requests: list[str] = []
 
@@ -267,7 +397,10 @@ def test_trends_initializes_and_all_primary_controls_change_real_state(
         assert "scenario=" in page.url
 
     page.locator("#trend-clear").click()
-    expect(page.locator("#trend-filter-summary")).to_contain_text("当前未启用附加筛选")
+    expect(page.locator("#trend-filter-summary")).to_have_attribute("data-active", "false")
+    expect(page.locator("#trend-filter-summary")).to_have_text(
+        re.compile(r"共 \d+ 个主题，按综合热度排序。")
+    )
     assert "source=" not in page.url and "scenario=" not in page.url
 
     # The shorter window may legitimately have no repeated evidence. Return to the
@@ -368,48 +501,78 @@ def test_trends_typography_uses_the_shared_site_scale(
     assert runtime_errors == []
 
 
+@pytest.mark.parametrize("width", [390, 1440])
 def test_all_regular_modules_share_one_dom_typography_hierarchy(
-    page: Page, site_url: str
+    page: Page, site_url: str, public_dir: Path, width: int
 ) -> None:
-    page.set_viewport_size({"width": 1440, "height": 900})
+    page.set_viewport_size({"width": width, "height": 900})
+    home = BeautifulSoup((public_dir / "index.html").read_text(encoding="utf-8"), "html.parser")
+    article_url = home.select_one("[data-entry-link]")["href"]
     routes = (
         "/",
         "/posts/",
         "/archive/",
         "/search/",
         "/tags/",
+        "/categories/",
+        "/trends/rag/",
         "/about/",
         "/trends/?window=30d",
         "/scenarios/",
+        "/404.html",
+        urlparse(article_url).path,
     )
-    title_styles: list[dict[str, str]] = []
-
+    # Compare the actual cascade, including module-specific overrides and
+    # utility classes. An intentional state color (e.g. selection) is separate.
+    roles = {
+        "title": "h1.site-page-title, h1.site-reading-title",
+        "kicker": ".site-page-kicker, .lineage-card__kicker",
+        "section": "h2.site-section-title, .site-reading-body h2",
+        "lead": ".site-page-lead",
+        "input": (
+            "#search-query, #trend-query, #graph-search, #signal-query, "
+            "#topic-query, [data-kw-input], .missing-search input"
+        ),
+        "command": ".terminal-input",
+    }
+    samples: dict[str, dict[str, str]] = {}
     for route in routes:
         response = page.goto(f"{site_url}{route}", wait_until="domcontentloaded")
         assert response is not None and response.ok, route
-        title = page.locator(".site-page-title").first
-        expect(title).to_be_visible()
-        title_styles.append(
-            title.evaluate(
-                """
-                (node) => {
-                  const style = getComputedStyle(node);
-                  return {
-                    family: style.fontFamily,
-                    size: style.fontSize,
-                    line: style.lineHeight,
-                    weight: style.fontWeight,
-                  };
-                }
-                """
-            )
+        expect(page.locator(roles["title"])).to_be_visible()
+        styles = page.evaluate(
+            """
+            roles => Object.fromEntries(Object.entries(roles).map(([role, selector]) => {
+              const keys = ["fontFamily", "fontSize", "lineHeight", "fontWeight",
+                            "letterSpacing", "color", "textShadow"];
+              return [role, [...document.querySelectorAll(selector)].map(node => {
+                const style = getComputedStyle(node);
+                return Object.fromEntries(keys.map(key => [key, style[key]]));
+              })];
+            }))
+            """,
+            roles,
         )
+        for role, instances in styles.items():
+            for style in instances:
+                assert style == samples.setdefault(role, style), (route, role)
+                assert style["textShadow"] == "none", (route, role)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
+    assert samples["title"]["fontSize"] == ("30px" if width == 1440 else "27px")
+    assert samples["title"]["lineHeight"] == ("36px" if width == 1440 else "32.4px")
+    assert samples["title"]["fontWeight"] == "600"
+    assert samples["section"]["fontSize"] == ("18px" if width == 1440 else "16px")
+    assert samples["input"]["fontSize"] == ("13px" if width == 1440 else "16px")
+    assert samples["input"]["fontWeight"] == "600"
+    assert samples["command"]["fontFamily"] == samples["kicker"]["fontFamily"]
 
-    assert len({style["family"] for style in title_styles}) == 1
-    assert {style["size"] for style in title_styles} == {"30px"}
-    assert {style["line"] for style in title_styles} == {"36px"}
-    assert {style["weight"] for style in title_styles} == {"600"}
 
+def test_graph_canvas_and_controls_share_the_site_font_families(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(site_url, wait_until="domcontentloaded")
+    family = page.locator(".site-page-title").evaluate("el => getComputedStyle(el).fontFamily")
     response = page.goto(f"{site_url}/scenarios/", wait_until="domcontentloaded")
     assert response is not None and response.ok
     expect(page.locator("#graph-workbench")).to_have_attribute("data-view", "trends")
@@ -448,7 +611,7 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
         graph_fonts["search"],
         graph_fonts["chip"],
         graph_fonts["detail"],
-    } == {title_styles[0]["family"]}
+    } == {family}
     assert graph_fonts["node"] == graph_fonts["sharedSans"]
 
     page.set_viewport_size({"width": 390, "height": 844})
@@ -478,6 +641,15 @@ def test_touch_inputs_avoid_mobile_browser_zoom(
         response = page.goto(f"{site_url}/scenarios/", wait_until="domcontentloaded")
         assert response is not None and response.ok
         expect(page.locator(".graph-search input")).to_have_css("font-size", "16px")
+        expect(page.locator("#signal-query")).to_have_css("font-size", "16px")
+        for route, selector in (
+            ("/", "[data-kw-input]"),
+            ("/tags/", "#topic-query"),
+            ("/search/", "#search-query"),
+            ("/posts/", ".terminal-input"),
+        ):
+            page.goto(site_url + route, wait_until="domcontentloaded")
+            expect(page.locator(selector)).to_have_css("font-size", "16px")
     finally:
         context.close()
 
@@ -579,7 +751,7 @@ def test_graph_and_trends_share_a_window_and_rendering(
     expect(page.locator("#detail-signal-summary")).to_contain_text(rows[1 % len(rows)][1])
 
 
-def test_graph_quick_filters_preserve_ranks_and_links(
+def test_graph_quick_filters_share_keyword_board_ranks_and_links(
     page: Page, site_url: str, public_dir: Path
 ) -> None:
     base = public_dir / "data/stack-trends"
@@ -590,12 +762,22 @@ def test_graph_quick_filters_preserve_ranks_and_links(
     buttons = page.locator("#signal-list button")
     nav = page.locator('.site-header__nav a[href*="/trends/"]')
     for signal in ("new", "rising", "all"):
-        expected = [
-            [item["id"], f"{rank:02d}"]
-            for rank, item in enumerate(data["trends"], start=1)
-            # The raw count direction can differ from the matched-channel comparison.
-            if signal == "all" or item.get("comparison", item)["state"] == signal
-        ]
+        # The word board includes title-only terms without graph nodes. Keep
+        # their slots so matrix and word board always agree on a term's rank.
+        states = {"new": {"emerging", "returning"}, "rising": {"rising"}, "all": set()}
+        order = {
+            word["name"]: i
+            for i, word in enumerate(
+                (row for row in data["discovery"] if row["state"] in states[signal]), 1
+            )
+        }
+        expected = []
+        for item in data["trends"]:
+            if signal != "all" and item.get("comparison", item)["state"] != signal:
+                continue
+            rank = order.setdefault(item["topic"], len(order) + 1)
+            expected.append([item["id"], f"{rank:02d}"])
+        expected.sort(key=lambda row: int(row[1]))
         tab = page.locator(f'[data-signal-filter="{signal}"]')
         expect(tab.locator("span")).to_have_text(str(len(expected)))
         if not expected and signal != "all":
@@ -618,11 +800,107 @@ def test_graph_quick_filters_preserve_ranks_and_links(
         expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
         expect(page.locator("#trend-signal")).to_have_value(signal)
         assert page.locator("#trend-list [data-topic-id]").evaluate_all(
-            "rows => rows.map(row => row.dataset.topicId)"
-        ) == [item[0] for item in expected]
+            """rows => rows.map(row => [
+              row.dataset.topicId, row.querySelector('.trend-card__rank').textContent
+            ])"""
+        ) == expected
         page.go_back()
         expect(tab).to_have_attribute("aria-pressed", "true")
         expect(buttons.last).to_have_attribute("aria-pressed", "true")
+
+
+def test_graph_board_links_to_the_same_keywords_counts_and_curves(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    words = {item["name"]: item for item in data["discovery"]}
+    if not words:
+        pytest.skip("window has no keyword candidates")
+    page.goto(site_url + "/scenarios/", wait_until="networkidle")
+    page.locator("[data-words-open]").click()
+    modal = page.get_by_role("dialog", name="关键词榜")
+    expect(modal).to_be_visible()
+
+    def board(selector: str) -> list[list[str]]:
+        return page.locator(selector).evaluate_all(
+            """rows => rows.map(row => [
+              row.querySelector('strong').textContent,
+              row.querySelector('.kw-mini-ink').getAttribute('d')
+            ])"""
+        )
+
+    groups = {}
+    for group in ("new", "rising", "popular", "watch", "all"):
+        modal.locator(f'[data-board="{group}"]').click()
+        groups[group] = board("[data-words-list] a")
+    assert [row[0] for row in groups["all"]] == list(words)
+    all_counts = modal.locator(".matrix-word-change b").all_text_contents()
+    assert all_counts == [
+        f"{entry['previous'] if data['basis']['previous']['total'] else '—'} → "
+        f"{entry['current']} 条"
+        for entry in words.values()
+    ]
+    page.keyboard.press("Escape")
+    expect(modal).to_be_hidden()
+
+    links = page.locator("[data-matrix-peers] a")
+    expect(links.first).to_be_visible()
+    first = links.first.locator("strong").inner_text()
+    params = parse_qs(urlparse(links.first.get_attribute("href") or "").query)
+    assert params["window"] == ["30d"]
+    assert params["word"][0] == first
+    if data["trends"]:
+        center = data["trends"][0]["topic"]
+        if first != center:
+            assert params["word"] == [first, center]
+    if page.locator("[data-matrix-peers] > span").first.inner_text() == "同现 / 本期":
+        for link in links.all():
+            name = link.locator("strong").inner_text()
+            common, total = map(int, link.locator("small").inner_text().split(" / "))
+            assert 0 < common <= total == words[name]["current"]
+            assert common <= data["trends"][0]["counts"]["current"]
+    links.first.click()
+    expect(page.locator("[data-kw-body]")).to_be_visible()
+    expect(page.locator(".kw-focus").first).to_contain_text(first)
+    expect(page.locator("[data-kw-evidence-title]")).to_contain_text(
+        f"{words[first]['current']} 条"
+    )
+    for group in ("new", "rising", "popular", "watch"):
+        page.locator(f'[data-kw-group="{group}"]').click()
+        assert board(".kw-row") == groups[group]
+
+
+def test_graph_query_finds_unranked_words_without_creating_a_topic(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    topics = [item["topic"].casefold() for item in data["trends"]]
+    choices = [
+        word for word in data["discovery"]
+        if word["state"] == "watch"
+        and not any(word["name"].casefold() in topic for topic in topics)
+    ]
+    if not topics or not choices:
+        pytest.skip("need a candidate without a matching ranked topic")
+    item = max(choices, key=lambda value: len(value["name"]))
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(site_url + "/scenarios/", wait_until="networkidle")
+    page.locator("#signal-query").fill(item["name"])
+    expect(page.locator("#signal-message-title")).to_contain_text("匹配词")
+    expect(page.locator("#signal-list button")).to_have_count(0)
+    expect(page.locator("#trend-matrix")).to_be_hidden()
+    link = page.locator("[data-matrix-peers] a").filter(
+        has=page.get_by_text(item["name"], exact=True)
+    )
+    expect(link.locator("small")).to_have_text(f"{item['current']} 条")
+    link.click()
+    expect(page.locator(".kw-focus").first).to_contain_text(item["name"])
+    expect(page.locator("[data-kw-evidence-title]")).to_contain_text(f"{item['current']} 条")
+    assert parse_qs(urlparse(page.url).query)["word"] == [item["name"]]
 
 
 def test_graph_failure_clears_old_evidence_and_recovers(
@@ -636,6 +914,11 @@ def test_graph_failure_clears_old_evidence_and_recovers(
     expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "error")
     expect(page.locator("#signal-selection")).to_be_hidden()
     expect(page.locator("#signal-intro")).to_be_empty()
+    expect(page.locator("[data-matrix-words]")).to_be_hidden()
+    expect(page.locator("[data-matrix-peers] a")).to_have_count(0)
+    assert page.locator(".trend-matrix-light").evaluate(
+        "c => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean)"
+    )
     assert page.locator("#signal-trend").get_attribute("href") is None
     expect(page.locator("#trend-matrix")).to_be_hidden()
     expect(page.locator("#signal-list button")).to_have_count(0)
@@ -649,6 +932,8 @@ def test_graph_failure_clears_old_evidence_and_recovers(
 def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{site_url}/scenarios/", wait_until="networkidle")
+    snapshot = page.locator("#graph-live-state").inner_text()
+    assert snapshot in {"静态快照", "数据延迟", "数据过期"}
     toggle = page.locator("#signal-list-toggle")
     toggle.click()
     expect(page.locator("#signal-browser")).to_be_visible()
@@ -662,6 +947,7 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     expect(page.locator("#signal-browser")).to_be_hidden()
     page.locator('[data-graph-mode="overview"]').click()
     page.wait_for_selector(".graph-badges button")
+    expect(page.locator("#graph-live-state")).to_have_text(snapshot)
     assert page.evaluate("graphEngine.reducedMotion === true")
     page.locator("#graph-layers-toggle").click()
     expect(page.locator(".layer-filters")).to_be_visible()
@@ -933,6 +1219,40 @@ def test_trend_matrix_cannot_activate_stale_nodes_while_a_window_is_loading(
     expect(page.locator("#trend-filter-summary")).to_contain_text("当前窗口数据不可用")
 
 
+def test_article_outline_targets_the_same_headings_on_desktop_and_phone(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    article = next(
+        path
+        for path in (public_dir / "posts").glob("*/index.html")
+        if "article-outline--mobile" in path.read_text(encoding="utf-8")
+    )
+    url = f"{site_url}/{article.parent.relative_to(public_dir).as_posix()}/"
+    links = []
+    for width in [1440, 390]:
+        page.set_viewport_size({"width": width, "height": 850})
+        page.goto(url, wait_until="domcontentloaded")
+        if width == 390:
+            menu = page.locator(".article-outline--mobile")
+            expect(menu.locator("nav")).to_be_hidden()
+            menu.locator("summary").click()
+        nav = page.get_by_role("navigation", name="文章目录")
+        expect(nav).to_be_visible()
+        headings = nav.locator("a").evaluate_all(
+            """anchors => anchors.map(a => {
+              const id = decodeURIComponent(a.hash.slice(1));
+              const target = document.getElementById(id);
+              return [id, target?.matches("[data-pagefind-body] :is(h2,h3)")];
+            })"""
+        )
+        assert headings and all(valid for _, valid in headings)
+        links.append(headings)
+        nav.locator("a").last.click()
+        expect(page.locator(".site-reading-body :target")).to_be_in_viewport()
+        assert unquote(urlparse(page.url).fragment) == headings[-1][0]
+    assert links[0] == links[1]
+
+
 def test_pagefind_index_contains_article_body_and_facets(public_dir: Path) -> None:
     article = next(
         path
@@ -1076,6 +1396,40 @@ def test_motion_is_opt_in_for_reduced_motion_and_survives_navigation(
     page.goto(site_url + "/tags/", wait_until="networkidle")
     expect(page.locator(".particle-toggle")).to_have_accessible_name("开启动效（全站）")
     assert not _canvas_moves(page, "[data-particles]")
+
+
+def test_graph_particle_motion_preserves_picking_and_obeys_pause(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(site_url + "/scenarios/", wait_until="networkidle")
+    if not page.locator("#signal-list button").count():
+        pytest.skip("no visible topics in this window")
+    overlay = ".trend-matrix-light"
+    expect(page.locator(overlay)).to_have_css("pointer-events", "none")
+    assert not _canvas_moves(page, overlay)
+    assert page.locator(overlay).evaluate(
+        """canvas => {
+          const { width: w, height: h } = canvas;
+          const frame = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+          let stars = 0;
+          for (let i = 3; i < frame.length; i += 4) {
+            if (frame[i] > 90) stars++;
+          }
+          return stars > 200;
+        }"""
+    )
+    page.locator(".site-header__motion").click()
+    assert _canvas_moves(page, overlay)
+    assert not _canvas_moves(page, "#trend-matrix")
+    point = page.evaluate("graphSignals.model.points.at(-1)")
+    canvas = page.locator("#trend-matrix")
+    position = {"x": point["x"], "y": point["y"]}
+    canvas.hover(position=position)
+    expect(page.locator("#trend-matrix-tooltip")).to_contain_text(point["topic"])
+    assert _canvas_moves(page, overlay)
+    canvas.click(position=position)
+    expect(page.locator("#signal-topic")).to_have_text(point["topic"])
+    page.locator(".site-header__motion").click()
+    assert not _canvas_moves(page, overlay)
 
 
 def test_matrix_motion_does_not_move_the_data_and_keyboard_links_to_rows(

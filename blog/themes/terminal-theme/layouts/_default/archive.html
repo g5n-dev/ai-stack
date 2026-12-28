@@ -138,15 +138,7 @@
             </div>
         </main>
 
-        <footer class="flex h-14 items-center gap-0 border-t border-muted-teal/10 bg-deep-navy/90 px-6 backdrop-blur-2xl z-20">
-            <div class="terminal-label font-mono text-sm font-bold tracking-tight text-primary">CMD://</div>
-            <div class="terminal-caret-host flex flex-1 items-center">
-                <span class="terminal-caret font-mono text-sm font-bold tracking-tight text-primary" aria-hidden="true">█</span>
-                <input class="terminal-input min-w-0 flex-1 border-none bg-transparent font-mono text-sm text-primary placeholder:text-muted-teal/30 focus:ring-0"
-                    placeholder="输入命令…（archive 归档 / posts 列表 / clear）" type="text" autocomplete="off" spellcheck="false" />
-                <span class="site-code-text hidden border-l border-muted-teal/10 pl-6 text-primary/60 md:block">SNAPSHOT_MODE</span>
-            </div>
-        </footer>
+        <footer class="terminal-footer">{{ partial "terminal-command.html" . }}</footer>
     </div>
 </body>
 

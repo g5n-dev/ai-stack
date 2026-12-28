@@ -1,0 +1,9 @@
+{{- /* Keep section order, including documents whose first heading is a level 2. */ -}}
+{{- range . -}}
+    {{- if and .ID (ge .Level 2) (le .Level 3) -}}
+        <a href="#{{ .ID }}" data-level="{{ .Level }}">{{ .Title | plainify | htmlUnescape }}</a>
+    {{- end -}}
+    {{- if and .Headings (lt .Level 3) -}}
+        {{- partial "article-outline.html" .Headings -}}
+    {{- end -}}
+{{- end -}}

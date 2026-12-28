@@ -79,7 +79,7 @@ flowchart LR
 <a href="https://ai-stack.site/trends/?view=matrix#trend-stage-title">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/trends-overview.webp" />
-    <img src="./docs/assets/readme/trends-matrix.webp" alt="光点沿 OpenAI 与其他主题的共同事件连线移动，节点光环随时间明暗变化" width="100%" />
+    <img src="./docs/assets/readme/trends-matrix.webp" alt="粒子围绕主题旋转，细线连接有共同事件的主题，标签显示两期条数和走势" width="100%" />
   </picture>
 </a>
 
@@ -91,7 +91,7 @@ flowchart LR
 <a href="https://ai-stack.site/scenarios/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/graph-matrix.webp" />
-    <img src="./docs/assets/readme/graph-demo.webp" alt="筛选新出现的主题，切换到 7 天，打开 OpenAI 的关联文章，再查看技术分层和标签社区" width="100%" />
+    <img src="./docs/assets/readme/graph-demo.webp" alt="移入节点查看读数，对照新词榜与上升榜，切换到近 7 天，查看 OpenAI 的证据、技术分层和标签社区" width="100%" />
   </picture>
 </a>
 
@@ -106,13 +106,13 @@ flowchart LR
 <table>
   <tr>
     <td width="50%" valign="top"><a href="https://ai-stack.site/posts/"><img src="./docs/assets/readme/archive-feed.webp" alt="AI Stack 情报归档界面" width="100%" /></a><br /><sub><strong>01 · 长期归档</strong><br />按日期回看文章，按来源和技术主题继续检索。</sub></td>
-    <td width="50%" valign="top"><img src="./docs/assets/readme/article-detail.webp" alt="AI Stack 文章详情与来源摘要界面" width="100%" /><br /><sub><strong>02 · 文章精炼</strong><br />来源摘要、结构化正文、标签与元数据保留在同一页面。</sub></td>
+    <td width="50%" valign="top"><img src="./docs/assets/readme/article-detail.webp" alt="AI Stack 文章目录与来源摘要界面" width="100%" /><br /><sub><strong>02 · 文章精炼</strong><br />点文章目录跳到正文小节，结合来源、收录时间和原文核对摘要。</sub></td>
   </tr>
 </table>
 
 ### 03 · 从趋势进入图谱
 
-先看[近 30 天新出现的主题](https://ai-stack.site/scenarios/?window=30d&signal=new)，再选一个进入节点邻域。点「趋势与证据」可回到同一时间窗口，对照曲线、上一期占比和来源。手机上点「榜单」可以搜索和筛选。
+打开[近 30 天新出现的主题](https://ai-stack.site/scenarios/?window=30d&signal=new)，点亮一个节点。矩阵下方会列出同一批事件中的版本、工具和其他相关词。点击词名，就能把它和中心主题放到[同一张趋势图](https://ai-stack.site/trends/?window=30d&word=GPT-6.3&word=OpenAI#kw-heading)上。手机上点「榜单」可搜索和筛选。
 
 <table>
   <tr>
@@ -125,7 +125,18 @@ flowchart LR
   </tr>
 </table>
 
-**读数方法**　矩阵连线代表当期共同事件，条数按事件去重。技术分层、社区和邻域展示全期归档关系，节点上另标出当期趋势。切换时间会更新排名、热度、曲线与证据。若该期没有上榜主题，页面会显示本期收录量和上榜条件。
+**两个数字怎么读**　节点上「0 → 3」表示上期 0 条、本期 3 条。矩阵下方「同现 / 本期」的「1 / 3」表示该词本期共 3 条，其中 1 条也提到了中心主题。每条只计一次，点「趋势与证据」可查原文。
+
+<details>
+<summary>为什么词榜里的词比矩阵里的主题多？</summary>
+
+<p align="center"><img src="./docs/assets/readme/word-board.webp" alt="关键词榜按名称、类型、首见或再现、渠道、曲线与两期条数展示，首见线索单独列出" width="570" /></p>
+
+词榜也收录标题里发现的专名。点「词榜」可看新出现、快速上升、热门、线索和全部候选词。样本少的词可以对比曲线和原文，达到条件的主题才进入矩阵。综合榜按热度排序，新出现和上升沿用对应词榜的名次。
+
+技术分层、标签社区和节点邻域展示全期归档关系，叠加能匹配到的当期趋势。切换周期会更新排名、热度、曲线与证据。某个窗口没有上榜主题时，仍可查看当期收录量和候选词。
+
+</details>
 
 ### 04 · 趋势洞察
 
@@ -135,7 +146,7 @@ flowchart LR
 
 在主题矩阵上按左右方向键切换节点，按回车打开详情。内圈和辉光表示综合热度，金色外环标记中心主题。流光沿本期共同事件形成的虚线往返，方向和速度没有数值含义。窄屏默认显示列表，也可点「矩阵」查看精简视图，全部主题保留在排行里。
 
-页头粒子波会跟随鼠标和触摸位置。导航、卡片、曲线和矩阵共用全站动效开关，浏览器会记住选择。系统启用「减少动态效果」时默认静止，点「开启动效」即可恢复。暂停后仍可读图、筛选和查看证据。
+页头粒子波会跟随鼠标和触摸位置。移入矩阵时，光点在指针附近散开，节点和标签的点击位置保持稳定。导航、卡片、曲线和矩阵共用全站动效开关。系统启用「减少动态效果」时默认静止，浏览器会记住手动选择。暂停后仍可读图、筛选和查看证据。
 
 - **相对热度**按每段内命中事件的占比计算。前后两期的所有选词共用一个峰值 100，斜纹表示该段没有收录。数据来自站内去重事件，无法推算 Google 搜索量。
 - **档案首见**和**再现**均要求上期零命中、本期可比渠道至少 3 条。再现的词能在更早的档案中找到。只有一两条的新词单独列为线索。
@@ -151,6 +162,16 @@ flowchart LR
 </table>
 
 Hugo 在构建时输出趋势简报、词条和文章链接。首页、趋势、主题与文章页提供 JSON-LD。站点地图排除搜索页、仅归档、已隔离和标为 `noindex` 的记录。词条页不计入 Pagefind 的文章数量。
+
+### 06 · 用终端直接对比
+
+在[首页](https://ai-stack.site/)底部的 `CMD://` 输入 `趋势 GPT-6.3，OpenAI`，回车打开两词对比。输入 `search RAG` 可搜索全站文章。在[归档页](https://ai-stack.site/posts/)用 `filter RAG` 筛选本页，单独输入 `filter` 恢复。
+
+<p align="center"><img src="./docs/assets/readme/terminal-commands.webp" alt="终端命令说明和中文双词对比输入示例" width="700" /></p>
+
+各页共用同一套标题、说明、数字和输入样式。终端的提示符、光标和命令在一条基线上，支持中文输入法和触屏选词。
+
+输入 `help` 查看命令。用方向键选建议，按 `Tab` 补全，按 `Esc` 收起。建议关闭时，↑ 和 ↓ 可以翻阅历史并回到未提交的草稿。更多操作见[终端命令](./docs/README.md#终端命令)。
 
 ## ⚡ 60 秒开始
 
