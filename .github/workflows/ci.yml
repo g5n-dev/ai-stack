@@ -272,8 +272,6 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "4"
       PYTHONUNBUFFERED: "1"
-      MODEL: ${{ runner.temp }}/ai-stack-qwen
-      REPORT: ${{ runner.temp }}/writer-workshop
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -293,17 +291,17 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-writer.txt
       - name: Compare the untrained writer with and without evidence and feedback
-        run: python scripts/train_writer.py "$MODEL" "$REPORT" baseline
+        run: python scripts/train_writer.py "$RUNNER_TEMP/ai-stack-qwen" "$RUNNER_TEMP/writer-workshop" baseline
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: writer-baseline-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ env.REPORT }}
+          path: ${{ runner.temp }}/writer-workshop
           if-no-files-found: error
           retention-days: 14
       - name: Train adapter on public examples and select by validation loss
-        run: python scripts/train_writer.py "$MODEL" "$REPORT" train
+        run: python scripts/train_writer.py "$RUNNER_TEMP/ai-stack-qwen" "$RUNNER_TEMP/writer-workshop" train
       - name: Reload and evaluate the student on unseen development articles
-        run: python scripts/train_writer.py "$MODEL" "$REPORT" student
+        run: python scripts/train_writer.py "$RUNNER_TEMP/ai-stack-qwen" "$RUNNER_TEMP/writer-workshop" student
       - name: Confirm read-only training
         if: always()
         run: test -z "$(git status --porcelain -- blog data)"
@@ -311,6 +309,6 @@ jobs:
         if: always()
         with:
           name: writer-workshop-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ env.REPORT }}
+          path: ${{ runner.temp }}/writer-workshop
           if-no-files-found: error
           retention-days: 30
