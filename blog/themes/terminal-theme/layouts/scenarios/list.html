@@ -8,14 +8,13 @@
   {{- $css = $css | append (readFile (printf "static/css/%s" .)) -}}
 {{- end -}}
 {{- $graphCSS := resources.FromString "css/knowledge.css" (delimit $css "\n") | minify | fingerprint -}}
-{{- $motion := partial "browser-bundle.html" (dict "Path" "js/graph-start.js" "Files" (slice "graph-preload.js" "motion.js")) -}}
+{{- $hints := partial "browser-bundle.html" (dict "Path" "js/graph-start.js" "Files" (slice "graph-preload.js")) -}}
 {{- $graphJS := partial "browser-bundle.html" (dict
   "Path" "js/knowledge.js"
-  "Files" (slice "keywords.js" "matrix-light.js" "trends.js" "graph-relations.js" "graph-signals.js" "graph-workbench.js")
+  "Files" (slice "motion.js" "keywords.js" "matrix-light.js" "trends.js" "graph-relations.js" "graph-signals.js" "graph-workbench.js")
   "Defines" (dict "AI_STACK_GRAPH_ONLY" "true")
 ) -}}
 {{- $graphStyles := slice $graphCSS.RelPermalink -}}
-{{- $graphScripts := slice $graphJS -}}
 {{- /* A structural visit already needs the worker, manifest and core graph.
        Ship just these two small inputs with the worker, never in the HTML.
        Quote JSON as data, not executable code. Retain lazy fetch for large
@@ -41,11 +40,15 @@
   "Title" (printf "AI 趋势图谱与技术知识图谱 · %s" .Site.Title)
   "Description" "查看 AI 主题在 24 小时、7 天和 30 天内的热度、变化及共现事件。选中主题可追溯文章，探索技术分层、标签社区与节点邻域。"
   "Styles" $graphStyles
-  "Motion" $motion
-  "Scripts" $graphScripts
-  "PrioritizeScripts" true
+  "BundledMotion" true
 ) }}
-  {{ partialCached "trend-preloads.html" . .Site.Language.Lang }}
+  {{ partial "trend-preloads.html" . }}
+  <template id="graph-archive-runtime">
+    <script src="{{ $archive }}"></script>
+    <script src="{{ "vendor/cytoscape/cytoscape-3.34.0.min.js" | relURL }}" data-vendor></script>
+  </template>
+  <script src="{{ $hints }}" fetchpriority="high" async></script>
+  <script src="{{ $graphJS }}" fetchpriority="high" defer></script>
   {{- $leads := dict -}}
   {{- if fileExists "static/data/stack-trends/index.json" -}}
     {{- $manifest := readFile "static/data/stack-trends/index.json" | transform.Unmarshal -}}
@@ -54,10 +57,6 @@
   <meta name="theme-color" content="#060a14">
 </head>
 <body class="graph-body">
-  <template id="graph-archive-runtime">
-    <script src="{{ $archive }}"></script>
-    <script src="{{ "vendor/cytoscape/cytoscape-3.34.0.min.js" | relURL }}" data-vendor></script>
-  </template>
   <div class="graph-shell">
     {{ partial "site-header.html" . }}
 

@@ -7,11 +7,12 @@ import threading
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Generator
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
 import pytest
 from bs4 import BeautifulSoup
@@ -1040,7 +1041,8 @@ def test_loading_light_respects_motion_and_finishes_with_data(
     page.set_viewport_size({"width": 320, "height": 740})
     pending: list[Route] = []
     page.route(asset, lambda route: pending.append(route))
-    page.goto(site_url + path, wait_until="commit")
+    with page.expect_request(asset):
+        page.goto(site_url + path, wait_until="commit")
     light = page.locator(panel + " .site-light-trail:visible")
     expect(light).to_be_visible()
     expect(light).to_have_attribute("aria-hidden", "true")
@@ -1061,6 +1063,60 @@ def test_loading_light_respects_motion_and_finishes_with_data(
         route.continue_()
     page.unroute(asset)
     expect(light).to_be_hidden(timeout=15_000)
+
+
+@pytest.mark.parametrize("mode", ["overview", "focus"])
+def test_structure_shows_window_counts_before_slow_history(
+    page: Page, public_dir: Path, site_url: str, mode: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["7d"]["path"]).read_text())
+    if not index.get("history") or not data.get("basis") or not data["trends"]:
+        pytest.skip("snapshot lacks an active week with history")
+    selected = data["trends"][0]
+    query = {"window": "7d", "mode": mode}
+    if mode == "focus":
+        query["node"] = selected["graph_node_id"]
+    pending: list[Route] = []
+    pattern = "**/data/stack-trends/windows/keywords-*.json"
+    page.route(pattern, lambda route: pending.append(route))
+    with page.expect_request(pattern) if mode == "focus" else nullcontext():
+        page.goto(site_url + "/scenarios/?" + urlencode(query), wait_until="domcontentloaded")
+    root = page.locator("#graph-workbench")
+    expect(root).to_have_attribute("data-signal-state", "ready")
+    assert page.evaluate("graphSignals.model.windowData.window") == "7d"
+    assert not page.evaluate("graphSignals.model.hits || graphSignals.model.traces")
+    if mode == "overview":
+        expect(page.locator(".graph-badge").first).to_be_visible()
+        assert not pending
+        assert not page.evaluate(
+            """performance.getEntriesByType("resource").some(
+                entry => entry.name.includes("/windows/30d-"))"""
+        )
+        with page.expect_request(pattern):
+            page.locator('[data-graph-mode="trends"]').click()
+        expect(root).to_have_attribute("data-signal-state", "loading")
+        expect(page.locator("#signal-events a")).to_have_count(0)
+        page.locator('[data-graph-mode="overview"]').click()
+        expect(root).to_have_attribute("data-signal-state", "ready")
+        expect(page.locator(".graph-badge").first).to_be_visible()
+        page.locator('[data-graph-mode="trends"]').click()
+        expect(root).to_have_attribute("data-signal-state", "loading")
+    else:
+        expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
+        expect(page.locator("#detail-signal-title")).to_contain_text("7 天")
+        expect(page.locator("#detail-signal-trace svg")).to_have_count(0)
+    assert pending
+    for route in pending:
+        route.continue_()
+    page.unroute(pattern)
+    page.wait_for_function("() => graphSignals.model.traces?.size")
+    expect(root).to_have_attribute("data-signal-state", "ready")
+    if mode == "focus":
+        expect(page.locator("#detail-signal-trace svg")).to_have_count(1)
+    else:
+        assert page.evaluate("graphSignals.model.hits.size") > 0
 
 
 def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> None:

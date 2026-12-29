@@ -133,6 +133,7 @@
     const showEvidence = mountEvidence(base, listen);
     const orbit = T.eventOrbit(root, window);
     const cached = new Map();
+    let pendingHistory = null;
     let active = false, current = [], selected = null, request, ranking;
     let phase = "loading", historyError = false;
 
@@ -434,23 +435,52 @@
       return { ...projection, wordRows, wordTraces, hits, leads };
     }
 
+    function accept(data, chunks) {
+      const result = { windowData: data };
+      if (model.index.history && data.basis) {
+        try {
+          Object.assign(result, derive(data, chunks));
+        } catch {
+          historyError = true;
+        }
+      }
+      result.relations = R.buildIndex(data.trends, result.overlaps, kinds, result.hits);
+      if (!historyError) cached.set(data.window, result);
+      Object.assign(model, result);
+      phase = "ready";
+    }
+
+    // The archive draws its labels from a checked window alone. Only a
+    // detail chart or the relations view needs individual historical events.
+    async function showHistory() {
+      if (!pendingHistory || pendingHistory.started) return;
+      const pending = pendingHistory;
+      pending.started = true;
+      const chunks = await (pending.history || source.history(model.index).catch(() => null));
+      if (pending !== pendingHistory || !request) return;
+      pendingHistory = null;
+      accept(pending.data, chunks);
+      render();
+    }
+
     async function load(name) {
       request?.abort();
+      pendingHistory = null;
       const controller = new AbortController();
       request = controller;
       model.state.window = name;
       historyError = false;
+      model.windowData = model.traces = model.overlaps = model.wordTraces = model.related = model.wordRows = null;
+      model.hits = model.details = model.leads = null;
+      model.relations = R.buildIndex([], null, kinds);
+      model.wordPanel.show(null);
+      model.points = [];
       if (cached.has(name)) {
         Object.assign(model, cached.get(name));
         phase = "ready";
         render();
         return;
       }
-      model.windowData = model.traces = model.overlaps = model.wordTraces = model.related = model.wordRows = null;
-      model.hits = model.details = model.leads = null;
-      model.relations = R.buildIndex([], null, kinds);
-      model.wordPanel.show(null);
-      model.points = [];
       phase = "loading";
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
@@ -462,23 +492,16 @@
         model.index = index;
         // Both are immutable, hash-checked references from this manifest.
         // An unavailable history must never leave yesterday's edges visible.
-        const [data, chunks] = await Promise.all([
-          source.loadWindow(index, name, controller.signal),
-          index.history ? source.history(index).catch(() => null) : null,
-        ]);
+        const windowData = source.loadWindow(index, name, controller.signal);
+        const history = active && index.history ? source.history(index).catch(() => null) : null;
+        const data = await windowData;
         if (request !== controller) return;
-        const result = { windowData: data };
         if (index.history && data.basis) {
-          try {
-            Object.assign(result, derive(data, chunks));
-          } catch {
-            historyError = true;
-          }
-        }
-        result.relations = R.buildIndex(data.trends, result.overlaps, kinds, result.hits);
-        if (!historyError) cached.set(name, result);
-        Object.assign(model, result);
-        phase = "ready";
+          pendingHistory = { data, history };
+          if (active) return showHistory();
+          model.windowData = data;
+          phase = "ready";
+        } else accept(data, null);
       } catch {
         if (request !== controller) return;
         phase = "error";
@@ -522,8 +545,15 @@
       state.peer = T.parseState(new URLSearchParams({ topic: params.get("peer") || "" }).toString()).topic;
       model.state = state;
       query.value = state.query;
-      if (model.windowData?.window === state.window) render();
-      else load(state.window);
+      if (pendingHistory?.data.window === state.window) {
+        // Switching back to a structural view while the matrix is loading
+        // should immediately restore the already-verified window.
+        model.windowData = active ? null : pendingHistory.data;
+        phase = active ? "loading" : "ready";
+        if (active) showHistory();
+        render();
+      } else if (model.windowData?.window !== state.window) load(state.window);
+      else render();
     }
 
     function topicState(topic) {
@@ -629,7 +659,7 @@
     });
     observer.observe(elements.matrix);
     return {
-      restore, source, model, topicState, serialize,
+      restore, source, model, topicState, serialize, showHistory,
       get selected() { return selected; },
       get phase() { return phase; },
       get snapshotLabel() { return snapshotLabel(); },

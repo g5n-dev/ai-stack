@@ -632,6 +632,7 @@
             setText(get("detail-signal-score"), `${copy.heat} · ${copy.score} 分`);
             setText(get("detail-signal-summary"), `${api.trendRowText(item, data)} · ${copy.sources} 个来源`);
             const counts = atlas.model.traces?.get(id);
+            if (!counts) atlas.showHistory?.();
             if (counts) {
                 trace.title = api.traceLabel(counts, data);
                 global.AIStackKeywords.miniPlot(trace, counts, 300, 60);

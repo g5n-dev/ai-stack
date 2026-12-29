@@ -66,9 +66,7 @@
 {{- range (index . "Styles" | default (slice)) }}
 <link rel="stylesheet" href="{{ . }}" />
 {{- end }}
-{{- with index . "Motion" }}
-<script src="{{ . }}" fetchpriority="high" defer></script>
-{{- else }}
+{{- if not (index . "BundledMotion") }}
 <script src="{{ printf "%s?v=%s" ("js/motion.js" | relURL) (md5 (readFile "static/js/motion.js")) }}" defer></script>
 {{- end }}
 {{- range (index . "Scripts" | default (slice)) }}
