@@ -107,9 +107,11 @@
 
 ## 本地训练与参数发布
 
-训练集来自已有的[编辑导读](../blog/data/reading_notes.yaml)和[科普范文](../blog/data/reading_stories.yaml)。这些范文由 Codex 协助撰写，训练时作为老师的答案。138 篇文章按来源和长短格式分层，按材料指纹固定顺序，分为 108 篇训练、15 篇开发和 15 篇留出测试。相同文章的导读、短文和图解始终分在一起。训练只计算答案部分的损失，推理看不到参考答案。
+第一阶段使用已有的[编辑导读](../blog/data/reading_notes.yaml)和[科普范文](../blog/data/reading_stories.yaml)。这些范文由 Codex 协助撰写，训练时作为老师的答案。138 篇文章按来源和长短格式分层，按材料指纹固定顺序，分为 108 篇训练、15 篇开发和 15 篇留出测试。相同文章的导读、短文和图解始终分在一起。训练只计算答案部分的损失，推理看不到参考答案。
 
 学生使用 [Qwen3.5-0.8B 的文本部分](https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17)。冻结基座，在后 12 层的前馈网络和完整注意力投影上训练秩为 8 的 LoRA，共 1,597,440 个参数。经过格式和证据检查后，训练使用 96 条导读、21 篇短文和 19 组图解。每批 4 个任务，共 3 轮、102 次更新。开发集导读损失用于选择检查点。读者真正看到的文字另做生成对照。
+
+第二阶段是可单独比较的[写作练习](../training/writer_practice.yaml)。Codex 为教学编写了虚构的中英文小案例，例如相同的每分钟单价，逐个文件取整与整批取整各怎么算账。40 份练习含 40 条导读、8 篇短文、8 组图解，另留 8 份独立练习验证。练习不会被收录、展示或拼入新稿提示词。程序按标题和材料去重，隔离三个真实文章分区。练习使用正式写作提示词，从第一阶段选出的参数开始，峰值学习率为 0.00012，3 轮共 42 次更新。两阶段的验证材料不同，损失不能直接横比。选择参数时还要在同一组真实开发材料上检查模型实际写出的文字。
 
 在 Linux x86-64、Python 3.11 的独立环境中运行。模型、训练检查点和原始评测稿放在仓库以外。以下命令从项目根目录执行，只在本地训练。
 
@@ -120,6 +122,9 @@ python3.11 -m venv "$work/train"
 "$work/train/bin/python" scripts/writer_corpus.py
 "$work/train/bin/python" scripts/train_writer.py "$work/base" "$work/run" train
 "$work/train/bin/python" scripts/export_writer.py "$work/run" "$work/release"
+"$work/train/bin/python" scripts/train_writer.py "$work/base" "$work/practice" train \
+    --practice-from "$work/run"
+"$work/train/bin/python" scripts/export_writer.py "$work/practice" "$work/practice-release"
 ```
 
 每完成一次参数更新，训练程序就把 LoRA 参数、AdamW 状态、随机数状态和批次位置一起写入 `$work/run/training-state.safetensors`。它先写临时文件，保存成功后再原子替换。进程意外中断时，保留 `work` 目录并用相同路径重新执行 `train` 命令。恢复前会核对模型、训练配置、样本顺序和实际输入词元。若资料或提示词变更，另选输出目录重新训练。断点文件只供本机恢复，不随适配器发布。
@@ -138,6 +143,8 @@ done
 ```
 
 `--report` 只导出汇总。比较前先核对合格文章的摘要值与任务数，确认加约束的两组还用了同一批首轮提示词。首稿通过和重试后通过分别统计，耗时中位数包含单篇重试。逐篇的输出、退回原因与语义分数只保存在本地评审文件中。
+
+比较不同训练阶段时，给 `student` 分别传入 `--release "$work/release"` 和 `--release "$work/practice-release"`，使用不同输出路径。比较量化版本时，先把[版本清单](../processor/writer_service.py)中的运行时和候选 GGUF 放到站点以外的同一目录。加上 `--local` 指定该目录、`--trial-quantization Q6_K` 等量化名称和 `--first-only`，对比相同首稿任务。只允许在本地开发集切换量化版本。
 
 维护者核对开发集与留出集结果、抽读通过和退回的样本，并复查模型许可。发布时只把导出的 `reader-f16.gguf` 和 `manifest.json` 放在 [models/qwen35-writer](../models/qwen35-writer/) 下，附模型说明与许可。训练脚本、导出脚本和长评测在 CI 里都会直接退出。静态站点不包含参数文件。
 

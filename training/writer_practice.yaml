@@ -1,0 +1,510 @@
+# Teaching exercises only. All situations are fictional, written by Codex.
+# Do not use these as news, as sources, or as few-shot prompts at publication.
+train:
+  - title: Comparing two fonts in a timetable
+    source: >-
+      Some passengers misread the departure column on a crowded timetable.
+      We show the same train times in two fonts while keeping the column width fixed.
+      We record which departure each reader picks, without asking for a rating.
+    guide:
+      lead: 同一张时刻表换个字体，读者会看错车次吗？
+      why: 研究者保留车次时间和列宽，只换字体，观察读者从密密麻麻的时刻表里选了哪班车。
+      trade: 把两版时刻表并排对照，检查同一车次有没有被读成相邻一行。
+    feature:
+      title: 换个字体，选中的车次会变吗
+      opening: 车次和出发时间挤在一起，读者容易看串行。换个字体，能从选择里看出区别吗？
+      concept: 把列宽留在原处
+      body: 两张时刻表上的车次和时间相同，列宽也一样。研究者只换了字体，记下读者在各版时刻表上选中的车次。
+      section: 核对时该看哪一行？
+      insight: 拿同一趟车做对照，先找到两版里对应的出发时间。再检查读者实际选中了哪一行。
+    diagram:
+      name: 选择记录怎么对照
+      kind: 流程
+      one: 表格 / 保留原有时间和列宽
+      two: 字体 / 在另一版里换字体
+      three: 选择 / 记录读者选中的车次
+      caption: 这项检查针对时刻表上的车次选择。
+  - title: A reference checker for a library catalogue
+    source: >-
+      Search results sometimes merge books with the same name but different editions.
+      We keep the title and attach the publisher and publication year to every candidate.
+      The librarian can then check a citation against the edition on the title page.
+    guide:
+      lead: 书名一模一样，怎么知道引用的是哪一版？
+      why: 目录为每条同名结果补上出版社和出版年份，方便馆员照着书的扉页找到引用对应的版本。
+      trade: 挑一本出过不同版本的书，逐项核对扉页上的年份和出版社。
+  - title: 录音转写怎样分清同音词
+    source: 会议录音里，几个项目的简称读起来完全相同。转写工具先标出可能混淆的位置，再列出前后出现过的项目全称。整理会议纪要的人可以回听那一小段录音，决定应该用哪个词。
+    guide:
+      lead: 两个项目的简称读音相同，纪要里该写哪一个？
+      why: 工具把同音词圈出来，连同前后提到的项目全称一起摆给整理纪要的人，方便回听时辨认。
+      trade: 对照转写文字和那段录音，先核对发言人在前后提到了哪个项目。
+  - title: Evaluating paragraph summaries with a citation checker
+    source: >-
+      We compare summaries produced by several writing systems on the same set of documents.
+      Every summary is assessed using PageMatch, a tool that checks whether the cited pages contain the facts in the summary.
+      The comparison covers citation support and does not assess how engaging the writing is.
+    guide:
+      lead: 摘要末尾标了页码，那一页真能支持摘要里的说法吗？
+      why: 不同写作系统给同一批文档写摘要，再由 PageMatch 检查引用的页面能不能找到相应事实。
+      trade: 抽一条摘要回到所引页面核对，这项检查回答不了文字是否生动。
+    feature:
+      title: 写上页码就算有依据了吗
+      opening: 摘要里的一句话指向某一页。翻到那一页，读者能找到支持这句话的事实吗？
+      concept: 让摘要回到引文所在页
+      body: 几个写作系统各自处理同一批文档，交出带引用的摘要。PageMatch 负责核查每份摘要引用的页面，看页面上是否真的写了相应事实。
+      section: 摘要读起来怎么样？
+      insight: 对照摘要和原页，留意主张能否找到出处。这项评测只看引用依据，文字是否吸引人还得另看。
+    diagram:
+      name: 摘要引用的核查过程
+      kind: 流程
+      one: 文档 / 提供同一批文档
+      two: 摘要 / 分别生成带引用的文字
+      three: 原页 / 按引用回查对应事实
+      caption: 核查对象是摘要和所引页面的对应关系。
+  - title: Replaying interruptions in an audio editor
+    source: >-
+      Editors sometimes lose their place when a recording stops in the middle of a sentence.
+      The editor stores the most recent sentence boundary together with the interruption point.
+      Playback resumes at that boundary so the listener hears the beginning of the interrupted sentence.
+    guide:
+      lead: 录音停在半句话上，重新播放时从哪里听起？
+      why: 编辑器在记下中断位置的同时也记住最近的句界，恢复播放时就能让听众从这句话的开头听起。
+      trade: 选一段停在句中的录音做回放，核对恢复后听到的第一个词。
+  - title: 纸质凭证上的日期是谁填的
+    source: 纸质凭证上有时同时印着两个看起来一样的日期，分别表示开单日期和收款日期。识别器按日期左边的栏目名给日期归类，再把原图相应位置交给财务人员核实。两种日期即使恰好相同，录入系统也要按照各自的栏目分开保留。
+    guide:
+      lead: 一张凭证上有几个日期，录入系统时该填在哪一栏？
+      why: 识别器先读日期旁的栏目名，把开单和收款分开记录，财务人员还能回到原图查看位置。
+      trade: 找一张开单和收款在同一天的凭证，检查两栏是否都留有记录。
+  - title: Testing interruptions in a navigation assistant
+    source: >-
+      A spoken direction may be interrupted by a traffic announcement.
+      We replay the same route and vary only where the announcement starts.
+      We record whether the navigation assistant repeats the missing turn instruction.
+    guide:
+      lead: 路况播报打断了转弯提示，导航还会接着说吗？
+      why: 测试者反复播放同一条路线，只挪动路况播报插入的位置，听导航有没有补上漏掉的转弯提示。
+      trade: 对照打断前后的播报内容，检查缺失的转弯提示有没有重新出现。
+  - title: What did the image reviewer actually check
+    source: >-
+      A museum uses several tools to restore faded photographs.
+      The restored images are evaluated with EdgeView and GrainCheck to locate broken outlines and changes in grain.
+      No comparison of the reviewers themselves is included in this study.
+    guide:
+      lead: 老照片修完以后，轮廓和颗粒还保得住吗？
+      why: 博物馆把不同工具修复的照片交给 EdgeView 和 GrainCheck 检查，找出轮廓断开的地方和颗粒的变化。
+      trade: 对照修复前后的同一片区域，分别查看边线是否连贯、颗粒有没有变化。
+  - title: Choosing a sample for a support audit
+    source: >-
+      A help desk receives long threads with repeated replies from the same customer.
+      We sample whole conversations rather than individual replies.
+      This keeps each request together so that an auditor can trace how the original question was resolved.
+    guide:
+      lead: 同一位客户来回追问，抽查时该从哪封回复读起？
+      why: 客服团队按整段对话抽样，把开头的请求和后面的回复留在一起，方便追查问题最后是怎么解决的。
+      trade: 抽一段有多次追问的对话，核对首条请求和最终回复能否对应。
+  - title: 预览图和原件怎么分开
+    source: 图片库为每幅原件保留一张小尺寸预览图。浏览列表时只请求预览图，选中作品后才取回原图。编辑人员可以在请求日志中看到这两种资源分别在哪一步出现。
+    guide:
+      lead: 在图库里翻页，浏览器已经取回了所有原图吗？
+      why: 图片列表先取小尺寸的预览图，等读者选定作品才请求原件，编辑人员可以从日志分清这两步。
+      trade: 从翻页到点开作品各记录一次请求，对照日志里的资源名称。
+  - title: Pricing archived storage by retrieval pattern
+    source: >-
+      An archive offers one plan with a monthly storage fee and another with a lower storage fee plus a charge for every retrieval.
+      We replay a month of file reads against both price lists for the same volume of stored files.
+      The comparison includes retrieval charges and excludes network transfers.
+    guide:
+      lead: 每月的存储单价低，整月账单就一定少吗？
+      why: 有的方案还按读取次数收费，作者把同一批文件一个月的读取记录代入两份价目表，算出各自的账单。
+      trade: 先核对存储量和每次读取的费用，再看自己的账单里有没有另算网络传输。
+    feature:
+      title: 存进去便宜，取出来怎么算
+      opening: 档案放在库里要付月费。有种方案的存储费低些，可每取一次文件还要再付一笔。
+      concept: 把读取记录也放进账单
+      body: 作者让两份价目表面对同一批文件，存储量保持一致。再把一个月的读取记录逐条代入，看看每份账单包含了哪些费用。
+      section: 这份对照算到了哪里？
+      insight: 选择方案前，先核对自己的文件读取频次。还要留意这次比较没有计入网络传输费。
+    diagram:
+      name: 账单里的费用
+      kind: 并列
+      one: 存储 / 按月计算文件存储费
+      two: 读取 / 按方案核对每次取件费
+      three: 传输 / 本次比较没有计入
+      caption: 比较两份价目表时，文件存储量相同。
+  - title: Grouping captions by the scene they describe
+    source: >-
+      A subtitle can start before a scene change and finish in the following scene.
+      We compare how long the subtitle overlaps each scene and assign it to the longer overlap.
+      Ties are kept for the editor to review.
+    guide:
+      lead: 同一句字幕跨了两个镜头，该跟着哪个镜头走？
+      why: 工具把字幕和每个镜头重合的时间算出来，交给重合更久的那个镜头，碰上平手就留给编辑判断。
+      trade: 挑一句跨镜头的字幕，拿时间轴对照它在前后镜头各停了多久。
+  - title: Retrieving policies by their effective date
+    source: >-
+      An employee handbook may contain several versions of the same travel policy.
+      We first find the versions covering the date of a trip and search only those passages for the requested rule.
+      Each result links back to its effective period in the handbook.
+    guide:
+      lead: 差旅规定改过好几回，出差那天该按哪一版报销？
+      why: 检索工具先用出差日期选出当时有效的版本，再在这些段落里查规则，让员工可以追到手册里的生效期。
+      trade: 选一次跨版本的差旅记录，核对出差日期和返回条目的有效期。
+  - title: 给异常折线留一个回看的入口
+    source: 折线图里每个点都来自一个时间段内的多条记录。点开异常峰值可以看到这一段对应的原始记录和各自的采样时间。排查人员可以从峰值回到原始数据，确认是哪几条记录出现了异常。
+    guide:
+      lead: 折线图上冒出一个尖峰，能找回背后的那几条记录吗？
+      why: 每个点都保留了对应的采样时段，排查人员点开峰值就能回到当时的记录，逐条查看采样时间。
+      trade: 选中一个峰值，对照图上的时段和展开后各条记录的采样时间。
+  - title: Finding dropped notes in a meeting digest
+    source: >-
+      Decisions in meeting notes are sometimes separated from the names of the people responsible for them.
+      We extract each decision with the name that appears beside it and link the pair to its original paragraph.
+      The link lets the meeting organiser check whether a name was omitted in the digest.
+    guide:
+      lead: 纪要记下了要做的事，负责人的名字去哪了？
+      why: 工具把决定和旁边的负责人姓名一起摘出来，再给这对信息附上原段落，方便组织者查漏。
+      trade: 从纪要里抽一项决定，回到原段落核对负责人是否也被写了进来。
+    feature:
+      title: 纪要里那项决定，归谁来办
+      opening: 会议纪要写下了决定，负责人的名字却可能落在别处。组织者该从哪里找起？
+      concept: 按原段落找回搭档
+      body: 整理时，工具把每项决定和旁边的人名一起提取出来。两者共用一个指回原段落的链接，组织者可以顺着它查看原话。
+      section: 是哪一项漏了人名？
+      insight: 先从纪要里挑出一项决定，点回当时的段落。对照决定旁边写下的名字，看纪要里是否漏掉了负责人。
+    diagram:
+      name: 会议决定怎么回查
+      kind: 流程
+      one: 决定 / 找到纪要里的事项
+      two: 人名 / 查看同时提取的负责人
+      three: 段落 / 点回原文核实对应关系
+      caption: 链接只指回这项决定所在的段落。
+  - title: Distinguishing silence from a missing recording
+    source: >-
+      An audio timeline may show the same blank region for a quiet passage and for missing samples.
+      We read the sample timestamps to identify gaps where no samples were recorded.
+      A quiet passage with continuous timestamps stays visible as recorded silence.
+    guide:
+      lead: 音轨上一片空白，是现场安静还是录音缺了一段？
+      why: 工具沿着采样时间往下查，遇到没有样本的间隔就标出缺口，时间连续的安静片段仍按静音保留。
+      trade: 拿一段空白音轨对照采样时间，检查前后的时间标记能不能接上。
+  - title: 用同一组文档试两种分段方法
+    source: 检索系统先把文档拆成段落，再用段落回答读者的问题。实验对同一组文档采用按字数分段和按小标题分段两种方法。研究人员逐条核对回答里的引文，检查所需依据有没有被切到相邻段落。
+    guide:
+      lead: 引文正好被切在段落交界处，检索还能找全依据吗？
+      why: 同一批文档分别按字数和小标题切开，再从回答里的引文回查，看看依据有没有分散到相邻段落。
+      trade: 拿一处跨段的引文做对照，检查两种分段方式各自保留了哪些上下文。
+  - title: What a mail filter sends for review
+    source: >-
+      A mail filter marks messages that may contain a changed delivery date.
+      We vary the minimum confidence for review and keep the test set fixed.
+      For each setting the team counts how many messages with an actual date change were missed.
+    guide:
+      lead: 邮件里悄悄改了送货日期，筛选器会漏掉多少封？
+      why: 团队在同一测试集上调整送去复核的置信度门槛，每调一次就清点有多少真正改期的邮件被漏掉。
+      trade: 对照不同门槛下的漏检清单，先核对邮件中的日期是不是真的变了。
+  - title: Comparing cold and warm loads of a photo gallery
+    source: >-
+      Gallery startup time depends on whether the thumbnails are already stored in the browser.
+      We load the same gallery in a fresh browser profile and then open it again in that profile.
+      Both recordings stop when the first row of photos is visible.
+    guide:
+      lead: 相册第二次打开时，浏览器已经存了些什么？
+      why: 作者在全新的浏览器配置中打开同一相册，再用这份配置重开一次，两次都以首排照片出现为计时终点。
+      trade: 对照两次加载记录时，核对浏览器里是否已经保存了缩略图。
+  - title: 路线提示中的左转和右转
+    source: 视障用户可以通过语音听到地图中的转向提示。测试人员在相同的路口回放同一段路线，把短提示和带有地标名称的长提示分别播放给听者。测试只记录听者选择的方向，不收集对播报音色的评价。
+    guide:
+      lead: 转弯提示多念一个地标，听者会选同一个方向吗？
+      why: 测试人员保留路口和路线，分别播放简短提示和带地标的提示，记录听者最后选择的方向。
+      trade: 固定路口再回放两种提示，对照听者选的方向，音色偏好得另行了解。
+  - title: Counting complete routes instead of individual stops
+    source: >-
+      A route planner proposes walking routes with several stops.
+      We use a map checker to test whether each stop can be reached from the previous one.
+      A route counts as complete only when the checker can follow every segment in order.
+    guide:
+      lead: 规划图上的每个地方都能去，整条路就一定走得通吗？
+      why: 地图检查器从前一站走向下一站，沿路线逐段确认能否到达，直到所有路段依次接通才算完成。
+      trade: 拿一条有多个停靠点的路线逐段检查，看看前后两站能不能连起来。
+    feature:
+      title: 地图上有这些点，路就通了吗
+      opening: 步行路线列出了好几个停靠点。沿着规划的顺序出发，能从上一站走到下一站吗？
+      concept: 一段接一段地走
+      body: 规划工具先给出整条步行路线。地图检查器再按顺序逐段核对，只有每一段都能通行，这条路线才计入完成的行程。
+      section: 哪一段值得回看？
+      insight: 沿着站点清单依次核对相邻的两站。碰到断开的路段，就能找到这条路线在哪里没接上。
+    diagram:
+      name: 路线怎样算完成
+      kind: 流程
+      one: 规划 / 列出步行路线的站点
+      two: 核对 / 依次查看相邻站点间的路
+      three: 判定 / 每段都通行才算完成
+      caption: 这里按照规划好的站点顺序检查路线。
+  - title: Time zones in shared incident reports
+    source: >-
+      A support team reads service records from offices in different time zones.
+      The report converts each timestamp to a common time zone and keeps the original local time beside it.
+      This lets readers reconstruct the order of events and check the conversion against the source.
+    guide:
+      lead: 不同办公室报来的两条记录，哪一条发生在前？
+      why: 报告把各地时间换到同一时区，又把原来的当地时间留在旁边，方便读者一边排顺序一边核查换算。
+      trade: 挑出来自不同时区的两条记录，拿原始时间和换算结果逐一对照。
+  - title: Counting the same visitor across rooms
+    source: >-
+      A visitor to an exhibition may enter several rooms during one visit.
+      The counter assigns one visit identifier at the entrance and uses that identifier throughout the rooms.
+      The report counts visits and room entries separately.
+    guide:
+      lead: 一位观众走了好几个展厅，到底算几次参观？
+      why: 入口分配的参观编号会跟着观众走过各个展厅，报表把参观次数和进厅次数分开统计。
+      trade: 用同一个参观编号核对不同展厅的记录，再看报表里两种计数各指什么。
+  - title: 评测翻译时谁负责找出漏译
+    source: 研究人员请几种翻译工具分别翻译同一批产品说明书。译文的标注使用 TermScan 检查原文里的部件名称是否在译文里出现。检查范围只有部件名称，语气是否自然留给后续评估。
+    guide:
+      lead: 说明书翻译完了，零件的名字都还在吗？
+      why: 研究人员让不同工具翻译同一批说明书，再用 TermScan 对着原文查找译文里漏掉的部件名。
+      trade: 抽一份说明书核对部件清单，译文的语气还需要另外评估。
+  - title: Measuring what an automatic crop left out
+    source: >-
+      Product photos include labels near the edge of the frame.
+      We apply several automatic crop settings to the same photos and compare the new frame with the original label positions.
+      The test records whether each label remains entirely inside the crop.
+    guide:
+      lead: 商品照片一裁边，角落里的标签还在画面里吗？
+      why: 测试者给同一批照片套上不同的裁剪设置，再按原来的标签位置检查新画框有没有把整张标签包住。
+      trade: 拿一张标签贴边的照片做对照，逐一检查裁剪后的边界和标签位置。
+  - title: Detecting an outdated answer in an internal manual
+    source: >-
+      An internal help article can keep a link to a rule even after that rule changes.
+      We store the revision identifier of the cited rule when the article is written.
+      At review time an editor compares that revision with the current text and decides whether to update the answer.
+    guide:
+      lead: 帮助文章里的链接还能点开，答案会不会已经过期？
+      why: 写文章时先记下所引规则的版本，复核时编辑把当时的版本和现在的内容放在一起，就能判断是否要改答案。
+      trade: 从文章里挑一条引用，回查写作时的版本，再对照最新的规则。
+    feature:
+      title: 链接还在，答案还作数吗
+      opening: 帮助文章指向一条内部规则。等编辑再来检查时，链接还在，那条规则的文字却可能已经改过。
+      concept: 引用时顺手记下版本
+      body: 写下答案的同时，工具把所引规则的版本编号也存了起来。编辑复核时可以把这个版本调出来，和当前的规则逐段核对。
+      section: 要不要重写这条答案？
+      insight: 挑一处答案引用的具体条款，对照前后两个版本。再根据条款是否变化，判断答案需不需要更新。
+    diagram:
+      name: 从帮助文章回到规则
+      kind: 流程
+      one: 引用 / 记录规则的版本
+      two: 回看 / 找到写作时的条款
+      three: 复核 / 对照现行规则决定是否更新
+      caption: 复核时需要保留引用当时的版本。
+  - title: Selecting an answer when an audio guide is offline
+    source: >-
+      An audio guide uses a saved description when there is no network connection.
+      We replay the same list of exhibit requests with the network connected and disconnected.
+      For each request we record which description the guide selects and whether it belongs to the requested exhibit.
+    guide:
+      lead: 导览器断网后，听到的还是眼前这件展品的介绍吗？
+      why: 研究人员分别在联网和断网时重放同一批展品请求，记下导览器选了哪段介绍，再查它对应哪件展品。
+      trade: 把同一件展品的两次请求放在一起，核对返回的介绍是否都对得上展品。
+  - title: 跟着一笔订单核对账单
+    source: 月度报表记录每笔订单的商品金额和配送费用，退款则记在实际到账的月份。一笔退款到账时可能已经跨月，直接对比当月的两张表会漏掉上月订单。对账程序按订单编号把销售记录和退款记录连在一起，保留双方的入账月份。
+    guide:
+      lead: 月底下单、下月才退款，两笔记录能对得上吗？
+      why: 对账程序沿着订单编号找回销售和退款记录，同时保留各自的入账月份，跨月的两笔钱也能放在一起看。
+      trade: 选一笔跨月退款，按订单编号分别核对销售表和退款表里的入账月份。
+  - title: Reading a latency distribution
+    source: >-
+      A service may respond promptly for most requests while a few requests take much longer.
+      The dashboard shows both the median latency and the latency below which almost all requests finish.
+      Operators can return to the request log for the same period to inspect the slow cases.
+    guide:
+      lead: 大部分请求都很快，为什么还要翻看那几条慢记录？
+      why: 看板把延迟中位数和覆盖绝大多数请求的延迟放在一起，运维人员还能回到同一时段的日志里找到慢请求。
+      trade: 对照两项延迟读数，再从同一时间段的日志里挑出慢请求核查。
+  - title: Rotating seats in a collaborative editor
+    source: >-
+      Several people can edit one shared document from different workstations.
+      We move an editor to another workstation without changing the document or the account.
+      The experiment records which paragraph opens when that editor returns to the document.
+    guide:
+      lead: 在另一台电脑打开共享文档，还能回到刚才读的那段吗？
+      why: 实验让同一位编辑换台电脑，文档和账号保持原样，记录重新打开文档时落在哪个段落。
+      trade: 拿切换电脑前最后查看的段落，和再次打开时显示的段落做对照。
+  - title: Explaining missing numbers in a scanned table
+    source: >-
+      A table reader sometimes turns an empty cell into a zero.
+      Our parser first locates the cell boundaries and then checks each cell for printed characters.
+      Only a printed zero is saved as zero while an empty cell stays empty in the exported table.
+    guide:
+      lead: 扫描表格里空着的一格，导出后怎么多了个零？
+      why: 解析器先找出单元格的边界，再逐格查看有没有印刷字符，只有纸上写着零才往表里填零。
+      trade: 把原表和导出表并排对照，分别核对空白格和写着零的格子。
+    feature:
+      title: 表格里的空白能填成零吗
+      opening: 从纸上读一张表，扫描工具有时会把空白格读成零。到了导出的表格里，该怎么分清两种情况？
+      concept: 先找到格子再读字
+      body: 解析器先沿表格的边界找到每一个单元格。接下来逐格查看印刷字符，只有看到纸上印着零才写入零，空白格继续留空。
+      section: 怎样知道导出时有没有填错？
+      insight: 在纸上分别找一处空白和一处印着零的位置。回到导出的表格，核对同一行同一列的内容。
+    diagram:
+      name: 扫描表格的读取顺序
+      kind: 流程
+      one: 边界 / 找出每个单元格
+      two: 字符 / 看格子里印了什么
+      three: 导出 / 把空白和零分开保留
+      caption: 这里核对的是纸面字符和导出结果。
+  - title: Scheduling a batch of requests
+    source: >-
+      A document converter accepts both short receipts and long reports.
+      We compare sending each file separately with sending groups of files in one request.
+      We use the same set of files and report the total runtime until all conversions finish.
+    guide:
+      lead: 文件凑成一批再提交，整批转换要等多久？
+      why: 作者把同一批收据和报告分别逐份发送、分组发送，两种方式都等到所有文件处理完再停表。
+      trade: 核对两轮的文件清单，比较最后一份文件转换完成时的总用时。
+  - title: 分开记录会议人数和设备数
+    source: 有些参会者会同时用电脑看共享画面、用手机接入会议声音。报表先按设备列出连接记录，再按参会账号合并同一个人的连接。主持人可以分别看到接入的设备数和参加会议的账号数。
+    guide:
+      lead: 一个人用电脑和手机同时开会，报表里算几个账号？
+      why: 报表先把设备连接逐条列出，再把同一账号的连接归在一起，主持人就能分开看设备数和账号数。
+      trade: 挑一个同时接入手机和电脑的账号，核对合并前后的两份记录。
+  - title: Calibrating a rubric for generated subtitles
+    source: >-
+      We use the same video clips to compare several subtitle generators.
+      Automatic timing checks are calibrated to human judgment on a separate collection of clips.
+      The calibrated checks measure whether each subtitle appears while the corresponding speech is audible.
+    guide:
+      lead: 同一段视频配上不同工具生成的字幕，怎么检查字幕出现的时机？
+      why: 研究人员先在另一批片段上参照人的判断校准自动检查工具，再用它核对各套字幕和语音出现的时机。
+      trade: 先看校准检查工具用的是哪些片段，再对照正式评测里字幕和语音出现的时机。
+  - title: Deciding where to split a long recording
+    source: >-
+      Cutting a recording into fixed spans can split the last word of a sentence.
+      We look for a nearby pause before choosing the cut point.
+      The editor can play the end of one clip and the start of the next to check the boundary.
+    guide:
+      lead: 一段录音切成小段，怎么避免把词切成两半？
+      why: 工具在预定的切口附近找停顿，把切口放到停顿处，编辑就能听相邻片段的头尾来判断词有没有断开。
+      trade: 连着回放上一段的末尾和下一段的开头，核对交界处的词是否完整。
+  - title: 失败的打印任务从哪一页继续
+    source: 长文档打印到一半时，打印机可能因为缺纸而停下来。每印好一页，程序就保存这张纸对应的页码。重新装纸后，程序从最后一张已完成页面的下一页继续，避免把印过的页面再印一遍。
+    guide:
+      lead: 打印机半路没纸了，装好纸后从哪一页接着印？
+      why: 程序每印完一页都记下页码，补好纸就从下一页继续，已经印好的那部分文档可以留在手边。
+      trade: 把中断前印好的最后一页和恢复后的第一页摆在一起，核对页码是否相连。
+    feature:
+      title: 纸用完了，文档还要从头印吗
+      opening: 一份长文档才印到中间，纸盒空了。等纸补上，打印机该从哪一页重新开始？
+      concept: 记住最后印完的页码
+      body: 程序每印完一页就记下对应的页码。等纸张补齐，程序读取最后一次完成的记录，从下一页继续打印。
+      section: 怎样检查重新打印的起始页码？
+      insight: 留下缺纸前最后印好的那张纸。再拿恢复后的第一张纸做对照，检查两张纸的页码能不能接上。
+    diagram:
+      name: 中断后的打印顺序
+      kind: 流程
+      one: 完成 / 每印好一页就记下页码
+      two: 中断 / 缺纸时保留上次记录
+      three: 继续 / 从已完成页面的下一页打印
+      caption: 打印机缺纸中断后，按照已完成的页码继续打印。
+  - title: Recognising column headings on a new page
+    source: >-
+      A long table can continue onto the next page of a report.
+      Repeated column headings help the reader but can be mistaken for data during extraction.
+      We compare the first row of each page with the stored heading and mark repeated headings before combining the rows.
+    guide:
+      lead: 跨页表格拼起来，怎么多出一行列名？
+      why: 每页开头重复的列名可能被读成数据，提取工具先拿首行和存下的表头比一遍，标好重复项再拼表。
+      trade: 回到报告的分页处，对照新一页的首行内容和原表的列名。
+  - title: Pricing a transcription service by the minute
+    source: >-
+      One transcription provider bills every started minute for each file.
+      Another provider adds up the lengths of all files and rounds once at the end.
+      We compare both bills using the same collection of short recordings and the same price per minute.
+    guide:
+      lead: 每分钟单价一样，换种取整办法会怎样算账？
+      why: 一种服务按每个录音文件分别向上取整，另一种等时长加在一起才取整，短录音的账单就得分开算。
+      trade: 用同一批录音对照两种计费办法，核对哪些零头被算进了整分钟。
+  - title: Comparing marks on a plot with the values behind them
+    source: >-
+      The same measurements are presented on two charts with different vertical scales.
+      An interactive label shows the original value when a point is selected.
+      Readers can compare the printed values before drawing conclusions from the distance between the points.
+    guide:
+      lead: 图上的两个点看起来隔得很远，读数究竟差多少？
+      why: 同一组数据换了纵轴刻度，点之间的距离也会变，点开标签可以直接读到每个点对应的原始数值。
+      trade: 选中两张图里相同的点，先对照标签里的数值，再核对纵轴的刻度。
+  - title: 为什么消息已读还要留送达回执
+    source: 消息中心把送达到设备和用户打开消息记成两个不同的事件。它按消息编号关联设备回执和打开记录，并把两种时间放在同一行。客服同事可以顺着编号核实消息有没有送到，也可以检查用户是否已经打开。
+    guide:
+      lead: 设备已经收到了消息，用户就一定看过了吗？
+      why: 消息中心用编号把设备回执和打开记录放到一行，客服可以分别核实消息何时送达、用户有没有打开。
+      trade: 对照同一编号下的送达时间和打开时间，检查有没有只送达还没打开的记录。
+
+dev:
+  - title: Reviewing changes in a shared calendar
+    source: >-
+      A meeting can move to another room without changing its start time.
+      The calendar records both the earlier room and the new room each time the location changes.
+      Staff can open the history to see which room was listed before a particular update.
+    guide:
+      lead: 开会时间没改，怎么查到原来订的是哪间屋子？
+      why: 日历在地点变动时同时保存原来的会议室和新的会议室，工作人员可以从历史记录里找回上次的位置。
+      trade: 选一次只换会议室的变更，核对前后两条记录里的地点和开会时间。
+  - title: Marking a turn in a podcast transcript
+    source: >-
+      A transcript may combine replies from different speakers into a single paragraph.
+      We mark the point where each speaker changes and use the mark to split the paragraph.
+      An editor can then listen to the transition and check who said the first words of the next paragraph.
+    guide:
+      lead: 同一段转写里，哪句话开始换了说话人？
+      why: 工具在交谈双方接话的位置做标记，再沿着标记把文字分段，方便编辑回听交接处判断下一段由谁开口。
+      trade: 从分段处开始回放录音，核对新段落开头的几个字出自谁的声音。
+  - title: 按作者核对文档贡献
+    source: 多名同事可以共同修订一份方案，某一段也可能被来回改过好几次。工具按段落保留每次改动的作者和修订内容，再把它们按提交顺序排列。复核时能看到谁改动了哪句话，后来的版本又改了什么。
+    guide:
+      lead: 一句话被几位同事反复改过，怎么找回每次的改动？
+      why: 工具按段落把作者和修订内容一同保存，再沿着提交顺序排开，复核的人可以从早到晚看到每次变化。
+      trade: 找出一处多人修订的段落，逐次对照作者和改动前后的句子。
+  - title: Testing a photo export option
+    source: >-
+      A photo editor can include or remove the caption when saving an image.
+      We export the same photos with the caption option enabled and disabled.
+      The check compares the caption in each exported file with the text in the original photo library.
+    guide:
+      lead: 照片导出以后，图库里写的说明还跟着照片吗？
+      why: 作者用同一批照片分别打开和关闭导出说明的选项，再对着图库里的原文检查每份文件附带的文字。
+      trade: 挑一张带说明的照片导出两次，逐一核对导出文件和图库的说明文字。
+  - title: Recovering an interrupted download
+    source: >-
+      An interrupted download can leave part of a file on the device.
+      We compare the local file length with the expected length and ask for the missing range.
+      The check is limited to servers that can send part of a file on request.
+    guide:
+      lead: 下载停在半路，剩下的部分该从哪里接上？
+      why: 工具把本地文件长度和预期长度对齐，只向服务器请求缺少的那一段，前提是服务器支持分段传送。
+      trade: 先检查服务器能否按范围返回内容，再对照已下载的长度和下一次请求的起点。
+  - title: 比较两种字幕配色
+    source: 同一段视频在不同背景上播放时，字幕可能跟背景融在一起。测试人员固定视频内容，分别用浅色字和深色字展示相同的字幕。观察者只记录看不清的词，再把记录和当时的背景画面对齐。
+    guide:
+      lead: 同一行字幕换个颜色，哪些词会看不清？
+      why: 测试使用相同视频和字幕，只换文字的深浅，观察者把看不清的词和出现时的背景放在一起查看。
+      trade: 选定同一帧，对照两种配色下被标出来的词和背景的明暗。
+  - title: A checker for the order of tutorial steps
+    source: >-
+      Instructions can mention a tool before the reader has been told to install it.
+      The checker locates the first use and the installation step for every named tool.
+      If a tool appears before installation, an editor is shown both passages for review.
+    guide:
+      lead: 教程让你用一个工具，什么时候才教你安装？
+      why: 检查器给每个工具找到首次使用和安装的位置，碰到先用后装的情况就把两段文字交给编辑复核。
+      trade: 挑一个工具，回到教程里核对安装步骤和第一次使用分别排在什么地方。
+  - title: Matching train changes with platform notices
+    source: >-
+      A station display and the printed ticket may give different platform numbers after a change.
+      A staff tool looks up each departure by its train number and date.
+      The tool places the current platform beside the platform printed on the matching ticket.
+    guide:
+      lead: 车票上的站台号和大屏不同，怎么确认是同一趟车？
+      why: 工作人员先按车次和日期查到相应的列车，再把当前站台和票面站台放在一起，方便旅客核对。
+      trade: 先检查车次和乘车日期都对得上，再比较站台显示和票面信息。

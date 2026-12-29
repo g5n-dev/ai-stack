@@ -42,7 +42,8 @@ from processor.writing import (
 _METRICS = [
     (r"延迟|时延", r"\blatenc(?:y|ies)\b|response time|时延|延迟"),
     (
-        r"速度|加速|更快|更慢|耗时|用时|省时|节约时间|节省时间|"
+        r"速度|加速|更快|更慢|耗时|(?<![引使调启采应复利停沿])用时(?![间区])|"
+        r"省时|节约时间|节省时间|"
         r"(?:完成|推理|执行|生成|处理|运行)时间(?:明显|显著|略有|更|变)?(?:长|短|延长|缩短)",
         r"\b(?:fast\w*|slow\w*|speed\w*|runtime|timing|accelerat\w*)\b|"
         r"run time|inference time|wall.clock|时间|加速|速度|更快|更慢|耗时|用时",

@@ -86,15 +86,12 @@ def convert(path: Path, destination: Path) -> None:
             raise ValueError("export round trip failed")
 
 
-def export(training: Path, output: Path) -> None:
-    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
-        raise SystemExit("Export adapters locally. CI is inference only.")
-    if output.resolve().is_relative_to((ROOT / "blog").resolve()):
-        raise ValueError("keep model files outside the site")
+def checked_run(training: Path) -> dict:
+    """The same data and integrity checks precede further teaching and export."""
     report = json.loads((training / "training.json").read_text())
     adapter = training / "adapter"
     for name in ("adapter_config.json", "adapter_model.safetensors"):
-        if sha256(adapter / name) != report["files"][name]:
+        if (adapter / name).is_symlink() or sha256(adapter / name) != report["files"][name]:
             raise ValueError("training checkpoint integrity check failed")
     recipe = json.loads((adapter / "adapter_config.json").read_text())
     if (
@@ -114,12 +111,28 @@ def export(training: Path, output: Path) -> None:
         raise ValueError("wrong training run")
     if json.loads((training / "split.json").read_text()) != manifest(split(collect())):
         raise ValueError("reference set changed after training")
+    if "practice" in report:
+        from scripts.writer_practice import exercise_hash
+
+        if report["practice"]["exercises_sha256"] != exercise_hash():
+            raise ValueError("practice material changed after training")
     epoch = report["best_epoch"]
     if (
         epoch < 1
         or report["history"][epoch]["dev"]["guide"] >= report["history"][0]["dev"]["guide"]
     ):
         raise ValueError("no improvement on the development split")
+    return report
+
+
+def export(training: Path, output: Path) -> None:
+    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+        raise SystemExit("Export adapters locally. CI is inference only.")
+    if output.resolve().is_relative_to((ROOT / "blog").resolve()):
+        raise ValueError("keep model files outside the site")
+    report = checked_run(training)
+    adapter = training / "adapter"
+    epoch = report["best_epoch"]
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as tmp:
         stage = Path(tmp)

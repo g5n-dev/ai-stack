@@ -24,7 +24,7 @@ if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
     raise SystemExit("Run training locally. CI only loads reviewed adapters.")
 
 import torch  # noqa: E402
-from peft import LoraConfig, get_peft_model  # noqa: E402
+from peft import LoraConfig, PeftModel, get_peft_model  # noqa: E402
 
 from processor.writing import (  # noqa: E402
     BASE,
@@ -34,6 +34,7 @@ from processor.writing import (  # noqa: E402
     exercise,
     messages,
     parse,
+    publication_messages,
 )
 from processor.writing_model import Writer, encode, load_base, prepare, sha256  # noqa: E402
 from scripts.writer_checkpoint import checkpoint, fingerprint, restore  # noqa: E402
@@ -43,6 +44,7 @@ SEED = 314159
 BATCH = 4
 EPOCHS = 3
 PEAK_LR = 0.00018
+PRACTICE_LR = 0.00012
 
 
 def save(path: Path, data) -> None:
@@ -53,7 +55,7 @@ def save(path: Path, data) -> None:
     os.replace(tmp, path)
 
 
-def samples(rows: list[Lesson], tok):
+def samples(rows: list[Lesson], tok, prompt_for=messages):
     result = []
     skipped = Counter()
     for row in rows:
@@ -63,7 +65,7 @@ def samples(rows: list[Lesson], tok):
             except ValueError as error:
                 skipped[f"{task}.{error}"] += 1
                 continue
-            prompt = encode(tok, messages(row.material, task))
+            prompt = encode(tok, prompt_for(row.material, task))
             answer = tok.encode(ref, add_special_tokens=False) + [tok.eos_token_id]
             if len(prompt) + len(answer) > 1400:
                 skipped["length"] += 1
@@ -93,11 +95,7 @@ def dev_loss(model, tasks) -> dict:
     return {task: round(totals[task] / counts[task], 5) for task in totals}
 
 
-def train(tok, base, parts, out: Path):
-    training, skipped = samples(parts["train"], tok)
-    dev, dev_skipped = samples(parts["dev"], tok)
-    if len(training) < 90 or sum(t[-1] == "guide" for t in dev) < 6:
-        raise ValueError("not enough grounded examples")
+def initial_adapter(base):
     # Freezing the lower blocks also avoids retaining their activations on CPU.
     config = LoraConfig(
         r=8,
@@ -116,12 +114,52 @@ def train(tok, base, parts, out: Path):
         ],
         layers_to_transform=list(range(12, 24)),
     )
-    model = get_peft_model(base, config)
+    return get_peft_model(base, config)
+
+
+def train(tok, base, parts, out: Path, practice_from: Path | None = None):
+    extra = {}
+    if practice_from:
+        from scripts.export_writer import checked_run
+        from scripts.writer_practice import exercise_hash, practice
+
+        parent = checked_run(practice_from)
+        if parent.get("practice") or parent["history"][-1]["epoch"] != parent["epochs"]:
+            raise ValueError("use the completed archive run as the starting point")
+        # Use the same inputs as the production CLI. The examples are new,
+        # fictional and disjoint from every archive partition.
+        parts = practice(parts)
+        training, skipped = samples(parts["train"], tok, publication_messages)
+        dev, dev_skipped = samples(parts["dev"], tok, publication_messages)
+        if skipped or dev_skipped or len(training) < 32:
+            raise ValueError("incomplete writing exercises")
+        extra["practice"] = {
+            "parent": parent,
+            "exercises_sha256": exercise_hash(),
+            "inputs_sha256": fingerprint({}, training, dev),
+        }
+        peak_lr = PRACTICE_LR
+        model = PeftModel.from_pretrained(
+            base,
+            str(practice_from / "adapter"),
+            is_trainable=True,
+            local_files_only=True,
+            use_safetensors=True,
+        )
+    else:
+        training, skipped = samples(parts["train"], tok)
+        dev, dev_skipped = samples(parts["dev"], tok)
+        if len(training) < 90:
+            raise ValueError("not enough grounded examples")
+        model = initial_adapter(base)
+        peak_lr = PEAK_LR
+    if sum(t[-1] == "guide" for t in dev) < 6:
+        raise ValueError("not enough independent development examples")
     model.print_trainable_parameters()
     params = [p for p in model.parameters() if p.requires_grad]
     if any("lora_" not in name for name, p in model.named_parameters() if p.requires_grad):
         raise ValueError("unfrozen base model parameter")
-    optimizer = torch.optim.AdamW(params, lr=PEAK_LR, weight_decay=0.01)
+    optimizer = torch.optim.AdamW(params, lr=peak_lr, weight_decay=0.01)
     batches = math.ceil(len(training) / BATCH)
     total_steps = EPOCHS * batches
     warmup = max(1, total_steps // 12)
@@ -131,7 +169,7 @@ def train(tok, base, parts, out: Path):
         "revision": REVISION,
         "recipe": VERSION,
         "seed": SEED,
-        "peak_lr": PEAK_LR,
+        "peak_lr": peak_lr,
         "batch": BATCH,
         "epochs": EPOCHS,
         "trainable": sum(p.numel() for p in params),
@@ -139,6 +177,7 @@ def train(tok, base, parts, out: Path):
         "tasks": dict(Counter(t[-1] for t in training)),
         "train_rejections": skipped,
         "dev_rejections": dev_skipped,
+        **extra,
     }
     print("setup", report)
     state_path = out / "training-state.safetensors"
@@ -178,7 +217,7 @@ def train(tok, base, parts, out: Path):
                     + 0.9 * (1 + math.cos(math.pi * (step - warmup) / (total_steps - warmup))) / 2
                 )
             for group in optimizer.param_groups:
-                group["lr"] = PEAK_LR * ratio
+                group["lr"] = peak_lr * ratio
             batch = training[offset : offset + BATCH]
             optimizer.zero_grad(set_to_none=True)
             for example in batch:
@@ -262,15 +301,24 @@ def evaluate(tok, model, rows, out: Path, name: str, *, raw=False, guides_only=F
 
 
 def main():
-    from peft import PeftModel
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("stage", choices=["baseline", "train", "student"])
+    parser.add_argument(
+        "--practice-from",
+        type=Path,
+        help="Continue a finished archive adapter on separate exercises, in a new directory.",
+    )
     args = parser.parse_args()
     if args.output.resolve().is_relative_to(ROOT):
         parser.error("keep private training checkpoints outside the repository")
+    if args.practice_from and (
+        args.stage != "train"
+        or args.output.resolve().is_relative_to(args.practice_from.resolve())
+        or args.practice_from.resolve().is_relative_to(args.output.resolve())
+    ):
+        parser.error("practice requires train and a separate output directory")
     args.output.mkdir(parents=True, exist_ok=True)
     parts = split(collect())
     print("articles and formats", stats(parts))
@@ -297,7 +345,7 @@ def main():
         if path.exists() and json.loads(path.read_text()) != manifest(parts):
             raise ValueError("release or teachers changed after baseline")
         save(path, manifest(parts))
-        train(tok, base, parts, args.output)
+        train(tok, base, parts, args.output, args.practice_from)
     else:
         model = PeftModel.from_pretrained(base, str(args.output / "adapter"), local_files_only=True)
         evaluate(tok, model.merge_and_unload(safe_merge=True), parts["dev"], args.output, "student")

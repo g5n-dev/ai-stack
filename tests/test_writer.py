@@ -560,6 +560,12 @@ def test_controls_can_be_negated_or_reordered_and_have_to_exist_in_the_source():
         review_copy(material("We keep the test set fixed across runs."), "guide", different)
 
 
+def test_mention_of_a_citation_is_not_an_elapsed_time_claim():
+    review_copy(material(), "guide", dict(GUIDE, trade="引用时核对原卷，查看答卷是否一致。"))
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(material(), "guide", dict(GUIDE, trade="核对处理前后的总用时。"))
+
+
 def test_a_single_change_does_not_prove_a_preference_even_in_the_explanation():
     extra = "如果换一次就变了，说明它偏爱先出现的答案。"
     with pytest.raises(ValueError, match="unsupported"):
