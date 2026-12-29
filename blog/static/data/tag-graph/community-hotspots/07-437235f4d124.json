@@ -1,0 +1,164 @@
+{
+  "community_id": "community:tag:Weather",
+  "generated_at": "2026-12-29T18:00:12Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Algorithms->tag:Computer modeling",
+      "source": "tag:Algorithms",
+      "strength": 1,
+      "target": "tag:Computer modeling",
+      "type": "cooccurrence",
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Algorithms->tag:Climate",
+      "source": "tag:Algorithms",
+      "strength": 0.5,
+      "target": "tag:Climate",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Algorithms->tag:Systems design",
+      "source": "tag:Algorithms",
+      "strength": 0.5,
+      "target": "tag:Systems design",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Algorithms->tag:Weather",
+      "source": "tag:Algorithms",
+      "strength": 0.5,
+      "target": "tag:Weather",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Climate->tag:Computer modeling",
+      "source": "tag:Climate",
+      "strength": 0.5,
+      "target": "tag:Computer modeling",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Climate->tag:Weather",
+      "source": "tag:Climate",
+      "strength": 0.5,
+      "target": "tag:Weather",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Systems design",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Systems design",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Weather",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Weather",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 6,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Weather",
+      "degree": 7,
+      "description": "算法是一组明确的求解步骤，常用正确性、运行时间和内存开销衡量不同方案。",
+      "id": "tag:Algorithms",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Algorithms",
+      "level": 6,
+      "name": "Algorithms",
+      "rank": 66,
+      "related_count": 7,
+      "weighted_degree": 9
+    },
+    {
+      "article_count": 3,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Weather",
+      "degree": 4,
+      "description": "用数学关系和计算程序描述现实系统，模拟不同条件下的结构或行为。",
+      "id": "tag:Computer modeling",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Computer modeling",
+      "level": 6,
+      "name": "Computer modeling",
+      "rank": 86,
+      "related_count": 4,
+      "weighted_degree": 6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Weather",
+      "degree": 3,
+      "description": "利用长期观测数据和计算模型研究气候变化、区域差异及极端事件的分布。",
+      "id": "tag:Climate",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Climate",
+      "level": 6,
+      "name": "Climate",
+      "rank": 131,
+      "related_count": 3,
+      "weighted_degree": 3
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Weather",
+      "degree": 3,
+      "description": "关注利用观测和模拟数据预测天气变化，以及如何评估极端天气情景。",
+      "id": "tag:Weather",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Weather",
+      "level": 6,
+      "name": "Weather",
+      "rank": 138,
+      "related_count": 3,
+      "weighted_degree": 3
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Weather",
+      "degree": 3,
+      "description": "根据业务约束设计模块、数据流和接口，在延迟、可靠性、扩展性与成本之间取舍。",
+      "id": "tag:Systems design",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Systems design",
+      "level": 6,
+      "name": "Systems design",
+      "rank": 151,
+      "related_count": 2,
+      "weighted_degree": 2.6
+    }
+  ],
+  "stats": {
+    "total_links": 8,
+    "total_nodes": 5
+  },
+  "version": 2
+}
