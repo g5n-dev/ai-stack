@@ -22,7 +22,13 @@ sys.path.insert(0, str(ROOT))
 
 from processor.reading_model import local_ranker  # noqa: E402
 from processor.writer_batch import write_article  # noqa: E402
-from processor.writer_review import eligible, review_copy, review_topic, seal  # noqa: E402
+from processor.writer_review import (  # noqa: E402
+    eligible,
+    exclusion_reason,
+    review_copy,
+    review_topic,
+    seal,
+)
 from processor.writer_service import (  # noqa: E402
     QUANTIZATIONS,
     RELEASE,
@@ -55,12 +61,21 @@ def summary(rows: list[dict]) -> dict:
 
 def sample_stats(rows, tasks) -> dict:
     """Keep the skipped and attempted denominators visible in every comparison."""
-    selected = [row for row in rows if eligible(row.material)]
+    selected = []
+    skipped = Counter()
+    for row in rows:
+        if reason := exclusion_reason(row.material):
+            skipped[reason] += 1
+        else:
+            selected.append(row)
     names = sorted({row.material.key for row in selected})
+    if len(names) != len(selected):
+        raise ValueError("duplicate eligible article")
     return {
         "articles": len(rows),
         "eligible": len(names),
-        "skipped": len(rows) - len(names),
+        "skipped": skipped.total(),
+        "skip_reasons": dict(skipped),
         "eligible_sha256": hashlib.sha256("\n".join(names).encode()).hexdigest(),
         "tasks": dict(
             Counter(task for row in selected for task in row.references if task in tasks)

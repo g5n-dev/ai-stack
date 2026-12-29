@@ -39,6 +39,15 @@ def candidates(run: dict) -> dict[str, dict]:
         or sample["articles"] != len(articles) + sample["skipped"]
     ):
         raise ValueError("inconsistent article denominator")
+    if "skip_reasons" in sample:
+        reasons = sample["skip_reasons"]
+        if (
+            not isinstance(reasons, dict)
+            or reasons.keys() - {"excluded_content", "insufficient_context"}
+            or any(type(n) is not int or n < 0 for n in reasons.values())
+            or sum(reasons.values()) != sample.get("skipped")
+        ):
+            raise ValueError("inconsistent skip reasons")
     if "tasks" in sample and Counter(row["task"] for row in run["attempts"]) != Counter(
         sample["tasks"]
     ):
@@ -87,7 +96,7 @@ def score(run: dict, marks: dict) -> dict:
             credit += row["credit"]
             credited.update(row["marks"])
     passed = sum(bool(row["credit"]) for row in results.values())
-    return {
+    report = {
         "rubric": "article-review-v1",
         "split": run["split"],
         "adapter": run["adapter"],
@@ -113,6 +122,9 @@ def score(run: dict, marks: dict) -> dict:
         "possible_eligible": sum(COLUMNS.values()) * len(results),
         "articles": results,
     }
+    if "skip_reasons" in run["sample"]:
+        report["skip_reasons"] = run["sample"]["skip_reasons"]
+    return report
 
 
 def main():

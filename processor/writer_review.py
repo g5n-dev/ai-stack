@@ -365,12 +365,19 @@ def _reported_lines(passage: str) -> str:
     )
 
 
-def eligible(material: Material) -> bool:
+def exclusion_reason(material: Material) -> str | None:
+    """Name the pre-generation gate without logging source text."""
+    source = html.unescape(material.title + "\n" + material.passage)
+    if _UNSUITABLE.search(source) or _INJECTION.search(source):
+        return "excluded_content"
     lines = source_lines(material, "guide")
     if len(lines) < 2 or (len(lines) == 2 and len("\n".join(lines)) < 200):
-        return False
-    source = html.unescape(material.title + "\n" + material.passage)
-    return not (_UNSUITABLE.search(source) or _INJECTION.search(source))
+        return "insufficient_context"
+    return None
+
+
+def eligible(material: Material) -> bool:
+    return exclusion_reason(material) is None
 
 
 def _separate_rates(line: str) -> bool:

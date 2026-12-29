@@ -66,6 +66,18 @@ def test_dropping_a_diagram_or_a_skipped_article_invalidates_review():
         candidates(run)
 
 
+def test_skip_breakdown_must_match_denominator_and_never_expose_article_text():
+    run = sample()
+    first, second, _ = candidates(run)
+    run["sample"]["skip_reasons"] = {"excluded_content": 1}
+    result = score(run, {first: [1, 1, 1, 1], second: [2, 1, 1, 1]})
+    assert result["skip_reasons"] == {"excluded_content": 1}
+    for bad in ({"source text": 1}, {"insufficient_context": 2}, {"excluded_content": True}, []):
+        run["sample"]["skip_reasons"] = bad
+        with pytest.raises(ValueError, match="skip reasons"):
+            candidates(run)
+
+
 def test_source_only_articles_stay_in_the_denominator_even_if_no_draft_passes():
     run = sample()
     for row in run["attempts"]:
