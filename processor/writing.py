@@ -171,9 +171,20 @@ def messages(material: Material, task: str, *, raw: bool = False) -> list[dict[s
     ]
 
 
-def prompt_digest(material: Material, task: str, *, raw: bool = False) -> str:
+def publication_messages(
+    material: Material, task: str, *, raw: bool = False
+) -> list[dict[str, str]]:
+    """Share the first draft prompt between the CLI, smoke test and evaluation."""
     material = material.for_writing()
-    content = "\n".join(m["content"] for m in messages(material, task, raw=raw))
+    if raw:
+        return messages(material, task, raw=True)
+    from processor.writer_prompt import build
+
+    return build(material, task)
+
+
+def prompt_digest(material: Material, task: str, *, raw: bool = False) -> str:
+    content = "\n".join(m["content"] for m in publication_messages(material, task, raw=raw))
     return hashlib.sha256(content.encode()).hexdigest()
 
 
@@ -292,7 +303,7 @@ def exercise(
     material = material.for_writing()
     attempts = []
     for attempt in range(retries + 1):
-        prompt = messages(material, task, raw=raw)
+        prompt = publication_messages(material, task, raw=raw)
         if attempts:
             reason = attempts[-1]["error"]
             prompt[-1]["content"] += "\n重写要求\n" + FEEDBACK.get(
