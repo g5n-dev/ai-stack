@@ -63,7 +63,7 @@
           <h1 class="site-page-title">动态场景知识图谱</h1>
         </div>
 
-        <div class="mode-switcher" role="group" aria-label="图谱探索模式">
+        <div class="mode-switcher" role="group" aria-label="图谱探索模式" inert>
           <button type="button" class="mode-button is-active" data-graph-mode="trends" aria-pressed="true">
             <span>01</span> 技术关联
           </button>
@@ -80,7 +80,7 @@
           <p id="focus-mode-hint" class="sr-only">展开选中主题的关联节点，无选择时从排名最高的节点开始。</p>
         </div>
 
-        <div class="graph-window" role="group" aria-label="趋势观察窗口">
+        <div class="graph-window" role="group" aria-label="趋势观察窗口" inert>
           <button type="button" data-graph-window="24h" aria-pressed="false">24 小时</button>
           <button type="button" data-graph-window="7d" aria-pressed="false">7 天</button>
           <button type="button" data-graph-window="30d" aria-pressed="true">30 天</button>
@@ -175,8 +175,8 @@
             </div>
           </details>
         </div>
-        <a class="signal-fallback-open" href="#signal-fallback">直接查看本期主题与出处</a>
         {{ partialCached "trend-first-view.html" .Site .Site.Language.Lang }}
+        <a class="signal-fallback-open" href="#signal-fallback">直接查看本期主题与出处</a>
         <section id="signal-fallback" aria-label="30 天趋势主题摘要">
           {{- range $brand := slice false true -}}
             <h3>近 30 天的{{ if $brand }}机构与品牌{{ else }}技术主题{{ end }}</h3>

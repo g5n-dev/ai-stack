@@ -2061,6 +2061,29 @@ def test_graph_native_topics_link_survives_a_failed_runtime(page: Page, site_url
     expect(page.locator("#signal-fallback ul")).to_have_count(2)
 
 
+@pytest.mark.parametrize("width", (393, 1440))
+def test_graph_reserves_the_control_rows_while_scripts_load(
+    page: Page, site_url: str, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 840})
+    page.route("**/js/knowledge*.js", lambda route: route.abort())
+    page.goto(site_url + "/scenarios/")
+    controls = page.locator(".mode-switcher, .graph-window")
+    expect(controls).to_have_count(2)
+    assert controls.evaluate_all("groups => groups.every(group => group.inert)")
+    stage = page.locator("#graph-signals")
+    initial = stage.bounding_box()
+    assert initial is not None
+
+    page.unroute("**/js/knowledge*.js")
+    page.reload()
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    assert controls.evaluate_all("groups => groups.every(group => !group.inert)")
+    ready = stage.bounding_box()
+    assert ready is not None
+    assert abs(initial["y"] - ready["y"]) <= 1
+
+
 def test_article_guidance_preserves_source_boundaries(page: Page, site_url: str, public_dir: Path) -> None:
     examples = {}
     for path in sorted((public_dir / "posts").glob("*/index.html"), reverse=True):

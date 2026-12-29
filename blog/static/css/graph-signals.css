@@ -570,8 +570,12 @@
 }
 #signal-fallback a { color: var(--signal-luminous); }
 [data-signal-state] #signal-fallback,
-.graph-workbench:not([data-signal-state]) :is(.mode-switcher, .graph-window, .signal-browser, #signal-message, .trend-matrix-panel, .console-state) {
+.graph-workbench:not([data-signal-state]) :is(.signal-browser, #signal-message, .trend-matrix-panel) {
   display: none;
+}
+.graph-workbench:not([data-signal-state]) .console-state { visibility: hidden; }
+@media (scripting: none) {
+  .graph-workbench :is(.mode-switcher, .graph-window, .console-state) { display: none; }
 }
 .signal-heading time { margin-left: auto; }
 .signal-guide { position: relative; z-index: 6; flex: none; }

@@ -76,8 +76,9 @@ ROUTES = {
     "home": ("/", """document.querySelector(".kw-plot svg path")"""),
     "trends": (
         "/trends/?view=matrix",
-        """document.querySelector(".kw-plot svg path") &&
-        document.querySelector("#trend-workbench[data-load-state=ready]")""",
+        """document.querySelector("#trend-workbench[data-load-state=ready]") &&
+        document.querySelector("#trend-matrix-panel:not([hidden]) #trend-matrix")?.offsetWidth &&
+        document.querySelector("#trend-matrix")?.height > 150""",
     ),
     "article": (
         "/posts/20261228-arxiv-memory-in-the-last-place-stored-records-for-coding-3-09f908e03e/",

@@ -287,6 +287,11 @@
     }
     global.addEventListener("popstate", () => restore());
     restore();
+    // Keep the two control rows in the first layout, but only make them
+    // reachable once the handlers and initial URL state are in place.
+    for (const group of root.querySelectorAll(".mode-switcher, .graph-window")) {
+      group.removeAttribute("inert");
+    }
   }
 
   function bindGraphWorkbench(document, global) {
