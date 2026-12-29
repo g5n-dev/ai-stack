@@ -1,0 +1,289 @@
+{
+  "evaluated_commit": "cb0e2f12f218e5d6d372bd562d9f2284d2ab4d8b",
+  "training_stage": "archive",
+  "archive_updates": 102,
+  "local_budget_s": 7200,
+  "run": {
+    "writer": "qwen35-reader-1",
+    "weights_sha256": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "weights_bytes": 811843840,
+    "retry_limit": 1,
+    "runtime_sha256": "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9",
+    "adapter": "0baeb93c54b0306cd042dcbdf2956bda19425c3d8f7de30897ff8490e5b53397",
+    "sample": {
+      "articles": 15,
+      "eligible": 12,
+      "skipped": 3,
+      "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+      "tasks": {
+        "feature": 12,
+        "diagram": 3,
+        "guide": 9
+      },
+      "article_outcomes": {
+        "feature": 3,
+        "guide": 4,
+        "source": 5
+      }
+    },
+    "threads": 1,
+    "variant": "student",
+    "split": "dev",
+    "starts": 1,
+    "requests": 24,
+    "tokens": 3285,
+    "startup_s": 6.33,
+    "elapsed_s": 1203.06,
+    "stopped": true,
+    "request_timeout_s": 300,
+    "prompts_sha256": "e7ebce98424319bf9852c1ece87e1f4d474db93c984a8e890ce2868b532e1d1b",
+    "summary": {
+      "guide": {
+        "articles": 9,
+        "first_pass": 4,
+        "retried": 0,
+        "accepted": 4,
+        "rejected": {
+          "unsupported": 2,
+          "opening": 1,
+          "off_topic": 1,
+          "decision": 1
+        },
+        "median_seconds": 31.15
+      },
+      "feature": {
+        "articles": 12,
+        "first_pass": 3,
+        "retried": 0,
+        "accepted": 3,
+        "rejected": {
+          "invalid_text": 1,
+          "unsupported": 2,
+          "decision": 2,
+          "opening": 1,
+          "field_count": 2,
+          "repeat": 1
+        },
+        "median_seconds": 57.91
+      },
+      "diagram": {
+        "articles": 3,
+        "first_pass": 0,
+        "retried": 0,
+        "accepted": 0,
+        "rejected": {
+          "diagram": 3
+        },
+        "median_seconds": 34.24
+      }
+    }
+  },
+  "review": {
+    "rubric": "article-review-v1",
+    "split": "dev",
+    "adapter": "0baeb93c54b0306cd042dcbdf2956bda19425c3d8f7de30897ff8490e5b53397",
+    "weights": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+    "eligible": 12,
+    "accepted": 7,
+    "source_only": 5,
+    "skipped": 3,
+    "fact_pass": 0,
+    "fact_zero": 7,
+    "dimensions": {
+      "facts": {
+        "assessed": 8,
+        "credited": 0,
+        "possible_accepted": 28,
+        "possible_eligible": 48
+      },
+      "explanation": {
+        "assessed": 6,
+        "credited": 0,
+        "possible_accepted": 14,
+        "possible_eligible": 24
+      },
+      "decision": {
+        "assessed": 3,
+        "credited": 0,
+        "possible_accepted": 14,
+        "possible_eligible": 24
+      },
+      "clarity": {
+        "assessed": 7,
+        "credited": 0,
+        "possible_accepted": 14,
+        "possible_eligible": 24
+      }
+    },
+    "points": 0,
+    "possible_accepted": 70,
+    "possible_eligible": 120,
+    "articles": {
+      "ebc7c155d9b1d0d937a325c4d4a2199d5c395e71a4c987e2666a586651db724c": {
+        "article": "0cab77940850",
+        "outcome": "feature",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 0,
+          "explanation": 1,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "edd97dc5cf7393187d465e85267256ea31185951e1c8afe8d2ad55b3f3b41da0": {
+        "article": "13b122b657c4",
+        "outcome": "guide",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 2,
+          "explanation": 1,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "95e642a6f23f63e27a05873be9894bf588e11c303d7e553afbde8c7e78ab0c1f": {
+        "article": "16982f769b60",
+        "outcome": "guide",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 2,
+          "explanation": 1,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "85a4e3e59519698a30f45b4844154e14cbb6abac04f4a7003c1fe1c2a5202ccd": {
+        "article": "212a84168288",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "23379f38f328a0e2f63c59883d74068b9fff3fe77463cf9a37353fbe2eb000af": {
+        "article": "247ee5511711",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "30126f2b90d769f488d5719f28f3d11f6bd7956b397782d93cb6ef69c4338ebc": {
+        "article": "2559d174a98b",
+        "outcome": "feature",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 1,
+          "explanation": 1,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "78fd0e44c0225f3a9e929f1754ffffb6b57a2ffe6e24026d49a262fa152532a7": {
+        "article": "2716e41bff27",
+        "outcome": "feature",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 0,
+          "explanation": 0,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "086e1f3056e7a267cf727a8764eff03fe7d3f596c86c9c86e0ae5eae23e03763": {
+        "article": "2dcff81e6577",
+        "outcome": "guide",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 1,
+          "explanation": 1,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "60cc3ba7fa6d1a36edfefcea19f1adb1b3845411371da41e7b82845b8c0fdaff": {
+        "article": "2e0d4027cd85",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "ab91f35beae4b1b747e76bec5734b885fe7d572039f8537a154ebbf7df1d7a8c": {
+        "article": "3389583160c1",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "4ade7302bc1db2b768ef143c93760e3b82ae27be204ce9a75e841198dc4ab9f4": {
+        "article": "3493d1029933",
+        "outcome": "guide",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 2,
+          "explanation": 1,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "1928f9e9a641ad0a0a86f12376bd2625f1ceb5a1a6cb5313af9d75bb93d75d86": {
+        "article": "3578f9978895",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      }
+    }
+  },
+  "prompt_patch_sha256": "65f9ebb559d1b061eaea35dba13ef803d4b8c846b93baa292c623d38dfdb678d",
+  "brief": {
+    "guide": "从材料里选一个具体难题，写三行中文导读。问题只问这件事。解读用一句话说明谁用什么方法做了什么，保留原文的对象和方向。取舍说清哪类读者应核对原文中的哪个条件、为什么。",
+    "feature": "只讲原文中的一个做法，写一篇中文短文。标题写清对象和动作。开场先问原文提出的难题，再交代原有条件。小标题点明方法。原理分两句解释用了什么、怎样得到结果。追问这项做法的适用条件。建议说明谁应核对原文中的哪个细节，以及这个细节为什么影响判断。只用原文中的例子，分清设想和实测。",
+    "diagram": "给原文中的做法画一张中文图。图题说明对象，布局选流程或并列。从原文找出三个要点，甲、乙、丙各用“短标签 / 具体说明”写清对象和动作。图注只写原文明确给出的适用条件。"
+  },
+  "local_probe": {
+    "evaluated_commit": "754b0ce1c347cc222718bf898d11722f986a01fb",
+    "result": {
+      "starts": 1,
+      "threads": 1,
+      "requests": 3,
+      "tokens": 192,
+      "startup_s": 5.62,
+      "stopped": true,
+      "temporary_files": 0,
+      "checks": {
+        "accepted": 2
+      },
+      "attempts": {
+        "guide.measurement": 1,
+        "guide.ok": 2
+      },
+      "probes": {
+        "zh": {
+          "first": false,
+          "accepted": true,
+          "requests": 2,
+          "covered": [
+            "order",
+            "choice",
+            "same_question",
+            "same_rubric"
+          ]
+        },
+        "en": {
+          "first": true,
+          "accepted": true,
+          "requests": 1,
+          "covered": [
+            "threshold",
+            "false_match"
+          ]
+        }
+      },
+      "hits": 6,
+      "possible": 8,
+      "elapsed_s": 82.7
+    }
+  }
+}
