@@ -1,0 +1,69 @@
+{
+  "writer": "qwen35-reader-1",
+  "weights_sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+  "weights_bytes": 532517120,
+  "retry_limit": 1,
+  "runtime_sha256": "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9",
+  "adapter": "4002d1539a7d89b7ed86368d5df90166934050ec0587ec22d1da4607bd643338",
+  "sample": {
+    "articles": 15,
+    "eligible": 12,
+    "skipped": 3,
+    "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+    "tasks": {
+      "feature": 12,
+      "guide": 8,
+      "diagram": 4
+    },
+    "article_outcomes": {
+      "feature": 4,
+      "guide": 4,
+      "source": 4
+    }
+  },
+  "threads": 1,
+  "variant": "student",
+  "split": "dev",
+  "starts": 1,
+  "requests": 24,
+  "tokens": 3093,
+  "startup_s": 4.72,
+  "elapsed_s": 596.76,
+  "stopped": true,
+  "prompts_sha256": "6445b6494a1a576b3079de83f064d7571cbd6df31eeb6b0eac331941be9710ea",
+  "summary": {
+    "guide": {
+      "articles": 8,
+      "first_pass": 4,
+      "retried": 0,
+      "accepted": 4,
+      "rejected": {
+        "entity": 1,
+        "unsupported": 2,
+        "decision": 1
+      },
+      "median_seconds": 15.48
+    },
+    "feature": {
+      "articles": 12,
+      "first_pass": 4,
+      "retried": 0,
+      "accepted": 4,
+      "rejected": {
+        "unsupported": 3,
+        "off_topic": 2,
+        "repeat": 2,
+        "verbatim": 1
+      },
+      "median_seconds": 31.89
+    },
+    "diagram": {
+      "articles": 4,
+      "first_pass": 4,
+      "retried": 0,
+      "accepted": 4,
+      "rejected": {},
+      "median_seconds": 16.56
+    }
+  }
+}

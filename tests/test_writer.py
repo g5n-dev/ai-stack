@@ -688,6 +688,25 @@ def test_named_scorer_cannot_change_into_the_subject_of_a_benchmark():
             review_copy(m, "guide", dict(GUIDE, why=statement))
 
 
+def test_tested_actor_is_distinct_from_the_material_it_handles():
+    m = material("The evaluated assistants edit a set of video clips.")
+    review_copy(m, "guide", dict(GUIDE, why="评测对象是能够剪辑视频片段的助手。"))
+    review_copy(m, "guide", dict(GUIDE, why="用长度不同的视频片段测试剪辑助手。"))
+    with pytest.raises(ValueError, match="roles"):
+        review_copy(m, "guide", dict(GUIDE, why="评测对象是不同长度的视频片段。"))
+
+
+def test_prompts_are_not_extracted_from_their_own_output_without_evidence():
+    source = "The images were generated using prompts in different languages."
+    m = material(source)
+    review_copy(m, "guide", dict(GUIDE, why="研究者用多种语言写提示词，再生成图片。"))
+    for text in ("从每个模型分别提取对应的提示词。", "根据生成结果反推提示词。"):
+        with pytest.raises(ValueError, match="roles"):
+            review_copy(m, "guide", dict(GUIDE, why=text))
+    other = material(source + " The second test covers prompt recovery.")
+    review_copy(other, "guide", dict(GUIDE, why="根据生成结果反推提示词。"))
+
+
 def test_word_limit_cannot_turn_clip_into_cl_or_change_an_identifier():
     m = material("We compare the outputs of CLIP and multiple VLMs in the follow-up study.")
     review_copy(m, "guide", dict(GUIDE, why="这次对比了 CLIP 和另一款 VLM。"))

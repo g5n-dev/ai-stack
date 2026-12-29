@@ -134,6 +134,45 @@ def records_choice_only(evidence: str) -> bool:
     return bool(_CHOICE.search(evidence) and not _POINTS.search(evidence))
 
 
+_TESTED_ACTOR = re.compile(
+    r"\b(?:evaluated|tested|benchmarked) (?:AI |software |coding |editing )?"
+    r"(?:agents?|assistants?)\b|"
+    r"\b(?:benchmark(?:s|ing)?|evaluate[ds]?|test(?:s|ed)?) "
+    r"(?:(?:the|several|\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+    r"AI|software|coding|editing) ){0,3}(?:agents?|assistants?)\b|"
+    r"被(?:测|评测|评估)的?(?:智能体|助手)|评测对象是(?:智能体|助手)",
+    re.I,
+)
+_PROMPT_INPUT = re.compile(
+    r"\b(?:generated|synthesized|produced|created) (?:from|using|with) "
+    r"(?:[\w-]+ ){0,4}prompts?\b|"
+    r"\b(?:use[ds]?|using|give[ns]?) (?:[\w-]+ ){0,4}prompts? to (?:generate|create|synthesize)|"
+    r"(?:根据|通过|使用|输入|给定)[^。！？\n]{0,14}提示词[^。！？\n]{0,8}(?:生成|合成)",
+    re.I,
+)
+_PROMPT_RECOVERY = re.compile(
+    r"\bprompt (?:recovery|inversion|extraction)|"
+    r"\b(?:extract|infer|recover|reconstruct)(?:s|ed|ing)? (?:\w+ ){0,4}prompts?\b|"
+    r"(?:反推|提取|还原|恢复|推断|重建)(?:出|原始|输入){0,2}提示词",
+    re.I,
+)
+
+
+def evaluates_agents(evidence: str) -> bool:
+    return any(
+        not re.search(
+            r"(?:\bnot|\bnever|\bno|n['’]t)\s+(?:(?:yet|directly|actually)\s+)?$|"
+            r"(?:未|并未|不曾|从未|没有)$",
+            evidence[:match.start()], re.I
+        )
+        for match in _TESTED_ACTOR.finditer(evidence)
+    )
+
+
+def uses_input_prompts(evidence: str) -> bool:
+    return bool(_PROMPT_INPUT.search(evidence) and not _PROMPT_RECOVERY.search(evidence))
+
+
 def assessment_tools(evidence: str) -> set[str]:
     """Only collect named tools immediately following an assessment verb."""
     names = set()
@@ -163,6 +202,10 @@ def focus(title: str, evidence: str) -> str:
         question += "对照时看最终选择了哪一项。"
     if assessment_tools(evidence):
         question += "区分用来评分的工具和接受评测的对象。"
+    if evaluates_agents(evidence):
+        question += "受测的是智能体。分清它接到的任务和交付的作品。"
+    if uses_input_prompts(evidence):
+        question += "提示词是生成前的输入。先说输入，再说产物。"
     if any(reported_rate(s) for s in evidence.splitlines() if s.startswith("【结果】")):
         question += "提到百分比时，把指标和测试集写在同一句。"
     if _COST.search(title + "\n" + evidence):

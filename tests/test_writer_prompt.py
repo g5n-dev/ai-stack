@@ -6,6 +6,7 @@ from processor.writer_prompt import (
     focus,
     gloss,
     records_choice_only,
+    uses_input_prompts,
 )
 from processor.writing import Material, messages, publication_messages
 
@@ -41,6 +42,21 @@ def test_a_mismatched_answer_does_not_mean_the_experiment_used_different_inputs(
     for changed in ("different questions", "different sets of queries", "different query sets"):
         assert not fixed_conditions(a + " They also tested " + changed + ".")
     assert not fixed_conditions(b + "再换不同的查询集进行测试。")
+
+
+def test_prompt_distinguishes_the_subject_of_a_test_from_its_inputs():
+    for text in ("We test three AI agents.", "The evaluated agents cut footage.", "被测助手分组。"):
+        assert "受测的是智能体" in focus("", text)
+    for text in ("We did not test agents.", "An agent tested the output.", "没有被测助手。"):
+        assert "受测的是智能体" not in focus("", text)
+
+
+def test_prompt_generation_can_also_run_in_reverse():
+    example = "The clips were generated from short written prompts."
+    assert uses_input_prompts(example)
+    assert uses_input_prompts("使用中文提示词生成一组音频。")
+    assert not uses_input_prompts(example + " The second task is prompt recovery.")
+    assert not uses_input_prompts("使用提示词生成音频，再从音频反推提示词。")
 
 
 def test_assessment_tools_must_have_an_explicit_role():

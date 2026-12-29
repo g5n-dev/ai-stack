@@ -18,11 +18,13 @@ from processor.reading_structure import comparison, reported_rate
 from processor.writer_prompt import (
     assessment_tools,
     context,
+    evaluates_agents,
     fixed_conditions,
     instructions,
     records_choice_only,
     source_lines,
     usable_lines,
+    uses_input_prompts,
 )
 from processor.writing import (
     _LATIN,
@@ -301,6 +303,21 @@ def _check_conditions(evidence: str, prose: str) -> None:
             names = {word.lower().strip(".") for word in _LATIN.findall(targets)}
             if names & tools:
                 raise ValueError("roles")
+    if evaluates_agents(evidence):
+        for target in re.findall(
+            r"(?:评测|测试|评估|考查|考察)(?:的)?对象(?:是|为|包括)"
+            r"([^。？！；,，\n]{1,80})", prose
+        ):
+            if re.search(r"片段|图像|图片|视频|音频|素材|样本|数据集|问题集|试题", target) and not (
+                re.search(r"智能体|助手|代理|模型|系统|工具|能力|程序|agent", target, re.I)
+            ):
+                raise ValueError("roles")
+    if uses_input_prompts(evidence) and re.search(
+        r"(?:从|根据|对|通过|利用)[^。？！；,，\n]{0,25}"
+        r"(?:模型|图片|图像|音频|文本|视频|生成结果|输出)[^。？！；,，\n]{0,8}"
+        r"(?:提取|还原|恢复|反推|重建|推断)[^。？！；,，\n]{0,10}提示词", prose
+    ):
+        raise ValueError("roles")
     if re.search(r"\bset of (?:queries|questions)\b|一组(?:查询|问题)", evidence, re.I):
         if re.search(r"单题|仅(?:测|检查|测试)(?:了)?一[道个](?:题|问题)", prose):
             raise ValueError("condition")
