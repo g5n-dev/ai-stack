@@ -21,7 +21,7 @@
       {{- with .writer -}}
         {{- /* Repeat the checksum in writer_review._digest so stale commentary
               disappears even during a standalone Hugo preview. */ -}}
-        {{- if and (reflect.IsMap .) (eq .model "Qwen/Qwen3.5-0.8B") (eq .recipe "qwen35-reader-1") (or (reflect.IsMap .guide) (reflect.IsMap .feature)) -}}
+        {{- if and (eq $.Params.content_mode "source_brief") (reflect.IsMap .) (eq .model "Qwen/Qwen3.5-0.8B") (eq .recipe "qwen35-reader-1") (or (reflect.IsMap .guide) (reflect.IsMap .feature)) -}}
           {{- $values := dict -}}
           {{- range $k, $v := . -}}
             {{- if ne $k "digest" }}{{ $values = merge $values (dict $k $v) }}{{ end -}}

@@ -14,8 +14,15 @@ import math
 import re
 
 from processor.reading_guide import measurements
-from processor.reading_structure import comparison
-from processor.writer_prompt import context, fixed_conditions, usable_lines
+from processor.reading_structure import comparison, reported_rate
+from processor.writer_prompt import (
+    assessment_tools,
+    context,
+    fixed_conditions,
+    instructions,
+    records_choice_only,
+    usable_lines,
+)
 from processor.writing import (
     _LATIN,
     _NUMBER,
@@ -23,6 +30,7 @@ from processor.writing import (
     BASE,
     FIELDS,
     REVISION,
+    SYSTEM,
     VERSION,
     Material,
     check_draft,
@@ -79,7 +87,7 @@ _HYPE = re.compile(
     r"一定能|保证.{0,9}(?:成功|效果|准确)|彻底解决|零风险|永远不会|亲测|实测发现|"
     r"我(?:们|自己)?(?:已经|曾经|实际|亲自)?(?:实测|试过|验证了|测得|跑过|复现了)|"
     r"我们(?:在此)?(?:提出|开发了|设计了|构建了|发布了|的研究发现)|"
-    r"无需任何|完美解决|显著优于|优于所有|远超|远胜|全面超越|大幅领先|"
+    r"无需任何|完美解决|又快又好|显著优于|优于所有|远超|远胜|全面超越|大幅领先|"
     r"极大地?(?:提高|提升|增强|改善|降低)|遥遥领先|碾压|"
     r"百分之百|零门槛|零开销|仅需几秒|立竿见影|翻了?[一二三四五六七八九十]倍"
 )
@@ -134,6 +142,7 @@ _EXPLICIT_CAUSE = re.compile(
 )
 _GUESS = re.compile(
     r"(?:没有任何|没有一个|无一).{0,14}(?:能|可以|完成|达到|通过)|"
+    r"(?:作者|研究者|研究人员|团队)(?:也|就|正|恰好)?(?:是)?(?:这么|这样)做(?:了|的)|"
     r"必须(?:放弃|牺牲|忍受|接受)|若追求极致|换一种方法试试|"
     r"(?:就能|即可|能够|可以|足以).{0,8}(?:所有|一切|全部|任何)|无限期|"
     r"只需.{0,4}即可|放弃了.{0,20}带来的|(?:永远|永久|完全|无条件|所有人)免费"
@@ -185,6 +194,14 @@ _OPERATIONS = (
         r"(?:answer|response|output)|word count|字数|长度限|(?:回答|答案|回复|输出)的?长度",
     ),
     (r"提问方式|问题的措辞", r"phras(?:e|ing)|wording|提问方式|措辞|问法"),
+    (
+        r"(?:答题|作答|测试|运行|推理)(?:的)?(?:时长|时间)|时间限制",
+        r"\b(?:time|duration|latency|timeouts?)\b|时长|时间|耗时|延迟",
+    ),
+    (
+        r"(?:分|划分|拆分)(?:成|为)(?:若干|多|不同的?|[几两二三四五六七八九十\d]+)组",
+        r"\bgroups?\b|partition\w*|split\w*|分组|分成|分为",
+    ),
 )
 _MANUAL = re.compile(r"(?:靠|由|要|需|以)?(?:人工|人眼|人类)(?:直接)?(?:复核|核对|评分|打分|评估)")
 _DIRECT_GRADING = re.compile(
@@ -223,10 +240,30 @@ def _separate_rates(line: str) -> bool:
 
 def _check_conditions(evidence: str, prose: str) -> None:
     """Do not turn a controlled variable into the action being tested."""
+    if records_choice_only(evidence) and re.search(r"得分|分数|分值|打分|评分高低", prose):
+        raise ValueError("measurement")
+    tools = assessment_tools(evidence)
+    if tools:
+        # A genuine name can be in the wrong role. "Scored using X" does
+        # not mean that X was one of the models being tested.
+        for targets in re.findall(
+            r"(?:评测对象(?:包括|是|为)|被测模型(?:有|包括|是|为)|"
+            r"测试了|评测了|比较了|对比了)([^。？！；,，\n]{1,110})",
+            prose,
+        ):
+            names = {word.lower().strip(".") for word in _LATIN.findall(targets)}
+            if names & tools:
+                raise ValueError("roles")
     if re.search(r"\bset of (?:queries|questions)\b|一组(?:查询|问题)", evidence, re.I):
         if re.search(r"单题|仅(?:测|检查|测试)(?:了)?一[道个](?:题|问题)", prose):
             raise ValueError("condition")
     for name, term in fixed_conditions(evidence).items():
+        # Holding several groups of queries fixed is legitimate. A new
+        # set of grading rules, however, changes the stated rubric.
+        if name == "评分标准" and re.search(
+            rf"(?:[二两三四五六七八九十]|[2-9]\d*)[套种份]的?{term}", prose
+        ):
+            raise ValueError("condition")
         # Exchanging the order of questions or changing a model's answer
         # does not change the question itself. Check only a direct object.
         verb = r"(?:更换|改动|改变|修改|调整|替换|切换|(?<![交互对调更替切])换)"
@@ -244,6 +281,20 @@ def _check_conditions(evidence: str, prose: str) -> None:
 
 
 def _metrics(evidence: str, prose: str) -> None:
+    # A percentage reported on one dataset cannot become a universal
+    # success rate or move to a different benchmark mentioned elsewhere.
+    if "%" in prose:
+        for line in evidence.splitlines():
+            rate = reported_rate(line)
+            if not rate:
+                continue
+            metric, value, scope = rate
+            for claim in re.split(r"[。！？\n]", prose):
+                if value + "%" in measurements(claim) and (
+                    metric not in claim
+                    or not re.search(rf"(?<![\w-]){re.escape(scope)}(?![\w-])", claim, re.ASCII)
+                ):
+                    raise ValueError("unsupported")
     sentences = re.split(r"[。！？\n]|(?<=\.)\s+", evidence)
     clauses = [c for s in sentences for c in _CLAUSE_BREAK.split(s)]
     claims = _CLAUSE_BREAK.split(prose)
@@ -314,7 +365,7 @@ def _metrics(evidence: str, prose: str) -> None:
                     raise ValueError("unsupported")
 
 
-def _check_overlap(evidence: str, record: dict[str, str]) -> None:
+def _check_overlap(evidence: str, record: dict[str, str], brief: str) -> None:
     """Allow shared technical terms, reject copied clauses and recycled questions."""
 
     def grams(text, size):
@@ -324,8 +375,14 @@ def _check_overlap(evidence: str, record: dict[str, str]) -> None:
         return {text[i : i + size] for i in range(len(text) - size + 1)}
 
     source = grams(evidence, 24)
+    # A model can answer a question by reciting the instructions without
+    # breaking the field grammar. Never reject a shared phrase from the
+    # material itself just because it is also in the editorial brief.
+    directions = grams(brief, 10) - grams(evidence, 10)
     previous = set()
     for text in record.values():
+        if directions & grams(text, 10):
+            raise ValueError("directions")
         if source & grams(text, 24):
             raise ValueError("verbatim")
         fragments = grams(text, 17)
@@ -340,7 +397,8 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     source = html.unescape(material.title + "\n" + material.extract())
     # The model sees fewer sentences than the complete selection. A score
     # in a skipped leaderboard cannot support a claim about a different test.
-    evidence = html.unescape(material.title + "\n" + context(material, task))
+    selected = context(material, task)
+    evidence = html.unescape(material.title + "\n" + selected)
     if _OTHER_LINK.search(prose) or _INJECTION.search(prose) or html.unescape(prose) != prose:
         raise ValueError("invalid_text")
     if any(quote not in evidence for quote in _DIALOGUE.findall(prose)):
@@ -412,10 +470,11 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
             raise ValueError("number")
         if measurements(claims) - measurements(shown):
             raise ValueError("value")
-        if any(
-            name.lower().strip(".") not in shown.lower() and name not in {"AI", "LLM"}
-            for name in _LATIN.findall(claims)
-        ):
+    # A length-bounded label can stop midway through a Latin identifier.
+    # Check full names (including dotted versions), not just substrings.
+    for name in set(_LATIN.findall(claims)) - {"AI", "LLM"}:
+        term = re.escape(name.rstrip("."))
+        if not re.search(rf"(?<![a-z0-9]){term}s?(?![a-z0-9])", shown, re.I | re.ASCII):
             raise ValueError("entity")
     if task != "diagram":
         advice = record.get("trade") or record["insight"]
@@ -426,7 +485,7 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
         raise ValueError("repeat")
     if any(len(s) >= 35 and s in source for s in sentences):
         raise ValueError("verbatim")
-    _check_overlap(source, record)
+    _check_overlap(source, record, SYSTEM + "\n" + instructions(material.title, selected, task))
 
 
 ADVICE_MIN = 0.62

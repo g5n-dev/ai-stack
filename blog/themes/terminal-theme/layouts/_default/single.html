@@ -26,6 +26,7 @@
 {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
 {{- $links := slice -}}
 {{- $story := dict -}}
+{{- $hasMeter := false -}}
 {{- $displayTitle := .Title -}}
 {{- /* Strip only the old generator's exact end-of-document list, including
       its publisher tags. A heading or list inside the article is not enough. */ -}}
@@ -33,9 +34,13 @@
 {{- $oldLinks := and (eq $contentMode "evidence_backed_rewrite") (findRE $trailer .RawContent 1) -}}
 {{- if not $pagefindBlocked -}}
     {{- $links = partialCached "reading-links.html" . .RelPermalink -}}
+    {{- $reading := partialCached "reading-context.html" . .RelPermalink -}}
     {{- if $info.note -}}
-        {{- $story = (partialCached "reading-context.html" . .RelPermalink).story -}}
+        {{- $story = $reading.story -}}
         {{- with $story }}{{ $displayTitle = .title }}{{ end -}}
+    {{- end -}}
+    {{- with $reading.figure | default $story.figure -}}
+        {{- $hasMeter = in (slice "change" "rate") .kind -}}
     {{- end -}}
 {{- end -}}
 {{- $definitions := slice -}}
@@ -83,6 +88,10 @@
     -}}
     {{- if $links -}}
         {{- $styles = $styles | append (printf "%s?v=%s" ("css/reading-tree.css" | relURL) (md5 (readFile "static/css/reading-tree.css"))) -}}
+    {{- end -}}
+    {{- if $hasMeter -}}
+        {{- $light := partialCached "browser-bundle.html" (dict "Path" "js/story-light.js" "Files" (slice "story-light.js")) "story-light" -}}
+        {{- $scripts = $scripts | append $light -}}
     {{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .

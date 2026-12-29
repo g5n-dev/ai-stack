@@ -1,5 +1,5 @@
-/* Figures are static HTML and SVG. Both the values and their experimental
-   scope are printed as text, independently of colour and motion. */
+/* HTML holds the whole scale, measured extent, values and experimental
+   scope. The optional particle layer only paints inside that extent. */
 .article-original-title {
   margin: 8px 0 0;
   max-width: 72ch;
@@ -81,6 +81,7 @@
   border-top: 1px solid #3d596451;
 }
 .story-bars { margin: 18px 0; }
+#实验读数 { scroll-margin-top: 48px; }
 .story-bars > div {
   display: grid;
   grid-template-columns: minmax(136px, 24%) minmax(0,1fr);
@@ -104,8 +105,37 @@
   text-align: right;
   text-shadow: 0 0 18px color-mix(in srgb, currentColor 23%, transparent);
 }
-.story-bars svg { flex: 1; min-width: 0; }
-.story-bar-fill { transform-origin: left; }
+.story-bar-track {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  height: 38px;
+  background:
+    linear-gradient(#4f728b88, #4f728b88) center / 100% 1px,
+    repeating-linear-gradient(90deg, #7192ab8a 0 1px, transparent 1px 25%) center / 100% 9px,
+    linear-gradient(#7192ab8a, #7192ab8a) right center / 1px 9px;
+  background-repeat: no-repeat;
+}
+.story-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background:
+    linear-gradient(90deg, currentColor, #edffff) center / 100% 1px no-repeat,
+    radial-gradient(ellipse at 100% 50%, currentColor, transparent 67%) center / 100% 5px no-repeat,
+    radial-gradient(ellipse at 68% 50%, color-mix(in srgb, currentColor 22%, transparent), transparent 68%);
+}
+.story-bar-fill::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: calc(50% - 6px);
+  width: 2px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f4ffff;
+  box-shadow: 0 0 4px 1px currentColor, 0 0 15px 3px currentColor;
+}
+.story-bar-fill canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .story-process,.story-scale { display: grid; gap: 15px; margin: 23px 0 18px; }
 .story-scale { grid-template-columns: repeat(4,minmax(0,1fr)); text-align: center; }
 .story-scale > div {
@@ -207,9 +237,9 @@
     transform: rotate(135deg);
   }
   .story-bars > div { display: block; position: relative; }
-  .story-bars dt { margin: 0 72px 8px 0; font-size: 14px; min-height: 27px; }
-  .story-bars > div + div { margin-top: 20px; }
-  .story-bars svg { height: 15px; }
+  .story-bars dt { margin: 0 82px 0 0; font-size: 14px; min-height: 27px; }
+  .story-bars > div + div { margin-top: 12px; }
+  .story-bar-track { height: 34px; }
   .story-bar-value { font-size: 21px; position: absolute; right: 0; top: -3px; }
   .story-scale { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 0; }
   .story-scale div:nth-child(3) { border-left: none; }
@@ -220,7 +250,3 @@
   .reading-evidence li { gap: 11px; }
   .reading-proof summary span { display: block; margin: 3px 0 0 1.2em; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-motion="on"] .story-bar-fill { animation: reading-bar .8s cubic-bezier(.25,.86,.35,1); }
-}
-@keyframes reading-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }

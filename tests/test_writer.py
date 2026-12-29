@@ -14,7 +14,11 @@ import yaml
 from bs4 import BeautifulSoup
 
 from ai_stack.content_quality import analyze_post, markdown_frontmatter
-from ai_stack.source_contract import apply_source_contract
+from ai_stack.source_contract import (
+    apply_source_contract,
+    promote_interpreted_brief,
+    promote_juejin_full_article,
+)
 from processor import writer_batch as batch
 from processor.reading_guide import reading_hint, valid_spans, without_promotions
 from processor.writer_review import eligible, review_copy, review_topic, seal, validate_generated
@@ -270,6 +274,8 @@ def test_aggregate_report_counts_retries_but_does_not_export_attempts():
     run = {
         "writer": "local",
         "weights_sha256": SHA,
+        "weights_bytes": 123,
+        "retry_limit": 1,
         "runtime_sha256": SHA,
         "adapter": SHA,
         "sample": {"eligible": 2},
@@ -333,6 +339,15 @@ def test_two_items_use_one_service_and_failures_never_restart_it(enable, monkeyp
         assert server.closed == 1
         assert not writer.write(material(), Ranker())
     assert server.closed == 1 and writer.server is server
+
+
+def test_verified_result_saves_an_illustration_request(enable):
+    m = material("This model achieves an 80.9% success rate on Trial-X.\n" + PROBES[0][1] * 3)
+    assert m.outline["rate"] == ["成功率", "80.9", "Trial-X"]
+    with batch.writing_batch() as writer:
+        published = writer.write(m, Ranker())
+        assert published["feature"] == FEATURE and "diagram" not in published
+        assert writer.server.tasks == [("feature", 0)]
 
 
 def test_guide_retries_once_then_keeps_only_source(enable):
@@ -474,6 +489,7 @@ def test_disabled_writer_and_signal_cleanup(enable, monkeypatch):
         ("", "先培训模型再检查答案的评分。", "unsupported"),
         ("", "实验固定了问题数量、提问方式和回答长度，再比较结果。", "unsupported"),
         ("", "先对照答案，再检查模型是否完成文字校对。", "unsupported"),
+        ("", "检查了照片后，研究者也这样做了。", "unsupported"),
         (
             "The rubrics were calibrated to human judgment.",
             "检查答卷后，研究者靠人工评分。",
@@ -495,12 +511,43 @@ def test_direct_human_scoring_and_response_limits_when_present():
     review_copy(m, "guide", dict(GUIDE, trade="研究者用人工评分，先核对答案的字数。"))
 
 
+def test_named_scorer_cannot_change_into_the_subject_of_a_benchmark():
+    m = material("The answers are scored using EvalKit and PanelQA.")
+    review_copy(m, "guide", dict(GUIDE, why="用 EvalKit 和 PanelQA 评分。"))
+    review_copy(m, "guide", dict(GUIDE, why="评测对象是答卷，评分工具是 EvalKit。"))
+    for statement in ("分别测试了 EvalKit 和 PanelQA。", "评测对象包括 PanelQA。"):
+        with pytest.raises(ValueError, match="roles"):
+            review_copy(m, "guide", dict(GUIDE, why=statement))
+
+
+def test_word_limit_cannot_turn_clip_into_cl_or_change_an_identifier():
+    m = material("We compare the outputs of CLIP and multiple VLMs in the follow-up study.")
+    review_copy(m, "guide", dict(GUIDE, why="这次对比了 CLIP 和另一款 VLM。"))
+    for fragment in ("CL", "LIP", "VL"):
+        with pytest.raises(ValueError, match="entity"):
+            review_copy(m, "guide", dict(GUIDE, why=f"这次对比了 {fragment} 的预测。"))
+
+
 @pytest.mark.parametrize(
     "changed",
     ["换题时再做一次对照。", "换一道题目后再比较。", "修改评分标准，再核对两份答案。"],
 )
 def test_controlled_conditions_must_survive_paraphrasing(changed):
     with pytest.raises(ValueError, match="condition"):
+        review_copy(material(), "guide", dict(GUIDE, trade=changed))
+
+
+@pytest.mark.parametrize(
+    "changed,reason",
+    [
+        ("对照时保留两套评分标准。", "condition"),
+        ("核对模型前后的分数是否也跟着变。", "measurement"),
+        ("对照时固定作答时间。", "unsupported"),
+        ("对照前把答卷分为几组。", "unsupported"),
+    ],
+)
+def test_review_rejects_new_controls_and_changed_observations(changed, reason):
+    with pytest.raises(ValueError, match=reason):
         review_copy(material(), "guide", dict(GUIDE, trade=changed))
 
 
@@ -617,6 +664,22 @@ def test_background_benchmark_cannot_support_a_claim_about_the_method():
             review_copy(m, "guide", dict(GUIDE, why=GUIDE["why"] + sentence))
 
 
+def test_result_stays_with_the_original_metric_and_test_set():
+    result = "This model achieves an 80.9% success rate on Trial-X."
+    m = material(result)
+    assert m.outline["rate"] == ["成功率", "80.9", "Trial-X"]
+    prompt = publication_messages(m, "guide")[-1]["content"]
+    assert result in prompt and "指标和测试集" in prompt
+    review_copy(m, "guide", dict(GUIDE, why="这个模型在 Trial-X 上的成功率为 80.9%。"))
+    for unsupported in (
+        "它的成功率为 80.9%。",
+        "这个模型在 Trial-X-Plus 上的成功率为 80.9%。",
+        "它在 Trial-X 上的准确率为 80.9%。",
+    ):
+        with pytest.raises(ValueError, match="unsupported"):
+            review_copy(m, "guide", dict(GUIDE, why=unsupported))
+
+
 @pytest.mark.parametrize(
     "limit",
     [
@@ -639,6 +702,11 @@ def test_prompt_in_one_field_rejects_a_correct_explanation_before_ranking():
         )
     review_copy(material(), "guide", dict(GUIDE, trade="先对照结果，逐一核对每个字段的值。"))
     review_copy(material(), "guide", dict(GUIDE, trade="先检查一共六个字段是否都能解析。"))
+    echoed = "先核对一轮结果。评测对象、评测任务与标准分别列在问题、解读和取舍三行。"
+    original = material()
+    named = Material("Benchmarking scoring", original.passage, original.spans, original.outline)
+    with pytest.raises(ValueError, match="directions"):
+        review_copy(named, "guide", dict(GUIDE, trade=echoed))
     for question in ("使用中的具体难题是什么？", "这项技术能解决哪些具体问题？"):
         with pytest.raises(ValueError, match="boilerplate"):
             review_copy(material(), "guide", dict(GUIDE, lead=question))
@@ -704,6 +772,23 @@ def test_quota_approved_markdown_preserves_original_and_never_accepts_a_crawler_
     monkeypatch.setattr("processor.reading_model.local_ranker", Ranker)
     cli = SuperEnhancedContentGenerator.__new__(SuperEnhancedContentGenerator)
     with batch.writing_batch() as cli._writer:
+        excerpt = apply_source_contract(
+            {
+                "title": title,
+                "summary": text,
+                "source": "juejin",
+                "url": "https://juejin.cn/post/7400000000000000000",
+                "captured_at": "2026-07-01T08:00:00Z",
+            }
+        )
+        rewrite = promote_juejin_full_article(excerpt, text * 9)
+        rewrite["rewritten_body"] = "## 核心结论\n\n" + text
+        interpreted = promote_interpreted_brief(item, "## 30 秒结论\n\n" + GUIDE["why"])
+        for existing in (rewrite, interpreted):
+            previous = cli._format_super_enhanced_markdown(existing, current_filename="prior.md")
+            prior_hint = markdown_frontmatter(previous)["reading_hint"]
+            assert prior_hint["spans"] and "writer" not in prior_hint
+        assert cli._writer.server is None
         markdown = cli._format_super_enhanced_markdown(item, current_filename="sample.md")
     assert "forged" not in markdown and text in markdown
     assert not analyze_post(markdown).fatal_reasons
@@ -742,6 +827,7 @@ def test_hugo_checks_generated_copy_and_does_not_repeat_opening_or_decision(tmp_
     for slug, payload in (
         ("long", {"feature": FEATURE, "diagram": DIAGRAM}),
         ("short", {"guide": GUIDE}),
+        ("interpreted", {"guide": GUIDE}),
         ("plain", {"feature": FEATURE}),
         ("changed", {"guide": GUIDE}),
         ("stale", {"guide": GUIDE}),
@@ -754,7 +840,7 @@ def test_hugo_checks_generated_copy_and_does_not_repeat_opening_or_decision(tmp_
         meta = {
             "title": m.title,
             "source": "arxiv",
-            "content_mode": "source_brief",
+            "content_mode": "interpreted_brief" if slug == "interpreted" else "source_brief",
             "reading_hint": hint,
             "source_capture_mode": "metadata_only" if slug == "title" else "abstract",
         }
@@ -766,6 +852,20 @@ def test_hugo_checks_generated_copy_and_does_not_repeat_opening_or_decision(tmp_
             + body
             + "\n"
         )
+    verified = material("This model achieves an 80.9% success rate on Trial-X.")
+    assert verified.outline["rate"] == ["成功率", "80.9", "Trial-X"]
+    meta["content_mode"] = "source_brief"
+    meta["source_capture_mode"] = "abstract"
+    meta["reading_hint"] = {
+        "digest": verified.key, "spans": verified.spans, "outline": verified.outline
+    }
+    (posts / "measured.md").write_text(
+        "---\n"
+        + yaml.safe_dump(meta, allow_unicode=True)
+        + "---\n## 来源摘要/节选\n\n> "
+        + verified.passage
+        + "\n"
+    )
     subprocess.run(["hugo", "--quiet"], cwd=tmp_path, check=True)
 
     def page(slug):
@@ -773,13 +873,18 @@ def test_hugo_checks_generated_copy_and_does_not_repeat_opening_or_decision(tmp_
         return BeautifulSoup(path.read_text(), "html.parser")
 
     article = page("long")
+    chart = page("measured").select_one("figure[data-kind=rate]")
+    assert chart and "Trial-X" in chart.get_text() and "成功率" in chart.get_text()
+    assert chart.select_one(".story-bar-value").get_text() == "80.9%"
+    assert "80.9%" in chart.select_one(".story-bar-fill")["style"]
+    assert chart.select_one('.story-bar-track[aria-hidden="true"] canvas')
     assert "Qwen3.5-0.8B 解读" in article.get_text()
     assert len(article.select("figure[data-kind=process] li")) == 3
     for key in ("opening", "body", "insight"):
         assert article.get_text().count(FEATURE[key]) == 1
     assert not page("plain").figure and FEATURE["body"] in page("plain").get_text()
     assert "Qwen3.5-0.8B 导读" in page("short").get_text()
-    for slug in ("changed", "stale", "title"):
+    for slug in ("changed", "stale", "title", "interpreted"):
         assert "Qwen" not in page(slug).get_text() and GUIDE["why"] not in page(slug).get_text()
 
 

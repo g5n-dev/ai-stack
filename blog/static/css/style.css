@@ -2057,6 +2057,43 @@ a {
   box-shadow: 0 1px 10px #41e0da85;
   pointer-events: none;
 }
+.site-reading-progress::before,
+.site-reading-progress::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  height: 9px;
+}
+.site-reading-progress::before {
+  width: min(92px, 100%);
+  background:
+    radial-gradient(ellipse at right 45%, #befff5, transparent 62%),
+    radial-gradient(circle at 85% 21%, #8dffea 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 86%, #82edf7 1px, transparent 1.5px),
+    radial-gradient(circle at 44% 76%, #65ecff 1px, transparent 1.5px);
+}
+.site-reading-progress::after {
+  left: 0;
+  width: 20%;
+  background:
+    radial-gradient(ellipse at 84% 42%, white, transparent 16%),
+    radial-gradient(circle at 82% 74%, #adfff5 1px, transparent 2px),
+    radial-gradient(circle at 69% 16%, #83dfff 1px, transparent 1.6px),
+    radial-gradient(circle at 55% 81%, #78f5ec 1px, transparent 1.5px),
+    radial-gradient(ellipse at 60% 46%, #d6fff8be, transparent 45%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion=on] .site-reading-progress::after {
+    animation: reading-glint 4.8s ease-in-out infinite;
+  }
+}
+@keyframes reading-glint {
+  0% { opacity: 0; transform: translateX(0); }
+  22%, 64% { opacity: 1; }
+  83%, 100% { opacity: 0; transform: translateX(400%); }
+}
 @keyframes site-lift {
   from { opacity: .54; translate: 0 5px; }
   to { opacity: 1; translate: 0; }

@@ -13,10 +13,12 @@ REPOSITORY = "onnx-community/gte-multilingual-base"
 REVISION = "2edbf5e672aab465f9ed4c154a8b61791c082c69"
 ASSETS = {
     "onnx/model_quantized.onnx": (
-        340_318_797, "ab2bd164ebd8ca9003dc49a981b611e849b5d326f504c8873ba76e07fa6c0082",
+        340_318_797,
+        "ab2bd164ebd8ca9003dc49a981b611e849b5d326f504c8873ba76e07fa6c0082",
     ),
     "tokenizer.json": (
-        17_082_734, "3a56def25aa40facc030ea8b0b87f3688e4b3c39eb8b45d5702b3a1300fe2a20",
+        17_082_734,
+        "3a56def25aa40facc030ea8b0b87f3688e4b3c39eb8b45d5702b3a1300fe2a20",
     ),
 }
 logger = logging.getLogger(__name__)
@@ -58,10 +60,12 @@ class EvidenceRanker:
 
         vectors = []
         for start in range(0, len(texts), 16):
-            batch = self.tokenizer.encode_batch(texts[start:start + 16])
+            batch = self.tokenizer.encode_batch(texts[start : start + 16])
             inputs = {
                 "input_ids": np.asarray([item.ids for item in batch], dtype=np.int64),
-                "attention_mask": np.asarray([item.attention_mask for item in batch], dtype=np.int64),
+                "attention_mask": np.asarray(
+                    [item.attention_mask for item in batch], dtype=np.int64
+                ),
             }
             (tokens,) = self.session.run(["token_embeddings"], inputs)
             # GTE multilingual is trained for the first token (CLS).
@@ -76,7 +80,7 @@ class EvidenceRanker:
 
     def scores(self, queries: list[str], sentences: list[str]) -> list[list[float]]:
         embeddings = self._embed(queries + sentences)
-        return (embeddings[:len(queries)] @ embeddings[len(queries):].T).tolist()
+        return (embeddings[: len(queries)] @ embeddings[len(queries) :].T).tolist()
 
     def embed_articles(self, texts: list[str]):
         """Normalised article vectors for local reranking. Never shipped to clients."""
@@ -91,7 +95,9 @@ def _load(directory: str) -> EvidenceRanker | None:
     try:
         return EvidenceRanker(Path(directory))
     except Exception as exc:  # Optional runtime; a failed load must not block a refresh.
-        logger.warning("Local evidence ranking unavailable (%s), using lexical selection", type(exc).__name__)
+        logger.warning(
+            "Local evidence ranking unavailable (%s), using lexical selection", type(exc).__name__
+        )
         return None
 
 

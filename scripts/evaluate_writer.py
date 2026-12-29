@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from processor.reading_model import local_ranker  # noqa: E402
 from processor.writer_review import eligible, review_copy, review_topic  # noqa: E402
 from processor.writer_service import (  # noqa: E402
+    QUANTIZATIONS,
     RELEASE,
     RUNTIME,
     WEIGHTS,
@@ -72,6 +73,8 @@ def public_report(run: dict) -> dict:
     fields = (
         "writer",
         "weights_sha256",
+        "weights_bytes",
+        "retry_limit",
         "runtime_sha256",
         "adapter",
         "sample",
@@ -99,11 +102,15 @@ def evaluate(args):
         raise SystemExit("Use the short CI smoke test. Keep draft reviews local.")
     if args.output.resolve().is_relative_to(ROOT):
         raise ValueError("use a review directory outside the repository")
+    if args.trial_quantization and (not args.local or args.split != "dev"):
+        raise ValueError("compare quantizations only on the local development split")
     ranker = local_ranker()
     if ranker is None:
         raise ValueError("AI_STACK_READING_MODEL_DIR must point to verified GTE weights")
     adapter, digest = load_release(args.release) if args.variant == "student" else (None, "")
     raw = args.variant == "plain"
+    weights = QUANTIZATIONS[args.trial_quantization] if args.trial_quantization else WEIGHTS
+    retries = 0 if raw or args.first_only else 1
     references = split(collect())[args.split]
     cached = []
     args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -113,7 +120,9 @@ def evaluate(args):
         raise ValueError("pick an unused file to preserve earlier results")
     run = {
         "writer": VERSION,
-        "weights_sha256": WEIGHTS.sha256,
+        "weights_sha256": weights.sha256,
+        "weights_bytes": weights.size,
+        "retry_limit": retries,
         "runtime_sha256": RUNTIME.sha256,
         "sample": sample_stats(references, args.tasks),
         "threads": args.threads,
@@ -124,7 +133,12 @@ def evaluate(args):
     }
     started = time.monotonic()
     with WriterServer(
-        adapter, budget=args.budget, local=args.local, threads=args.threads, constrain=not raw
+        adapter,
+        budget=args.budget,
+        local=args.local,
+        threads=args.threads,
+        constrain=not raw,
+        trial_quantization=args.trial_quantization,
     ) as server:
         for lesson in references:
             m = lesson.material
@@ -140,7 +154,7 @@ def evaluate(args):
                     scores.append(round(review_topic(ranker, source, kind, record), 4))
 
                 before = time.monotonic()
-                results = exercise(m, task, server, raw=raw, retries=0 if raw else 1, review=review)
+                results = exercise(m, task, server, raw=raw, retries=retries, review=review)
                 elapsed = round(time.monotonic() - before, 2)
                 cached.append(
                     {
@@ -187,6 +201,14 @@ if __name__ == "__main__":
         "--local", type=Path, help="Local directory with the two hash-verified inference assets"
     )
     parser.add_argument("--release", type=Path, default=RELEASE)
+    parser.add_argument(
+        "--trial-quantization",
+        choices=tuple(QUANTIZATIONS),
+        help="Compare a hash-verified local base quantization on dev only",
+    )
+    parser.add_argument(
+        "--first-only", action="store_true", help="Use one identical first prompt per task"
+    )
     parser.add_argument("--tasks", nargs="+", choices=tuple(FIELDS), default=("guide",))
     parser.add_argument("--budget", type=int, default=3600)
     parser.add_argument("--threads", type=int, default=4)

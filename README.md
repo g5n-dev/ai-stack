@@ -49,7 +49,14 @@
 
 [专家站错了边，AI 裁判会跟着错吗？](https://ai-stack.site/posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680/) 在一组金融题上，给错误答案加上权威背书，判题准确率从 **79%** 降到 **53%**。交换答案顺序是另一场测试。往下展开「核对来源原句」，能看到两项测试各自说明了什么。
 
-[![模型裁判论文的编辑导读、实验依据和复核建议](./docs/assets/readme/article-detail.webp)](https://ai-stack.site/posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680/)
+<a href="https://ai-stack.site/posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680/#实验读数">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/article-detail.webp" />
+    <img src="./docs/assets/readme/article-flow.webp" alt="模型裁判论文的编辑导读。青色光带标出原先的 79%，橙色标出错误选项获背书后的 53%。" />
+  </picture>
+</a>
+
+两条光带共用 0 到 100% 的刻度。粒子沿光丝掠过，终点始终停在原文给出的数值上。只有一项成绩时，图上会写明测试集和指标。关掉动效仍能读数。
 
 - **有摘要或节选**时，按原始证据选句。解读、编辑建议和来源原句分开展示。比较费用时保留基准、单位和适用条件。
 - **只有标题和元数据**时，给出待核实的问题和原始出处。例如，[95B 模型用掉的 23 GiB，指文件大小还是运行时峰值？](https://ai-stack.site/posts/20261223-hacker_news-show-hn-inferrax-rust-and-metal-41-llm-engine-runn-1-a56637d799/) 12 月 28 日整理的 66 条标题线索逐条写了核对思路，保留「待核实」标记。

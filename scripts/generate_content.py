@@ -1936,8 +1936,10 @@ class SuperEnhancedContentGenerator:
                         if branches := self._reading_history.branches(article):
                             hint["branches"] = branches
                 # Read the archive once before starting the writer's batch clock.
-                # Neither neighbouring articles nor old model outputs enter its prompt.
-                if writer := getattr(self, "_writer", None):
+                # A full rewrite exposes a previous model's conclusion, not
+                # the original. An interpreted brief already has an analysis.
+                # Keep their GTE highlights and links without a second writer.
+                if content_mode == "source_brief" and (writer := getattr(self, "_writer", None)):
                     from processor.writing import Material
 
                     material = Material(title, passage, hint["spans"], hint.get("outline", {}))

@@ -132,7 +132,7 @@ AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest -q tests/e2e/test_stati
 
 ### 更新截图与动图
 
-使用仓库依赖中的 Playwright 与 Chromium、Noto Sans CJK SC 中文字体，以及支持 `libwebp`、`libwebp_anim` 的 FFmpeg。脚本只访问本地构建，拒绝外部资源。README 开场在当期图谱画布上叠加信息流示意，60 帧。文末阅读树演示真实的悬停、展开和收起，84 帧。两者都按每秒 15 帧编码。图谱和趋势矩阵录制各 30 帧，每秒 10 帧。静态页面图以减少动态效果模式拍摄。
+使用仓库依赖中的 Playwright 与 Chromium、Noto Sans CJK SC 中文字体，以及支持 `libwebp`、`libwebp_anim` 的 FFmpeg。脚本只访问本地构建，拒绝外部资源。README 开场在当期图谱画布上叠加信息流示意，60 帧。文末阅读树演示真实的悬停、展开和收起，84 帧。两者都按每秒 15 帧编码。图谱、趋势矩阵和文章里的实验对比图各录制 30 帧，每秒 10 帧。静态页面图以减少动态效果模式拍摄。
 
 ```bash
 python3 scripts/capture_docs.py

@@ -102,7 +102,7 @@ class Material:
             return ""
         lines = sentences(self.passage)
         priority = {tuple(p) for p in self.spans}
-        roles = {tuple(v): k for k, v in self.outline.items() if k != "compare"}
+        roles = {tuple(v): k for k, v in self.outline.items() if k not in {"compare", "rate"}}
         if not priority or not priority <= {(s.start, s.length) for s in lines}:
             return ""
         limit = 740 if re.search("[一-鿿]", self.passage) else 2250
@@ -276,7 +276,7 @@ def check_draft(material: Material, task: str, record: dict[str, str]) -> None:
 FEEDBACK = {
     "field_count": "缺行或多写了内容。按指定顺序，每个字段恰好写一行。",
     "field_name": "逐字使用给出的字段名，每行先写字段名和冒号。",
-    "too_short": "别只给结论。解读至少写两句，把具体做法和推荐理由讲清楚，再给出可操作的验证建议。",
+    "too_short": "把材料中解决问题的具体步骤和用途讲清楚，再给出能动手核对的建议。",
     "truncated": "每个字段都用完整的中文句子，句尾加句号或问号。",
     "value": "上稿的数值、计量单位或推荐语没有依据。这次不用任何数字，解释做法与代价。",
     "number": "出现了材料没有的数字。这次不要使用数字，只解释原理。",
@@ -294,6 +294,8 @@ FEEDBACK = {
     "advice": "让结尾的对照办法回答开头的问题。沿用材料里的对象和操作，写清要核对的细节。",
     "opening": "开头只问一个后文能直接回答的问题。问题和答案围绕材料中的同一个操作。",
     "condition": "核对原文里保持不变的条件。只改变原文确实改动过的那一项，再解释怎么对照。",
+    "measurement": "按原文记录的是哪一个选项来写。对照前后的选择，别把选择写成得分。",
+    "roles": "核对谁接受测试、谁负责评分。只介绍材料明确写出的评测步骤，不罗列工具名称。",
     "verbatim": "用自己的话解释关键操作，换成读者容易理解的说法，保留原文的条件。",
 }
 

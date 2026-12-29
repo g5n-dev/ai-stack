@@ -47,9 +47,11 @@ def prepare(directory: Path) -> None:
                 break
             except requests.RequestException as exc:
                 status = exc.response.status_code if exc.response is not None else None
-                if attempt == 2 or (status is not None and status not in {408, 429, 500, 502, 503, 504}):
+                if attempt == 2 or (
+                    status is not None and status not in {408, 429, 500, 502, 503, 504}
+                ):
                     raise
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
     print(f"Verified {REPOSITORY} at {REVISION}")
 
 

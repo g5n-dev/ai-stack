@@ -21,11 +21,23 @@ sys.path.insert(0, str(ROOT))
 from ai_stack.content_quality import markdown_frontmatter  # noqa: E402
 from ai_stack.topic_groups import post_subjects, topic_kind, topic_scenarios  # noqa: E402
 from processor.reading_guide import (  # noqa: E402
-    check_value_claims, passage_id, public_passage, select_spans, sentences, valid_spans,
+    check_value_claims,
+    passage_id,
+    public_passage,
+    select_spans,
+    sentences,
+    valid_spans,
 )
 from processor.reading_model import REVISION, EvidenceRanker  # noqa: E402
 from processor.reading_structure import QUERIES, comparison, valid_outline  # noqa: E402
-from processor.reading_tree import EXCLUDE, Article, History, reasons, rules, valid_links  # noqa: E402
+from processor.reading_tree import (  # noqa: E402
+    EXCLUDE,
+    Article,
+    History,
+    reasons,
+    rules,
+    valid_links,
+)
 
 
 def _validate_copy(records: Any, digest: str, required: set[str], optional: set[str]) -> None:
@@ -40,7 +52,8 @@ def _validate_copy(records: Any, digest: str, required: set[str], optional: set[
             or not (required | {digest}) <= note.keys()
             or note.keys() - required - optional - {digest}
             or not all(
-                isinstance(value, str) and value.strip()
+                isinstance(value, str)
+                and value.strip()
                 and len(value) <= (24 if field == "label" else 280)
                 and not re.search(r"[<>\n]|https?://", value, re.I)
                 for field, value in note.items()
@@ -62,7 +75,9 @@ def validate_questions(questions: Any) -> None:
 
 def _plain(value: Any, limit: int = 280, *, chinese: bool = True) -> bool:
     return bool(
-        isinstance(value, str) and 0 < len(value) <= limit and value.strip() == value
+        isinstance(value, str)
+        and 0 < len(value) <= limit
+        and value.strip() == value
         and not re.search(r"[<>\x00-\x1f]|https?://", value, re.I)
         and (not chinese or re.search(r"[\u3400-\u9fff]", value))
     )
@@ -71,19 +86,25 @@ def _plain(value: Any, limit: int = 280, *, chinese: bool = True) -> bool:
 def validate_figure(key: str, chart: Any) -> None:
     sizes = {"parallel": 3, "process": 3, "scale": 4, "change": 2}
     if (
-        not isinstance(chart, dict) or chart.keys() != {"kind", "name", "items", "caption"}
-        or not _plain(chart["name"], 64) or not _plain(chart["caption"])
-        or not isinstance(chart["kind"], str) or chart["kind"] not in sizes
-        or not isinstance(chart["items"], list) or len(chart["items"]) != sizes[chart["kind"]]
+        not isinstance(chart, dict)
+        or chart.keys() != {"kind", "name", "items", "caption"}
+        or not _plain(chart["name"], 64)
+        or not _plain(chart["caption"])
+        or not isinstance(chart["kind"], str)
+        or chart["kind"] not in sizes
+        or not isinstance(chart["items"], list)
+        or len(chart["items"]) != sizes[chart["kind"]]
     ):
         raise ValueError(f"invalid story figure for {key}")
     for item in chart["items"]:
         if (
-            not isinstance(item, list) or len(item) != 2
+            not isinstance(item, list)
+            or len(item) != 2
             or not all(_plain(s, 40, chinese=False) for s in item)
-            or (chart["kind"] == "change" and (
-                not re.fullmatch(r"\d{1,3}(?:\.\d{1,3})?", item[1]) or float(item[1]) > 100
-            ))
+            or (
+                chart["kind"] == "change"
+                and (not re.fullmatch(r"\d{1,3}(?:\.\d{1,3})?", item[1]) or float(item[1]) > 100)
+            )
             or (chart["kind"] == "scale" and not re.fullmatch(r"\d{1,9}(?:,\d{3})*", item[1]))
         ):
             raise ValueError(f"invalid figure label or value for {key}")
@@ -110,15 +131,21 @@ def validate_stories(stories: Any, titles: Any, notes: dict) -> None:
     for key, title in titles.items():
         if (
             not re.fullmatch("[a-f0-9]{64}", str(key))
-            or not isinstance(title, dict) or not _plain(title.get("title"), 64)
+            or not isinstance(title, dict)
+            or not _plain(title.get("title"), 64)
             or title.keys() - {"title", "focus"}
             or ("focus" in title and not _plain(title["focus"], 8))
         ):
             raise ValueError(f"invalid tree title for {key}")
     for key, record in stories.items():
         if (
-            key not in available or not isinstance(record, dict) or record.keys() != required | {"figure"}
-            or not all(_plain(record[k], 64 if k in {"title", "concept", "section"} else 280) for k in required)
+            key not in available
+            or not isinstance(record, dict)
+            or record.keys() != required | {"figure"}
+            or not all(
+                _plain(record[k], 64 if k in {"title", "concept", "section"} else 280)
+                for k in required
+            )
         ):
             raise ValueError(f"invalid editorial story for {key}")
         validate_figure(key, record["figure"])
@@ -135,7 +162,11 @@ def validate_story_evidence(story: dict, passage: str) -> None:
         evidence += f"\n{delta} 个百分点"
     if chart["kind"] == "scale":
         # The RUA-R1 abstract spells out seven simulators, five engines and ten embodiments.
-        digits = set(re.findall(r"(?<![\w.])\d+(?!\.\d|\w)", re.sub(r"(?<=\d),(?=\d)", "", evidence), re.ASCII))
+        digits = set(
+            re.findall(
+                r"(?<![\w.])\d+(?!\.\d|\w)", re.sub(r"(?<=\d),(?=\d)", "", evidence), re.ASCII
+            )
+        )
         for n, word in enumerate("zero one two three four five six seven eight nine ten".split()):
             if re.search(rf"\b{word}\b", evidence, re.I):
                 digits.add(str(n))
@@ -154,11 +185,15 @@ def validate_cache(cache: Any) -> None:
     for key, spans in cache.items():
         if (
             not re.fullmatch(r"[0-9a-f]{64}", str(key))
-            or not isinstance(spans, list) or not 1 <= len(spans) <= 2
+            or not isinstance(spans, list)
+            or not 1 <= len(spans) <= 2
             or not all(
-                isinstance(pair, list) and len(pair) == 2
+                isinstance(pair, list)
+                and len(pair) == 2
                 and all(type(n) is int for n in pair)
-                and pair[0] >= 0 and 0 < pair[1] <= 280 and sum(pair) <= 3000
+                and pair[0] >= 0
+                and 0 < pair[1] <= 280
+                and sum(pair) <= 3000
                 for pair in spans
             )
         ):
@@ -168,7 +203,9 @@ def validate_cache(cache: Any) -> None:
 def validate_structures(outlines: dict, branches: dict) -> None:
     """Check shapes even for old digests no longer referenced by a live article."""
     for mapping in (outlines, branches):
-        if not isinstance(mapping, dict) or any(not re.fullmatch("[a-f0-9]{64}", str(k)) for k in mapping):
+        if not isinstance(mapping, dict) or any(
+            not re.fullmatch("[a-f0-9]{64}", str(k)) for k in mapping
+        ):
             raise ValueError("invalid reading index")
     for key, path in outlines.items():
         if not isinstance(path, dict) or not path or path.keys() - {*QUERIES, "compare"}:
@@ -176,10 +213,16 @@ def validate_structures(outlines: dict, branches: dict) -> None:
         for role, span in path.items():
             if role == "compare":
                 if (
-                    not isinstance(span, list) or len(span) != 3 or "result" not in path
+                    not isinstance(span, list)
+                    or len(span) != 3
+                    or "result" not in path
                     or not re.fullmatch(r"[\u3400-\u9fff]{2,12}", str(span[0]))
-                    or not all(isinstance(v, str) and re.fullmatch(r"\d{1,3}(?:\.\d{1,3})?", v)
-                               and float(v) <= 100 for v in span[1:])
+                    or not all(
+                        isinstance(v, str)
+                        and re.fullmatch(r"\d{1,3}(?:\.\d{1,3})?", v)
+                        and float(v) <= 100
+                        for v in span[1:]
+                    )
                 ):
                     raise ValueError(f"invalid metric for {key}")
             else:
@@ -221,7 +264,9 @@ def run(
     validate_structures(prior_outlines, branches)
     notes = yaml.safe_load((ROOT / "blog/data/reading_notes.yaml").read_text(encoding="utf-8"))
     validate_notes(notes)
-    questions = yaml.safe_load((ROOT / "blog/data/reading_questions.yaml").read_text(encoding="utf-8"))
+    questions = yaml.safe_load(
+        (ROOT / "blog/data/reading_questions.yaml").read_text(encoding="utf-8")
+    )
     validate_questions(questions)
     stories = yaml.safe_load((ROOT / "blog/data/reading_stories.yaml").read_text(encoding="utf-8"))
     titles = yaml.safe_load((ROOT / "blog/data/reading_titles.yaml").read_text(encoding="utf-8"))
@@ -230,10 +275,16 @@ def run(
         yaml.safe_load((ROOT / "blog/data/reading_explainers.yaml").read_text(encoding="utf-8")),
         yaml.safe_load((ROOT / "blog/data/reading_lenses.yaml").read_text(encoding="utf-8")),
     )
-    families = yaml.safe_load((ROOT / "blog/data/reading_families.yaml").read_text(encoding="utf-8"))
+    families = yaml.safe_load(
+        (ROOT / "blog/data/reading_families.yaml").read_text(encoding="utf-8")
+    )
     topics, _, extra = rules()
     for family in families:
-        if len(family) < 2 or len(set(family)) != len(family) or set(family) - topics - extra.keys():
+        if (
+            len(family) < 2
+            or len(set(family)) != len(family)
+            or set(family) - topics - extra.keys()
+        ):
             raise ValueError(f"unknown or duplicate reading topics in {family}")
     model = EvidenceRanker(model_dir, strict=True) if model_dir else None
     selections = {}
@@ -251,7 +302,12 @@ def run(
         if not meta:
             continue
         status = pages.get(f"posts/{path.name}", {}).get("status")
-        if meta.get("archived") or meta.get("draft") or meta.get("lineage_noindex") or status in EXCLUDE:
+        if (
+            meta.get("archived")
+            or meta.get("draft")
+            or meta.get("lineage_noindex")
+            or status in EXCLUDE
+        ):
             total["excluded"] += 1
             continue
         source = str(meta.get("source") or "other")
@@ -268,7 +324,8 @@ def run(
             section["scenarios"] += 1
         inline = meta.get("reading_hint", {})
         if "reading_hint" in meta and (
-            not isinstance(inline, dict) or not {"digest", "spans"} <= inline.keys()
+            not isinstance(inline, dict)
+            or not {"digest", "spans"} <= inline.keys()
             or inline.keys() - {"digest", "spans", "outline", "branches", "writer"}
         ):
             raise ValueError(f"invalid reading_hint fields in {path.name}")
@@ -278,7 +335,9 @@ def run(
             section["metadata"] += 1
             question = questions.get(meta.get("source_payload_sha256"))
             if question:
-                matches = question["article"] == passage_id(str(meta["title"]), str(meta.get("external_url") or ""))
+                matches = question["article"] == passage_id(
+                    str(meta["title"]), str(meta.get("external_url") or "")
+                )
                 section["editorial_question" if matches else "stale_question_skipped"] += 1
             continue
         passage = public_passage(meta.get("content_mode", ""), document)
@@ -339,6 +398,8 @@ def run(
             from processor.writer_review import validate_generated
             from processor.writing import Material
 
+            if meta.get("content_mode") != "source_brief":
+                raise ValueError(f"unexpected second interpretation in {path.name}")
             try:
                 validate_generated(Material(title, passage, spans, structure), inline["writer"])
             except (TypeError, ValueError) as error:
@@ -377,8 +438,13 @@ def run(
             section["links"] += live
     if not check:
         validate_structures(outlines, branches)
-        write_index(output, REVISION + ":cls" if model else "lexical",
-                    selections=selections, outlines=outlines, branches=branches)
+        write_index(
+            output,
+            REVISION + ":cls" if model else "lexical",
+            selections=selections,
+            outlines=outlines,
+            branches=branches,
+        )
     for counts in by_source.values():
         total.update(counts)
     return {"totals": total, "by_source": by_source, "technical_terms": len(topics)}
@@ -387,13 +453,28 @@ def run(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="Audit with no inference, downloads or writes")
-    mode.add_argument("--model-dir", type=Path, help="Recompute selections using verified GTE weights")
-    parser.add_argument("--relink", action="store_true", help=(
-        "After a topic-only edit, reuse matching sentence offsets and recompute links using --model-dir"
-    ))
+    mode.add_argument(
+        "--check", action="store_true", help="Audit with no inference, downloads or writes"
+    )
+    mode.add_argument(
+        "--model-dir", type=Path, help="Recompute selections using verified GTE weights"
+    )
+    parser.add_argument(
+        "--relink",
+        action="store_true",
+        help=(
+            "After a topic-only edit, reuse matching sentence "
+            "offsets and recompute links using --model-dir"
+        ),
+    )
     parser.add_argument("--output", type=Path, default=ROOT / "blog/data/reading_guides.json")
     args = parser.parse_args()
     if args.relink and not args.model_dir:
         parser.error("--relink also requires --model-dir")
-    print(json.dumps(run(args.model_dir, args.output, check=args.check, relink=args.relink), indent=2, sort_keys=True))
+    print(
+        json.dumps(
+            run(args.model_dir, args.output, check=args.check, relink=args.relink),
+            indent=2,
+            sort_keys=True,
+        )
+    )

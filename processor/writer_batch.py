@@ -79,9 +79,10 @@ class BatchWriter:
                 feature = self._draft(material, "feature", ranker)
                 if feature:
                     records["feature"] = feature
-                    # A verified comparison from one sentence is preferable
-                    # to a second, generated illustration of the same idea.
-                    if not material.outline.get("compare") and self._has_time(40):
+                    # A measurement from one sentence takes priority over
+                    # a generated illustration of the same idea.
+                    measured = "compare" in material.outline or "rate" in material.outline
+                    if not measured and self._has_time(40):
                         diagram = self._draft(material, "diagram", ranker)
                         if diagram:
                             records["diagram"] = diagram

@@ -28,7 +28,9 @@ from processor.reading_tree import Article, History  # noqa: E402
 
 def evaluate(model: EvidenceRanker) -> dict[str, list[int]]:
     """Each query has one designated match per language, with 23 distractors."""
-    rows = yaml.safe_load((ROOT / "tests/fixtures/reading-evaluation.yaml").read_text(encoding="utf-8"))
+    rows = yaml.safe_load(
+        (ROOT / "tests/fixtures/reading-evaluation.yaml").read_text(encoding="utf-8")
+    )
     size = len(rows)
     if size != 24 or any(len(row) != 4 for row in rows):
         raise ValueError("unexpected bilingual sample")
@@ -44,7 +46,7 @@ def evaluate(model: EvidenceRanker) -> dict[str, list[int]]:
 
     results = {}
     for key, a, b in (("zh", 0, 0), ("en", size, size), ("en-zh", size, 0), ("zh-en", 0, size)):
-        results[key] = hits(scores[a:a + size, b:b + size])
+        results[key] = hits(scores[a : a + size, b : b + size])
     vectors = model.embed_articles(evidence)
     results["match-zh"] = hits(vectors[size:] @ vectors[:size].T)
     results["match-en"] = hits(vectors[:size] @ vectors[size:].T)
@@ -54,19 +56,35 @@ def evaluate(model: EvidenceRanker) -> dict[str, list[int]]:
 def verify_pipeline(model: EvidenceRanker) -> None:
     """Use the same ranker, extractor and link builder as a scheduled refresh."""
     samples = [
-        ("older", "如何给模型裁判做对照？", "评分会受到候选顺序的影响，怎样才能识别这种偏差？"
-         "我们设计了一组顺序互换的答卷，逐一记录裁判的选择。"),
-        ("brand", "OpenAI and Anthropic", "This product announcement describes an interface for managing projects."),
-        ("newer", "How does an LLM judge grade two options?",
-         "Can changing the position of an answer alter a score? We audit the decision by switching answer order. "
-         "The measured accuracy drops from 79% to 53% in the controlled evaluation."),
+        (
+            "older",
+            "如何给模型裁判做对照？",
+            "评分会受到候选顺序的影响，怎样才能识别这种偏差？"
+            "我们设计了一组顺序互换的答卷，逐一记录裁判的选择。",
+        ),
+        (
+            "brand",
+            "OpenAI and Anthropic",
+            "This product announcement describes an interface for managing projects.",
+        ),
+        (
+            "newer",
+            "How does an LLM judge grade two options?",
+            "Can changing the position of an answer alter a score? "
+            "We audit the decision by switching answer order. "
+            "The measured accuracy drops from 79% to 53% in the controlled evaluation.",
+        ),
     ]
     articles = []
     for i, (stem, title, body) in enumerate(samples):
         hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + body, model)
-        if not valid_spans(body, hint.get("spans")) or not valid_outline(body, hint.get("outline", {})):
+        if not valid_spans(body, hint.get("spans")) or not valid_outline(
+            body, hint.get("outline", {})
+        ):
             raise ValueError(f"invalid evidence ranker output for {stem}")
-        articles.append(Article.from_passage(stem, title, stem, f"2026-01-0{i+1}", body, hint["spans"]))
+        articles.append(
+            Article.from_passage(stem, title, stem, f"2026-01-0{i + 1}", body, hint["spans"])
+        )
     if hint.get("outline", {}).get("compare") != ["准确率", "79", "53"]:
         raise ValueError("wrong metric, direction or units")
     history = History(articles, model)
@@ -89,7 +107,10 @@ class BenchmarkModel(EvidenceRanker):
             path = directory / Path(name).name
             size, digest = record[name]
             with path.open("rb") as fp:
-                if path.stat().st_size != size or hashlib.file_digest(fp, "sha256").hexdigest() != digest:
+                if (
+                    path.stat().st_size != size
+                    or hashlib.file_digest(fp, "sha256").hexdigest() != digest
+                ):
                     raise ValueError(f"incorrect asset for {key} {name}")
         self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
         self.tokenizer.enable_truncation(max_length=128)
@@ -104,10 +125,11 @@ class BenchmarkModel(EvidenceRanker):
     def _embed(self, texts):
         chunks = []
         for offset in range(0, len(texts), 16):
-            batch = self.tokenizer.encode_batch(texts[offset:offset + 16])
+            batch = self.tokenizer.encode_batch(texts[offset : offset + 16])
             mask = np.asarray([t.attention_mask for t in batch], dtype=np.int64)
             inputs = {
-                "attention_mask": mask, "input_ids": np.asarray([t.ids for t in batch], dtype=np.int64),
+                "attention_mask": mask,
+                "input_ids": np.asarray([t.ids for t in batch], dtype=np.int64),
                 "token_type_ids": np.asarray([t.type_ids for t in batch], dtype=np.int64),
             }
             fields = [item.name for item in self.session.get_inputs()]
@@ -130,8 +152,12 @@ class BenchmarkModel(EvidenceRanker):
     def scores(self, queries, sentences):
         prefix = {
             "bge": "为这个句子生成表示以用于检索相关文章：",
-            "q3": "Instruct: Given a question on technical news, retrieve relevant passages that answer the question.\nQuery:",
-            "e5": "query: ", "snow": "query: ",
+            "q3": (
+                "Instruct: Given a question on technical news, retrieve "
+                "relevant passages that answer the question.\nQuery:"
+            ),
+            "e5": "query: ",
+            "snow": "query: ",
         }.get(self.key, "")
         passage = "passage: " if self.key == "e5" else ""
         return super().scores([prefix + q for q in queries], [passage + s for s in sentences])
@@ -144,12 +170,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--ci", action="store_true", help="Require actual inference and verify article generation")
+    mode.add_argument(
+        "--ci", action="store_true", help="Require actual inference and verify article generation"
+    )
     mode.add_argument("--candidate", choices=["e5", "mini", "bge", "jina", "snow", "q3"])
     args = parser.parse_args()
     start = time.perf_counter()
-    model = (BenchmarkModel(args.candidate, args.directory) if args.candidate
-             else EvidenceRanker(args.directory, strict=True))
+    model = (
+        BenchmarkModel(args.candidate, args.directory)
+        if args.candidate
+        else EvidenceRanker(args.directory, strict=True)
+    )
     cold_ms = round((time.perf_counter() - start) * 1000)
     results = evaluate(model)
     timings = []
@@ -161,11 +192,20 @@ def main() -> None:
     peak = None
     if sys.platform.startswith("linux"):
         import resource
+
         peak = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
-    print(json.dumps({
-        "model": args.candidate or REPOSITORY, "cold_ms": cold_ms, "peak_mib": peak,
-        "ms": timings, "results": results,
-    }, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "model": args.candidate or REPOSITORY,
+                "cold_ms": cold_ms,
+                "peak_mib": peak,
+                "ms": timings,
+                "results": results,
+            },
+            ensure_ascii=False,
+        )
+    )
     if not args.ci:
         return
     verify_pipeline(model)

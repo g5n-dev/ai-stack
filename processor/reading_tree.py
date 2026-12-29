@@ -8,7 +8,7 @@ import logging
 import re
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -30,7 +30,8 @@ CANDIDATES = 40
 # Drop just that phrase, so a positive mention elsewhere can still count.
 _NON_MEMORY = re.compile(
     r"\b(?:(?:without|no|(?:does|do) not (?:use|need|require)) "
-    r"(?:(?:using|any|access to|external|persistent|long[- ]term|agent|task|explicit|a|separate) ){0,5}"
+    r"(?:(?:using|any|access to|external|persistent|"
+    r"long[- ]term|agent|task|explicit|a|separate) ){0,5}"
     r"|(?:GPU|CPU|device|video|shared|physical|host|weight|working set) )memor(?:y|ies)\b"
     r"|(?:无需|不用|不依赖|不使用|没有|不需要)(?:任何|额外|外部|长期|任务|智能体|的){0,5}记忆",
     re.IGNORECASE | re.ASCII,
@@ -75,13 +76,15 @@ class Article:
     focus: str
 
     @classmethod
-    def from_passage(cls, stem: str, title: str, url: str, date: Any, passage: str, spans: list) -> Article:
+    def from_passage(
+        cls, stem: str, title: str, url: str, date: Any, passage: str, spans: list
+    ) -> Article:
         published = datetime.fromisoformat(str(date))
         if published.tzinfo is None:
-            published = published.replace(tzinfo=timezone.utc)
+            published = published.replace(tzinfo=UTC)
         direct, matched = anchors(title, passage)
         start, length = spans[0] if spans else (0, 0)
-        focus = html.unescape(passage[start:start + length])
+        focus = html.unescape(passage[start : start + length])
         return cls(stem, title, url, published, passage_id(title, passage), direct, matched, focus)
 
     @property
@@ -91,9 +94,12 @@ class Article:
 
 def reasons(current: Article, past: Article) -> frozenset[str]:
     if (
-        past.at >= current.at or current.digest == past.digest or current.stem == past.stem
+        past.at >= current.at
+        or current.digest == past.digest
+        or current.stem == past.stem
         or current.title.casefold().strip() == past.title.casefold().strip()
-        or (current.url and past.url == current.url) or not past.focus
+        or (current.url and past.url == current.url)
+        or not past.focus
     ):
         return frozenset()
     shared = current.labels & past.labels
@@ -148,11 +154,11 @@ class History:
             if not shared:
                 continue
 
-            def priority(label: str) -> float:
+            def priority(label: str, candidate: Article = past) -> float:
                 return (
                     2.2 * (label in current.headline)
-                    + 1.35 * (label in past.headline)
-                    - .9 * (label in broad)
+                    + 1.35 * (label in candidate.headline)
+                    - 0.9 * (label in broad)
                     + 6 / (len(self.index[label]) + 6)
                 )
 
@@ -171,7 +177,7 @@ class History:
                 # A label found only in a passage needs more semantic support
                 # than two articles explicitly about the same technique.
                 direct = int(label in current.headline) + int(label in past.headline)
-                if similarity < (.61, .58, .53)[direct]:
+                if similarity < (0.61, 0.58, 0.53)[direct]:
                     continue
                 weight += 12 * similarity
             choices.append((weight, at, stem, label, past))
@@ -200,8 +206,11 @@ def valid_links(links: Any) -> bool:
             return False
         stem, digest, label = row
         if (
-            not re.fullmatch(r"[\w-]{1,180}", stem) or not re.fullmatch("[a-f0-9]{64}", digest)
-            or stem in seen or label not in topics and label not in extra
+            not re.fullmatch(r"[\w-]{1,180}", stem)
+            or not re.fullmatch("[a-f0-9]{64}", digest)
+            or stem in seen
+            or label not in topics
+            and label not in extra
         ):
             return False
         seen.add(stem)
@@ -216,7 +225,9 @@ def load_history(posts: Path, model: EvidenceRanker | None) -> History:
     if not quality.exists():
         return History([], model)
     pages = json.loads(quality.read_text(encoding="utf-8"))["pages"]
-    selections = json.loads(cache.read_text(encoding="utf-8"))["selections"] if cache.exists() else {}
+    selections = (
+        json.loads(cache.read_text(encoding="utf-8"))["selections"] if cache.exists() else {}
+    )
     articles = []
     for path in sorted(posts.glob("*.md")):
         page = pages.get(f"posts/{path.name}")
@@ -225,8 +236,12 @@ def load_history(posts: Path, model: EvidenceRanker | None) -> History:
         doc = path.read_text(encoding="utf-8")
         meta = markdown_frontmatter(doc)
         if (
-            not meta or meta.get("archived") or meta.get("lineage_noindex") or meta.get("draft")
-            or meta.get("source_capture_mode") == "metadata_only" or not meta.get("date")
+            not meta
+            or meta.get("archived")
+            or meta.get("lineage_noindex")
+            or meta.get("draft")
+            or meta.get("source_capture_mode") == "metadata_only"
+            or not meta.get("date")
         ):
             continue
         # The compact quality manifest omits every complete, warning-free
@@ -246,7 +261,14 @@ def load_history(posts: Path, model: EvidenceRanker | None) -> History:
             continue
         spans = hint.get("spans") if hint else selections.get(key)
         if passage and spans and valid_spans(passage, spans):
-            articles.append(Article.from_passage(
-                path.stem, title, str(meta.get("external_url") or ""), meta["date"], passage, spans,
-            ))
+            articles.append(
+                Article.from_passage(
+                    path.stem,
+                    title,
+                    str(meta.get("external_url") or ""),
+                    meta["date"],
+                    passage,
+                    spans,
+                )
+            )
     return History(articles, model)

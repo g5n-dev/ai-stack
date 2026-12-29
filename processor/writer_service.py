@@ -38,13 +38,29 @@ RUNTIME = Asset(
     24_869_709,
     "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9",
 )
-WEIGHTS = Asset(
-    "qwen35-q8.gguf",
+_BASE_URL = (
     "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/"
-    "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q8_0.gguf",
-    811_843_840,
-    "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/"
 )
+
+
+def _variant(quantization: str, size: int, digest: str) -> Asset:
+    name = f"Qwen3.5-0.8B-{quantization}.gguf"
+    return Asset(name, _BASE_URL + name, size, digest)
+
+
+QUANTIZATIONS = {
+    "Q4_K_M": _variant(
+        "Q4_K_M", 532_517_120, "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"
+    ),
+    "Q6_K": _variant(
+        "Q6_K", 639_029_504, "8408c5c222111cec253682b49eece2a02ed641ded68490001ec4ee160e71098e"
+    ),
+    "Q8_0": _variant(
+        "Q8_0", 811_843_840, "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c"
+    ),
+}
+WEIGHTS = QUANTIZATIONS["Q8_0"]
 TOKENS = {"guide": 260, "feature": 420, "diagram": 200}
 MAX_RESPONSE = 128 * 1024
 RELEASE = Path(__file__).resolve().parents[1] / "models" / "qwen35-writer"
@@ -148,7 +164,7 @@ def _unpack(archive: Path, folder: Path) -> Path:
 
 
 _FORMS = {
-    "guide": ('text "？"', "sentence sentence", "sentence sentence"),
+    "guide": ('word{12,46} "？"', 'word{32,89} "。"', 'word{24,82} "。"'),
     "feature": (
         'text "？"?',
         'text ("。" | "？") sentence',
@@ -173,6 +189,10 @@ def _grammar(task: str) -> str:
     fields = zip(FIELDS[task].values(), _FORMS[task], strict=True)
     lines = [f'"{label}：" {form}' for label, form in fields]
     root = "root ::= " + r' "\n" '.join(lines) + r' "\n"?' + "\n"
+    if task == "guide":
+        # A single concrete answer and check. A required second sentence
+        # often leads to an extra claim not present in a short abstract.
+        return root + "word ::= [一-鿿a-zA-Z0-9% ，、（）“”《》._-]"
     if task == "diagram":
         # Do not let a slash start a command or another field. Quantities
         # belong to verified comparison cards, not a generated illustration.
@@ -213,7 +233,15 @@ class WriterServer:
         local: Path | None = None,
         threads: int = 4,
         constrain: bool = True,
+        trial_quantization: str | None = None,
     ):
+        # Local measurements use the same service and adapter. A refresh
+        # always downloads only the exact variant in the release manifest.
+        if trial_quantization is not None and (
+            local is None or os.getenv("CI") or os.getenv("GITHUB_ACTIONS")
+        ):
+            raise WriterError("weight comparisons require local files outside CI")
+        self.weights = QUANTIZATIONS[trial_quantization] if trial_quantization else WEIGHTS
         self.adapter = adapter
         self.budget = budget
         self.local = local
@@ -261,7 +289,7 @@ class WriterServer:
         if len(os.fsencode(self.sock)) >= 108:
             raise WriterError("temporary directory too long for a private socket")
         binary = _unpack(_asset(RUNTIME, home, self.deadline, self.local), home)
-        weights = _asset(WEIGHTS, home, self.deadline, self.local)
+        weights = _asset(self.weights, home, self.deadline, self.local)
         args = [
             str(binary),
             "--model",

@@ -1,7 +1,46 @@
 """Prompt contracts. No model files, network or live articles are needed."""
 
-from processor.writer_prompt import fixed_conditions, focus
+from processor.writer_prompt import (
+    assessment_tools,
+    fixed_conditions,
+    focus,
+    gloss,
+    records_choice_only,
+)
 from processor.writing import Material, messages, publication_messages
+
+
+def test_only_annotate_complete_technical_terms_in_prompt():
+    phrase = "Reflective fine-tuning"
+    expected = f"{phrase}（反思式微调）"
+    assert gloss(phrase) == expected
+    assert gloss(expected) == expected
+    for text in ["reflective paint", "Nonreflective fine-tuning", "semantic caches"]:
+        assert gloss(text) == text
+    text = phrase + " lets the agent return to the point of failure."
+    item = Material("Robotics", text, [[0, len(text)]], {})
+    assert expected in publication_messages(item, "guide")[-1]["content"]
+    assert expected not in messages(item, "guide")[-1]["content"]
+    assert item.passage == text
+
+
+def test_evaluation_prompt_distinguishes_choices_from_scores():
+    example = "We record the model's choices under the same scoring rubric."
+    prompt = focus("Evaluating systems", example)
+    assert all(word in prompt for word in ["选择", "评分标准", "评测对象"])
+    assert records_choice_only("记录裁判选择了哪个回答。")
+    assert not records_choice_only(example + " We also record scores.")
+    assert not records_choice_only("这是一道选择题。")
+
+
+def test_assessment_tools_must_have_an_explicit_role():
+    en = "The images are assessed using ToolOne, ToolTwo, and zero-shot VisionX."
+    cn = "这些图像的标注使用 ToolOne 和 ToolTwo，另有人工复核。"
+    assert assessment_tools(en) == {"toolone", "tooltwo", "visionx"}
+    assert assessment_tools(cn) == {"toolone", "tooltwo"}
+    assert not assessment_tools("We evaluated ToolOne and ToolTwo. ToolThree scores well.")
+    question = focus("Assessing model output", en)
+    assert "评分的工具" in question and "ToolOne" not in question
 
 
 def test_control_variables_are_extracted_only_when_explicit():

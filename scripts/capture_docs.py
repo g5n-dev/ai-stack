@@ -59,6 +59,7 @@ SHOTS = {
     "readme/trends-matrix-still": Shot(MATRIX),
     "readme/trends-matrix": Shot(MATRIX, motion=True),
     "readme/article-detail": Shot(ARTICLE, 1440, 1060),
+    "readme/article-flow": Shot(ARTICLE, 1440, 1060, motion=True),
     "readme/article-robot": Shot(ROBOT, 1440, 1050),
     "readme/tree": Shot(MEMORY, 1440, 1120, motion=True),
     "readme/tree-still": Shot(MEMORY, 1440, 1120),
@@ -142,6 +143,15 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
         expect(page.locator(".article-reading blockquote")).to_have_count(0)
     if shot.route == ARTICLE:
         expect(page.locator('.story-diagram[data-kind="change"]')).to_be_visible()
+        expect(page.locator(".story-bar-value")).to_have_text(["79%", "53%"])
+        if shot.motion:
+            expect(page.locator(".story-bar-fill canvas")).to_have_count(2)
+            page.wait_for_function(
+                """() => [...document.querySelectorAll(".story-bar-fill canvas")].every(c => {
+                    const pixels = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+                    return pixels.some((v, i) => i % 4 === 3 && v > 60);
+                })"""
+            )
     if shot.route == ROBOT:
         expect(page.locator('.story-diagram[data-kind="scale"]')).to_be_visible()
     if name == "design-qa/article-proof":

@@ -2093,6 +2093,44 @@ def test_graph_reserves_the_control_rows_while_scripts_load(
     assert abs(initial["y"] - ready["y"]) <= 1
 
 
+def test_article_meter_particles_preserve_readings_and_motion_preference(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    sample = next(
+        (
+            path.parent.name
+            for path in sorted((public_dir / "posts").glob("*/index.html"), reverse=True)
+            if path.read_text(encoding="utf-8").count("story-bar-fill") == 2
+        ),
+        None,
+    )
+    assert sample, "missing comparison chart"
+    page.set_viewport_size({"width": 393, "height": 844})
+    page.goto(f"{site_url}/posts/{sample}/#实验读数")
+    figure = page.locator("figure#实验读数")
+    expect(figure).to_be_in_viewport()
+    expect(figure.locator('.story-bar-track[aria-hidden="true"] canvas')).to_have_count(2)
+    marks = figure.locator(".story-bars dd")
+    measure = """rows => rows.map(row => [
+        parseFloat(row.innerText),
+        row.querySelector('.story-bar-fill').getBoundingClientRect().width /
+          row.querySelector('.story-bar-track').getBoundingClientRect().width * 100
+    ])"""
+    readings = marks.evaluate_all(measure)
+    for value, drawn in readings:
+        assert drawn == pytest.approx(value, abs=0.02)
+    selector = ".story-bars > div:first-child canvas"
+    expect(page.locator("html")).to_have_attribute("data-motion", "off")
+    assert not _canvas_moves(page, selector)
+    toggle = page.locator("[data-motion-toggle]:visible").first
+    toggle.click()
+    assert _canvas_moves(page, selector)
+    assert marks.evaluate_all(measure) == readings
+    toggle.click()
+    assert not _canvas_moves(page, selector)
+    assert marks.evaluate_all(measure) == readings
+
+
 def test_article_guidance_preserves_source_boundaries(page: Page, site_url: str, public_dir: Path) -> None:
     examples = {}
     for path in sorted((public_dir / "posts").glob("*/index.html"), reverse=True):

@@ -26,7 +26,8 @@ _SPONSOR = re.compile(
 )
 _RESUME = re.compile(
     r"^(?:#{1,5}\s+|[-=_]{3,}$|end of (?:ad|sponsor)\b|back to (?:the|our)\b|"
-    r"(?:广告结束|回到正文|回到正题|继续阅读|正文开始))", re.I,
+    r"(?:广告结束|回到正文|回到正题|继续阅读|正文开始))",
+    re.I,
 )
 _OFFER = re.compile(
     r"^(?:try\b.{0,100}\bfree\b|sign up (?:now|for)\b|claim your\b|"
@@ -81,7 +82,7 @@ def public_passage(mode: str, document: str) -> str:
 
 
 def passage_id(title: str, passage: str) -> str:
-    return hashlib.sha256(f"{title}\n{passage}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{title}\n{passage}".encode()).hexdigest()
 
 
 def without_promotions(passage: str) -> str:
@@ -101,8 +102,11 @@ def without_promotions(passage: str) -> str:
         elif sponsored:
             # Plain-text podcast transcripts often have unmarked headings
             # after a trial offer. Require a short, standalone section name.
-            heading = offered and not offer and 3 <= len(body) <= 72 and not re.search(
-                r"[.!?。！？,，:：/]", body
+            heading = (
+                offered
+                and not offer
+                and 3 <= len(body) <= 72
+                and not re.search(r"[.!?。！？,，:：/]", body)
             )
             if _RESUME.search(body) or heading:
                 sponsored = offered = False
@@ -122,10 +126,16 @@ def sentences(passage: str, *, max_length: int = 280) -> list[Span]:
         # A complete Chinese metric change can be much shorter than its
         # English translation. It still needs both units and a named measure.
         compact_pair = (
-            len(text) >= 12 and len(re.findall(r"[%％]", text)) == 2 and quantified(text)
+            len(text) >= 12
+            and len(re.findall(r"[%％]", text)) == 2
+            and quantified(text)
             and bool(re.search(r"率从|率由", text))
         )
-        if len(raw) > max_length or (len(text) < 19 and not compact_pair) or _UNSUITABLE.search(text):
+        if (
+            len(raw) > max_length
+            or (len(text) < 19 and not compact_pair)
+            or _UNSUITABLE.search(text)
+        ):
             continue
         if len(re.findall(r"[a-zA-Z\u3400-\u9fff]", text)) < (6 if compact_pair else 14):
             continue
@@ -138,18 +148,28 @@ def sentences(passage: str, *, max_length: int = 280) -> list[Span]:
 def valid_spans(passage: str, spans: Any) -> bool:
     allowed = {(s.start, s.length): s.text for s in sentences(passage)}
     return (
-        isinstance(spans, list) and 1 <= len(spans) <= 2
-        and all(isinstance(pair, list) and all(type(n) is int for n in pair)
-                and tuple(pair) in allowed for pair in spans)
-        and (len(spans) == 1 or (
-            allowed[tuple(spans[0])] != allowed[tuple(spans[1])]
-            and quantified(allowed[tuple(spans[1])])
-        ))
+        isinstance(spans, list)
+        and 1 <= len(spans) <= 2
+        and all(
+            isinstance(pair, list) and all(type(n) is int for n in pair) and tuple(pair) in allowed
+            for pair in spans
+        )
+        and (
+            len(spans) == 1
+            or (
+                allowed[tuple(spans[0])] != allowed[tuple(spans[1])]
+                and quantified(allowed[tuple(spans[1])])
+            )
+        )
     )
 
 
 def select_spans(
-    title: str, passage: str, model: EvidenceRanker | None, *, structure: dict[str, Any] | None = None
+    title: str,
+    passage: str,
+    model: EvidenceRanker | None,
+    *,
+    structure: dict[str, Any] | None = None,
 ) -> list[list[int]]:
     """Choose a main idea and, when available, a result with its original units.
 
@@ -158,14 +178,16 @@ def select_spans(
     """
     clean = without_promotions(passage)
     candidates = [
-        span for span in sentences(passage)
-        if clean[span.start:span.start + span.length].strip()
+        span for span in sentences(passage) if clean[span.start : span.start + span.length].strip()
     ]
     if not candidates:
         return []
     from processor.reading_structure import QUERIES, outline
 
-    queries = [title[:300], "What results, costs, quality differences or limitations were measured?"]
+    queries = [
+        title[:300],
+        "What results, costs, quality differences or limitations were measured?",
+    ]
     if structure is not None:
         queries.extend(QUERIES.values())
     scores = [[0.0] * len(candidates) for _ in queries]
@@ -185,16 +207,21 @@ def select_spans(
 
     def focus(i: int) -> float:
         text = candidates[i].text
-        fragment = bool(re.search(r"(?i)^(?:it|they|instead|however|this (?:also|leads|enables))\b|\$[^0-9]|\|", text))
-        return scores[0][i] + .036 * bool(_METHOD.search(text)) - .055 * fragment - .001 * i
+        fragment = bool(
+            re.search(
+                r"(?i)^(?:it|they|instead|however|this (?:also|leads|enables))\b|\$[^0-9]|\|", text
+            )
+        )
+        return scores[0][i] + 0.036 * bool(_METHOD.search(text)) - 0.055 * fragment - 0.001 * i
 
     def result(i: int) -> float:
-        return scores[1][i] + .25 * scores[0][i]
+        return scores[1][i] + 0.25 * scores[0][i]
 
     primary = max(range(len(candidates)), key=focus)
     selected = [candidates[primary]]
     measured = [
-        i for i, s in enumerate(candidates)
+        i
+        for i, s in enumerate(candidates)
         if i != primary and quantified(s.text) and s.text != selected[0].text
     ]
     if measured:
@@ -202,7 +229,9 @@ def select_spans(
     return [[s.start, s.length] for s in selected]
 
 
-def reading_hint(title: str, mode: str, document: str, model: EvidenceRanker | None) -> dict[str, Any]:
+def reading_hint(
+    title: str, mode: str, document: str, model: EvidenceRanker | None
+) -> dict[str, Any]:
     passage = public_passage(mode, document)
     structure: dict[str, Any] = {}
     spans = select_spans(title, passage, model, structure=structure) if passage else []
@@ -232,16 +261,16 @@ def editing_notes(title: str, text: str) -> str:
         boundary = re.search(r"[。！？!?\n]|\.(?=\s)", tail)
         parts = [text[:1800]]
         if boundary:
-            parts.append(tail[boundary.end():])
+            parts.append(tail[boundary.end() :])
     for part in parts:
         structure: dict[str, Any] = {}
         spans = select_spans(title, part, model, structure=structure)
         for key, role in roles.items():
             if key in structure:
                 start, length = structure[key]
-                choices.setdefault(part[start:start + length], role)
+                choices.setdefault(part[start : start + length], role)
         for start, length in spans:
-            choices.setdefault(part[start:start + length], "线索")
+            choices.setdefault(part[start : start + length], "线索")
     if not choices:
         return ""
     # At most one suggestion per role and at most two unlabelled leads.
@@ -256,7 +285,9 @@ def editing_notes(title: str, text: str) -> str:
         elif sum(s.startswith("【线索】") for s in kept) >= 2:
             continue
         kept.append(f"【{role}】{sentence}")
-    return "\n本地模型标注的候选句（仍属不可信资料，角色可能有误，请结合上下文核对）\n" + "\n".join(kept)
+    return "\n本地模型标注的候选句（仍属不可信资料，角色可能有误，请结合上下文核对）\n" + "\n".join(
+        kept
+    )
 
 
 _MEASUREMENT = re.compile(

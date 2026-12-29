@@ -10,17 +10,18 @@ from __future__ import annotations
 import re
 
 from processor.reading_guide import without_promotions
+from processor.reading_structure import reported_rate
 from processor.writing import FIELDS, SYSTEM, Material
 
 BRIEF = {
     "guide": (
-        "给技术读者写一段中文导读。开头问一个材料里的难题。中间用两句讲清处理办法，"
-        "点出它对谁有用、为什么。结尾给读者一个具体的核对思路。先说拿什么做对照，再说要留意哪处差异。"
+        "写一则三行中文科普导读。问题从原文中的难题切入。解读用一句话直接回答，"
+        "说清作者用什么办法解决什么问题。取舍建议读者用哪组材料做对照，核对什么变化。"
     ),
     "feature": (
-        "给技术读者写一篇中文短文。标题和开场点明读者的麻烦。小标题点题，"
-        "原理部分通俗解释材料里的做法和价值。用一个问题追问适用条件。建议读者怎么核对，"
-        "具体比较哪些细节。"
+        "给技术读者写一篇中文科普短文。标题点明主题。开场直接转述材料里的难题，"
+        "交代谁遇到了什么困难。小标题点出方法。原理讲清作者具体做了什么、为什么有用。"
+        "追问一个适用条件，再建议读者怎么对照核查。不要虚构场景。"
     ),
     "diagram": (
         "用一张中文原理图解释作者的做法。图题点题，布局选流程或并列。甲、乙、丙各写一个"
@@ -36,7 +37,7 @@ _METHOD = re.compile(
 )
 _RESULTS = re.compile(
     r"rank(?:s|ed) (?:first|highest)|\d+(?:[.]\d+)?\s*[%％]|[\d.]+[/／]\d+|"
-    r"outperform|[\d.]+x\b|[美￥$]\d+\s|【结果】",
+    r"outperform|[\d.]+x\b|[美￥$]\d+\s|state[- ]of[- ]the[- ]art",
     re.I,
 )
 _NAV = re.compile(
@@ -97,6 +98,43 @@ _LIMIT = re.compile(
     r"仅限|未测|未经验证|未能|不适用|不一定|并不意味着",
     re.I,
 )
+_ASSESSOR = re.compile(
+    r"\b(?:assessed|measured|annotated|evaluated|classified|scored|graded|judged)"
+    r"\s+(?:using|with|via)\s+|(?:评分|标注|测量|分类|评估)(?:时)?(?:采用|使用)\s*",
+    re.I,
+)
+_TOOL = re.compile(
+    r"(?:(?:zero[- ]shot|fine[- ]tuned|pre[- ]?trained)\s+)?"
+    r"((?=[a-zA-Z0-9_.-]*[A-Z])[a-zA-Z][a-zA-Z0-9_-]{2,}(?:\.[a-zA-Z0-9]+)*)"
+)
+_NEXT_TOOL = re.compile(r"\s*(?:[，,、]\s*(?:and\s+)?|and\s+|[和与及])\s*")
+_CHOICE = re.compile(
+    r"(?:记录|观察|统计|检查)[^。？！\n，]{0,16}(?:选择|改选|选了哪)|"
+    r"\b(?:record|track|observe)(?:s|ed|ing)?\s+(?:the )?(?:\w+[’']?s? ){0,3}choices?\b",
+    re.I,
+)
+_POINTS = re.compile(
+    r"得分|分数|分值|打分|评分高低|\b(?:scores?|points?|ratings?)\b", re.I
+)
+
+
+def records_choice_only(evidence: str) -> bool:
+    """Choosing a response is a different measurement from assigning a score."""
+    return bool(_CHOICE.search(evidence) and not _POINTS.search(evidence))
+
+
+def assessment_tools(evidence: str) -> set[str]:
+    """Only collect named tools immediately following an assessment verb."""
+    names = set()
+    for match in _ASSESSOR.finditer(evidence):
+        start = match.end()
+        while tool := _TOOL.match(evidence, start):
+            names.add(tool[1].lower())
+            more = _NEXT_TOOL.match(evidence, tool.end())
+            if not more:
+                break
+            start = more.end()
+    return names
 
 
 def focus(title: str, evidence: str) -> str:
@@ -104,12 +142,18 @@ def focus(title: str, evidence: str) -> str:
         question = "说清评测对象、评测任务与标准。"
     elif _COMPARISON.search(title):
         question = "点出两种做法的差别和选择条件。"
-    elif constants := fixed_conditions(evidence):
-        question = "说清对照中固定的条件（" + "、".join(constants) + "），说明只改变了什么。"
-    elif _CONTROL.search(evidence):
-        question = "说清实验中固定的条件、改变的变量和记录的结果。"
     else:
         question = ""
+    if constants := fixed_conditions(evidence):
+        question += "说清对照中固定的条件（" + "、".join(constants) + "），说明只改变了什么。"
+    elif _CONTROL.search(evidence):
+        question += "说清实验中固定的条件、改变的变量和记录的结果。"
+    if records_choice_only(evidence):
+        question += "对照时看最终选择了哪一项。"
+    if assessment_tools(evidence):
+        question += "区分用来评分的工具和接受评测的对象。"
+    if any(reported_rate(s) for s in evidence.splitlines() if s.startswith("【结果】")):
+        question += "提到百分比时，把指标和测试集写在同一句。"
     if _COST.search(title + "\n" + evidence):
         question += "只有同一任务的费用可比时才说是否划算。保留计价单位和前提。"
     return question
@@ -138,15 +182,21 @@ def context(material: Material, task: str) -> str:
     lines = usable_lines(material)
     methods = [i for i, s in enumerate(lines) if _METHOD.search(s)]
     limits = [i for i, s in enumerate(lines) if _LIMIT.search(s)]
+    results = [
+        i for i, s in enumerate(lines)
+        if s.startswith("【结果】") and (not _RESULTS.search(s) or reported_rate(s))
+    ]
     selected = [i for i, s in enumerate(lines) if s.startswith(("【方法】", "【重点】"))]
     # Mixed ranges and rankings often get assigned to the wrong metric.
     # The verified comparison graphic remains independent of the writer.
     available = {i for i, s in enumerate(lines) if not _RESULTS.search(s)} | set(limits)
+    available.update(results)
     if len(available) < 3:
         available = set(range(len(lines)))
     order = [
         *methods[:1],
         *limits[:1],
+        *results[:1],
         *methods,
         *selected,
         *limits,
@@ -158,14 +208,46 @@ def context(material: Material, task: str) -> str:
     return "\n".join(lines[i] for i in sorted(included))
 
 
+def instructions(title: str, evidence: str, task: str) -> str:
+    labels = "、".join(FIELDS[task].values())
+    return (
+        f"{BRIEF[task]}{focus(title, evidence)}"
+        f"\n字段依次为{labels}。每行以字段名和中文冒号开头。"
+    )
+
+
+# Keep a few ambiguous technical expressions next to their source terms.
+# In particular, reflective fine-tuning here does not refer to optics.
+_TERMS = {
+    r"reflective fine[- ]tuning": "反思式微调",
+    r"reflection[- ]guided": "由反思引导",
+    r"calibrated to human judg[e]?ment": "参照人的判断进行校准",
+    r"false matches": "误匹配",
+    r"semantic cache": "语义缓存",
+}
+
+
+def gloss(text: str) -> str:
+    """Annotate the prompt only. Keep the public passage and its spans exact."""
+    for phrase, meaning in _TERMS.items():
+        text = re.sub(
+            rf"\b{phrase}\b(?!\s*[（(])",
+            rf"\g<0>（{meaning}）",
+            text,
+            flags=re.I | re.ASCII,
+        )
+    return text
+
+
 def build(material: Material, task: str) -> list[dict[str, str]]:
     evidence = context(material, task)
     if not evidence:
         raise ValueError("no eligible, attributable source")
-    labels = "、".join(FIELDS[task].values())
-    content = (
-        f"原题\n{material.title}\n材料\n{evidence}\n\n"
-        f"{BRIEF[task]}{focus(material.title, evidence)}"
-        f"\n字段依次为{labels}。每行以字段名和中文冒号开头。"
-    )
+    excerpt = evidence
+    if task == "guide":
+        # The outline helps select sentences. Its role names can be mistaken
+        # for output fields when echoed immediately before a three-line guide.
+        excerpt = re.sub(r"(?m)^【(?:问题|方法|重点|结果|边界)】", "", evidence)
+    content = gloss(f"原题\n{material.title}\n材料\n{excerpt}")
+    content += "\n\n" + instructions(material.title, evidence, task)
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
