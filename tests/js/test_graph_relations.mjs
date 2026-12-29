@@ -49,6 +49,9 @@ test("only display leads for the same history bytes, order and evidence level", 
   assert.equal(lookup({ two: ["", { ask: "如何核实？" }] }).get(rows[5]), undefined);
   assert.deepEqual(leads.get(rows[5]), { type: "note", text: "导读乙" });
   assert.deepEqual(leads.get(rows[7]), { type: "note", text: "导读甲" });
+  const written = lookup({ two: [{ writer: "不可用" }, { writer: "怎样做对照？" }] });
+  assert.equal(written.get(rows[2]), undefined);
+  assert.deepEqual(written.get(rows[5]), { type: "writer", text: "怎样做对照？" });
   const prompts = lookup({ two: [{ prompt: "误用问题？" }, { prompt: "对照方法" }], one: [{ intro: "错误类型。" }] });
   assert.equal(prompts.get(rows[2]), undefined);
   assert.deepEqual(prompts.get(rows[5]), { type: "prompt", text: "对照方法" });

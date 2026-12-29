@@ -484,7 +484,8 @@
             setText(labels.layer, "图层");
             setText(labels.category, "类别");
             setText(labels.community, isCommunity ? "社区标识" : "社区");
-            setText(labels.articles, isCommunity ? "核心节点" : "文章");
+            setText(labels.articles, isCommunity ? "核心节点" :
+                String(node.id).startsWith("tech:") ? "关联篇次" : "文章");
             setText(labels.degree, isCommunity ? "节点数量" : "连接");
             setText(labels.weightedDegree, isCommunity ? "连接强度" : "加权度");
             setText(labels.rank, isCommunity ? "社区排名" : "全期排名");
@@ -855,6 +856,7 @@
                 : this.engine.getVisibleCounts?.() || {};
             const visibleNodes = detail.visibleNodes ?? visible.nodes ?? this.engine.cy?.nodes(":visible")?.length ?? 0;
             const visibleEdges = detail.visibleEdges ?? visible.edges ?? this.engine.cy?.edges(":visible")?.length ?? 0;
+            const covered = detail.coveredNodes ?? visible.covered;
             const stats = this.engine.data?.stats || {};
             const totalArticles = stats.total_articles ?? stats.tag_stats?.total_articles ?? 0;
             setText(this.elements.stats.nodes, formatMetric(visibleNodes));
@@ -864,11 +866,15 @@
             setText(this.elements.stats.generatedAt, this._formatGeneratedAt(this.engine.data?.generated_at));
             setText(
                 this.elements.capacity,
-                `${visibleNodes} 个节点 · ${visibleEdges} 条关联｜标签热度取自所选窗口`
+                this.engine.mode === "overview" && Number.isFinite(covered)
+                    ? `全期 ${visibleNodes} 项分类 · ${covered} 项有文章 · ${visibleEdges} 条关联`
+                    : `${visibleNodes} 个节点 · ${visibleEdges} 条关联｜标签热度取自所选窗口`
             );
             setText(
                 this.elements.consoleScope,
-                "结构与文章数覆盖全期。切换时间仅更新主题趋势和证据。"
+                this.engine.mode === "overview"
+                    ? "分类与关联篇次覆盖全期，一个条目可能命中多个标签。事件数对比上期和本期。"
+                    : "结构与文章数覆盖全期。切换时间仅更新主题趋势和证据。"
             );
         }
 

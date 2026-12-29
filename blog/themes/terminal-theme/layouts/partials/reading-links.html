@@ -21,7 +21,7 @@
           {{- $copy := index ($.Site.Data.reading_titles | default dict) $digest | default dict -}}
           {{- $story := dict -}}
           {{- if $info.note }}{{ $story = index ($.Site.Data.reading_stories | default dict) $digest | default dict }}{{ end -}}
-          {{- $name := $story.title | default $copy.title | default .Title -}}
+          {{- $name := $info.writer.feature.title | default $story.title | default $copy.title | default .Title -}}
           {{- $focus := $copy.focus | default "" -}}
           {{- if in $reason $focus }}{{ $focus = "" }}{{ end -}}
           {{- $result = $result | append (dict "page" . "label" $reason "focus" $focus "title" $name "source" $info.source) -}}

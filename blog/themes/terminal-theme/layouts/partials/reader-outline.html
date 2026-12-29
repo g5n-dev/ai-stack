@@ -1,5 +1,5 @@
 {{- with .story -}}
-  <a href="#reading-title" data-level="2">编辑导读</a>
+  <a href="#reading-title" data-level="2">{{ if .generated }}模型解读{{ else }}编辑导读{{ end }}</a>
   <a href="#story-concept" data-level="3">{{ .concept }}</a>
   <a href="#story-decision" data-level="3">{{ .section }}</a>
 {{- end -}}

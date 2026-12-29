@@ -28,8 +28,9 @@ def test_trends_page_is_a_progressive_shared_header_workbench() -> None:
     assert 'readFile "static/css/trends.css"' in source
     assert 'readFile "static/css/matrix.css"' in source
     assert '$trendSheet.RelPermalink' in source
-    assert '"js/trends.js" | relURL' in source
-    assert '"js/watchlist.js" | relURL' in source
+    assert '"watchlist.js" "trends.js"' in source
+    assert '"Scripts" (slice $trendJS)' in source
+    assert 'partialCached "trend-preloads.html"' in source
     assert soup.select_one('main[id="trend-workbench"]') is not None
     matrix = soup.select_one('canvas[id="trend-matrix"]')
     assert matrix is not None

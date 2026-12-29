@@ -1,15 +1,15 @@
 (function trendsModule(root, factory) {
   const api = factory();
-  if (typeof AI_STACK_GRAPH_ONLY === "undefined" && typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
     return;
   }
 
   root.AIStackTrends = Object.freeze(api);
-  if (root.document && api.initializeTrendsPage) {
+  if (root.document && (api.initializeTrendsPage || api.initializeKeywordHome)) {
     const start = () => {
-      api.initializeTrendsPage(root.document, root);
-      api.initializeKeywordHome(root.document);
+      api.initializeTrendsPage?.(root.document, root);
+      api.initializeKeywordHome?.(root.document);
     };
     if (root.document.readyState === "loading") {
       root.document.addEventListener("DOMContentLoaded", start, { once: true });
@@ -2067,8 +2067,10 @@
       Number(globalThis.devicePixelRatio) || 1,
     );
     context.clearRect(0, 0, width, height);
-    context.fillStyle = "rgb(7,14,25)";
-    context.fillRect(0, 0, width, height);
+    if (!lights) {
+      context.fillStyle = "rgb(7,14,25)";
+      context.fillRect(0, 0, width, height);
+    }
     drawStarfield(context, width, height);
 
     const center = (points || []).find((point) => point.isCenter) || points?.[0];
@@ -2281,7 +2283,7 @@
 
   // Hugo defines AI_STACK_GRAPH_ONLY for /scenarios/. Drop page-specific
   // UI at build time while keeping the same data and matrix code.
-  const createTrendSelect = typeof AI_STACK_GRAPH_ONLY === "undefined" && function createTrendSelect(document, select, windowObject = globalThis) {
+  const createTrendSelect = typeof AI_STACK_HOME_ONLY === "undefined" && typeof AI_STACK_GRAPH_ONLY === "undefined" && function createTrendSelect(document, select, windowObject = globalThis) {
     const host = select?.closest?.("[data-trend-select]");
     if (!host || host.dataset.enhanced === "true" || !document.body) return null;
 
@@ -2709,6 +2711,152 @@
     await load(state.window);
   };
 
+
+  // A sparse day can be shown without granting ranks to one-off subjects.
+  // Keep events without tags. Verify totals before any scope or query filter.
+  function isSparseDay(data) {
+    return data?.window === "24h" && !!data.basis?.current.total && !data.trends.length;
+  }
+
+  function dayEvents(data, rows, state = {}, kinds = new Map()) {
+    if (!isSparseDay(data) || !rows?.length) return null;
+    const { start, end } = windowRange(data);
+    const events = rows.filter(row => {
+      const at = Date.parse(row.at);
+      return at >= start && at <= end;
+    });
+    if (!events.length || events.length !== data.basis.current.total ||
+        new Set(events.map(row => row.url)).size !== events.length) return null;
+    const term = normalizeCompare(state.query);
+    const brands = t => ["机构", "品牌"].includes(kinds.get(t));
+    return events.filter(row => (!term || [row.title, ...row.terms].some(t => normalizeCompare(t).includes(term))) &&
+      (!state.source || row.source === state.source) && (!state.scenario || row.terms.includes(state.scenario)) &&
+      (!state.brands || row.terms.some(brands))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  }
+
+  function eventOrbit(root, win) {
+    const panel = root.querySelector("[data-event-orbit]");
+    if (!panel) return null;
+    const dial = panel.querySelector(".orbit-dial"), preview = panel.querySelector(".orbit-preview");
+    const pins = panel.querySelector(".orbit-times"), list = panel.querySelector("ol");
+    const more = panel.querySelector("[data-orbit-more]");
+    const light = win.AIStackMatrixLight?.(dial.querySelector("canvas"));
+    const base = root.dataset.basePath || "/";
+    let active, buckets, entries, model, last, shown = 0, painted = 0;
+    const hour = row => formatTimestamp(row.at).slice(-5);
+    const stamp = row => formatTimestamp(row.at).slice(5);
+    const kind = row => win.AIStackKeywords.evidenceKind(row.kind);
+    const link = row => withBasePath(row.url, base);
+    const metadata = row => [stamp(row), formatSourceName(row.source), kind(row)].join(" · ");
+    function paint(changed = false) {
+      if (panel.hidden || !active) return;
+      const w = dial.clientWidth;
+      if (!w || (!changed && w === painted)) return;
+      painted = w;
+      const points = [...buckets.values()].map(({ id, x, y, rows }) => ({
+        x: x * w, y: y * w, id, heat: { rgb: "50,220,206", glow: .24 },
+        radius: 4, cellRadiusX: w * .086, cellRadiusY: w * .063,
+        isCenter: rows.includes(active),
+      }));
+      light?.show(w, w, points, [], points.find(p => p.isCenter)?.id, []);
+    }
+
+    function choose(row) {
+      if (active === row) return;
+      active = row;
+      for (const bucket of buckets.values()) {
+        bucket.pin.setAttribute("aria-pressed", String(bucket.rows.includes(row)));
+      }
+      for (const anchor of list.querySelectorAll("a")) {
+        if (anchor.getAttribute("href") === link(row)) anchor.setAttribute("aria-current", "true");
+        else anchor.removeAttribute("aria-current");
+      }
+      preview.href = link(row);
+      preview.querySelector("small").textContent = metadata(row);
+      preview.querySelector("strong").textContent = row.title;
+      const lead = model.leads?.get(row);
+      const detail = lead?.type === "writer" ? "模型导读 · " + lead.text : lead?.text || row.terms.join(" · ");
+      preview.querySelector("span").textContent = (detail ? detail + "　" : "") + "查看文章 ↗";
+      paint(true);
+    }
+
+    function append() {
+      for (const row of entries.slice(shown, shown + 12)) {
+        const li = list.ownerDocument.createElement("li");
+        const a = list.ownerDocument.createElement("a");
+        a.href = link(row);
+        if (row === active) a.setAttribute("aria-current", "true");
+        a.title = row.title;
+        appendText(list.ownerDocument, a, "small", "", metadata(row));
+        appendText(list.ownerDocument, a, "span", "", row.title);
+        for (const event of ["focus", "pointerenter"]) a.addEventListener(event, () => choose(row));
+        li.append(a);
+        list.append(li);
+        shown++;
+      }
+      more.hidden = shown >= entries.length;
+    }
+    more.addEventListener("click", () => {
+      const first = shown;
+      append();
+      list.children[first]?.firstElementChild.focus();
+    });
+    const observer = new win.ResizeObserver(() => paint());
+    observer.observe(dial);
+    function clear() {
+      if (panel.hidden) return;
+      light?.clear();
+      panel.hidden = true;
+      pins.replaceChildren();
+      list.replaceChildren();
+      preview.removeAttribute("href");
+      for (const text of preview.children) text.textContent = "";
+      painted = 0;
+      active = entries = last = buckets = model = null;
+    }
+    function show(next, rows) {
+      if (!rows?.length) return clear();
+      if (last === next.windowData && rows.length === entries.length && rows.every((r, i) => r === entries[i])) return;
+      clear();
+      last = next.windowData;
+      model = next;
+      entries = rows;
+      panel.hidden = false;
+      shown = 0;
+      buckets = new Map();
+      for (const row of rows) {
+        const slot = Math.floor(Number(hour(row).slice(0, 2)) / 2);
+        if (!buckets.has(slot)) {
+          const a = (slot + .5) * Math.PI / 6;
+          buckets.set(slot, { id: "time-" + slot, rows: [], x: .5 + .366 * Math.sin(a), y: .5 - .366 * Math.cos(a) });
+        }
+        buckets.get(slot).rows.push(row);
+      }
+      for (const b of buckets.values()) {
+        const pin = pins.ownerDocument.createElement("button");
+        b.pin = pin;
+        pin.type = "button";
+        pin.style.left = b.x * 100 + "%";
+        pin.style.top = b.y * 100 + "%";
+        pin.textContent = b.rows.length === 1 ? hour(b.rows[0]) : b.rows.length + " 条";
+        const label = b.rows.length > 1 ? "依次查看该时段的 " + b.rows.length + " 条事件，从 " + stamp(b.rows[0]) + " 开始"
+          : "查看 " + stamp(b.rows[0]) + " " + b.rows[0].title;
+        pin.setAttribute("aria-label", label);
+        pin.title = label;
+        pin.addEventListener("click", () => choose(b.rows[(b.rows.indexOf(active) + 1) % b.rows.length]));
+        pins.append(pin);
+      }
+      panel.querySelector(".orbit-total strong").textContent = String(rows.length);
+      const count = last.basis.current.total;
+      const kept = rows.length === count ? "" : "匹配 " + rows.length + " 条。";
+      panel.querySelector(".orbit-foot").textContent = "本期 " + count + " 条去重事件。" + kept +
+        "每个光点对应两小时内的事件，点按可切换文章。单个主题满 " + last.minimum_unique_events + " 条独立证据才参与排名。";
+      append();
+      choose(rows.find(row => row.kind !== "title") || rows[0]);
+    }
+    return { show, clear, destroy() { clear(); observer.disconnect(); } };
+  }
+
   function renderTrendMatrix(elements, model, lights, ranking) {
     ranking = matrixSubjects(ranking, model.wordPanel?.kinds, model.state);
     const center = ranking?.center;
@@ -2858,7 +3006,7 @@
     listen(elements.matrix, "blur", clearHighlight);
   }
 
-  const initializeTrendsPage = typeof AI_STACK_GRAPH_ONLY === "undefined" && function initializeTrendsPage(document, windowObject = globalThis) {
+  const initializeTrendsPage = typeof AI_STACK_HOME_ONLY === "undefined" && typeof AI_STACK_GRAPH_ONLY === "undefined" && function initializeTrendsPage(document, windowObject = globalThis) {
     const root = document.getElementById("trend-workbench");
     if (!root || root.dataset.trendsReady === "true") return null;
     root.dataset.trendsReady = "true";
@@ -2972,6 +3120,7 @@
       });
       [elements.query, elements.signal, elements.clear]
         .forEach((control) => { control.disabled = !ready; });
+      if (isSparseDay(model.windowData)) elements.signal.disabled = true;
       // A valid observation window may have no source or scenario facets.
       // Disable a no-op selector instead of exposing only its "全部" option.
       elements.source.disabled = !ready || elements.source.options.length <= 1;
@@ -3031,6 +3180,8 @@
       if (!facets) return false;
       const reconciled = reconcileFacetState(model.state, facets);
       model.state = reconciled.state;
+      const clearStatus = isSparseDay(model.windowData) && model.state.signal !== "all";
+      if (clearStatus) model.state.signal = "all";
       const sourceValue = model.state.source;
       const scenarioValue = model.state.scenario;
       elements.source.replaceChildren();
@@ -3056,7 +3207,7 @@
       model.state.source = elements.source.value;
       model.state.scenario = elements.scenario.value;
       selectMenus.forEach((menu) => menu.refresh());
-      return reconciled.changed;
+      return reconciled.changed || clearStatus;
     }
 
     function clearTopicOutsideResults(trends) {
@@ -3150,7 +3301,17 @@
       return matrixRanking(model.windowData, model.state, windowObject.AIStackKeywords, model.wordPanel?.kinds);
     }
 
+    const orbit = eventOrbit(root, windowObject);
     function renderMatrix(ranking = currentBoard()) {
+      const day = dayEvents(model.windowData, model.wordRows, model.state, model.wordPanel?.kinds);
+      orbit?.show(model, day);
+      if (day) {
+        elements.empty.hidden = day.length > 0;
+        elements.resultCount.textContent = day.length + " 条事件";
+        elements.filterSummary.textContent = [...filterLabels(model.state), "按北京时间查看去重事件"].join(" · ");
+        setStatus(day.length ? "本期主题未达到排名门槛，显示 " + day.length + " 条去重事件。"
+          : "未找到匹配的事件。请更换关键词或清除筛选。");
+      }
       renderTrendMatrix(elements, model, lights, model.state.view === "matrix" ? ranking : null);
     }
 
@@ -3166,7 +3327,6 @@
       elements.matrixPanel.hidden = trends.length === 0;
       setButtonStates();
       renderList(ranking);
-      renderMatrix(ranking);
       elements.statTopics.textContent = formatNumber(model.index.stats.windows[model.state.window].trend_count);
       elements.statSources.textContent = formatNumber(model.index.stats.windows[model.state.window].source_count);
       elements.statWindow.textContent = WINDOW_LABELS[model.state.window];
@@ -3187,6 +3347,7 @@
           ? `已发现 ${trends.length} 个可解释趋势候选${coverage}。${guidance}`
           : "当前筛选没有趋势信号。",
       );
+      renderMatrix(ranking);
     }
 
     function renderDetailPlaceholder() {
@@ -3733,6 +3894,7 @@
       if (options.push !== undefined) updateHistory(Boolean(options.push));
       setButtonStates();
       model.windowData = null;
+      orbit?.clear();
       model.wordPanel?.show(null);
       model.details = model.related = model.wordTraces = model.wordRows = null;
       model.overlaps = null;
@@ -3949,6 +4111,7 @@
       invalidateTopicLoad(model);
       explorer?.destroy();
       model.resizeObserver?.disconnect();
+      orbit?.destroy();
       lights?.clear();
       selectMenus.forEach((menu) => menu.destroy());
       listenerCleanups.splice(0).forEach((cleanup) => cleanup());
@@ -3979,6 +4142,9 @@
     return Object.freeze({ model, loadWindow, loadTopic, destroy });
   };
 
+  // The home page needs the historical series and filters, not a second
+  // matrix engine or the full trend explorer. Hugo removes that code.
+  if (typeof AI_STACK_HOME_ONLY !== "undefined") return { initializeKeywordHome };
   return {
     TrendDataError,
     WINDOW_LABELS,
@@ -3990,6 +4156,9 @@
     trendRowText,
     windowEvidence,
     windowRange,
+    dayEvents,
+    isSparseDay,
+    eventOrbit,
     formatTimestamp,
     adaptStateForViewport,
     appendReturnContext,

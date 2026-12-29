@@ -5,6 +5,7 @@
 {{- $spans := slice -}}
 {{- $outline := dict -}}
 {{- $branches := slice -}}
+{{- $writer := dict -}}
 {{- if $passage -}}
   {{- $key = sha256 (printf "%s\n%s" .Title $passage) -}}
   {{- with .Site.Data.reading_guides -}}
@@ -17,7 +18,19 @@
       {{- $spans = .spans -}}
       {{- $outline = .outline | default dict -}}
       {{- $branches = .branches | default slice -}}
+      {{- with .writer -}}
+        {{- /* Repeat the checksum in writer_review._digest so stale commentary
+              disappears even during a standalone Hugo preview. */ -}}
+        {{- if and (reflect.IsMap .) (eq .model "Qwen/Qwen3.5-0.8B") (eq .recipe "qwen35-reader-1") (or (reflect.IsMap .guide) (reflect.IsMap .feature)) -}}
+          {{- $values := dict -}}
+          {{- range $k, $v := . -}}
+            {{- if ne $k "digest" }}{{ $values = merge $values (dict $k $v) }}{{ end -}}
+          {{- end -}}
+          {{- $serialized := jsonify (dict "noHTMLEscape" true) (slice $key $spans $outline $values) -}}
+          {{- if eq .digest (sha256 (string $serialized)) }}{{ $writer = . }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return (dict "digest" $key "passage" $passage "spans" $spans "outline" $outline "branches" $branches) -}}
+{{- return (dict "digest" $key "passage" $passage "spans" $spans "outline" $outline "branches" $branches "writer" $writer) -}}

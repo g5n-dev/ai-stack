@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Measure cold, interactive /scenarios/ loads from one or more Hugo outputs.
+"""Measure cold page loads from one or more Hugo outputs.
 
-The target is a painted diagram with verified history, a selected topic and a
+The default target is a painted diagram with verified history, a selected topic and a
 usable focus target. A loading indicator, a text fallback or a graph painted
 before its co-occurrences arrive does not count. Run offline after both builds.
 """
@@ -56,19 +56,64 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 128
 
 
+ROUTES = {
+    "graph": (
+        "/scenarios/",
+        """window.graphSignals?.model?.overlaps &&
+        window.graphSignals.model.points?.length &&
+        document.querySelector('#signal-list button[aria-pressed="true"]')""",
+    ),
+    "layers": (
+        "/scenarios/?mode=overview&window=7d",
+        """window.graphEngine?.mode === "overview" &&
+        document.querySelector("#graph-workbench.is-ready .graph-badge")""",
+    ),
+    "day": (
+        "/scenarios/?window=24h",
+        """document.querySelector('.orbit-times button') ||
+        document.querySelector('#signal-list button[aria-pressed="true"]')""",
+    ),
+    "home": ("/", """document.querySelector(".kw-plot svg path")"""),
+    "trends": (
+        "/trends/?view=matrix",
+        """document.querySelector(".kw-plot svg path") &&
+        document.querySelector("#trend-workbench[data-load-state=ready]")""",
+    ),
+    "article": (
+        "/posts/20261228-arxiv-memory-in-the-last-place-stored-records-for-coding-3-09f908e03e/",
+        """document.readyState !== "loading" &&
+        document.querySelector("article .site-reading-title")?.offsetHeight &&
+        document.querySelector("article .article-topics a")""",
+    ),
+}
+
 MEASURE = """(() => {
+  let cls = 0, blocked = 0;
+  new PerformanceObserver(list => {
+    for (const item of list.getEntries()) if (!item.hadRecentInput) cls += item.value;
+  }).observe({type:"layout-shift", buffered:true});
+  new PerformanceObserver(list => {
+    for (const item of list.getEntries()) blocked += Math.max(0, item.duration - 50);
+  }).observe({type:"longtask", buffered:true});
   function check() {
-    const graph = window.graphSignals?.model;
-    const selected = document.querySelector('#signal-list button[aria-pressed="true"]');
-    if (graph?.overlaps && graph.points?.length && selected) {
+    if (__READY__) {
       const draw = performance.now();
       requestAnimationFrame(() => {
         const ready = performance.now();
         const entries = [...performance.getEntriesByType("navigation"),
                          ...performance.getEntriesByType("resource")];
         const sum = key => entries.reduce((total, item) => total + item[key], 0);
-        window.graphSample = {draw_ms: draw, ready_ms: ready, requests: entries.length,
+        const sample = {draw_ms: draw, ready_ms: ready, requests: entries.length,
+          nodes: document.getElementsByTagName('*').length,
+          ranking_svg_children: document.querySelectorAll('#signal-list svg *').length,
+          svg_children: document.querySelectorAll('svg *').length,
           encoded_bytes: sum("encodedBodySize"), decoded_bytes: sum("decodedBodySize")};
+        // Allow the paint and layout observers to deliver their final records.
+        // The readiness timestamp and response sizes above stay fixed.
+        setTimeout(() => {
+          const paint = performance.getEntriesByName("first-contentful-paint")[0];
+          window.graphSample = {...sample, fcp_ms: paint?.startTime, cls, blocked_ms: blocked};
+        }, 200);
       });
     } else requestAnimationFrame(check);
   }
@@ -76,9 +121,16 @@ MEASURE = """(() => {
 })();"""
 
 
-def sample(browser: Browser, url: str, rtt: int) -> dict[str, float]:
+def sample(
+    browser: Browser, url: str, rtt: int, route: str = "graph", mobile: bool = False
+) -> dict[str, float]:
     context = browser.new_context(
-        viewport={"width": 1440, "height": 900}, locale="zh-CN", reduced_motion="no-preference"
+        viewport={"width": 393, "height": 840} if mobile else {"width": 1440, "height": 900},
+        device_scale_factor=2 if mobile else 1,
+        is_mobile=mobile,
+        has_touch=mobile,
+        locale="zh-CN",
+        reduced_motion="no-preference",
     )
     errors = []
     try:
@@ -87,24 +139,35 @@ def sample(browser: Browser, url: str, rtt: int) -> dict[str, float]:
         cdp = context.new_cdp_session(page)
         cdp.send("Network.enable")
         if rtt:
-            cdp.send("Network.emulateNetworkConditions", {
-                "offline": False, "latency": rtt, "downloadThroughput": 5_000_000 / 8,
-                "uploadThroughput": 1_000_000 / 8,
-            })
+            cdp.send(
+                "Network.emulateNetworkConditions",
+                {
+                    "offline": False,
+                    "latency": rtt,
+                    "downloadThroughput": 5_000_000 / 8,
+                    "uploadThroughput": 1_000_000 / 8,
+                },
+            )
         # Observe before parsing starts, including on warm local servers.
         # A page-side timeout cannot fire if the browser suspends animation
         # frames. Bound the whole wait on the Playwright side instead.
-        page.add_init_script(MEASURE)
+        page.add_init_script(MEASURE.replace("__READY__", ROUTES[route][1]))
         page.goto(url, wait_until="commit")
-        result = page.wait_for_function("() => window.graphSample", polling=100, timeout=20_000).json_value()
+        result = page.wait_for_function(
+            "() => window.graphSample", polling=100, timeout=20_000
+        ).json_value()
         if errors:
             raise RuntimeError(errors)
+        if not result.get("fcp_ms"):
+            raise RuntimeError("missing first contentful paint")
         return result
     finally:
         context.close()
 
 
-def measure(paths: list[Path], runs: int, rtt: int) -> dict[str, Any]:
+def measure(
+    paths: list[Path], runs: int, rtt: int, route: str = "graph", mobile: bool = False
+) -> dict[str, Any]:
     if runs < 1 or rtt < 0:
         raise ValueError("runs must be positive and latency must be non-negative")
     samples = [[] for _ in paths]
@@ -114,28 +177,39 @@ def measure(paths: list[Path], runs: int, rtt: int) -> dict[str, Any]:
         stack.callback(browser.close)
         version = browser.version
         for path in paths:
-            if not (path / "scenarios/index.html").is_file():
-                raise FileNotFoundError(path / "scenarios/index.html")
+            target = path / ROUTES[route][0].split("?", 1)[0].lstrip("/") / "index.html"
+            if not target.is_file():
+                raise FileNotFoundError(target)
             serve = partial(StaticFiles, directory=str(path.resolve()))
             server = stack.enter_context(Server(("127.0.0.1", 0), serve))
             threading.Thread(target=server.serve_forever, daemon=True).start()
             stack.callback(server.shutdown)
-            urls.append(f"http://127.0.0.1:{server.server_port}/scenarios/")
+            urls.append(f"http://127.0.0.1:{server.server_port}" + ROUTES[route][0])
         # Discard one warmup per server to remove initial compression time.
         # Every load, even warmup, gets a fresh browser context and HTTP cache.
         indices = list(range(len(paths)))
         for cycle in range(runs + 1):
-            for i in (indices if cycle % 2 else reversed(indices)):
-                result = sample(browser, urls[i], rtt)
+            for i in indices if cycle % 2 else reversed(indices):
+                result = sample(browser, urls[i], rtt, route, mobile)
                 if cycle:
                     samples[i].append(result)
     return {
-        "chromium": version, "latency_ms": rtt, "download_mbps": 5 if rtt else None,
-        "runs": runs, "results": [
+        "chromium": version,
+        "latency_ms": rtt,
+        "download_mbps": 5 if rtt else None,
+        "route": ROUTES[route][0],
+        "mobile": mobile,
+        "runs": runs,
+        "results": [
             {
                 "path": str(path),
-                "median": {k: round(statistics.median(s[k] for s in series), 1) for k in series[0]},
-                "samples": [{k: round(v, 1) for k, v in s.items()} for s in series],
+                "median": {
+                    k: round(statistics.median(s[k] for s in series), 4 if k == "cls" else 1)
+                    for k in series[0]
+                },
+                "samples": [
+                    {k: round(v, 4 if k == "cls" else 1) for k, v in s.items()} for s in series
+                ],
             }
             for path, series in zip(paths, samples, strict=True)
         ],
@@ -146,6 +220,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", type=Path, nargs="+", help="Hugo public directories")
     parser.add_argument("--runs", type=int, default=9)
-    parser.add_argument("--rtt", type=int, default=0, help="CDP latency in ms. Use 0 for unrestricted loopback")
+    parser.add_argument("--route", choices=list(ROUTES), default="graph")
+    parser.add_argument(
+        "--mobile", action="store_true", help="393 × 840 viewport, 2× pixel ratio, touch"
+    )
+    parser.add_argument(
+        "--rtt", type=int, default=0, help="CDP latency in ms. Use 0 for unrestricted loopback"
+    )
     args = parser.parse_args()
-    print(json.dumps(measure(args.paths, args.runs, args.rtt), indent=2, ensure_ascii=False))
+    print(
+        json.dumps(
+            measure(args.paths, args.runs, args.rtt, args.route, args.mobile),
+            indent=2,
+            ensure_ascii=False,
+        )
+    )

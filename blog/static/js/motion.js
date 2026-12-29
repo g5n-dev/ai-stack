@@ -90,6 +90,26 @@
   apply(preference());
   window.AIStackMotion = Object.freeze({ watch, get enabled() { return enabled; } });
 
+  // The links, disclosure controls and captions already work without JS.
+  // Leave the four-canvas decoration off the critical path of the article.
+  const tree = document.querySelector("[data-reading-tree]");
+  const runtime = document.head.querySelector("#reading-tree-runtime")?.content.querySelector("script");
+  if (tree && runtime) {
+    const enhance = () => {
+      const script = document.createElement("script");
+      script.src = runtime.src;
+      document.head.append(script);
+    };
+    if (window.IntersectionObserver) {
+      const near = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        near.disconnect();
+        enhance();
+      }, { rootMargin: "540px" });
+      near.observe(tree);
+    } else enhance();
+  }
+
   const nav = document.querySelector(".site-header__nav");
   if (nav) {
     const current = nav.querySelector("[aria-current=page]");

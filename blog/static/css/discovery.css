@@ -309,6 +309,7 @@
 .home-section-title a { font: var(--site-control-font); color: var(--pulse-copy); }
 .home-entries, .home-groups { margin: 0; list-style: none; padding: 0 22px; }
 .home-entries li { padding: 20px 0; }
+.home-entries > li { content-visibility: auto; contain-intrinsic-block-size: auto 135px; }
 .home-entries li + li, .home-groups > a + a { border-top: 1px solid var(--pulse-border); }
 .home-entries h3 { font-size: 16px; font-weight: 600; margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }
 .home-entries p { color: var(--pulse-copy); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
@@ -435,6 +436,7 @@
 .topic-block h2 { margin: 0 0 5px; }
 .topic-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
 .topic-tiles li { border-top: 1px solid var(--pulse-border); display: flex; align-items: center; gap: 10px; }
+.topic-tiles li { content-visibility: auto; contain-intrinsic-block-size: auto 88px; }
 .topic-tiles a { display: flex; align-items: center; min-height: 48px; color: #dfe9f2; }
 .topic-tiles a:first-child { flex: 1; min-width: 0; gap: 10px; justify-content: space-between; }
 .topic-tiles a span { overflow-wrap: anywhere; }

@@ -16,6 +16,7 @@
     </div>
   </div>
   <p data-kw-status role="status">对比前后两期，查看本站关键词的收录变化。</p>
+  {{ partialCached "trend-first-view.html" .Site .Site.Language.Lang }}
   <noscript>交互对比需要 JavaScript。{{ if $brief.items }}展开下方简报，或{{ end }}前往<a href="{{ "tags/" | relURL }}">主题目录</a>查阅词条。</noscript>
   <div data-kw-body class="kw-grid" hidden>
     <div class="kw-chart">

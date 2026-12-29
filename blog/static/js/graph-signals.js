@@ -11,7 +11,7 @@
     const proof = get("signal-proof"), events = get("signal-events");
     const more = get("signal-more"), peer = get("signal-peer"), compare = get("signal-compare");
     let rows = [], facets, leads;
-    const labels = { ask: "待核实", note: "导读", prompt: "阅读提示", intro: "要点解读" };
+    const labels = { ask: "待核实", note: "导读", writer: "模型导读", prompt: "阅读提示", intro: "要点解读" };
     const shown = new Set();
 
     function appendBatch() {
@@ -118,7 +118,9 @@
     const lights = window.AIStackMatrixLight?.(elements.matrixPanel.querySelector(".trend-matrix-light"));
     const query = get("signal-query");
     const toggle = get("signal-list-toggle");
+    const compact = window.matchMedia("(max-width: 900px)");
     const guide = get("signal-guide");
+    const brief = root.querySelector("[data-first-signals]");
     const glossary = new Map([...get("signal-fallback").querySelectorAll("[data-signal-id]")].map((row) =>
       [row.dataset.signalId, { intro: row.querySelector("p")?.textContent, href: row.querySelector("a").href }]));
     const windows = [...root.querySelectorAll("[data-graph-window]")];
@@ -129,6 +131,7 @@
     model.wordPanel = keywords.mountMatrix(root);
     const kinds = model.wordPanel.kinds;
     const showEvidence = mountEvidence(base, listen);
+    const orbit = T.eventOrbit(root, window);
     const cached = new Map();
     let active = false, current = [], selected = null, request, ranking;
     let phase = "loading", historyError = false;
@@ -158,9 +161,11 @@
 
     function listOpen(open) {
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.textContent = open ? "收起" : "榜单";
+      toggle.textContent = open ? "收起" : root.classList.contains("is-event-day") ? "线索" : "榜单";
       root.classList.toggle("show-signal-list", open);
+      if (open && active) fillTraces();
     }
+    listen(compact, "change", () => { if (active) fillTraces(); });
 
     function message(title, detail, retry = "") {
       get("signal-message").hidden = !title;
@@ -263,9 +268,26 @@
       if (toggle.offsetWidth) elements.matrix.focus({ preventScroll: true });
     }
 
-    function renderRows() {
+    function renderRows(day) {
       const data = model.windowData;
       elements.list.replaceChildren();
+      if (day) {
+        for (const item of data.discovery) {
+          if (R.isBrand(item.name, kinds) !== Boolean(model.state.brands)) continue;
+          const row = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.clue = item.name;
+          button.setAttribute("aria-pressed", String(model.state.query === item.name));
+          const name = document.createElement("strong"), count = document.createElement("small");
+          name.textContent = item.name;
+          count.textContent = [kinds.get(item.name), item.current + " 条事件"].filter(Boolean).join(" · ");
+          button.append(name, count);
+          row.append(button);
+          elements.list.append(row);
+        }
+        return;
+      }
       for (const item of current) {
         const row = document.createElement("li");
         const button = document.createElement("button");
@@ -291,6 +313,9 @@
     }
 
     function fillTraces() {
+      // Keep accessible buttons and counts. A phone's closed ranking has
+      // no visible plots, so defer their geometry until it opens.
+      if (compact.matches && toggle.getAttribute("aria-expanded") !== "true") return;
       for (const slot of elements.list.querySelectorAll("[data-trace-id]")) {
         const counts = model.traces?.get(slot.dataset.traceId);
         if (counts && !slot.childElementCount) {
@@ -305,7 +330,9 @@
       if (data) {
         const facets = T.reconcileFacetState(model.state, data.facets);
         model.state = facets.state;
-        if (facets.changed && active) persist();
+        const clearStatus = T.isSparseDay(data) && model.state.signal !== "all";
+        if (clearStatus) model.state.signal = "all";
+        if ((facets.changed || clearStatus) && active) persist();
       }
       const state = model.state;
       const label = T.WINDOW_LABELS[state.window];
@@ -333,23 +360,32 @@
         button.setAttribute("aria-pressed", String(button.dataset.graphWindow === state.window));
       }
       root.dataset.signalState = phase;
+      if (phase !== "loading" || !active || state.window !== "30d" || state.query || state.topic || state.brands) {
+        brief?.remove();
+      }
       T.syncNavigation(document, base, "/trends/", state);
       refresh();
       if (!active) return;
       root.classList.toggle("is-ready", phase === "ready");
+      const day = T.dayEvents(data, model.wordRows, state, kinds);
+      root.classList.toggle("is-event-day", Boolean(day));
+      if (toggle.getAttribute("aria-expanded") !== "true") toggle.textContent = day ? "线索" : "榜单";
+      orbit?.show(model, day);
       get("graph-live-state").textContent = snapshotLabel();
       get("signal-as-of").dateTime = data?.data_as_of || "";
       get("signal-as-of").textContent = data ? "数据截止 " + T.formatTimestamp(data.data_as_of) : "";
       const conditions = T.filterLabels(state);
       const matching = conditions.length ? "匹配 " + current.length + " / " : "";
-      get("signal-title").textContent = state.brands ? "品牌关联" : "技术关联";
-      get("signal-stats").textContent = data ? [label, matching + (state.brands
+      get("signal-title").textContent = day ? "事件时钟" : state.brands ? "品牌关联" : "技术关联";
+      get("signal-stats").textContent = day ? label + " · " + day.length + " 条事件" : data ? [label, matching + (state.brands
         ? brands.length + " 个品牌" : subjects.length + " 个技术主题"),
         data.basis && data.basis.current.total + " 条去重事件"].filter(Boolean).join(" · ") : label;
       for (const button of filters) {
         const signal = button.dataset.signalFilter;
         const brand = signal === "brands";
-        const count = T.filterTrends(brand ? brands : subjects, { ...state, signal: brand ? "all" : signal }).length;
+        const count = day ? (signal === "all" || brand
+          ? data.discovery.filter(d => R.isBrand(d.name, kinds) === brand).length : 0)
+          : T.filterTrends(brand ? brands : subjects, { ...state, signal: brand ? "all" : signal }).length;
         const pressed = state.brands ? brand : state.signal === signal;
         button.setAttribute("aria-pressed", String(pressed));
         button.disabled = !data || (!count && !pressed && signal !== "all");
@@ -362,15 +398,17 @@
       query.disabled = !data;
       highlightReset();
       elements.matrixPanel.hidden = !current.length;
-      get("signal-explorer").hidden = !current.length && !(data?.discovery.length && model.wordTraces && ranking.candidates.length);
+      get("signal-explorer").hidden = !!day || (!current.length && !(data?.discovery.length && model.wordTraces && ranking.candidates.length));
       // The loading message occupies the same flex column as the canvas.
       // Remove it before measuring, or the first graph is drawn twice.
-      if (current.length) message("", "");
-      renderRows();
+      if (current.length || day?.length) message("", "");
+      renderRows(day);
       renderSelection();
       paint();
       if (phase === "error") message("暂时无法载入" + label + "趋势", "本期数据未通过加载或校验，已清除上期结果。", "重新加载");
       else if (!data) message("正在载入" + label + "趋势", "正在核对主题与去重事件。");
+      else if (day?.length) get("signal-status").textContent = "24 小时内 " + day.length + " 条去重事件，按时间查看。";
+      else if (day) message("没有匹配的事件", "换个关键词，或查看这一天的全部收录。", "清除筛选");
       else if (!data.trends.length) message("近 " + label + " 暂无上榜主题",
         (data.basis ? "本期收录 " + data.basis.current.total + " 条去重事件。" : "")
         + "单个主题至少需要 " + data.minimum_unique_events + " 条独立证据。可以切换时间窗口。");
@@ -456,6 +494,7 @@
       active = show;
       listOpen(false);
       if (!active) {
+        orbit?.clear();
         highlightReset();
         model.wordPanel?.show(null);
         model.points = [];
@@ -557,6 +596,14 @@
     listen(get("signal-retry"), "click", () => phase === "error" ? load(model.state.window) : clearFilters());
     listen(get("signal-focus"), "click", () => { if (selected) focus(selected.graph_node_id); });
     listen(elements.list, "click", (event) => {
+      const clue = event.target.closest("[data-clue]");
+      if (clue) {
+        query.value = model.state.query = model.state.query === clue.dataset.clue ? "" : clue.dataset.clue;
+        persist(true);
+        listOpen(false);
+        render();
+        return;
+      }
       const button = event.target.closest("[data-topic-id]");
       if (button) select(button.dataset.topicId);
     });
@@ -591,6 +638,7 @@
         observer.disconnect();
         request?.abort();
         request = null;
+        orbit?.destroy();
         lights?.clear();
       },
     };

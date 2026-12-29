@@ -83,7 +83,6 @@
     -}}
     {{- if $links -}}
         {{- $styles = $styles | append (printf "%s?v=%s" ("css/reading-tree.css" | relURL) (md5 (readFile "static/css/reading-tree.css"))) -}}
-        {{- $scripts = $scripts | append (printf "%s?v=%s" ("js/reading-tree.js" | relURL) (md5 (readFile "static/js/reading-tree.js"))) -}}
     {{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .
@@ -94,6 +93,7 @@
         "Canonical" $lineageCanonical
         "Styles" $styles
         "Scripts" $scripts
+        "Tree" $links
     ) }}
     {{- if not $pagefindBlocked -}}
     {{ partial "pagefind-metadata.html" . }}

@@ -1,0 +1,10 @@
+{{- /* Bundle deferred browser-only dependencies in evaluation order. Pin the
+       URL to the built code so content refreshes reuse identical assets. */ -}}
+{{- $sources := slice -}}
+{{- range .Files -}}
+  {{- $sources = $sources | append (readFile (printf "static/js/%s" .)) -}}
+{{- end -}}
+{{- $defines := merge (dict "AI_STACK_BROWSER" "true") (.Defines | default dict) -}}
+{{- $options := dict "target" "es2020" "minify" true "defines" $defines -}}
+{{- $output := resources.FromString .Path (delimit $sources "\n;\n") | js.Build $options | fingerprint -}}
+{{- return $output.RelPermalink -}}

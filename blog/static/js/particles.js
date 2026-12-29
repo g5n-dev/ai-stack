@@ -147,14 +147,19 @@
   hero.addEventListener("pointerleave", relax);
   hero.addEventListener("pointercancel", relax);
   hero.addEventListener("pointerup", (event) => { if (event.pointerType === "touch") relax(); });
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
-  else window.addEventListener("resize", resize);
-  resize();
-  motion?.watch(canvas, (dt) => {
-    time += dt;
-    for (const key of ["x", "y", "strength"]) {
-      focus[key] += (target[key] - focus[key]) * (1 - Math.exp(-dt * 10));
-    }
-    draw();
-  });
+  function start() {
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener("resize", resize);
+    resize();
+    motion?.watch(canvas, (dt) => {
+      time += dt;
+      for (const key of ["x", "y", "strength"]) {
+        focus[key] += (target[key] - focus[key]) * (1 - Math.exp(-dt * 10));
+      }
+      draw();
+    });
+  }
+  // Let the heading and the server-rendered articles paint first.
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 300 });
+  else window.requestAnimationFrame(start);
 })();

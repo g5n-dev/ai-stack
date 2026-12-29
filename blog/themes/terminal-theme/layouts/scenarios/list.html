@@ -7,31 +7,20 @@
 {{- range slice "matrix.css" "graph.css" "graph-signals.css" -}}
   {{- $css = $css | append (readFile (printf "static/css/%s" .)) -}}
 {{- end -}}
-{{- $js := slice -}}
-{{- range slice "keywords.js" "matrix-light.js" "trends.js" "graph-relations.js" "graph-signals.js" "graph-workbench.js" -}}
-  {{- $js = $js | append (readFile (printf "static/js/%s" .)) -}}
-{{- end -}}
 {{- $graphCSS := resources.FromString "css/knowledge.css" (delimit $css "\n") | minify | fingerprint -}}
-{{- $build := dict "target" "es2020" "minify" true "defines" (dict "AI_STACK_GRAPH_ONLY" "true") -}}
-{{- $graphJS := resources.FromString "js/knowledge.js" (delimit $js "\n;\n") | js.Build $build | fingerprint -}}
+{{- $graphJS := partial "browser-bundle.html" (dict
+  "Path" "js/knowledge.js"
+  "Files" (slice "keywords.js" "matrix-light.js" "trends.js" "graph-relations.js" "graph-signals.js" "graph-workbench.js")
+  "Defines" (dict "AI_STACK_GRAPH_ONLY" "true")
+) -}}
 {{- $graphStyles := slice $graphCSS.RelPermalink -}}
-{{- $graphScripts := slice $graphJS.RelPermalink -}}
-{{- $graphAssetVersion := print
-  (readFile "static/js/data-parser-worker.js")
-  (readFile "static/js/cytoscape-graph-engine.js")
-  (readFile "static/js/graph-field.js")
-  (readFile "static/js/cytoscape-graph-renderer.js")
-  (readFile "static/js/graph-intelligence.js")
-  (readFile "static/data/tag-graph/index.json") | md5 -}}
+{{- $graphScripts := slice $graphJS -}}
+{{- $worker := partial "browser-bundle.html" (dict "Path" "js/graph-parser.js" "Files" (slice "data-parser-worker.js")) -}}
+{{- $archive := partial "browser-bundle.html" (dict "Path" "js/graph-archive.js"
+  "Files" (slice "graph-field.js" "cytoscape-graph-engine.js" "graph-intelligence.js" "cytoscape-graph-renderer.js")) -}}
+{{- $graphAssetVersion := md5 (readFile "static/data/tag-graph/index.json") -}}
 {{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
 {{- $glossary := .Site.Data.topic_glossary | default dict -}}
-{{- $archiveScripts := slice
-  ("vendor/cytoscape/cytoscape-3.34.0.min.js" | relURL)
-  (printf "%s?v=%s" ("js/graph-field.js" | relURL) $graphAssetVersion)
-  (printf "%s?v=%s" ("js/cytoscape-graph-engine.js" | relURL) $graphAssetVersion)
-  (printf "%s?v=%s" ("js/graph-intelligence.js" | relURL) $graphAssetVersion)
-  (printf "%s?v=%s" ("js/cytoscape-graph-renderer.js" | relURL) $graphAssetVersion)
--}}
 {{ partial "site-head.html" (dict
   "Page" .
   "Title" (printf "AI 趋势图谱与技术知识图谱 · %s" .Site.Title)
@@ -40,27 +29,18 @@
   "Scripts" $graphScripts
   "PrioritizeScripts" true
 ) }}
-  <link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="{{ "data/stack-trends/index.json" | relURL }}">
+  {{ partialCached "trend-preloads.html" . .Site.Language.Lang }}
   {{- $leads := dict -}}
   {{- if fileExists "static/data/stack-trends/index.json" -}}
     {{- $manifest := readFile "static/data/stack-trends/index.json" | transform.Unmarshal -}}
     {{- $leads = partial "signal-leads.html" (dict "Site" .Site "History" $manifest.history "AsOf" $manifest.data_as_of) -}}
-    {{- with index $manifest.windows "30d" -}}
-      {{- if findRE "^windows/30d-[a-f0-9]{12,64}\\.json$" .path 1 }}
-        <link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="{{ (printf "data/stack-trends/%s" .path) | relURL }}">
-      {{- end -}}
-    {{- end -}}
-    {{- range $manifest.history -}}
-      {{- if findRE "^windows/keywords-[a-f0-9-]+\\.json$" .path 1 }}
-        <link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="{{ (printf "data/stack-trends/%s" .path) | relURL }}">
-      {{- end -}}
-    {{- end -}}
   {{- end }}
   <meta name="theme-color" content="#060a14">
 </head>
 <body class="graph-body">
   <template id="graph-archive-runtime">
-    {{- range $archiveScripts }}<script src="{{ . }}"></script>{{ end -}}
+    <script src="{{ $archive }}"></script>
+    <script src="{{ "vendor/cytoscape/cytoscape-3.34.0.min.js" | relURL }}" data-vendor></script>
   </template>
   <div class="graph-shell">
     {{ partial "site-header.html" . }}
@@ -72,7 +52,7 @@
       data-index-url="{{ printf "%s?v=%s" ("data/tag-graph/index.json" | relURL) $graphAssetVersion }}"
       data-trends-index-url="{{ "data/stack-trends/index.json" | relURL }}"
       data-base-path="{{ .Site.Home.RelPermalink }}"
-      data-worker-url="{{ printf "%s?v=%s" ("js/data-parser-worker.js" | relURL) $graphAssetVersion }}"
+      data-worker-url="{{ $worker }}"
     >
       <section class="graph-console" aria-label="知识图谱控制台">
         <div class="console-heading">
@@ -196,6 +176,7 @@
           </details>
         </div>
         <a class="signal-fallback-open" href="#signal-fallback">直接查看本期主题与出处</a>
+        {{ partialCached "trend-first-view.html" .Site .Site.Language.Lang }}
         <section id="signal-fallback" aria-label="30 天趋势主题摘要">
           {{- range $brand := slice false true -}}
             <h3>近 30 天的{{ if $brand }}机构与品牌{{ else }}技术主题{{ end }}</h3>
@@ -215,6 +196,7 @@
           {{- if not $snapshot.trends -}}<p>本期暂无达到门槛的主题。</p>{{- end -}}
         </section>
         <p class="sr-only" id="signal-status" role="status" aria-live="polite"></p>
+        {{ partial "event-orbit.html" . }}
         <div id="signal-message" class="signal-message">
           <strong id="signal-message-title">正在载入趋势</strong>
           <p id="signal-message-text">正在核对主题与去重事件。</p>

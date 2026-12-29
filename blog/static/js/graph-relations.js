@@ -2,7 +2,7 @@
  * curves. This layer has no DOM, network or scoring side effects. */
 (function (root, factory) {
   const api = factory();
-  if (typeof AI_STACK_GRAPH_ONLY === "undefined" && typeof module === "object" && module.exports) module.exports = api;
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) module.exports = api;
   else root.AIStackGraphRelations = Object.freeze(api);
 })(globalThis, function () {
   "use strict";
@@ -132,7 +132,7 @@
         const hint = hints[i];
         const title = row.kind === "title";
         const type = title ? "ask" : typeof hint === "string" ? "note"
-          : hint?.prompt ? "prompt" : row.kind === "analysis" ? "intro" : null;
+          : hint?.writer ? "writer" : hint?.prompt ? "prompt" : row.kind === "analysis" ? "intro" : null;
         if (!type) return;
         const text = type === "note" ? hint : hint?.[type];
         if (typeof text !== "string" || !text.trim() || text.length > 280) return;

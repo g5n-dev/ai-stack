@@ -1,0 +1,34 @@
+{{- /* The first response carries useful, dated observations even before
+      JS or the history request finishes. Only draw days with evidence. */ -}}
+{{- $brief := partialCached "trend-highlights.html" . .Language.Lang -}}
+{{- $history := partialCached "topic-history.html" . .Language.Lang -}}
+{{- if and $brief.items $history -}}
+  <div class="first-signals" data-first-signals>
+    <div class="first-signals-head">近 30 天的技术动向 <small>截至 {{ $brief.date }} · 站内去重事件</small></div>
+    <div class="first-signals-grid">
+    {{- range $brief.items -}}
+      {{- $name := .name -}}
+      {{- $days := slice -}}
+      {{- $peak := 1 -}}
+      {{- range seq 30 59 -}}
+        {{- $n := index $history.counts (printf "%s/%d" $name .) | default 0 -}}
+        {{- if gt $n $peak }}{{ $peak = $n }}{{ end -}}
+        {{- $days = $days | append $n -}}
+      {{- end -}}
+      {{- $bars := "" -}}
+      {{- range $i, $n := $days -}}
+        {{- if gt $n 0 -}}
+          {{- $bars = printf "%sM%d 38v-%d" $bars (add 4 (mul $i 8)) (int (math.Ceil (div (mul $n 34.0) $peak))) -}}
+        {{- end -}}
+      {{- end -}}
+      <div>
+        <div class="first-signals-title"><strong>{{ $name }}</strong> <span>{{ .stat }}</span></div>
+        <svg viewBox="0 0 240 40" aria-hidden="true" preserveAspectRatio="none">
+          <path d="{{ $bars }}" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        <p>{{ .intro }}</p>
+      </div>
+    {{- end -}}
+    </div>
+  </div>
+{{- end -}}

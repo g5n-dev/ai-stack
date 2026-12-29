@@ -1,7 +1,7 @@
 /* Same-window keyword exploration. Each canonical event contributes at most once per word. */
 (function (root, factory) {
   const api = factory();
-  if (typeof AI_STACK_GRAPH_ONLY === "undefined" && typeof module === "object" && module.exports) module.exports = api;
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) module.exports = api;
   else root.AIStackKeywords = api;
 })(globalThis, function () {
   "use strict";
@@ -253,6 +253,23 @@
     const step = width / counts.length;
     const line = trace(counts, (i) => (i + .5) * step,
       (count) => height - 3 - count * (height - 6) / maximum, height - 3);
+    // A list may contain hundreds of tiny charts. Keep every sample and
+    // break, but batch the dots into one path. Save gradients, masks and
+    // individual grid lines for the larger, inspectable plots.
+    if (height <= 32) {
+      chart.classList.add("kw-mini-compact");
+      svg(chart, "path", { class: "kw-mini-area", d: line.area, fill: "currentColor", opacity: .34 });
+      svg(chart, "path", { class: "kw-mini-ink", d: line.stroke, stroke: "currentColor", fill: "none" });
+      let peaks = "";
+      for (const { cx, cy, peak, lone } of line.markers) {
+        if (!lone && !peak) continue;
+        const r = peak ? 1.6 : 1;
+        peaks += "M" + (cx - r).toFixed(2) + "," + cy.toFixed(2)
+          + "a" + r + "," + r + " 0 1 0 " + (2 * r) + ",0a" + r + "," + r + " 0 1 0 -" + (2 * r) + ",0Z";
+      }
+      if (peaks) svg(chart, "path", { d: peaks, fill: "currentColor" });
+      return;
+    }
     const id = "spark-" + ++paintId;
     const defs = svg(chart, "defs", {});
     if (height > 32) {
@@ -383,7 +400,7 @@
     svg(group, "text", { x: middle + 8, y: 14, class: "kw-current" }, "本期");
     drawTraces(group, defs, chart, { left, right, top, bottom, x, y, step, prefix });
     const cursor = svg(group, "g", { class: "kw-cursor" });
-    return { left, step, x, y, top, bottom, cursor, metric };
+    return { left, step, x, y, top, bottom, cursor, metric, width, height };
   };
 
   const boardRules = {
@@ -524,6 +541,7 @@
   const mount = typeof AI_STACK_GRAPH_ONLY === "undefined" && function mount(panel, { history, onWords, onHistory, href, formatSourceName }) {
     const get = (key) => panel.querySelector("[data-kw-" + key + "]");
     const status = get("status"), body = get("body"), plot = get("plot"), tip = get("tip");
+    const brief = panel.querySelector("[data-first-signals]");
     const input = get("input"), form = get("form"), picker = get("picker");
     const evidence = get("evidence"), note = get("note"), highlights = get("highlights");
     let version = 0, data, rows, words, suggestions, chart, axes, selected = null;
@@ -574,6 +592,7 @@
     }
     function error() {
       clear();
+      brief?.remove();
       status.textContent = "暂时无法读取词趋势。请重试或切换时间窗口。";
     }
     function contextFor(line, records) {
@@ -722,7 +741,12 @@
       plot.setAttribute("aria-valuenow", String(cursor));
       plot.setAttribute("aria-valuetext", formatTime(chart.start + cursor * chart.size));
     }
-    const observer = new ResizeObserver(redraw);
+    // The initial ResizeObserver notification follows our synchronous
+    // render. A height change outside the plot does not change its axes.
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      if (!chart || !contentRect.width || !contentRect.height) return;
+      if (axes?.width !== Math.max(220, plot.clientWidth) || axes.height !== plot.clientHeight) redraw();
+    });
     observer.observe(plot);
 
     function previewLine(button, index) {
@@ -863,12 +887,8 @@
         }
         chips.append(chip);
       });
-      const options = suggestions.filter((name) => !words.includes(name));
-      picker.replaceChildren(...options.slice(0, 160).map((name) => {
-        const option = node("option");
-        option.value = name;
-        return option;
-      }));
+      picker.replaceChildren();
+      if (document.activeElement === input) fillPicker();
       get("legend").textContent = metric === "index" ? "相对热度 · 共同峰值 100" : "去重事件数 · 条";
       const basis = data.basis;
       const active = chart.totals.slice(chart.span).filter(Boolean).length;
@@ -888,6 +908,17 @@
       renderRanking();
       updateEvidence();
     }
+
+    function fillPicker() {
+      if (!chart || picker.childElementCount) return;
+      const options = suggestions.filter((name) => !words.includes(name)).slice(0, 160);
+      picker.replaceChildren(...options.map((name) => {
+        const option = node("option");
+        option.value = name;
+        return option;
+      }));
+    }
+    input.addEventListener("focus", fillPicker);
 
     function add(term) {
       const value = term.trim();
@@ -938,12 +969,14 @@
       if (snapshot) snapshot.hidden = windowData.window !== "30d";
       const seq = version;
       if (!index.history || !windowData.basis) {
+        brief?.remove();
         status.textContent = "当前快照没有词趋势明细。";
         return;
       }
       try {
         const chunks = await history(index);
         if (seq !== version) return;
+        brief?.remove();
         data = windowData;
         if (chunks.some((chunk) => chunk.as_of !== data.basis.as_of)) throw new Error("cutoff");
         rows = chunks.flatMap((chunk) => chunk.rows);
@@ -978,6 +1011,7 @@
     }
     return { show, clear, error, definition, destroy() { version++; observer.disconnect(); } };
   };
+  if (typeof AI_STACK_HOME_ONLY !== "undefined") return { mount };
   return { series, checkedTraces, countPair, ranking, relatedWords, trace, miniPlot, mount, mountMatrix,
     evidenceKind: (kind) => KINDS[kind] };
 });

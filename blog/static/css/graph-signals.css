@@ -506,6 +506,7 @@
   padding: 3px 8px;
   border: 0;
   border-inline-start: 1px solid #64ebda99;
+  border-inline-start-color: color-mix(in srgb, var(--layer-color, #64ebda) 74%, transparent);
   color: #e5f3ff;
   background: linear-gradient(95deg, #0e2031, #081321dc 78%, #08132120);
   font: 600 13px/17px var(--site-font-sans);
@@ -516,6 +517,9 @@
 }
 .graph-badge span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .graph-badge span + span { font: 400 11px/17px var(--graph-mono); color: var(--signal-luminous); }
+.graph-badge:not(.is-small) span + span {
+  color: color-mix(in srgb, var(--layer-color, var(--signal-luminous)) 68%, white);
+}
 .graph-badge.is-condensed { font-size: 11px; padding: 0 5px; }
 .graph-badge.is-small {
   font-size: 11px;
@@ -641,3 +645,10 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+
+.graph-workbench.is-event-day .signal-ranking button { grid-template-columns: 1fr; padding: 11px; }
+.graph-workbench.is-event-day .signal-ranking button small { grid-column: 1; }
+.graph-workbench.is-event-day [data-signal-filter="new"],
+.graph-workbench.is-event-day [data-signal-filter="rising"] { display: none; }
+.graph-workbench.is-event-day .signal-list-heading { justify-content: start; gap: 10px; }
+.graph-workbench.is-event-day .signal-guide { display: none; }

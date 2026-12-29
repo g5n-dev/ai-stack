@@ -152,10 +152,183 @@
     return 1 + ((h ^ (h >>> 11)) >>> 0) % (tints.length - 1);
   }
 
+  // The light, mist and streaks of a topic share one palette index.
+  let textures;
+  function makeMist() {
+    const size = 176;
+    let seed = 741073;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const grid = Float32Array.from({ length: 4096 }, random);
+    const smooth = x => x * x * (3 - 2 * x);
+    const at = (i, j) => grid[(i & 63) + ((j & 63) << 6)];
+    function noise(x, y) {
+      const i = Math.floor(x), j = Math.floor(y);
+      const u = smooth(x - i), v = smooth(y - j);
+      return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) +
+        (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+    }
+    // One density map for all hues. Fold and stretch the sampling
+    // coordinates before adding dust and ridges at successively finer scales.
+    const density = new Float32Array(size * size);
+    for (let p = 0; p < density.length; p++) {
+      const x = (p % size) / size * 2 - 1, y = Math.floor(p / size) / size * 2 - 1;
+      const r = Math.hypot(x, y);
+      if (r > 1) continue;
+      const angle = 1.9 * r + .9 * noise(x * 3, y * 3);
+      const u = (x * Math.cos(angle) + y * Math.sin(angle)) * 3.2;
+      const v = (y * Math.cos(angle) - x * Math.sin(angle)) * 4;
+      const fx = u + .87 * noise(v * 2, u), fy = v + .9 * noise(u * 2.6, v + 27);
+      const gas = .45 * noise(fx, fy) + .3 * noise(2 * fx, 2.3 * fy) +
+        .16 * noise(5 * fx, 5 * fy) + .09 * noise(14 * fx, 12 * fy);
+      const edge = 1 / (1 + 1200 * (gas - .623) ** 2);
+      const fade = smooth(Math.min(1, (1 - r) * 1.55)) * (.42 + .58 * Math.min(1, r * 3.8));
+      density[p] = fade * (.09 + edge * .28 + Math.max(0, gas - .29) ** 1.8 * 3.65);
+    }
+    return tints.map(([primary, accent]) => {
+      const rgb = primary.split(",").map(Number), high = accent.split(",").map(Number);
+      const dark = rgb.map((c, i) => c * [.53, .42, .58][i]);
+      const light = rgb.map((c, i) => Math.round(.79 * c + .21 * high[i]));
+      const mist = document.createElement("canvas"), spray = document.createElement("canvas");
+      mist.width = mist.height = size;
+      const ctx = mist.getContext("2d");
+      const img = ctx.createImageData(size, size);
+      for (let p = 0; p < density.length; p++) {
+        const d = Math.min(1, density[p]);
+        for (let i = 0; i < 3; i++) img.data[p * 4 + i] = dark[i] + (light[i] - dark[i]) * d;
+        img.data[p * 4 + 3] = 224 * d;
+      }
+      ctx.putImageData(img, 0, 0);
+      // Uneven clusters of short arcs. Bake them once rather than
+      // constructing hundreds of individual paths on each frame.
+      spray.width = spray.height = 320;
+      const pen = spray.getContext("2d");
+      pen.translate(160, 160);
+      pen.lineCap = "round";
+      for (let j = 0; j < 12; j++) {
+        const phase = 6.28 * random(), bend = .6 + .45 * random();
+        const distance = 65 + 58 * random(), count = 8 + 32 * random();
+        for (let f = 0; f < count; f++) {
+          const n = random() + random() - 1;
+          const a = phase + n * bend;
+          const r = distance + Math.sin(a * 3 + phase) * 8 +
+            n * (28 + random() * 16) + (random() + random() - 1) * 24;
+          const len = (1.3 + random() ** 4 * 18) / r;
+          pen.globalAlpha = (.13 + .76 * random() ** 2) * (1 - .55 * Math.abs(n));
+          pen.strokeStyle = f % 5 ? "rgb(" + light + ")" : "#dcffff";
+          pen.lineWidth = .6 + 1.45 * random() ** 3;
+          pen.beginPath();
+          pen.arc(0, 0, Math.min(151, r), a, a + len);
+          pen.stroke();
+        }
+      }
+      return { mist, spray };
+    });
+  }
+
+  function atmosphere(lightLayer) {
+    const archive = lightLayer.classList.contains("graph-particle-overlay");
+    const layer = document.createElement("canvas");
+    layer.className = "graph-nebula";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2";
+    layer.style.zIndex = archive ? "2" : "0";
+    const g = layer.getContext("2d");
+    if (!g) return null;
+    let width, height, sample, elapsed = 0, time = 0, pending = false;
+    const sheet = (tile, rx, ry, angle, alpha) => {
+      g.save();
+      g.rotate(angle);
+      g.globalAlpha = Math.min(1, alpha);
+      g.drawImage(tile, -rx, -ry, rx * 2, ry * 2);
+      g.restore();
+    };
+    function draw(dt) {
+      if (!textures || !sample) return;
+      elapsed += dt;
+      if (dt && elapsed < .075) return;
+      time += elapsed;
+      elapsed = 0;
+      g.clearRect(0, 0, width, height);
+      g.globalCompositeOperation = "lighter";
+      const many = Math.min(1, 6 / sample.length);
+      for (const p of sample) {
+        const t = time, { x, y, seed: a, isCenter: core, base, ink } = p;
+        const pulse = Math.sin(a + t * .38);
+        const outer = base * (core ? (p.overview ? 4.9 : 2.94) : 2.36);
+        const breathe = 1 + .075 * Math.sin(t * .47 + 1.3 * a);
+        const u = textures[ink];
+        p.light += (p.hot - p.light) * (1 - Math.exp(-3.6 * dt));
+        const lit = (core ? .77 : .66) * (p.overview ? 1 : .73 * Math.sqrt(many)) + .32 * p.light;
+        g.save();
+        g.translate(x, y);
+        g.rotate(.44 * Math.sin(a + t * .13));
+        sheet(u.mist, outer * breathe, outer * (.62 + .13 * pulse), a + .052 * t, lit * (.72 + .08 * pulse));
+        g.save();
+        g.translate(.22 * outer * Math.sin(a * 2 + t * .19), .13 * outer * Math.cos(a - t * .26));
+        sheet(u.mist, outer * .84, outer * .68 / breathe, -1.7 * a - .074 * t, lit * (.52 - .12 * pulse));
+        g.restore();
+        // Tilt the moving strands through the diffuse background.
+        g.scale(1, .75 + .1 * pulse);
+        sheet(u.spray, base * 1.94, base * 1.94, a + t * .21, lit * (1.13 + .12 * pulse));
+        sheet(u.spray, base * 2.32, base * 2.32, -a - t * .15, lit * (.88 - .18 * pulse));
+        g.restore();
+      }
+    }
+    function clear() {
+      layer.remove();
+      elapsed = time = 0;
+      sample = null;
+    }
+    return {
+      draw,
+      show(w, h, hubs, hover) {
+        if (!hubs.length) return clear();
+        if (!layer.parentElement) lightLayer.before(layer);
+        if (width !== w || height !== h) {
+          width = w; height = h;
+          const ratio = Math.min(1.65, window.devicePixelRatio || 1, Math.sqrt(380000 / (w * h)));
+          layer.width = Math.max(1, Math.round(w * ratio));
+          layer.height = Math.max(1, Math.round(h * ratio));
+          layer.style.height = h + "px";
+          g.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+        const extent = Math.min(w, h);
+        sample = hubs.map((p, i) => {
+          const overview = p.scene === "overview";
+          return {
+            id: p.id, x: p.x, y: p.y, isCenter: p.isCenter, seed: 1.97 + i * 2.39996,
+            overview, ink: p.style, hot: +(p.hot || hover === p.id),
+            base: Math.max(extent * (overview ? .1 : .045),
+              Math.min(p.cellRadiusX * (overview ? 1.15 : .95), extent * (overview ? .24 : .18))),
+            light: sample?.find(s => s.id === p.id)?.light || 0,
+          };
+        });
+        // Let the evidence layer paint first, including on a cold phone.
+        if (!textures && !pending) {
+          pending = true;
+          const build = () => {
+            pending = false;
+            if (!sample) return;
+            textures ||= makeMist();
+            draw(0);
+          };
+          if (window.requestIdleCallback) window.requestIdleCallback(build, { timeout: 380 });
+          else window.requestAnimationFrame(build);
+        }
+      },
+      clear,
+    };
+  }
+
+  const layerStyles = new Map([
+    ["language", 1], ["framework", 2], ["model", 0], ["application", 3], ["scenario", 4],
+  ]);
+
   window.AIStackMatrixLight = (layer) => {
     const g = layer?.getContext("2d");
     const motion = window.AIStackMotion;
     if (!g || !motion) return null;
+    const nebula = atmosphere(layer);
     let sky, sets, clouds;
     function prepare() {
       // An empty window or the list view needs no particle buffers.
@@ -339,6 +512,7 @@
     }
 
     function draw(dt) {
+      nebula?.draw(dt);
       time += dt;
       const ease = 1 - Math.exp(-dt * 9);
       cursor.force += (strength - cursor.force) * ease;
@@ -360,7 +534,12 @@
       if (stop && center(points) !== center(nodes)) selectedAt = motion.enabled ? time : -1;
       width = w;
       height = h;
-      points = nodes.map(point => ({ ...point, style: point.isCenter ? 0 : tint(String(point.id)) }));
+      points = nodes.map(point => ({
+        ...point,
+        style: point.isCenter ? 0 : (point.scene === "overview" ? layerStyles.get(point.layer) : null)
+          ?? tint(String(point.id)),
+      }));
+      nebula?.show(w, h, points, hoverId);
       const byTopic = new Map(points.map(node => [node.id, node.style]));
       routes = paths.map(path => ({ ...path, style: byTopic.get(path.id) || 1 }));
       hovered = hoverId;
@@ -389,6 +568,7 @@
       if (!stop) return;
       stop();
       stop = null;
+      nebula?.clear();
       time = strength = cursor.force = 0;
       selectedAt = -1;
       g.clearRect(0, 0, width, height);

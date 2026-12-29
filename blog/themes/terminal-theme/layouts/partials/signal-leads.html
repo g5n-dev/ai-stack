@@ -23,7 +23,9 @@
           {{- if eq $row.kind "title" -}}
             {{- with $reading.check }}{{ $lead = dict "ask" .ask }}{{ end -}}
           {{- else if ne .Params.source_capture_mode "metadata_only" -}}
-            {{- if $reading.note -}}
+            {{- if $reading.writer -}}
+              {{- $lead = dict "writer" $reading.note.lead -}}
+            {{- else if $reading.note -}}
               {{- $lead = $reading.note.lead -}}
             {{- else if and $reading.lens (not $reading.lens.general) -}}
               {{- $lead = dict "prompt" $reading.lens.lead -}}

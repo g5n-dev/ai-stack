@@ -12,6 +12,7 @@
   // subject. Community names are leaders, never evidence for an entire group.
   function subjectId(data) {
     if (data.layer === "community") return "";
+    if (data.id === "tech:rag" || data.id === "tech:rag_scene") return "tag:RAG";
     return data.layer === "tag" ? data.id : "tag:" + data.name;
   }
 
@@ -45,8 +46,9 @@
       return [name, `${hub.isCenter ? "展开中 · " : ""}${data.node_count} 个标签`];
     }
     if (hub?.scene === "overview") {
-      return [data.overviewLayerName + " · " + hub.memberCount + " 节点", name,
-        signal && `综合 ${node.rank}  ${change}`].filter(Boolean);
+      const coverage = data.article_count ? `全期关联 ${data.article_count} 篇次` : "分类参考 · 暂无文章";
+      return [data.overviewLayerName + " · " + hub.memberCount + " 项", name,
+        signal ? `上期 ${node.hasPrevious ? item.counts.previous : "—"} → 本期 ${signal.evidence} 条` : coverage];
     }
     if (hub || hot) {
       const meta = change || (data.article_count ? `全期 · ${data.article_count} 篇` : data.layerName);
@@ -62,15 +64,13 @@
 
   // Reserve both actual node discs and controls before assigning badges.
   // Lower-priority labels yield to the selected topic and to group titles.
-  function place(g, node, lines, width, height, taken) {
+  function place(g, node, lines, width, height, taken, measure) {
     const { x, y, r, hub } = node;
     const main = lines.length > 1;
     const h = main ? 8 + lines.length * 17 : 21;
     const maxWidth = width < 550 ? Math.max(138, width * .43) : width < 810 ? 169 : 212;
-    const w = Math.ceil(Math.min(maxWidth, Math.max(...lines.map((line, i) => {
-      g.font = i ? T.canvasFont(11) : T.canvasFont(main ? 13 : 11, 600, "sans");
-      return g.measureText(line).width + (main ? 29 : 17);
-    }))));
+    const w = Math.ceil(Math.min(maxWidth, Math.max(...lines.map((line, i) =>
+      measure(g, line, i ? T.canvasFont(11) : T.canvasFont(main ? 13 : 11, 600, "sans")) + (main ? 29 : 17)))));
     const dy = hub ? hub.cellRadiusY + 5 : r + 5;
     const dx = hub ? hub.cellRadiusX + 4 : r + 6;
     const right = [x + dx, y - h / 2], left = [x - dx - w, y - h / 2];
@@ -99,6 +99,18 @@
     stage.append(labels);
     const lights = window.AIStackMatrixLight?.(layer);
     const buttons = new Map();
+    // The badge font is independent of zoom. Panning and hover must not
+    // remeasure the same labels, especially on CJK fallback font stacks.
+    const widths = new Map();
+    function measure(g, text, font) {
+      const key = font + "\n" + text;
+      if (!widths.has(key)) {
+        g.font = font;
+        if (widths.size >= 512) widths.clear();
+        widths.set(key, g.measureText(text).width);
+      }
+      return widths.get(key);
+    }
     labels.addEventListener("click", (event) => {
       const key = event.target.closest("[data-graph-id]")?.dataset.graphId;
       if (key) engine.cy?.getElementById(key).emit("tap");
@@ -117,6 +129,7 @@
         const { id } = data;
         const { x, y } = cyNode.renderedPosition();
         const descriptor = byNode.get(id);
+        if (!descriptor && (x < -48 || y < -48 || x > width + 48 || y > height + 48)) return;
         const hot = hovered === id || selected === id;
         const match = signalMap.get(subjectId(data));
         const item = match?.item;
@@ -135,7 +148,8 @@
           const cellRadiusX = Math.max(32, radius);
           const hub = {
             id, x, y, heat, radius: r, rank: rank || descriptor.rank, topic: data.name,
-            isCenter: descriptor.anchor, scene: descriptor.scene, memberCount: descriptor.memberCount,
+            isCenter: descriptor.anchor, scene: descriptor.scene, layer: descriptor.layer, hot,
+            memberCount: descriptor.memberCount,
             cellRadiusX, cellRadiusY: Math.max(28, radius * .77),
             viewportWidth: width, viewportHeight: height, current: item?.counts.current || 0,
           };
@@ -182,11 +196,13 @@
         const compact = overview && (width < 380 || height < 465);
         const brief = overview && full[0].replaceAll(" ", "");
         let lines = compact ? [full[0], full[1] + (node.item ? " " + node.item.unique_events + " 条" : "")] : full;
+        if (overview && !compact && width < 550 && node.item)
+          lines = [full[0], full[1], full[2].replace("上期 ", "上期").replace("本期 ", "本期")];
         if (overview && height < 190) lines = [brief];
-        let box = place(g, node, lines, width, height, taken);
+        let box = place(g, node, lines, width, height, taken, measure);
         if (!box && overview && lines.length > 1) {
           lines = [brief];
-          box = place(g, node, lines, width, height, taken);
+          box = place(g, node, lines, width, height, taken, measure);
         }
         if (!box) continue;
         taken.push(box);
@@ -197,6 +213,8 @@
           button = document.createElement("button");
           button.type = "button";
           button.dataset.graphId = node.id;
+          if (overview && node.data.overviewColor)
+            button.style.setProperty("--layer-color", node.data.overviewColor);
           labels.append(button);
           buttons.set(node.id, button);
         }
@@ -212,8 +230,9 @@
             return span;
           }));
         }
-        button.className = "graph-badge" + (node.hot || node.hub?.isCenter ? " is-active" : "")
+        const css = "graph-badge" + (node.hot || node.hub?.isCenter ? " is-active" : "")
           + (lines.length === 1 ? (overview ? " is-condensed" : " is-small") : "");
+        if (button.className !== css) button.className = css;
         button.style.transform = `translate(${box.left}px,${box.top}px)`;
         button.style.width = box.width + "px";
         button.style.height = box.height + "px";
@@ -228,7 +247,8 @@
       lights?.show(width, height, hubs, paths, hovered, badges);
     }
 
-    return { paint, pause() { lights?.clear(); }, destroy() { lights?.clear(); labels.remove(); } };
+    function pause() { lights?.clear(); }
+    return { paint, pause, destroy() { pause(); labels.remove(); } };
   }
 
   window.AIStackGraphField = Object.freeze({ mount, subjectId });

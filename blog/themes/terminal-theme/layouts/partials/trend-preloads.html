@@ -1,0 +1,17 @@
+{{- /* Keep the default view off the manifest -> window -> history waterfall.
+       Preloading only populates the network cache. The loader still checks
+       every response against the current manifest before showing data. */ -}}
+<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="{{ "data/stack-trends/index.json" | relURL }}">
+{{- if fileExists "static/data/stack-trends/index.json" -}}
+  {{- $manifest := readFile "static/data/stack-trends/index.json" | transform.Unmarshal -}}
+  {{- with index $manifest.windows "30d" -}}
+    {{- if findRE "^windows/30d-[a-f0-9]{12,64}\\.json$" .path 1 }}
+      <link rel="preload" as="fetch" crossorigin="anonymous" href="{{ (printf "data/stack-trends/%s" .path) | relURL }}">
+    {{- end -}}
+  {{- end -}}
+  {{- range first 2 ($manifest.history | default slice) -}}
+    {{- if findRE "^windows/keywords-[a-f0-9-]+\\.json$" .path 1 }}
+      <link rel="preload" as="fetch" crossorigin="anonymous" href="{{ (printf "data/stack-trends/%s" .path) | relURL }}">
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -93,7 +93,20 @@
     {{- $teaser = printf "导读 · %s%s" .lead .why -}}
   {{- end -}}
 {{- end -}}
-{{- $info = (dict "teaser" $teaser "note" $note "question" $question "tags" $topics "groups" $groups "headline" $headline "summary" $summary "level" $level "source" (index $sources $source | default $source)) -}}
+{{- $writer := dict -}}
+{{- if and (not $note) (not $question) .Params.reading_hint (ne .Params.source_capture_mode "metadata_only") -}}
+  {{- with (partialCached "reading-data.html" . .RelPermalink).writer -}}
+    {{- $writer = . -}}
+    {{- with .feature -}}
+      {{- $note = dict "lead" .opening "why" .body "trade" .insight -}}
+      {{- $teaser = printf "模型解读 · %s" .opening -}}
+    {{- else -}}
+      {{- $note = merge .guide (dict "label" "怎么判断是否适用") -}}
+      {{- $teaser = printf "模型导读 · %s%s" .guide.lead .guide.why -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $info = (dict "teaser" $teaser "note" $note "writer" $writer "question" $question "tags" $topics "groups" $groups "headline" $headline "summary" $summary "level" $level "source" (index $sources $source | default $source)) -}}
 {{- if not hugo.IsServer -}}{{- .Store.Set "subjectInfo" $info -}}{{- end -}}
 {{- end -}}
 {{- return $info -}}

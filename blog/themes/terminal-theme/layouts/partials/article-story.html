@@ -1,8 +1,8 @@
 {{- $story := .story -}}
-<p class="story-opening">{{ $story.opening }}</p>
+{{ if not $story.generated }}<p class="story-opening">{{ $story.opening }}</p>{{ end }}
 <h3 id="story-concept">{{ $story.concept }}</h3>
 <p>{{ $story.body }}</p>
-{{ partial "article-figure.html" $story.figure }}
+{{ with .figure | default $story.figure }}{{ partial "article-figure.html" . }}{{ end }}
 <h3 id="story-decision">{{ $story.section }}</h3>
 <p>{{ $story.insight }}</p>
-<p class="story-closing">{{ .note.trade }}</p>
+{{ if not $story.generated }}<p class="story-closing">{{ .note.trade }}</p>{{ end }}

@@ -1189,7 +1189,6 @@ a {
   width: 200%;
   height: 100%;
   background: radial-gradient(circle at 50% 50%, rgba(217, 119, 6, 0.05), transparent 70%);
-  filter: blur(80px);
 }
 
 .fog-grey {
@@ -1197,7 +1196,6 @@ a {
   width: 200%;
   height: 100%;
   background: radial-gradient(circle at 30% 60%, rgba(100, 116, 139, 0.08), transparent 60%);
-  filter: blur(100px);
 }
 
 .fog-teal {
@@ -1205,7 +1203,6 @@ a {
   width: 200%;
   height: 100%;
   background: radial-gradient(circle at 40% 55%, rgba(var(--muted-teal), 0.07), transparent 70%);
-  filter: blur(90px);
 }
 
 /* extra smoke layer */
@@ -1214,7 +1211,6 @@ a {
   width: 220%;
   height: 110%;
   background: radial-gradient(circle at 55% 48%, rgba(217, 119, 6, 0.055), transparent 68%);
-  filter: blur(110px);
 }
 
 @keyframes fog-drift {
@@ -2106,6 +2102,62 @@ a {
 }
 .kw-mini { width: 100%; overflow: visible; color: var(--line-color, #7fb5dc); }
 .kw-mini-ink { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.12; filter: drop-shadow(0 0 1.4px currentColor); }
+.kw-mini-compact .kw-mini-area { mask-image: linear-gradient(#000 12%, #0001 88%); }
+.kw-mini-compact .kw-mini-ink { mask-image: linear-gradient(#000 12%, #000e 65%, #0008 88%); }
 .kw-leads { font-size: 12px; padding: 9px 0; color: var(--pulse-muted); }
 .kw-leads + li { border-top: none; }
 .kw-no-results { margin-top: 32px; color: var(--pulse-muted); }
+
+/* A dated snapshot occupies the chart's place while the client verifies
+   the latest history. SVG bars share a single path per series. */
+.first-signals {
+  display: none;
+  flex: 1;
+  color: #dcecff;
+  background: radial-gradient(ellipse at 16% 0, #0b333f70, transparent 62%), #0a1524;
+  padding: clamp(16px, 2.4vw, 36px);
+  border-radius: 10px;
+  border: 1px solid #29506780;
+  text-align: left;
+}
+@media (scripting: enabled) {
+  .first-signals { display: block; }
+  .kw:has(.first-signals) [data-kw-status],
+  .signal-stage:has(.first-signals) #signal-message { display: none; }
+  .kw .first-signals { min-height: 490px; }
+  .kw:has(.first-signals) .kw-snapshot { visibility: hidden; }
+  @media (max-width: 1000px) {
+    .kw .first-signals { min-height: 920px; }
+  }
+}
+.first-signals-head, .first-signals-title {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  font-size: 15px;
+}
+.first-signals-head small { color: #94b5cb; font-size: 12px; }
+.first-signals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(16px, 2.4vw, 36px);
+  margin-top: 16px;
+}
+.first-signals-grid > div { --ink: #61dfd4; padding-top: 14px; border-top: 1px solid #27425a; }
+.first-signals-grid > div:nth-child(2) { --ink: #af96ff; }
+.first-signals-grid > div:nth-child(3) { --ink: #ffbc75; }
+.first-signals-grid > div:nth-child(4) { --ink: #79b9fc; }
+.first-signals-title span { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 13px; }
+.first-signals-title strong { overflow-wrap: anywhere; }
+.first-signals svg {
+  display: block;
+  color: var(--ink);
+  width: 100%;
+  height: 45px;
+  margin: 10px 0;
+  border-bottom: 1px solid #43728d59;
+  background: linear-gradient(to top, #467da016, transparent);
+}
+.first-signals p { font-size: 13px; color: #b6c9dd; line-height: 1.75; }

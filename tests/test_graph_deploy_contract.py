@@ -170,8 +170,11 @@ class GraphDeployContractTest(unittest.TestCase):
 
         self.assertNotIn("production-v11", source)
         self.assertIn('readFile "static/data/tag-graph/index.json"', source)
-        self.assertIn('readFile "static/js/data-parser-worker.js"', source)
-        self.assertIn("| md5", source)
+        self.assertIn('md5 (readFile "static/data/tag-graph/index.json")', source)
+        self.assertIn('"Files" (slice "data-parser-worker.js")', source)
+        self.assertIn('data-worker-url="{{ $worker }}"', source)
+        bundle = (SCENARIO_TEMPLATE.parents[1] / "partials/browser-bundle.html").read_text()
+        self.assertIn("js.Build $options | fingerprint", bundle)
 
     def test_deploy_builds_pagefind_before_uploading_pages_artifact(self) -> None:
         source = DEPLOY_WORKFLOW.read_text(encoding="utf-8")

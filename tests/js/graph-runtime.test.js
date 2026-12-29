@@ -1107,6 +1107,14 @@ test("engine exposes the workbench API and semantic mode layouts", () => {
   const scene = engine._buildOverviewScenePlan(CORE_GRAPH);
   assert.equal(scene.layers.length, 5);
   assert.equal(scene.nodes.size, 69);
+  const byId = new Map(CORE_GRAPH.nodes.map(node => [node.id, node]));
+  const leads = scene.layers.map(layer => byId.get(layer.anchorId));
+  assert.ok(leads.every(node => node.article_count > 0));
+  assert.equal(new Set(leads.map(node => node.name)).size, leads.length);
+  assert.notEqual(scene.layers.find(layer => layer.id === "scenario").anchorId, "tech:ai_ml");
+  const legend = fs.readFileSync(path.join(ROOT, "blog/static/css/graph.css"), "utf8");
+  for (const layer of scene.layers)
+    assert.ok(legend.includes(`.layer-dot--${layer.id} { --layer-color: ${layer.color};`));
   assert.equal(
     Array.from(scene.nodes.values()).filter((node) => node.role === "anchor").length,
     5

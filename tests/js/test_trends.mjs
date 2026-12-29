@@ -7,6 +7,33 @@ import test from "node:test";
 const require = createRequire(import.meta.url);
 const Trends = require("../../blog/static/js/trends.js");
 
+test("a sparse day preserves untagged events, both boundaries, filters and proof of coverage", () => {
+  const data = { window: "24h", trends: [], basis: {
+    as_of: "2026-12-28T00:00:00Z", current: { total: 3 },
+  } };
+  const row = (s, day, title, terms = [], source = "arxiv") =>
+    ({ at: "2026-12-" + day + "T" + s + "Z", title, terms, url: "/posts/" + title + "/", source });
+  const old = row("23:59:59", 26, "earlier");
+  const start = row("00:00:00", 27, "untagged");
+  const middle = row("04:52:30", 27, "OpenAI", ["OpenAI", "推理"]);
+  const end = row("00:00:00", 28, "RAG", ["RAG"], "community");
+  const future = row("00:00:01", 28, "later");
+  const rows = [middle, future, start, old, end];
+  const kinds = new Map([["OpenAI", "机构"]]);
+  const select = (filters) => Trends.dayEvents(data, rows, filters, kinds);
+  assert.deepEqual(select({}), [end, middle, start]);
+  assert.deepEqual(select({ query: "ｒａｇ" }), [end]);
+  assert.deepEqual(select({ query: "no-hit" }), []);
+  assert.deepEqual(select({ source: "community" }), [end]);
+  assert.deepEqual(select({ scenario: "推理" }), [middle]);
+  assert.deepEqual(select({ brands: true }), [middle]);
+  assert.equal(Trends.dayEvents(data, null), null);
+  assert.equal(Trends.dayEvents(data, [start, end]), null);
+  assert.equal(Trends.dayEvents(data, [start, end, end]), null);
+  assert.equal(Trends.dayEvents({ ...data, window: "7d" }, rows), null);
+  assert.equal(Trends.dayEvents({ ...data, trends: [{ topic: "推理" }] }, rows), null);
+});
+
 test("the heat matrix keeps technical ranks, explicit brands and graph projections intact", () => {
   const company = { topic: "OpenAI", id: "tag:OpenAI" };
   const brand = { topic: "Mistral", id: "tag:Mistral" };

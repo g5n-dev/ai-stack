@@ -700,7 +700,7 @@ def test_graph_and_trends_share_a_window_and_rendering(
 
     rows = ranking("#trend-list [data-topic-id]", ".trend-card__meta")
     assert [row[0] for row in rows] == expected
-    # Check actual pixels on both layers at fixed geometry. The graph now
+    # Check actual pixels on all layers at fixed geometry. The graph now
     # shows an evidence-filtered neighbourhood rather than the heat board.
     def matrix_images() -> list[str]:
         page.locator("#trend-matrix").evaluate(
@@ -727,6 +727,16 @@ def test_graph_and_trends_share_a_window_and_rendering(
     technical = _technical_order(page, base, index, data)
     by_id = {row[0]: row for row in rows}
     assert ranking("#signal-list [data-topic-id]", "small") == [by_id[key] for key in technical]
+    is_day = window == "24h" and not expected and data.get("basis", {}).get("current", {}).get("total")
+    if is_day:
+        kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+        brands = sum(kinds.get(item["name"]) in {"机构", "品牌"} for item in data["discovery"])
+        expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(brands))
+        expect(page.locator("#signal-message")).to_be_hidden()
+        expect(page.locator("#trend-matrix")).to_be_hidden()
+        expect(page.locator(".orbit-total strong")).to_have_text(str(data["basis"]["current"]["total"]))
+        expect(page.locator(".orbit-preview")).to_be_visible()
+        return
     expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(len(rows) - len(technical)))
     if not technical:
         expect(page.locator("#signal-message")).to_be_visible()
@@ -735,7 +745,7 @@ def test_graph_and_trends_share_a_window_and_rendering(
         return
 
     graph = matrix_images()
-    assert len(reference) == len(graph) == 2
+    assert len(reference) == len(graph) == 3
     assert all(image.startswith("data:image/png") and len(image) > 1000 for image in reference + graph)
     assert matrix_images() == graph
     points = page.evaluate("graphSignals.model.points")
@@ -782,6 +792,50 @@ def test_graph_and_trends_share_a_window_and_rendering(
     page.locator('[data-graph-mode="focus"]').click()
     expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
     expect(page.locator("#detail-signal-summary")).to_contain_text(by_id[selected_id][1])
+
+
+@pytest.mark.parametrize("route,prefix", [("scenarios", "graph"), ("trends", "trend")])
+def test_sparse_day_clock_matches_event_archive_and_clears_on_switch(
+    page: Page, site_url: str, public_dir: Path, route: str, prefix: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    manifest = json.loads((base / "index.json").read_text())
+    day = json.loads((base / manifest["windows"]["24h"]["path"]).read_text())
+    if day["trends"] or not day.get("basis", {}).get("current", {}).get("total"):
+        pytest.skip("no sparse day in the current archive")
+    end = datetime.fromisoformat(day["basis"]["as_of"].replace("Z", "+00:00"))
+    events = [
+        row for chunk in manifest["history"]
+        for row in json.loads((base / chunk["path"]).read_text())["rows"]
+        if end - timedelta(hours=24) <= datetime.fromisoformat(row["at"].replace("Z", "+00:00")) <= end
+    ]
+    events.sort(key=lambda row: datetime.fromisoformat(row["at"].replace("Z", "+00:00")), reverse=True)
+    page.set_viewport_size({"width": 393, "height": 796})
+    page.goto(site_url + f"/{route}/?window=24h&signal=rising", wait_until="networkidle")
+    orbit = page.locator("[data-event-orbit]")
+    expect(orbit).to_be_visible()
+    assert "signal" not in parse_qs(urlparse(page.url).query)
+    assert "24h" in page.url and not page.evaluate("window.innerWidth < document.documentElement.scrollWidth")
+    more = orbit.locator("[data-orbit-more]")
+    for _ in range((len(events) - 1) // 12):
+        more.click()
+    expect(more).to_be_hidden()
+    assert orbit.locator("ol a").evaluate_all("links => links.map(link => decodeURI(link.pathname))") == [
+        row["url"] for row in events
+    ]
+    assert all((public_dir / row["url"].strip("/") / "index.html").is_file() for row in events)
+    buttons = orbit.locator(".orbit-times button")
+    assert 0 < buttons.count() <= min(12, len(events))
+    buttons.first.click()
+    expect(buttons.first).to_have_attribute("aria-pressed", "true")
+    active = orbit.locator("ol a[aria-current=true]")
+    expect(active).to_have_count(1)
+    expect(orbit.locator(".orbit-preview")).to_have_attribute("href", active.get_attribute("href") or "")
+    page.locator(f'[data-{prefix}-window="7d"]').click()
+    expect(orbit).to_be_hidden()
+    expect(orbit.locator("ol a, canvas.graph-nebula, .orbit-times button")).to_have_count(0)
+    expect(orbit.locator(".orbit-preview")).not_to_have_attribute("href", re.compile(".+"))
+    expect(page.locator(f'[data-{prefix}-window="7d"]')).to_have_attribute("aria-pressed", "true")
 
 
 def test_graph_quick_filters_share_keyword_board_ranks_and_links(
@@ -977,10 +1031,12 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     snapshot = page.locator("#graph-live-state").inner_text()
     assert snapshot in {"静态快照", "数据延迟", "数据过期"}
     toggle = page.locator("#signal-list-toggle")
+    expect(page.locator("#signal-list svg")).to_have_count(0)
     toggle.click()
     expect(page.locator("#signal-browser")).to_be_visible()
     rows = page.locator("#signal-list button")
     if rows.count():
+        expect(page.locator("#signal-list .kw-mini")).to_have_count(rows.count())
         selected = rows.last.locator("strong").text_content()
         rows.last.click()
         expect(page.locator("#signal-topic")).to_have_text(selected or "")
@@ -991,6 +1047,14 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     page.wait_for_selector(".graph-badges button")
     expect(page.locator("#graph-live-state")).to_have_text(snapshot)
     assert page.evaluate("graphEngine.reducedMotion === true")
+    expect(page.locator(".graph-nebula")).to_have_count(1)
+    expect(page.locator(".graph-nebula")).to_have_css("pointer-events", "none")
+    counts = page.evaluate("graphEngine.getVisibleCounts()")
+    expect(page.locator("#graph-capacity")).to_have_text(
+        f"全期 {counts['nodes']} 项分类 · {counts['covered']} 项有文章 · {counts['edges']} 条关联"
+    )
+    assert 0 < counts["covered"] < counts["nodes"]
+    assert page.locator('.graph-badge[data-graph-id="tech:ai_ml"]').count() == 0
     page.locator("#graph-layers-toggle").click()
     expect(page.locator(".layer-filters")).to_be_visible()
     page.locator("#graph-layers-toggle").click()

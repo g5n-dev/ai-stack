@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="{{ .Site.LanguageCode }}" class="dark trends-page">
 <head>
-{{- $trendVersion := printf "%s|%s" (readFile "static/js/keywords.js") (readFile "static/js/trends.js") | md5 -}}
+{{- $trendJS := partial "browser-bundle.html" (dict "Path" "js/trend-board.js"
+  "Files" (slice "matrix-light.js" "keywords.js" "watchlist.js" "trends.js" "particles.js")) -}}
 {{- $trendCSS := print (readFile "static/css/matrix.css") "\n" (readFile "static/css/trends.css") -}}
 {{- $trendSheet := resources.FromString "css/trend-browser.css" $trendCSS | minify | fingerprint -}}
 {{- $brief := partialCached "trend-highlights.html" .Site .Site.Language.Lang -}}
@@ -11,7 +12,9 @@
   "Title" (printf "AI 关键词趋势 · 新出现与快速上升的技术词 - %s" .Site.Title)
   "Description" $brief.description
   "Styles" $trendStyles
+  "Scripts" (slice $trendJS)
 ) }}
+{{ partialCached "trend-preloads.html" . .Site.Language.Lang }}
 {{- $schema := dict "@context" "https://schema.org" "@type" "CollectionPage" "name" "AI 关键词趋势"
   "url" .Permalink "inLanguage" .Site.LanguageCode "description" $brief.description -}}
 {{- with $brief.schema -}}
@@ -157,6 +160,7 @@
 
         {{ partial "trend-matrix.html" . }}
 
+        {{ partial "event-orbit.html" . }}
         <div id="trend-empty" class="trend-empty" hidden>
           <strong>当前条件没有趋势信号</strong>
           <p>尝试扩大时间窗口，或清除来源与场景筛选。</p>
@@ -180,10 +184,5 @@
     </noscript>
   </main>
 
-  <script src="{{ printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")) }}" defer></script>
-  <script src="{{ printf "%s?v=%s" ("js/matrix-light.js" | relURL) (md5 (readFile "static/js/matrix-light.js")) }}" defer></script>
-  <script src="{{ printf "%s?v=%s" ("js/keywords.js" | relURL) $trendVersion }}" defer></script>
-  <script src="{{ "js/watchlist.js" | relURL }}" defer></script>
-  <script src="{{ printf "%s?v=%s" ("js/trends.js" | relURL) $trendVersion }}" defer></script>
 </body>
 </html>
