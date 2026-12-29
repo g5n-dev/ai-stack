@@ -61,6 +61,7 @@ SHOTS = {
     "readme/trends-matrix": Shot(MATRIX, motion=True),
     "readme/article-detail": Shot(ARTICLE, 1440, 1060),
     "readme/article-flow": Shot(ARTICLE, 1440, 1060, motion=True),
+    "readme/reading-progress": Shot(ARTICLE, 393, 840, motion=True),
     "readme/article-robot": Shot(ROBOT, 1440, 1050),
     "readme/tree": Shot(MEMORY, 1440, 1120, motion=True),
     "readme/tree-still": Shot(MEMORY, 1440, 1120),
@@ -145,7 +146,7 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
     if shot.route == ARTICLE:
         expect(page.locator('.story-diagram[data-kind="change"]')).to_be_visible()
         expect(page.locator(".story-bar-value")).to_have_text(["79%", "53%"])
-        if shot.motion:
+        if name == "readme/article-flow":
             expect(page.locator(".story-bar-fill canvas")).to_have_count(2)
             page.wait_for_function(
                 """() => [...document.querySelectorAll(".story-bar-fill canvas")].every(c => {
@@ -223,6 +224,25 @@ def explore_tree(page: Page, frame: int) -> None:
                 raise RuntimeError("tree toggle was not activated")
     elif frame == 70:
         page.mouse.move(0, 0)
+
+
+def show_reading(page: Page, frame: int) -> None:
+    """Scroll the actual article, linger over its pair of numbers and finish at the tree."""
+    page.evaluate(
+        """frame => {
+            const main = document.querySelector("main");
+            const figure = main.querySelector(".story-diagram");
+            const end = main.querySelector("#source-record");
+            const toY = el => main.scrollTop + el.getBoundingClientRect().top -
+                main.getBoundingClientRect().top;
+            const center = toY(figure) - (main.clientHeight - figure.offsetHeight) / 2;
+            const finish = toY(end) + end.offsetHeight - main.clientHeight * .58;
+            const ease = t => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, t)))) / 2;
+            const top = center * ease((frame + 1) / 17)
+                + (finish - center) * ease((frame - 38) / 17);
+            main.scrollTo({top, behavior: "instant"});
+        }""", frame
+    )
 
 
 def show_loading(page: Page, base: str, shot: Shot, work: Path) -> None:
@@ -319,12 +339,27 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                 now = page.evaluate("Date.now()")
                 page.clock.pause_at(datetime.fromtimestamp(now / 1000 + 0.5, UTC))
                 fps, frames = (15, 84) if name.endswith("/tree") else (10, 30)
-                if loading:
+                reading = name == "readme/reading-progress"
+                if loading or reading:
                     fps, frames = 15, 60
                 for index in range(24 if loading else 0, frames):
                     if name.endswith("/tree"):
                         explore_tree(page, index)
+                    if reading:
+                        show_reading(page, index)
                     page.clock.run_for(round(1000 / fps))
+                    if reading or name.endswith("/tree"):
+                        page.locator(".site-reading-progress").evaluate(
+                            """(el, ms) => {
+                                for (const a of el.getAnimations({subtree:true})) {
+                                    a.pause(); a.currentTime = ms;
+                                }
+                            }""", round(index * 1000 / fps)
+                        )
+                    if reading and index == 24:
+                        expect(page.locator(".story-bar-fill canvas")).to_have_count(2)
+                    if reading and index == 59:
+                        expect(page.locator("[data-reading-tree]")).to_be_in_viewport()
                     page.screenshot(path=work / f"{index:03d}.png", caret="hide")
                 command += [
                     "-framerate",

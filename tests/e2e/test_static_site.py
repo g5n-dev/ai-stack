@@ -2217,6 +2217,60 @@ def _story_with_tree(public_dir: Path) -> str:
     raise AssertionError("missing illustrated story with related reading and folded evidence")
 
 
+@pytest.mark.parametrize("width", [320, 1440])
+def test_reading_light_stops_at_the_source_before_the_tree(
+    page: Page, site_url: str, public_dir: Path, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 600})
+    page.goto(site_url + _story_with_tree(public_dir), wait_until="domcontentloaded")
+    beam = page.locator(".site-reading-progress")
+    expect(beam).to_be_hidden()
+    expect(beam).to_have_attribute("aria-hidden", "true")
+    # Move relative to the end of the copy. Changing the number of suggested
+    # articles must never affect the measured fraction.
+    def scroll(fraction: float) -> None:
+        page.locator("article").evaluate(
+            """(article, fraction) => {
+                const main = article.closest("main");
+                const first = article.getBoundingClientRect().top;
+                const last = article.querySelector("#source-record").getBoundingClientRect().bottom;
+                const top = main.scrollTop + first - main.getBoundingClientRect().top;
+                main.scrollTo({top: top + (last - first - main.clientHeight) * fraction,
+                    behavior: "instant"});
+            }""", fraction
+        )
+        page.wait_for_function(
+            """ratio => {
+                const bar = document.querySelector(".site-reading-progress").getBoundingClientRect();
+                return Math.abs(bar.right / innerWidth - ratio) < .01;
+            }""", arg=fraction
+        )
+
+    scroll(0.08)
+    expect(beam).to_be_visible()
+    assert beam.evaluate("el => el.getBoundingClientRect().width === innerWidth")
+    assert beam.evaluate("el => el.getAnimations({subtree:true}).length") == 0
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("html")).to_have_attribute("data-motion", "on")
+    assert beam.evaluate("el => el.getAnimations({subtree:true}).length") == 1
+    scroll(0.62)
+    page.locator("[data-motion-toggle]:visible").first.click()
+    assert beam.evaluate("el => el.getAnimations({subtree:true}).length") == 0
+    page.locator("#source-record").evaluate("el => { el.open = true; }")
+    scroll(1)
+    # Tree controls are loaded only when the reader reaches that section.
+    page.locator("[data-reading-tree]").evaluate(
+        "el => el.scrollIntoView({block: 'start', behavior: 'instant'})"
+    )
+    expect(page.locator("[data-tree-expand]")).to_be_visible()
+    page.locator("[data-tree-expand]").click()
+    expect(page.locator("[data-tree-expand]")).to_have_attribute("aria-expanded", "true")
+    assert beam.evaluate("el => Math.abs(el.getBoundingClientRect().right - innerWidth) < 2")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.locator("main").evaluate("el => el.scrollTo({top: 0, behavior: 'instant'})")
+    expect(beam).to_be_hidden()
+
+
 def test_illustrations_and_history_are_accessible_without_javascript(
     browser: Browser, site_url: str, public_dir: Path
 ) -> None:
