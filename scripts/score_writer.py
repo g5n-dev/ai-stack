@@ -33,6 +33,16 @@ def candidates(run: dict) -> dict[str, dict]:
     cohort = hashlib.sha256("\n".join(sorted(articles)).encode()).hexdigest()
     if cohort != sample["eligible_sha256"] or len(articles) != sample["eligible"]:
         raise ValueError("article set changed")
+    if "articles" in sample and (
+        type(sample.get("skipped")) is not int
+        or sample["skipped"] < 0
+        or sample["articles"] != len(articles) + sample["skipped"]
+    ):
+        raise ValueError("inconsistent article denominator")
+    if "tasks" in sample and Counter(row["task"] for row in run["attempts"]) != Counter(
+        sample["tasks"]
+    ):
+        raise ValueError("task set changed")
     results = {}
     for article, tasks in sorted(articles.items()):
         accepted = {k: v["text"] for k, v in tasks.items() if not v["error"]}
@@ -58,6 +68,8 @@ def score(run: dict, marks: dict) -> dict:
     if needed != marks.keys():
         raise ValueError("review every accepted draft once, including poor ones")
     credit = 0
+    credited = Counter()
+    assessed = Counter()
     for key, row in results.items():
         row["credit"] = 0
         if key not in needed:
@@ -69,9 +81,12 @@ def score(run: dict, marks: dict) -> dict:
         ):
             raise ValueError("invalid editorial mark")
         row["marks"] = dict(zip(COLUMNS, values, strict=True))
+        assessed.update(row["marks"])
         if row["marks"]["facts"] >= 3:
             row["credit"] = sum(values)
             credit += row["credit"]
+            credited.update(row["marks"])
+    passed = sum(bool(row["credit"]) for row in results.values())
     return {
         "rubric": "article-review-v1",
         "split": run["split"],
@@ -80,7 +95,19 @@ def score(run: dict, marks: dict) -> dict:
         "eligible_sha256": run["sample"]["eligible_sha256"],
         "eligible": len(results),
         "accepted": len(needed),
-        "fact_pass": sum(bool(row["credit"]) for row in results.values()),
+        "source_only": len(results) - len(needed),
+        "skipped": run["sample"].get("skipped"),
+        "fact_pass": passed,
+        "fact_zero": len(needed) - passed,
+        "dimensions": {
+            name: {
+                "assessed": assessed[name],
+                "credited": credited[name],
+                "possible_accepted": maximum * len(needed),
+                "possible_eligible": maximum * len(results),
+            }
+            for name, maximum in COLUMNS.items()
+        },
         "points": credit,
         "possible_accepted": sum(COLUMNS.values()) * len(needed),
         "possible_eligible": sum(COLUMNS.values()) * len(results),

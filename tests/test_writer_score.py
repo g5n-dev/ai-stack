@@ -23,7 +23,10 @@ def sample():
         "adapter": "2" * 64,
         "split": "dev",
         "sample": {
+            "articles": 4,
             "eligible": 3,
+            "skipped": 1,
+            "tasks": {"feature": 2, "diagram": 1, "guide": 2},
             "eligible_sha256": hashlib.sha256(cohort.encode()).hexdigest(),
             "article_outcomes": {"feature": 1, "guide": 1, "source": 1},
         },
@@ -41,10 +44,39 @@ def test_one_score_per_article_and_factual_errors_zero_out_the_whole_story():
     report = score(run, {first: [2, 2, 2, 2], second: [4, 2, 2, 1]})
     assert "local text" not in json.dumps(report)
     assert report["points"] == 9 and report["fact_pass"] == 1
+    assert report["source_only"] == report["fact_zero"] == report["skipped"] == 1
+    assert report["dimensions"]["facts"] == {
+        "assessed": 6, "credited": 4, "possible_accepted": 8, "possible_eligible": 12,
+    }
+    assert sum(column["credited"] for column in report["dimensions"].values()) == 9
     assert report["possible_accepted"] == 20 and report["possible_eligible"] == 30
     assert report["articles"][first]["diagram"]
     assert report["articles"][fallback]["credit"] == 0
     assert "marks" not in report["articles"][fallback]
+
+
+def test_dropping_a_diagram_or_a_skipped_article_invalidates_review():
+    run = sample()
+    run["attempts"].pop(1)
+    with pytest.raises(ValueError, match="task set"):
+        candidates(run)
+    run = sample()
+    run["sample"]["skipped"] = 0
+    with pytest.raises(ValueError, match="denominator"):
+        candidates(run)
+
+
+def test_source_only_articles_stay_in_the_denominator_even_if_no_draft_passes():
+    run = sample()
+    for row in run["attempts"]:
+        row["attempts"][-1]["error"] = "unsupported"
+    run["attempts"].pop(1)
+    run["sample"]["tasks"]["diagram"] = 0
+    run["sample"]["article_outcomes"] = {"source": 3}
+    result = score(run, {})
+    assert result["points"] == result["accepted"] == result["fact_zero"] == 0
+    assert result["source_only"] == 3 and result["possible_eligible"] == 30
+    assert result["dimensions"]["decision"]["possible_accepted"] == 0
 
 
 def test_review_cannot_skip_drafts_or_reuse_marks_after_diagram_changes():
