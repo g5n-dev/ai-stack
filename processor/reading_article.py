@@ -36,7 +36,7 @@ _CUES = (
         r"\b(?:open question|existing (?:models|systems|benchmarks|approaches)"
         r"(?=[^.;]{0,75}(?:require|fail|struggle|however|limit))|"
         r"struggles? to|remains (?:unclear|open|difficult)|"
-        r"the (?:problem|issue|challenge) is|"
+        r"the (?:problem|issue|challenge) is|we study (?:a |the )?(?:new )?problem|"
         r"out-of-memory error)\b|面临的.{0,8}问题|问题在于|困难在于|难以|瓶颈",
     ),
     (
@@ -48,9 +48,12 @@ _CUES = (
     (
         "result",
         r"\b(?:we (?:find|found|show|observe[ds]?|report)|"
-        r"(?:results|findings|experiments)(?: on [^,.]{1,52})? (?:show|confirm|reveal|demonstrate)|"
+        r"(?:results|findings|experiments|evaluation)(?: on [^,.]{1,52})? "
+        r"(?:shows?|confirms?|reveals?|demonstrates?)|"
         r"achieve[ds]? (?:an? )?(?:\d+(?:\.\d+)?|state-of-the-art|chemical accuracy)|"
-        r"reduc(?:es|ed) .{0,48} (?:from|by|to) \d+|ranks? first)\b"
+        r"reduc(?:es|ed) [^.;]{1,96} (?:from|by|to) \d+|ranks? first|"
+        r"(?:recover|reach|retain)s? \d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?%(?=\s))"
+        r"(?=\W|$)"
         r"|实验表明|结果显示|实测发现|我们发现|提高了|降低了",
     ),
     (
@@ -71,6 +74,9 @@ _CUES = (
         r"\b(?:(?:we|this (?:study|paper|work)) (?:further )?(?:propose|present|introduce|"
         r"design|apply|use|estimate|construct|build|develop|analy[sz]e|implement|show how)s?|"
         r"uses|enables|combines|reconstructs|converts|"
+        r"(?:we|this paper) (?:probe|test|train|adapt|initialize|fine-tune|fit)|"
+        r"(?:the |this )?(?:api|service|interface|tool) (?:gives|provides|allows|offers)|"
+        r"(?:we|the (?:collection|dataset)) (?:release|comprises?)|"
         r"started with|relies on|allows? (?:users?|developers?|us) to|"
         r"leverage[sd]?|is (?:built|designed) to|can (?:ask|use))\b"
         r"|用于|提出了?|采用了?|引入了?|我们(?:用|把|将)|(?:做法|方法)是|"
@@ -79,14 +85,16 @@ _CUES = (
     (
         "context",
         r"\b(?:we discuss|we talked with|we caught up with|chose|picked|"
-        r"we walk through|the most interesting feature|in this interview)\b"
+        r"we walk through|the most interesting feature|in this interview|"
+        r"we are (?:also )?announcing|(?:general availability|public preview) of)\b"
         r"|讨论了|在采访中|对话中",
     ),
 )
 RELATIONS = {kind: re.compile(rule, re.I) for kind, rule in _CUES}
 _TENTATIVE = re.compile(
     r"\b(?:would|may|might|could|will|whether|expect|hope|aims? to|goal is|instead of|"
-    r"do not|did not|never|not yet|prior work|previous studies)\b|[?？]|预计|可能|有望|如果|未能",
+    r"if|in theory|assum(?:e|ing)|do not|did not|never|not yet|prior work|previous studies)\b"
+    r"|[?？]|预计|可能|有望|如果|未能|假设|若能",
     re.I,
 )
 _NAVIGATION = re.compile(
@@ -210,6 +218,13 @@ def _select(material: Material) -> list[Sentence]:
                     break
                 rows.append(row)
                 length += row.span.length
+            # If the length cap lands before a caveat, retreat to a clean
+            # boundary. Do not discard the introduction just to fit a tail.
+            while rows and start + len(rows) < len(group):
+                following = group[start + len(rows)]
+                if following.kind != "limit" and not _DEPENDENT.search(following.span.text):
+                    break
+                rows.pop()
             if (
                 len(rows) < 3
                 or sum(r.size for r in rows) < 460
@@ -219,11 +234,6 @@ def _select(material: Material) -> list[Sentence]:
             roles = {r.kind for r in rows if r.kind}
             if not roles.intersection({"method", "comparison", "result", "setup"}):
                 continue
-            # Avoid omitting an immediately following exception to a claim.
-            if start + len(rows) < len(group):
-                following = group[start + len(rows)]
-                if following.kind == "limit" or _DEPENDENT.search(following.span.text):
-                    continue
             hits = sum((r.span.start, r.span.length) in selected for r in rows)
             score = 6 * hits + 3 * len(roles) + len(rows) + 1 / (1 + first.span.start)
             if score > high:

@@ -15,9 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from processor.reading_article import paragraphs  # noqa: E402
 from processor.reading_guide import reading_hint  # noqa: E402
 from processor.reading_model import EvidenceRanker  # noqa: E402
-from processor.writer_batch import BatchWriter  # noqa: E402
+from processor.writer_batch import BatchWriter, prepare_reading  # noqa: E402
 from processor.writer_review import validate_generated  # noqa: E402
 from processor.writer_service import (  # noqa: E402
     RELEASE,
@@ -45,6 +46,18 @@ PROBES = [
     ),
 ]
 
+
+# A separate synthetic control has two valid layouts. Neither the selection
+# nor the presence of the opinion earns points for the writer.
+LAYOUT_TITLE = "怎样评估编程工具"
+LAYOUT_STORY = (
+    "团队要评估编程助手能不能处理真实需求，面临的第一个问题在于测试任务太短，没有带上当时的业务背景。"
+    "每个任务的输入是保留原始注释的代码、评审记录和产品需求说明，还要附上当时没有通过的测试。"
+    "我们把去年修复的问题和新增的功能一起放进测试集，同时保留同一份编码规范供两组开发人员检查。"
+    "对照实验只交换各个任务的呈现顺序，两轮运行时都保持测试环境不变，并且记录被退回的原因。"
+    "结果显示，两轮运行都完成了大部分功能，但是重复使用同一段代码时仍然会遗漏项目已有的边界检查。"
+    "这次检查仅限于本地的示例工程，尚未验证能否推广到别的编程语言，也没有测试线上负载。"
+)
 
 # These anchors never go into the model input. They measure coverage of
 # specific details in the explanation and advice, not truth or style.
@@ -91,6 +104,8 @@ def report(result: dict) -> None:
             stream.write(
                 f"\n共覆盖 {result['hits']}/{result['possible']} 个预设要点。"
                 "退回稿件计零，命中词组不代表事实正确。\n\n"
+                f"同批分段检查保留 {result['layout']['sentences']} 个完整原句，"
+                f"分为 {result['layout']['paragraphs']} 段，不计入导读分数。\n\n"
                 f"服务启动 {result['starts']} 次，收到 {result['requests']} 个请求，"
                 f"共用 {result['elapsed_s']} 秒。进程已退出，临时模型目录已删除。\n"
             )
@@ -139,9 +154,25 @@ def check(model_dir: Path, release: Path, local: Path | None, *, threads: int = 
                 "requests": requests,
                 "covered": coverage(lang, stored["guide"]) if stored else [],
             }
+        hint = reading_hint(
+            LAYOUT_TITLE, "source_brief", "## 来源摘要/节选\n\n> " + LAYOUT_STORY, ranker
+        )
+        material = Material(LAYOUT_TITLE, LAYOUT_STORY, hint["spans"], hint.get("outline", {}))
+        sent = server.requests
+        article = prepare_reading(material, ranker, writer).get("article", {})
+        if (
+            server.requests != sent + 1
+            or writer.stopped
+            or article.get("adapter") != digest
+            or not article.get("perspective")
+        ):
+            raise ValueError("probe did not choose a verified paragraph layout")
+        blocks = paragraphs(material, json.loads(json.dumps(article)))
+        if "".join(blocks) != LAYOUT_STORY:
+            raise ValueError("probe altered source content")
     if (
         server.starts != 1
-        or server.requests != sum(row["requests"] for row in probes.values())
+        or server.requests != 1 + sum(row["requests"] for row in probes.values())
         or server.process.poll() is None
         or server.sock.parent.exists()
     ):
@@ -157,6 +188,7 @@ def check(model_dir: Path, release: Path, local: Path | None, *, threads: int = 
         "checks": checks,
         "attempts": writer.counts,
         "probes": probes,
+        "layout": {"requests": 1, "sentences": len(article["spans"]), "paragraphs": len(blocks)},
         "hits": sum(len(row["covered"]) for row in probes.values()),
         "possible": sum(map(len, ANCHORS.values())),
         "elapsed_s": round(time.monotonic() - started, 2),

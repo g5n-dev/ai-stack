@@ -91,3 +91,48 @@ memory:
     - '长期记忆|对话记忆|\b(?:long[- ]term memory|conversation memory)\b'
     - '遗忘|删除|保留期限|\b(?:forget\w*|delet\w*|retention)\b'
   line: 选择记住什么，也意味着承担何时该遗忘的责任。
+agency:
+  cues:
+    - '预测|预判|\b(?:predict\w*|anticipat\w*)\b'
+    - '预防|避免失误|阻止|事先干预|\b(?:preven\w*|avoid\w*|intervene\w*)\b'
+  line: 预见一种后果的意义，在于行动之前还有重新选择的余地。
+causality:
+  cues:
+    - '视频|观察记录|观测数据|时间序列|\b(?:videos?|recorded observations?|time series)\b'
+    - '起因|因果|导致变化|\b(?:cause[sd]?|causality|causal inference)\b'
+  line: 看清了变化的先后，也未必就看清了因果。
+allocation:
+  cues:
+    - '显存|内存|缓存|带宽|\b(?:memory|caches?|bandwidth)\b'
+    - '调度|分配|抢占|排队|\b(?:schedul\w*|allocat\w*|redistribut\w*|queue\w*)\b'
+  line: 资源有限时，先回应谁的请求，本身就是一种取舍。
+explanation:
+  cues:
+    - '假设|推测|前提|\b(?:hypothes[ie]s|assumption\w*|conjecture\w*)\b'
+    - '简化|简单的|简洁的|最小化|\b(?:simpler?|minimal\w*|simplif\w*)\b'
+  line: 一个更简单的解释，值得我们重新审视那些看似必需的条件。
+education:
+  cues:
+    - '教材|教科书|课程|教学材料|\b(?:textbooks?|curricul\w*|teaching materials?)\b'
+    - '验证|验算|核对|推导|\b(?:verification|checking|derivations?|proofs?)\b'
+  line: 教材的价值也在于让读者有机会亲自检验书里的答案。
+accountability:
+  cues:
+    - '准入|访问权限|资格审核|\b(?:eligibility|access programs?|access control|admission)\b'
+    - '审查|审批|规则|管理策略|\b(?:policies|approvals?|rules?)\b'
+  line: 决定谁能进入的规则，也应当让门外的人看得懂。
+human_choice:
+  cues:
+    - '推荐系统|个性化|信息流|\b(?:recommender systems?|personalization|recommendation feeds?)\b'
+    - '偏好|兴趣|点击|选择|\b(?:preferences?|interests?|clicks?|choices?)\b'
+  line: 给人推荐熟悉的事物，也该给改变口味留一点余地。
+reproducibility:
+  cues:
+    - '复现|重复实验|独立重复|\b(?:replicat\w*|reproducibility|reproduction studies)\b'
+    - '实验设置|对照组|基线|\b(?:control groups?|experimental settings?|baselines?)\b'
+  line: 让陌生人有能力提出异议，也是一份实验记录的价值。
+trade:
+  cues:
+    - '延迟|耗时|响应时间|\b(?:latency|response time|runtime)\b'
+    - '代价|权衡|牺牲|\b(?:trade[- ]?offs?|at the cost of|sacrific\w*)\b'
+  line: 评价一次提速，值得追问的是等待的代价最后落在了谁身上。

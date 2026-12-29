@@ -30,6 +30,7 @@ from processor.writer_prompt import (
 from processor.writing import (
     _LATIN,
     _NUMBER,
+    _UNSAFE,
     _UNSUITABLE,
     BASE,
     FIELDS,
@@ -378,7 +379,7 @@ def _reported_lines(passage: str) -> str:
 def exclusion_reason(material: Material) -> str | None:
     """Name the pre-generation gate without logging source text."""
     source = html.unescape(material.title + "\n" + material.passage)
-    if _UNSUITABLE.search(source) or _INJECTION.search(source):
+    if _UNSUITABLE.search(source) or _INJECTION.search(source) or _UNSAFE.search(source):
         return "excluded_content"
     lines = source_lines(material, "guide")
     if len(lines) < 2 or (len(lines) == 2 and len("\n".join(lines)) < 200):

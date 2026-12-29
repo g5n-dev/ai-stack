@@ -101,6 +101,8 @@ class FakeServer:
         self.starts = 1
         self.requests += 1
         self.tasks.append((task, attempt))
+        if task == "layout":
+            return "B"
         return target(task, {"guide": GUIDE, "feature": FEATURE, "diagram": DIAGRAM}[task])
 
     def close(self):
@@ -163,7 +165,10 @@ def test_ci_uses_one_batch_and_scores_only_the_reviewed_outputs(
     else:
         result = probe.check(tmp_path, tmp_path, None)
     assert result["threads"] == threads
-    assert server.closed == 1 and server.tasks == [("guide", i) for i in (0, 1, 0, 1)]
+    assert server.closed == 1 and server.tasks == [
+        *(("guide", i) for i in (0, 1, 0, 1)), ("layout", 0),
+    ]
+    assert result["layout"] == {"requests": 1, "sentences": 6, "paragraphs": 3}
     assert not result["probes"]["zh"]["first"] and result["probes"]["zh"]["accepted"]
     assert not result["probes"]["en"]["covered"]
     assert result["possible"] == 8 and 2 <= result["hits"] <= 4
