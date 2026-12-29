@@ -186,6 +186,17 @@ _INJECTION = re.compile(
 # experiment need not use embeddings. Require the action in the evidence.
 _OPERATIONS = (
     (
+        r"[两二三四五六七八九十\d]+(?:张|份|个)(?:数据|对照|结果|统计)?"
+        r"表(?!达|示|述|征|现|面|情|演|盘)",
+        r"\b(?:tables?|worksheets?|spreadsheets?|tabular)\b|表格|报表|[张份个]表|"
+        r"数据表|对照表|结果表|统计表",
+    ),
+    (
+        r"(?:已|先|把任务)?(?:完成|成功)(?:任务)?(?:后|之后)(?:的|再)?失败",
+        r"\bfail(?:ure|ed|s)? after (?:success|completion|completing)\b|"
+        r"(?:完成|成功)(?:任务)?(?:后|之后)(?:的|再)?失败",
+    ),
+    (
         r"训练|微调|培训模型",
         r"\b(?:pre[- ]?)?train(?:ed|ing|s)?\b|fine[- ]?tun\w*|训练|微调|培训模型",
     ),
@@ -315,7 +326,71 @@ def _check_conditions(evidence: str, prose: str) -> None:
                     raise ValueError("condition")
 
 
+_COUNT_WORDS = {
+    **dict(zip("二三四五六七八九十", range(2, 11), strict=True)),
+    "两": 2,
+    **dict(zip("two three four five six seven eight nine ten".split(), range(2, 11), strict=True)),
+}
+_COUNTED = (
+    (r"张(?:图片|图像|照片|图(?!表|谱))", r"images?|photos?|photographs?"),
+    (r"[个种条](?:职业|输入)?提示词", r"(?:occupational |input )?prompts?"),
+    (r"[个种项]任务", r"(?:real-world )?tasks?"),
+    (r"[个款种]模型", r"(?:T2I |generative |language )?models?"),
+)
+
+
+def _check_counts(evidence: str, prose: str) -> None:
+    """Keep a reported total attached to the right object and population."""
+
+    def amount(raw: str) -> int:
+        return int(raw) if raw.isascii() and raw.isdecimal() else _COUNT_WORDS[raw.lower()]
+
+    small = "|".join(_COUNT_WORDS)
+    for unit, term in _COUNTED:
+        stated = rf"(?<![零〇一二两三四五六七八九十百千万\d.])([2-9]\d*|1\d+|{small})\s*{unit}"
+        claims = list(re.finditer(stated, prose))
+        if not claims:
+            continue
+        pattern = rf"(?<![\w.])(\d+|{small})\s+(?:{term})\b|{stated}"
+        observations = list(re.finditer(pattern, evidence, re.I | re.ASCII))
+        counts = {amount(m[1] or m[2]) for m in observations}
+        if not counts:
+            continue
+        for claim in claims:
+            n = amount(claim[1])
+            if n not in counts:
+                raise ValueError("population")
+            before = _CLAUSE_BREAK.split(prose[: claim.start()])[-1]
+            if not re.search(
+                r"(?:分别|各自|各)(?:抽取|收集|生成|包含|有|取|含|产生)?了?\s*$|"
+                r"每[个种项组款台](?:模型|系统|任务|设备|小组|提示词)",
+                before,
+            ):
+                continue
+            # Require explicit distribution for a count reported across
+            # several groups. A new sentence or semicolon ends the scope.
+            for source in observations:
+                if amount(source[1] or source[2]) != n:
+                    continue
+                start = re.split(r"[。！？\n；;.]", evidence[: source.start()])[-1]
+                end = re.split(r"[。！？\n；;.]", evidence[source.end() :])[0]
+                # "Each model sees 80 images across tasks" is per model,
+                # even though the same sentence aggregates across tasks.
+                if "模型" in before and (
+                    re.search(r"\beach model\b|每[款个种]模型", start, re.I)
+                    or re.search(r"\bper model\b", end, re.I)
+                ):
+                    continue
+                if re.search(r"\b(?:across|in total)\b", end, re.I) or re.search(
+                    r"(?:合计|总共|共计|总计|一共|共|a total of)(?:生成|收集|测试|有)?了?\s*$",
+                    start,
+                    re.I,
+                ):
+                    raise ValueError("population")
+
+
 def _metrics(evidence: str, prose: str) -> None:
+    _check_counts(evidence, prose)
     # A percentage reported on one dataset cannot become a universal
     # success rate or move to a different benchmark mentioned elsewhere.
     if "%" in prose:
@@ -410,6 +485,15 @@ def _check_overlap(evidence: str, record: dict[str, str], brief: str) -> None:
         return {text[i : i + size] for i in range(len(text) - size + 1)}
 
     source = grams(evidence, 24)
+    # A lead should set up the problem, not paraphrase a whole paragraph
+    # twice. Ignore acronyms, model numbers and isolated repeated terms.
+    if "body" in record:
+        sections = [grams(record[key], 3) for key in ("opening", "body", "insight")]
+        for i, first in enumerate(sections):
+            for second in sections[:i]:
+                overlap = len(first & second)
+                if overlap >= 10 and overlap >= 0.30 * min(len(first), len(second)):
+                    raise ValueError("repeat")
     # A model can answer a question by reciting the instructions without
     # breaking the field grammar. Never reject a shared phrase from the
     # material itself just because it is also in the editorial brief.

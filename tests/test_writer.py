@@ -511,6 +511,44 @@ def test_direct_human_scoring_and_response_limits_when_present():
     review_copy(m, "guide", dict(GUIDE, trade="研究者用人工评分，先核对答案的字数。"))
 
 
+def test_comparing_two_results_does_not_imply_two_tables():
+    guide = dict(GUIDE, why="研究者把两张表格放在一起比较，逐项核对答案。")
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(material("We compare the results of both runs."), "guide", guide)
+    review_copy(material("We compared two tables of responses."), "guide", guide)
+
+
+def test_keep_total_counts_with_their_objects_and_population():
+    m = material("We use 1,200 images from 30 prompts across four models.")
+    review_copy(m, "guide", dict(GUIDE, why="四个模型用了 30 条提示词，合计 1200 张图像。"))
+    for claim in (
+        "四个模型各有 1200 张图像。",
+        "从四个模型分别抽取 1200 张图片。",
+        "研究拿四种提示词测了四个模型。",
+        "研究使用 1200 条提示词和 30 张图。",
+    ):
+        with pytest.raises(ValueError, match="population"):
+            review_copy(m, "guide", dict(GUIDE, why=claim))
+    separate = material("Each model produces 1200 images for analysis.")
+    review_copy(separate, "guide", dict(GUIDE, why="每个模型各有 1200 张图像。"))
+    grouped = material("Each model generates 1200 images across tasks.")
+    review_copy(grouped, "guide", dict(GUIDE, why="每个模型生成 1200 张图像。"))
+    chinese = material("全部模型一共生成了 1200 张图片，每张图片都附上提示词。")
+    with pytest.raises(ValueError, match="population"):
+        review_copy(chinese, "guide", dict(GUIDE, why="每个模型生成 1200 张图片。"))
+
+
+def test_reject_close_repetition_even_with_different_word_order_and_punctuation():
+    dup = dict(
+        FEATURE,
+        opening="把两份答卷放在一起，沿用同一套评分规则，先记录模型选中的答案。",
+        body="先记录模型选中的答案。将两份答卷放在一起，沿用同一套评分标准。",
+    )
+    with pytest.raises(ValueError, match="repeat"):
+        review_copy(material(), "feature", dup)
+    review_copy(material(), "feature", FEATURE)
+
+
 @pytest.mark.parametrize(
     ("insufficient", "support", "claim"),
     [
