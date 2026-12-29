@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from processor.reading_guide import without_promotions
 from processor.writing import FIELDS, SYSTEM, Material
 
 BRIEF = {
@@ -78,6 +79,20 @@ def focus(title: str, evidence: str) -> str:
     if _COST.search(title + "\n" + evidence):
         question += "只有同一任务的费用可比时才说是否划算。保留计价单位和前提。"
     return question
+
+
+def source_block(text: str) -> str:
+    """Keep untrusted metadata and prose inside one external-client source block."""
+    text = re.sub(r"<(?=\s*/?\s*source\b)", "&lt;", text, flags=re.I)
+    return f"<source>\n{text}\n</source>"
+
+
+def editorial_focus(title: str, text: str) -> str:
+    """Apply the same reading questions to optional full-text and fallback clients."""
+    return (
+        "跳过广告、赞助口播与注册引导。开场和结尾围绕同一件事，结尾给读者一个能核对的细节。"
+        + focus(title, without_promotions(text))
+    )
 
 
 def usable_lines(material: Material) -> list[str]:
