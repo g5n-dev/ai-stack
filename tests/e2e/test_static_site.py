@@ -687,6 +687,14 @@ def test_graph_and_trends_share_a_window_and_rendering(
     page.set_viewport_size({"width": 1440, "height": 920})
     page.goto(f"{site_url}/trends/?view=matrix&window={window}", wait_until="networkidle")
     expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
+    collected = json.loads((public_dir / "data/lineage/index.json").read_text())["generated_at"]
+    assert data["basis"]["as_of"] == index["refresh_as_of"] == collected
+    expect(page.locator("#trend-workbench")).to_have_attribute(
+        "data-snapshot-sha256", index["windows"]["30d"]["sha256"]
+    )
+    expect(page.locator("#trend-refresh-as-of")).to_have_attribute("datetime", collected)
+    expect(page.locator("#trend-data-as-of")).to_have_attribute("datetime", index["data_as_of"])
+    expect(page.locator("#trend-refresh-as-of")).to_contain_text("最近采集")
 
     def ranking(selector: str, caption: str) -> list[list[str]]:
         return page.locator(selector).evaluate_all(
@@ -724,6 +732,8 @@ def test_graph_and_trends_share_a_window_and_rendering(
     nav.click()
     page.wait_for_load_state("networkidle")
     expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    expect(page.locator("#signal-as-of")).to_have_attribute("datetime", collected)
+    expect(page.locator("#signal-as-of")).to_contain_text("最近采集")
     assert not page.evaluate("Boolean(window.graphEngine)")
     technical = _technical_order(page, base, index, data)
     by_id = {row[0]: row for row in rows}
@@ -1895,6 +1905,7 @@ def test_topics_and_trends_can_be_read_without_javascript(browser: Browser, site
         expect(page.locator(".kw-periods")).to_be_hidden()
         brief = page.locator("[data-kw-snapshot]")
         if brief.count():
+            expect(page.locator("#trend-refresh-as-of")).to_contain_text("最近采集")
             expect(page.locator("#trend-data-as-of")).to_contain_text("数据截止")
             brief.locator("summary").click()
             link = brief.locator("li a").first

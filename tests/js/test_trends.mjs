@@ -407,6 +407,31 @@ test("empty optional scenario facets clear stale state without hiding trends", (
 });
 
 
+test("the dashboard, graph and keyword history share the latest successful collection", () => {
+  const root = path.resolve(import.meta.dirname, "../../blog/static/data");
+  const read = (p) => JSON.parse(readFileSync(path.join(root, "stack-trends", p), "utf8"));
+  const raw = read("index.json");
+  const index = Trends.validateIndex(raw);
+  const clock = JSON.parse(readFileSync(path.join(root, "lineage/index.json"), "utf8")).generated_at;
+  assert.equal(index.refresh_as_of, clock);
+  assert.equal(index.generated_at, index.data_as_of);
+  assert.ok(Date.parse(clock) >= Date.parse(index.data_as_of));
+  for (const name of ["24h", "7d", "30d"]) {
+    const data = read(index.windows[name].path);
+    const window = Trends.validateWindow(data, name, index);
+    assert.equal(window.basis.as_of, clock);
+    assert.equal(window.data_as_of, index.data_as_of);
+    const wrong = { ...data, basis: { ...data.basis, as_of: "2000-01-01T00:00:00Z" } };
+    assert.throws(() => Trends.validateWindow(wrong, name, index), /invalid trend data/i);
+  }
+  for (const ref of raw.history) assert.equal(read(ref.path).as_of, clock);
+  for (const stamp of ["invalid", "1999-01-01T00:00:00Z"]) {
+    assert.throws(() => Trends.validateIndex({ ...raw, refresh_as_of: stamp }), /invalid trend data/i);
+  }
+  assert.throws(() => Trends.validateIndex({ ...raw, lineage_mode: "url_fallback" }), /invalid trend data/i);
+});
+
+
 test("declared committed scenario facets select filterable trend evidence", () => {
   const dataRoot = path.resolve(import.meta.dirname, "../../blog/static/data/stack-trends");
   const index = JSON.parse(readFileSync(path.join(dataRoot, "index.json"), "utf8"));

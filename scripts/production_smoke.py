@@ -58,6 +58,22 @@ def _canonical_bytes(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
 
+class _TrendHeader(HTMLParser):
+    """Verify the dashboard seen without JavaScript against the live chart data."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.values: dict[str, str | None] = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        fields = dict(attrs)
+        identifier = fields.get("id")
+        if tag == "main" and identifier == "trend-workbench":
+            self.values["snapshot"] = fields.get("data-snapshot-sha256")
+        if tag == "time" and identifier in {"trend-refresh-as-of", "trend-data-as-of"}:
+            self.values[str(identifier)] = fields.get("datetime")
+
+
 class _Links(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -222,6 +238,12 @@ def _release_clocks(
             field="lineage generated_at",
         )
         refresh_clock_source = "lineage"
+    if "refresh_as_of" in trends and (
+        refresh_clock_source != "lineage"
+        or trends.get("refresh_as_of") != refresh_as_of
+        or data_as_of > refresh_as_of
+    ):
+        raise ProductionSmokeError("production trend refresh clock mismatch")
     return {
         "refresh_as_of": refresh_as_of,
         "refresh_clock_source": refresh_clock_source,
@@ -422,6 +444,39 @@ def _first_internal_article(value: object) -> str | None:
     return None
 
 
+def _verify_trend_board(
+    page: _TrendHeader, payloads: Mapping[str, Mapping[str, object]]
+) -> None:
+    index = payloads["index.json"]
+    if "refresh_as_of" not in index:
+        return  # Historical releases had only the event clock.
+    windows = index.get("windows")
+    if not isinstance(windows, dict) or set(windows) != {"24h", "7d", "30d"}:
+        raise ProductionSmokeError("production trend windows are incomplete")
+    for name, ref in windows.items():
+        if not isinstance(ref, dict) or not isinstance(ref.get("path"), str):
+            raise ProductionSmokeError("production trend window reference is invalid")
+        window = payloads.get(ref["path"], {})
+        basis = window.get("basis")
+        if (
+            window.get("window") != name
+            or window.get("data_as_of") != index.get("data_as_of")
+            or not isinstance(basis, dict)
+            or basis.get("as_of") != index["refresh_as_of"]
+        ):
+            raise ProductionSmokeError("production trend window clock mismatch")
+    for path, data in payloads.items():
+        if data.get("schema_version") == "stack_keyword_history_v1":
+            if data.get("as_of") != index["refresh_as_of"]:
+                raise ProductionSmokeError(f"production trend history clock mismatch: {path}")
+    if page.values != {
+        "snapshot": windows["30d"].get("sha256"),
+        "trend-refresh-as-of": index["refresh_as_of"],
+        "trend-data-as-of": index.get("data_as_of"),
+    }:
+        raise ProductionSmokeError("production trend dashboard does not match the windows")
+
+
 def _validate_product_tree(
     product: str,
     payloads: Mapping[str, Mapping[str, object]],
@@ -557,6 +612,7 @@ def _verify_once(
     )
 
     links = _Links()
+    trend_page = _TrendHeader()
     route_count = 0
     for route in ("/", "/posts/", "/trends/?window=30d", "/scenarios/"):
         body = _fetch_path(base_url, route, token, fetch)
@@ -566,6 +622,8 @@ def _verify_once(
         if "data-site-header" not in text:
             raise ProductionSmokeError("production page is missing shared header")
         links.feed(text)
+        if route.startswith("/trends/"):
+            trend_page.feed(text)
         route_count += 1
     if not links.stylesheets:
         raise ProductionSmokeError("production route set has no stylesheet")
@@ -624,6 +682,8 @@ def _verify_once(
             raise ProductionSmokeError("production product tree hash mismatch")
         indexes[product] = payloads["index.json"]
         article = _validate_product_tree(product, payloads)
+        if product == "stack-trends":
+            _verify_trend_board(trend_page, payloads)
         if article is not None:
             lineage_article = article
         shard_products += 1

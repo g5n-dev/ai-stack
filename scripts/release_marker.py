@@ -211,6 +211,17 @@ def build_release_marker(
     else:
         lineage = "unavailable"
         lineage_mode = "unavailable"
+    if "refresh_as_of" in trends_index:
+        refreshed = trends_index["refresh_as_of"]
+        if (
+            lineage == "unavailable" or lineage_mode != "lineage_index_v1"
+            or not isinstance(refreshed, str)
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", refreshed)
+            or refreshed < generated_at
+            or refreshed != _json_object(lineage_root / "index.json")[0].get("generated_at")
+            or generated_at != trends_index.get("data_as_of")
+        ):
+            raise ReleaseMarkerError("trend window does not match this lineage refresh")
     marker: dict[str, str] = {
         "schema_version": "ai_stack_release_v1",
         "release_id": "",

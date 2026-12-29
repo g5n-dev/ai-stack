@@ -6,6 +6,7 @@
 {{- $trendCSS := print (readFile "static/css/matrix.css") "\n" (readFile "static/css/trends.css") -}}
 {{- $trendSheet := resources.FromString "css/trend-browser.css" $trendCSS | minify | fingerprint -}}
 {{- $brief := partialCached "trend-highlights.html" .Site .Site.Language.Lang -}}
+{{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
 {{- $trendStyles := slice $trendSheet.RelPermalink (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css"))) -}}
 {{ partial "site-head.html" (dict
   "Page" .
@@ -32,6 +33,7 @@
   <main
     id="trend-workbench"
     class="site-shell trend-workbench"
+    {{ with $snapshot.snapshot_sha256 }}data-snapshot-sha256="{{ . }}"{{ end }}
     data-index-url="{{ "data/stack-trends/index.json" | relURL }}"
     data-base-path="{{ .Site.Home.RelPermalink }}"
   >
@@ -45,7 +47,8 @@
       <div class="trend-hero__status" role="status" aria-live="polite">
         <span class="trend-live-dot" aria-hidden="true"></span>
         <span id="trend-data-state">{{ if $brief.date }}静态快照{{ else }}等待数据{{ end }}</span>
-        <time id="trend-data-as-of"{{ with $brief.date }} datetime="{{ . }}"{{ end }}>{{ with $brief.date }}数据截止 {{ . }}{{ end }}</time>
+        <time id="trend-refresh-as-of" title="北京时间，按本轮采集时间计算各窗口"{{ with $snapshot.refresh_as_of }} datetime="{{ . }}"{{ else }} hidden{{ end }}>{{ with $snapshot.refresh_as_of }}最近采集 {{ (time.In "Asia/Shanghai" (time.AsTime .)).Format "2006/01/02 15:04" }}{{ end }}</time>
+        <time id="trend-data-as-of" title="北京时间，最新一条符合条件的事件"{{ with $snapshot.data_as_of }} datetime="{{ . }}"{{ end }}>{{ with $snapshot.data_as_of }}事件数据截止 {{ (time.In "Asia/Shanghai" (time.AsTime .)).Format "2006/01/02 15:04" }}{{ end }}</time>
       </div>
     </section>
 

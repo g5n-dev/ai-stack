@@ -201,6 +201,10 @@ test("a gap may leave no qualifying topics in either index format", async () => 
   }
   assert.deepEqual(Object.keys(Trends.validateIndex(raw).topics), []);
   delete raw.history;
+  // A refreshed index without its keyword history is incomplete. Older
+  // snapshots had neither field and remain valid even if no topic ranks.
+  assert.throws(() => Trends.validateIndex(raw), /invalid trend data/i);
+  delete raw.refresh_as_of;
   assert.deepEqual(Object.keys(Trends.validateIndex(raw).topics), []);
   raw.stats.topic_count = 1;
   assert.throws(() => Trends.validateIndex(raw), /count mismatch/);

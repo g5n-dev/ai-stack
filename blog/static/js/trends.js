@@ -360,6 +360,8 @@
     if (v2) fields.push("lineage_mode");
     const hasHistory = v2 && Object.hasOwn(value, "history");
     if (hasHistory) fields.push("history");
+    const hasRefresh = hasHistory && Object.hasOwn(value, "refresh_as_of");
+    if (hasRefresh) fields.push("refresh_as_of");
     assertExactFields(value, fields, "index");
     if (hasHistory && (!Array.isArray(value.history) || value.history.length > 100)) fail("history");
     const history = (value.history || []).map((ref) => validateRef(ref, "history", MAX_WINDOW_BYTES));
@@ -376,6 +378,10 @@
       ? canonicalText(value.lineage_mode, "index lineage mode", 40)
       : "url_fallback";
     if (v2 && !["lineage_index_v1", "url_fallback"].includes(lineageMode)) fail("index lineage mode");
+    const refreshed = hasRefresh ? timestamp(value.refresh_as_of, "refresh cutoff") : null;
+    if (refreshed && (lineageMode !== "lineage_index_v1" || Date.parse(refreshed) < Date.parse(dataAsOf))) {
+      fail("index refresh clock");
+    }
     assertExactFields(value.windows, WINDOWS, "index windows");
     const windows = Object.freeze(Object.fromEntries(
       WINDOWS.map((name) => [name, validateWindowRef(value.windows[name], `index ${name}`)]),
@@ -394,6 +400,7 @@
       schema_version: value.schema_version,
       generated_at: generatedAt,
       data_as_of: dataAsOf,
+      ...(refreshed ? { refresh_as_of: refreshed } : {}),
       realtime: false,
       lineage_mode: lineageMode,
       timezone: value.timezone,
@@ -605,7 +612,8 @@
     if (!Array.isArray(value.trends) || value.trends.length > MAX_TRENDS) fail("window trends");
     const discovery = enhanced ? validateDiscovery(value.discovery) : [];
     const basis = enhanced ? validateBasis(value.basis, value.window) : null;
-    if (basis && basis.as_of !== dataAsOf) fail("keyword cutoff");
+    if (index?.refresh_as_of && !basis) fail("missing refreshed keyword basis");
+    if (basis && basis.as_of !== (index?.refresh_as_of || dataAsOf)) fail("keyword cutoff");
     const words = new Map(discovery.map((word) => [word.name, word]));
     const trends = value.trends.map((item, position) => {
       const topic = validateTrend(item, `trend[${position}]`, v2);
@@ -2643,6 +2651,7 @@
         assertExactFields(raw, ["schema_version", "as_of", "rows"], "history");
         if (raw.schema_version !== "stack_keyword_history_v1" || !Array.isArray(raw.rows)) fail("history data");
         timestamp(raw.as_of, "history cutoff");
+        if (index.refresh_as_of && raw.as_of !== index.refresh_as_of) fail("history refresh cutoff");
         for (const row of raw.rows) {
           assertExactFields(row, ["at", "title", "url", "source", "terms", "kind"], "history row");
           if (!["title", "excerpt", "abstract", "analysis", "rewrite", "article"].includes(row.kind)) fail("evidence kind");
@@ -3022,6 +3031,7 @@
       status: document.getElementById("trend-status"),
       dataState: document.getElementById("trend-data-state"),
       dataAsOf: document.getElementById("trend-data-as-of"),
+      refreshed: document.getElementById("trend-refresh-as-of"),
       disclaimer: document.getElementById("trend-disclaimer"),
       statArticles: document.getElementById("trend-stat-articles"),
       statTopics: document.getElementById("trend-stat-topics"),
@@ -3951,12 +3961,18 @@
       setButtonStates();
       try {
         model.index = await source.manifest();
-        const freshness = freshnessStatus(model.index.data_as_of, Date.now());
+        const refreshed = model.index.refresh_as_of;
+        const freshness = freshnessStatus(refreshed || model.index.data_as_of, Date.now());
         elements.dataState.textContent = freshness.label;
         elements.dataState.dataset.freshness = freshness.key;
         elements.disclaimer.textContent = model.index.disclaimer;
         elements.dataAsOf.dateTime = model.index.data_as_of;
-        elements.dataAsOf.textContent = `数据截止 ${formatTimestamp(model.index.data_as_of)}`;
+        elements.dataAsOf.textContent = `事件数据截止 ${formatTimestamp(model.index.data_as_of)}`;
+        if (elements.refreshed) {
+          elements.refreshed.hidden = !refreshed;
+          elements.refreshed.dateTime = refreshed || "";
+          elements.refreshed.textContent = refreshed ? "最近采集 " + formatTimestamp(refreshed) : "";
+        }
         elements.statArticles.textContent = formatNumber(model.index.stats.eligible_articles);
         await loadWindow(model.state.window, { push: false });
       } catch (error) {

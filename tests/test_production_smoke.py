@@ -10,11 +10,55 @@ from scripts.production_smoke import (
     RETRY_DELAYS_SECONDS,
     ProductionSmokeError,
     _cache_url,
+    _release_clocks,
+    _TrendHeader,
+    _verify_trend_board,
     delivery_digests,
     run_smoke,
 )
 
 SHA = "b" * 40
+
+
+def test_production_trend_board_and_all_windows_use_one_collection():
+    stamp = "2026-07-20T10:00:00Z"
+    event = "2026-07-20T07:00:00Z"
+    names = ("24h", "7d", "30d")
+    windows = {name: {"path": f"windows/{name}.json", "sha256": "c" * 64} for name in names}
+    index = {"refresh_as_of": stamp, "data_as_of": event, "generated_at": event, "windows": windows}
+    marker = {"generated_at": event, "lineage_hash": "a" * 64}
+    indexes = {"lineage": {"generated_at": stamp}, "stack-trends": index}
+    assert _release_clocks(marker, indexes)["refresh_as_of"] == stamp
+    indexes["lineage"]["generated_at"] = event
+    with pytest.raises(ProductionSmokeError, match="trend refresh clock"):
+        _release_clocks(marker, indexes)
+    page = _TrendHeader()
+    page.feed(
+        f'<main id="trend-workbench" data-snapshot-sha256="{"c" * 64}">'
+        f'<time id="trend-refresh-as-of" datetime="{stamp}"></time>'
+        f'<time id="trend-data-as-of" datetime="{event}"></time></main>'
+    )
+    data = {
+        "index.json": index,
+        **{
+            f"windows/{n}.json": {"basis": {"as_of": stamp}, "data_as_of": event, "window": n}
+            for n in names
+        },
+    }
+    _verify_trend_board(page, data)
+    for name in names:
+        window = data[f"windows/{name}.json"]
+        window["basis"]["as_of"] = event
+        with pytest.raises(ProductionSmokeError, match="window clock"):
+            _verify_trend_board(page, data)
+        window["basis"]["as_of"] = stamp
+    data["old.json"] = {"schema_version": "stack_keyword_history_v1", "as_of": event}
+    with pytest.raises(ProductionSmokeError, match="history clock"):
+        _verify_trend_board(page, data)
+    del data["old.json"]
+    page.values["snapshot"] = "b" * 64
+    with pytest.raises(ProductionSmokeError, match="dashboard"):
+        _verify_trend_board(page, data)
 
 
 def _json(value: object) -> bytes:

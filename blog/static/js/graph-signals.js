@@ -138,7 +138,7 @@
     let phase = "loading", historyError = false;
 
     function snapshotLabel() {
-      return model.windowData ? T.freshnessStatus(model.index.data_as_of).label
+      return model.windowData ? T.freshnessStatus(model.index.refresh_as_of || model.index.data_as_of).label
         : phase === "error" ? "趋势载入失败" : "同步中";
     }
 
@@ -373,8 +373,11 @@
       if (toggle.getAttribute("aria-expanded") !== "true") toggle.textContent = day ? "线索" : "榜单";
       orbit?.show(model, day);
       get("graph-live-state").textContent = snapshotLabel();
-      get("signal-as-of").dateTime = data?.data_as_of || "";
-      get("signal-as-of").textContent = data ? "数据截止 " + T.formatTimestamp(data.data_as_of) : "";
+      const stamp = get("signal-as-of");
+      const refreshed = data && model.index.refresh_as_of;
+      stamp.dateTime = refreshed || data?.data_as_of || "";
+      stamp.textContent = data ? (refreshed ? "最近采集 " : "数据截止 ") + T.formatTimestamp(stamp.dateTime) : "";
+      stamp.title = data ? "事件数据截止 " + T.formatTimestamp(data.data_as_of) + "（北京时间）" : "";
       const conditions = T.filterLabels(state);
       const matching = conditions.length ? "匹配 " + current.length + " / " : "";
       get("signal-title").textContent = day ? "事件时钟" : state.brands ? "品牌关联" : "技术关联";

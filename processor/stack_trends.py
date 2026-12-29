@@ -401,7 +401,7 @@ def _lineage_reference(root: Path, value: Any, *, prefix: str) -> dict[str, Any]
 
 def _load_lineage_observations(
     root: str | Path | None,
-) -> tuple[dict[str, dict[str, Any]], str]:
+) -> tuple[dict[str, dict[str, Any]], str, str | None]:
     """Load verified public lineage metadata without retaining source text.
 
     Missing lineage assets are an intentional rolling-deploy fallback.  Once an
@@ -409,11 +409,11 @@ def _load_lineage_observations(
     """
 
     if root is None:
-        return {}, "url_fallback"
+        return {}, "url_fallback", None
     lineage_root = Path(root)
     index_path = lineage_root / "index.json"
     if not index_path.is_file():
-        return {}, "url_fallback"
+        return {}, "url_fallback", None
     try:
         index = json.loads(index_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -523,7 +523,10 @@ def _load_lineage_observations(
             raise StackTrendsValidationError(
                 f"lineage parent is missing: {observation_id}"
             )
-    return observations, "lineage_index_v1"
+    refreshed = _verified_release_timestamp(
+        index.get("generated_at"), field="lineage.generated_at"
+    )
+    return observations, "lineage_index_v1", refreshed
 
 
 def _source_tree_digest(content_root: Path) -> tuple[str, int, set[str]]:
@@ -995,8 +998,12 @@ def adapt_posts_to_events(
         raise StackTrendsValidationError(f"content root does not exist: {root}")
     manifest = _load_quality_manifest(Path(quality_manifest_path), content_root=root)
     config = load_stack_trends_config(config_path)
-    cutoff = _parse_timestamp(as_of, field="as_of") if as_of is not None else None
-    lineage, lineage_mode = _load_lineage_observations(lineage_root)
+    lineage, lineage_mode, collected_at = _load_lineage_observations(lineage_root)
+    # The verified collection, not a wall clock or the newest author's date,
+    # advances all rolling windows. An explicit replay is not a live refresh.
+    refreshed = collected_at if as_of is None else None
+    end = as_of if as_of is not None else refreshed
+    cutoff = _parse_timestamp(end, field="as_of") if end is not None else None
 
     by_canonical_url: defaultdict[str, list[dict[str, Any]]] = defaultdict(list)
     for path in sorted(root.rglob("*.md"), key=lambda item: item.as_posix()):
@@ -1050,7 +1057,7 @@ def adapt_posts_to_events(
             _parse_timestamp(event["occurred_at"], field="occurred_at")
             for event in events
         )
-    elif cutoff is not None:
+    elif as_of is not None and cutoff is not None:
         latest = cutoff
     else:
         latest = datetime(1970, 1, 1, tzinfo=UTC)
@@ -1058,6 +1065,7 @@ def adapt_posts_to_events(
     return {
         "events": events,
         "as_of": _isoformat(effective_cutoff),
+        "refresh_as_of": refreshed,
         "data_as_of": _isoformat(latest),
         "quality_manifest_sha256": hashlib.sha256(
             Path(quality_manifest_path).read_bytes()
@@ -1667,6 +1675,8 @@ def build_stack_trends(
         "windows": window_refs,
         "topics": topic_refs,
     }
+    if dataset["refresh_as_of"] is not None:
+        index["refresh_as_of"] = dataset["refresh_as_of"]
     _scan_public_value(index)
     index_body = _stable_json_bytes(index)
     assets["index.json"] = index_body
@@ -1707,6 +1717,7 @@ def build_stack_trends(
     return {
         "index_path": "index.json",
         "data_as_of": dataset["data_as_of"],
+        "refresh_as_of": dataset["refresh_as_of"],
         "file_count": verification["file_count"],
         "total_bytes": verification["total_bytes"],
     }
@@ -1912,6 +1923,16 @@ def verify_stack_trends(
         raise StackTrendsValidationError(
             "index generated_at must equal data_as_of for deterministic releases"
         )
+    refresh_as_of = None
+    if "refresh_as_of" in index:
+        refresh_as_of = _verified_release_timestamp(
+            index["refresh_as_of"], field="index.refresh_as_of"
+        )
+        if (
+            not is_v2 or index.get("lineage_mode") != "lineage_index_v1"
+            or "history" not in index or refresh_as_of < data_as_of
+        ):
+            raise StackTrendsValidationError("invalid trend refresh clock")
 
     expected_windows = {name for name, _ in WINDOWS}
     windows = _verified_mapping(index.get("windows"), field="index windows")
@@ -1965,6 +1986,8 @@ def verify_stack_trends(
             verify_hashes=verify_hashes, referenced=referenced,
         )
         cutoff = _verified_release_timestamp(payload.get("as_of"), field="history.as_of")
+        if refresh_as_of and cutoff != refresh_as_of:
+            raise StackTrendsValidationError("history refresh cutoff mismatch")
         if history_cutoff and cutoff != history_cutoff:
             raise StackTrendsValidationError("history cutoff mismatch")
         history_cutoff = cutoff
@@ -2035,7 +2058,8 @@ def verify_stack_trends(
         trends = _verified_list(payload.get("trends"), field=f"{relative} trends")
         if "history" in index:
             _verify_history_window(
-                payload, history, first_visible, history_cutoff, dict(WINDOWS)[window_name]
+                payload, history, first_visible, refresh_as_of or history_cutoff,
+                dict(WINDOWS)[window_name]
             )
         expected_count = len(trends)
         reference_count = _verified_count(
@@ -2116,6 +2140,7 @@ def verify_stack_trends(
     return {
         "schema_version": index_schema,
         "data_as_of": data_as_of,
+        "refresh_as_of": refresh_as_of,
         "file_count": len(files),
         "total_bytes": total_bytes,
     }
