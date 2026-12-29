@@ -264,6 +264,20 @@ _UNFINISHED_LABEL = re.compile(
     r"(?:(?<!总|之|加)和|(?<!参)与|(?<!目|标)的|[或把将让几]|以及|为了|关于|一个)$"
 )
 
+# An illustrative device or quantity is useful in a lead. It cannot be
+# cited as the test platform or a measured result later in the article.
+_HYPOTHETICAL = re.compile(
+    r"^(?:【.+?】)?(?:imagine\b|suppose\b|let['’]s (?:imagine|assume)\b|"
+    r"what if\b|设想(?:一下)?|不妨设想|假如|假设(?:你|您|我|有|要)|想象一下)",
+    re.I,
+)
+
+
+def _reported_lines(passage: str) -> str:
+    return "\n".join(
+        line for line in passage.splitlines() if not _HYPOTHETICAL.search(line.strip())
+    )
+
 
 def eligible(material: Material) -> bool:
     lines = source_lines(material, "guide")
@@ -566,6 +580,16 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
         for action, support in _OPERATIONS
     ):
         raise ValueError("unsupported")
+    actual = _reported_lines(passage)
+    if actual != passage:
+        statements = "\n".join(
+            value for key, value in record.items() if key not in {"lead", "opening", "title"}
+        )
+        if any(
+            re.search(action, statements) and not re.search(support, actual, re.I)
+            for action, support in _OPERATIONS
+        ):
+            raise ValueError("unsupported")
     if re.search(r"反射式?微调", prose) and re.search(
         r"\breflective fine[- ]tuning\b", evidence, re.I
     ):
@@ -622,7 +646,7 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     _check_conditions(passage, prose)
     shown = normalized_measures(evidence)
     claims = normalized_measures(prose)
-    reported = normalized_measures(passage)
+    reported = normalized_measures(actual)
     _metrics(reported, claims)
     if measurements(claims) - measurements(reported):
         raise ValueError("value")

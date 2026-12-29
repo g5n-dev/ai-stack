@@ -760,6 +760,23 @@ def test_require_evidence_for_specific_media_and_devices(insufficient, support, 
 
 
 @pytest.mark.parametrize(
+    "setup",
+    [
+        "Imagine deploying the model on a smartphone with limited memory.",
+        "假设你在一部内存有限的手机上运行模型。",
+    ],
+)
+def test_an_illustration_can_introduce_a_device_but_cannot_establish_a_test_result(setup):
+    guide = dict(GUIDE, lead="手机上运行模型，内存够用吗？")
+    review_copy(material(setup), "guide", guide)
+    report = dict(guide, why="研究者用手机测试。")
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(material(setup), "guide", report)
+    on_device = setup + " 研究者随后在手机上进行了测试，并记录了完成评审过程中设备的实际内存占用。"
+    review_copy(material(on_device), "guide", report)
+
+
+@pytest.mark.parametrize(
     ("headline", "claim"),
     [
         ("Can training notes fit on a phone?", "训练笔记会保存在手机上。"),
