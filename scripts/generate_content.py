@@ -31,6 +31,7 @@ from ai_stack.content_quality import (
     INTERPRETATION_HEADING,
     analyze_post,
     build_content_quality_manifest,
+    markdown_frontmatter,
 )
 from ai_stack.identity import canonicalize_url
 from ai_stack.lineage import (
@@ -1487,6 +1488,8 @@ class SuperEnhancedContentGenerator:
 
                     logger.info(f"✓ Created post: {filename}")
                     created_count += 1
+                    if writer := getattr(self, "_writer", None):
+                        writer.record_saved(markdown_frontmatter(markdown_content))
                     item["_publication_gate"] = "passed"
                     item["_publication_payload"] = publication_payload
                     self._post_index.append(self._post_entry_from_data(filename, item))

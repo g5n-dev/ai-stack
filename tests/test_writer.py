@@ -459,6 +459,55 @@ def test_two_items_use_one_service_and_failures_never_restart_it(enable, monkeyp
         assert server.closed == 1
         assert not writer.write(material(), Ranker())
     assert server.closed == 1 and writer.server is server
+    assert writer.articles == {"eligible": 4, "submitted": 2, "accepted": 2, "interrupted": 1}
+
+
+def test_refresh_reports_written_posts_and_hides_prompts(enable, monkeypatch, tmp_path):
+    title, text = PROBES[0]
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr("processor.reading_model.local_ranker", Ranker)
+    item = apply_source_contract({
+        "title": title,
+        "summary": text,
+        "source": "arxiv",
+        "url": "https://arxiv.org/abs/2601.00010",
+        "captured_at": "2026-07-01T08:00:00Z",
+    })
+    item.update(tags=["AI"], categories=[])
+    cli = SuperEnhancedContentGenerator.__new__(SuperEnhancedContentGenerator)
+    cli.posts_dir = tmp_path
+    cli._post_index = []
+    with batch.writing_batch() as cli._writer:
+        assert cli._generate_posts({"arxiv": [item]}) == 1
+        assert cli._generate_posts({"arxiv": [item]}) == 0
+        assert cli._writer.articles["accepted"] == 1
+        assert cli._writer.saved == {"guide": 1}
+    result = summary.read_text()
+    assert "共写入 1 篇" in result and "服务启动 1 次，请求 1 次" in result
+    assert title not in result and GUIDE["lead"] not in result
+
+
+def test_refresh_zero_eligible_does_not_start_a_service(enable, monkeypatch, tmp_path):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    with batch.writing_batch() as writer:
+        writer.record_saved({"source_capture_mode": "metadata_only"})
+        writer.record_saved({"content_mode": "evidence_backed_rewrite"})
+        writer.record_saved({"content_mode": "source_brief"})
+    assert writer.server is None
+    assert "共写入 3 篇" in summary.read_text()
+    assert "服务启动 0 次，请求 0 次" in summary.read_text()
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_refresh_switch_does_not_request_an_external_interpretation_before_qwen(monkeypatch, local):
+    from processor import main
+
+    monkeypatch.setenv("AI_STACK_WRITER", "on" if local else "off")
+    monkeypatch.setattr(main, "AnthropicClient", lambda *a, **kw: SimpleNamespace())
+    processor = main.ProcessorOrchestrator()
+    assert processor.source_interpreter.enabled == (not local)
 
 
 def test_verified_result_saves_an_illustration_request(enable):

@@ -10,6 +10,7 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from contextlib import contextmanager
+from pathlib import Path
 
 from processor.writer_prompt import supports_feature
 from processor.writer_review import eligible, review_copy, review_topic, seal
@@ -52,6 +53,10 @@ class BatchWriter:
         self._start = start or self._new_server
         self.stopped = False
         self.counts = Counter()
+        self.articles = Counter()
+        self.saved = Counter()
+        self._started_at = None
+        self.elapsed_s = 0.0
 
     @staticmethod
     def _new_server():
@@ -64,6 +69,8 @@ class BatchWriter:
         self.stopped = True
         if self.server:
             self.server.close()
+            if self._started_at is not None:
+                self.elapsed_s = round(time.monotonic() - self._started_at, 2)
             logger.info(
                 "Qwen batch closed: starts=%d requests=%d tokens=%d startup=%.2fs checks=%s",
                 self.server.starts,
@@ -72,6 +79,50 @@ class BatchWriter:
                 self.server.startup_s,
                 dict(self.counts),
             )
+
+    def record_saved(self, meta: dict) -> None:
+        """Count the post only after the Markdown write succeeds."""
+        if meta.get("source_capture_mode") == "metadata_only":
+            self.saved["metadata"] += 1
+        elif meta.get("content_mode") != "source_brief":
+            self.saved["other"] += 1
+        else:
+            hint = meta.get("reading_hint")
+            writer = hint.get("writer") if isinstance(hint, dict) else None
+            if isinstance(writer, dict) and self.adapter and writer.get("adapter") == self.adapter:
+                self.saved["feature" if "feature" in writer else "guide"] += 1
+                if "diagram" in writer:
+                    self.saved["diagram"] += 1
+            else:
+                self.saved["source"] += 1
+
+    def report(self):
+        # All values are local counts. Never publish a title, prompt, URL,
+        # generated prose, exception text or a crawler-provided dictionary.
+        counts, saved = self.articles, self.saved
+        starts = self.server.starts if self.server else 0
+        requests = self.server.requests if self.server else 0
+        total = sum(saved[k] for k in ("metadata", "source", "guide", "feature", "other"))
+        logger.info("Writing decisions: articles=%s saved=%s", dict(counts), dict(saved))
+        if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+            lines = (
+                "\n### 新稿写入 · Qwen3.5-0.8B\n\n"
+                "| 证据合格且有抽取模型 | 已请求生成 | 通过复核 | 写入导读 | 写入短文 | 附图解 |\n"
+                "| --- | --- | --- | --- | --- | --- |\n"
+                f"| {counts['eligible']} | {counts['submitted']} | {counts['accepted']} | "
+                f"{saved['guide']} | {saved['feature']} | {saved['diagram']} |\n\n"
+                f"共写入 {total} 篇，含标题线索 {saved['metadata']} 篇、保留来源 "
+                f"{saved['source']} 篇、其他写作流程 {saved['other']} 篇。"
+                "图解随短文写入，不另计篇数。\n\n"
+                f"服务启动 {starts} 次，请求 {requests} 次，运行 {self.elapsed_s} 秒。"
+                f"中断 {counts['interrupted']} 次，缺少抽取模型 {counts['no_ranker']} 篇。"
+                "这里统计本轮写入，最终上线以部署验证为准。\n"
+            )
+            try:
+                with Path(path).open("a", encoding="utf-8") as stream:
+                    stream.write(lines)
+            except OSError:
+                logger.warning("Could not append the writing summary")
 
     def _draft(self, material, task, ranker, retries=0):
         def review(source, kind, record):
@@ -89,11 +140,19 @@ class BatchWriter:
         return self.server.deadline - time.monotonic() > seconds
 
     def write(self, material: Material, ranker) -> dict | None:
-        if self.stopped or ranker is None or not eligible(material):
+        if ranker is None:
+            self.articles["no_ranker"] += 1
+            return None
+        if not eligible(material):
+            return None
+        self.articles["eligible"] += 1
+        if self.stopped:
             return None
         records = {}
+        before = self.server.requests if self.server else 0
         try:
             if not self.server:
+                self._started_at = time.monotonic()
                 self.server, self.adapter = self._start()
             elif not self._has_time(12):
                 self.close()
@@ -111,11 +170,17 @@ class BatchWriter:
             # downloads or leak a prompt into CI. Keep a finished feature if
             # only its optional diagram timed out.
             logger.warning("Local writing stopped (%s), preserving sources", type(error).__name__)
+            self.articles["interrupted"] += 1
             self.close()
+        finally:
+            if self.server and self.server.requests > before:
+                self.articles["submitted"] += 1
         if not records:
             return None
         try:
-            return seal(material, self.adapter, records)
+            result = seal(material, self.adapter, records)
+            self.articles["accepted"] += 1
+            return result
         except (KeyError, TypeError, ValueError):
             # A failed offline round trip must not discard a valid source.
             self.counts["rejected_on_recheck"] += 1
@@ -140,6 +205,7 @@ def writing_batch():
     finally:
         try:
             writer.close()
+            writer.report()
         finally:
             if main:
                 signal.signal(signal.SIGTERM, previous)
