@@ -52,7 +52,8 @@
   {{- $leads := dict -}}
   {{- if fileExists "static/data/stack-trends/index.json" -}}
     {{- $manifest := readFile "static/data/stack-trends/index.json" | transform.Unmarshal -}}
-    {{- $leads = partial "signal-leads.html" (dict "Site" .Site "History" $manifest.history "AsOf" $manifest.data_as_of) -}}
+    {{- $cutoff := $manifest.refresh_as_of | default $manifest.data_as_of -}}
+    {{- $leads = partial "signal-leads.html" (dict "Site" .Site "History" $manifest.history "AsOf" $cutoff) -}}
   {{- end }}
   <meta name="theme-color" content="#060a14">
 </head>

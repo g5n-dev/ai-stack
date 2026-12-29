@@ -7,7 +7,9 @@
 {{- $result := dict -}}
 {{- if $snapshot.basis -}}
   {{- $manifest := readFile (printf "%sindex.json" $root) | transform.Unmarshal -}}
-  {{- $end := (time.AsTime $snapshot.data_as_of).Unix -}}
+  {{- /* trend-snapshot verifies this cutoff even when a refresh adds no events. */ -}}
+  {{- $cutoff := $snapshot.basis.as_of -}}
+  {{- $end := (time.AsTime $cutoff).Unix -}}
   {{- $start := sub $end (mul 60 86400) -}}
   {{- range $manifest.history -}}
     {{- if not (findRE "^windows/keywords-[0-9]+-[a-f0-9]{12,64}\\.json$" .path 1) -}}
@@ -15,7 +17,7 @@
     {{- else -}}
       {{- $content := readFile (printf "%s%s" $root .path) -}}
       {{- $chunk := $content | transform.Unmarshal -}}
-      {{- if or (ne (sha256 $content) .sha256) (ne $chunk.as_of $snapshot.data_as_of) -}}
+      {{- if or (ne (sha256 $content) .sha256) (ne $chunk.as_of $cutoff) -}}
         {{- errorf "Inconsistent keyword history: %s" .path -}}
       {{- end -}}
       {{- range $chunk.rows -}}

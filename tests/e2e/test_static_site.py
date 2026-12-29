@@ -1929,6 +1929,16 @@ def test_published_sitemap_and_page_metadata_are_consistent(public_dir: Path) ->
     assert f"Sitemap: {base}sitemap.xml" in (public_dir / "robots.txt").read_text()
     assert base + "search/" not in urls
     assert base + "trends/rag/" in urls
+    # Both the board and the topic histories roll even when the latest event stays put.
+    collected = json.loads((public_dir / "data/lineage/index.json").read_text())["generated_at"]
+    cutoff = datetime.fromisoformat(collected)
+    trend_dates = {
+        str(entry.findtext("{*}loc")): datetime.fromisoformat(str(entry.findtext("{*}lastmod")))
+        for entry in sitemap.findall("{*}url")
+        if str(entry.findtext("{*}loc")).startswith(base + "trends/")
+    }
+    assert trend_dates[base + "trends/"] == cutoff
+    assert all(stamp >= cutoff for stamp in trend_dates.values())
     share_card = (public_dir / "img/ai-stack-share.png").read_bytes()
     assert share_card.startswith(b"\x89PNG\r\n\x1a\n")
     assert int.from_bytes(share_card[16:20], "big") == 1200

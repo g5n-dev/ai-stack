@@ -16,12 +16,12 @@
       {{- range $entries -}}
         {{- range first 1 .pages -}}{{- $updated = .Lastmod -}}{{- end -}}
       {{- end -}}
-      {{- with $snapshot.data_as_of -}}
+      {{- with $snapshot.basis.as_of -}}
         {{- $stamp := time.AsTime . -}}
         {{- if $stamp.After $updated -}}{{- $updated = $stamp -}}{{- end -}}
       {{- end -}}
     {{- else if eq .Section "trends" -}}
-      {{- with $snapshot.data_as_of -}}{{- $updated = time.AsTime . -}}{{- end -}}
+      {{- with $snapshot.basis.as_of -}}{{- $updated = time.AsTime . -}}{{- end -}}
     {{- end -}}
     {{- if and .Permalink (not $blocked) -}}
   <url>
