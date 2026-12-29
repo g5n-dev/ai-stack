@@ -21,6 +21,7 @@ from processor.writer_prompt import (
     fixed_conditions,
     instructions,
     records_choice_only,
+    source_lines,
     usable_lines,
 )
 from processor.writing import (
@@ -262,7 +263,7 @@ _UNFINISHED_LABEL = re.compile(
 
 
 def eligible(material: Material) -> bool:
-    lines = usable_lines(material.for_writing())
+    lines = source_lines(material, "guide")
     if len(lines) < 2 or (len(lines) == 2 and len("\n".join(lines)) < 200):
         return False
     source = html.unescape(material.title + "\n" + material.passage)

@@ -8,8 +8,10 @@ import signal
 import threading
 import time
 from collections import Counter
+from collections.abc import Callable
 from contextlib import contextmanager
 
+from processor.writer_prompt import supports_feature
 from processor.writer_review import eligible, review_copy, review_topic, seal
 from processor.writer_service import WriterServer, load_release
 from processor.writing import Material, exercise, parse
@@ -21,6 +23,26 @@ BUDGET_SECONDS = 240
 
 def writer_enabled() -> bool:
     return os.environ.get("AI_STACK_WRITER") == "on"
+
+
+def write_article(
+    material: Material,
+    draft: Callable[[str, int], bool],
+    has_time: Callable[[int], bool],
+) -> None:
+    """Use the same evidence and fallback decisions in a refresh and local review.
+
+    A callback saves accepted sections as they finish. If an optional diagram
+    times out, the caller still has the checked feature.
+    """
+    if not supports_feature(material):
+        draft("guide", 1)
+    elif draft("feature", 0):
+        measured = "compare" in material.outline or "rate" in material.outline
+        if not measured and has_time(40):
+            draft("diagram", 0)
+    elif has_time(15):
+        draft("guide", 0)
 
 
 class BatchWriter:
@@ -71,26 +93,14 @@ class BatchWriter:
             elif not self._has_time(12):
                 self.close()
                 return None
-            evidence = material.for_writing().extract()
-            rich = len(evidence.splitlines()) >= 3 and len(evidence) >= (
-                240 if any("\u4e00" <= c <= "\u9fff" for c in evidence) else 600
-            )
-            if rich:
-                feature = self._draft(material, "feature", ranker)
-                if feature:
-                    records["feature"] = feature
-                    # A measurement from one sentence takes priority over
-                    # a generated illustration of the same idea.
-                    measured = "compare" in material.outline or "rate" in material.outline
-                    if not measured and self._has_time(40):
-                        diagram = self._draft(material, "diagram", ranker)
-                        if diagram:
-                            records["diagram"] = diagram
-            # A rejected feature has one chance at a shorter, grounded reading.
-            if not records and (not rich or self._has_time(15)):
-                guide = self._draft(material, "guide", ranker, retries=0 if rich else 1)
-                if guide:
-                    records["guide"] = guide
+
+            def draft(task, retries):
+                record = self._draft(material, task, ranker, retries=retries)
+                if record:
+                    records[task] = record
+                return bool(record)
+
+            write_article(material, draft, self._has_time)
         except Exception as error:
             # A broken model cannot block a checked source brief, trigger more
             # downloads or leak a prompt into CI. Keep a finished feature if

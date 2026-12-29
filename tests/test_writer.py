@@ -8,6 +8,7 @@ import signal
 import subprocess
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -32,6 +33,7 @@ from processor.writing import (
     publication_messages,
     target,
 )
+from scripts import evaluate_writer
 from scripts.check_writer import PROBES
 from scripts.evaluate_writer import public_report
 from scripts.export_writer import tensor_map
@@ -40,6 +42,11 @@ from scripts.writer_corpus import Lesson, manifest, split
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "b" * 64
+METHOD_DETAILS = (
+    "研究人员先给每份答卷分配一个只有记录员知道的编号，再把编号和答卷保存在不同的文件里，避免编号本身影响位置选择。"
+    "每轮评审结束后，记录员把排在前面的答卷与最终选中的答卷分别登记在表格中，用原始编号把两版评审记录一一对应起来。"
+    "研究人员随后逐题回查两轮记录，区分模型两次都选择同一个答案的情形与它一直选择排在某个特定位置的答卷的情形。"
+)
 GUIDE = {
     "lead": "把两个答案换个位置，评分模型会改选吗？",
     "why": (
@@ -321,11 +328,82 @@ def test_aggregate_report_counts_retries_but_does_not_export_attempts():
         public_report(dict(run, stopped=False))
 
 
+def test_article_length_uses_original_sentences_not_labels_or_repetitions():
+    title, original = PROBES[1]
+    for text in (original, original.replace("support", "客服"), original * 2):
+        hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + text, None)
+        m = Material(title, text, hint["spans"], hint.get("outline", {}))
+        assert "【" in m.extract() and len(m.extract()) > 240
+        assert eligible(m)
+        assert not batch.supports_feature(m)
+    assert not batch.supports_feature(material(PROBES[0][1] * 4))
+    assert batch.supports_feature(material(METHOD_DETAILS))
+
+
+@pytest.mark.parametrize(
+    ("first_ok", "remaining", "tasks"),
+    [
+        (True, 50, ["feature", "diagram"]),
+        (True, 39, ["feature"]),
+        (False, 25, ["feature", "guide"]),
+        (False, 10, ["feature"]),
+    ],
+)
+def test_article_choices_allow_only_one_fallback_within_budget(first_ok, remaining, tasks):
+    seen = []
+
+    def draft(task, retries):
+        assert not retries
+        seen.append(task)
+        return first_ok
+
+    batch.write_article(material(METHOD_DETAILS), draft, lambda floor: remaining > floor)
+    assert seen == tasks
+
+
+def test_article_rehearsal_ignores_teacher_formats_and_reports_outcomes(tmp_path, monkeypatch):
+    for key in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(key, raising=False)
+
+    class Probe(FakeServer):
+        def __init__(self, adapter, **kwargs):
+            super().__init__(adapter, budget=kwargs["budget"])
+            self.process = SimpleNamespace(poll=lambda: 0 if self.closed else None)
+            self.sock = tmp_path / "removed" / "test.sock"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+    lessons = [
+        Lesson("test", material(METHOD_DETAILS), {"guide": "unused guide"}),
+        Lesson("test", material(), {"feature": "unused story"}),
+    ]
+    monkeypatch.setattr(evaluate_writer, "local_ranker", Ranker)
+    monkeypatch.setattr(evaluate_writer, "load_release", lambda _: (Path("adapter"), SHA))
+    monkeypatch.setattr(evaluate_writer, "collect", lambda: lessons)
+    monkeypatch.setattr(evaluate_writer, "split", lambda rows: {"dev": rows})
+    monkeypatch.setattr(evaluate_writer, "WriterServer", Probe)
+    args = SimpleNamespace(
+        output=tmp_path / "private.json", report=tmp_path / "report.json", articles=True,
+        variant="student", tasks=None, split="dev", local=None, release=tmp_path, threads=1,
+        first_only=False, trial_quantization=None, budget=240,
+    )
+    evaluate_writer.evaluate(args)
+    summary = json.loads(args.report.read_text())
+    assert summary["sample"]["article_outcomes"] == {"feature": 1, "guide": 1, "source": 0}
+    assert summary["sample"]["tasks"] == {"feature": 1, "diagram": 1, "guide": 1}
+    assert summary["starts"] == 1 and summary["requests"] == 3
+    assert "unused" not in args.output.read_text() and "attempts" not in summary
+
+
 def test_two_items_use_one_service_and_failures_never_restart_it(enable, monkeypatch):
     with batch.writing_batch() as writer:
         short = writer.write(material(), Ranker())
         assert short["guide"] == GUIDE
-        long = writer.write(material(PROBES[0][1] * 4), Ranker())
+        long = writer.write(material(METHOD_DETAILS), Ranker())
         assert long["feature"] == FEATURE and long["diagram"] == DIAGRAM
         server = writer.server
         assert server.tasks == [("guide", 0), ("feature", 0), ("diagram", 0)]
@@ -342,7 +420,7 @@ def test_two_items_use_one_service_and_failures_never_restart_it(enable, monkeyp
 
 
 def test_verified_result_saves_an_illustration_request(enable):
-    m = material("This model achieves an 80.9% success rate on Trial-X.\n" + PROBES[0][1] * 3)
+    m = material("This model achieves an 80.9% success rate on Trial-X.\n" + METHOD_DETAILS)
     assert m.outline["rate"] == ["成功率", "80.9", "Trial-X"]
     with batch.writing_batch() as writer:
         published = writer.write(m, Ranker())

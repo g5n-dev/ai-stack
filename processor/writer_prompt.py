@@ -188,6 +188,11 @@ def usable_lines(material: Material) -> list[str]:
     return [s for s in material.extract().splitlines() if not _NAV.search(s)]
 
 
+def without_roles(text: str) -> str:
+    """Remove the editor's outline labels, including those on English sentences."""
+    return re.sub(r"(?m)^【(?:问题|方法|重点|结果|边界)】", "", text)
+
+
 def context(material: Material, task: str) -> str:
     """Keep how-it-works sentences and their neighbours, in source order."""
     lines = usable_lines(material)
@@ -217,6 +222,24 @@ def context(material: Material, task: str) -> str:
     limit = 7 if task == "feature" else 5
     included = list(dict.fromkeys(i for i in order if i in available))[:limit]
     return "\n".join(lines[i] for i in sorted(included))
+
+
+def source_lines(material: Material, task: str) -> list[str]:
+    """Count only distinct source sentences that can actually fit this prompt."""
+    excerpt = without_roles(context(material.for_writing(), task))
+    return list(dict.fromkeys(" ".join(s.split()) for s in excerpt.splitlines() if s.strip()))
+
+
+def supports_feature(material: Material) -> bool:
+    """A long story needs three sentences and about 240 Chinese or 600 English characters."""
+    lines = source_lines(material, "feature")
+    if len(lines) < 3:
+        return False
+    text = "".join(lines)
+    # Mixed-language abstracts are common. A lone Chinese word should not
+    # promote a short English description to a longer writing task.
+    cjk = len(re.findall(r"[一-鿿，。！？、；：（）“”]", text))
+    return len(text) + 1.5 * cjk >= 600
 
 
 def instructions(title: str, evidence: str, task: str) -> str:
@@ -258,7 +281,7 @@ def build(material: Material, task: str) -> list[dict[str, str]]:
     if task == "guide":
         # The outline helps select sentences. Its role names can be mistaken
         # for output fields when echoed immediately before a three-line guide.
-        excerpt = re.sub(r"(?m)^【(?:问题|方法|重点|结果|边界)】", "", evidence)
+        excerpt = without_roles(evidence)
     content = gloss(f"原题\n{material.title}\n材料\n{excerpt}")
     content += "\n\n" + instructions(material.title, evidence, task)
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]

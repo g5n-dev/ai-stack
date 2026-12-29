@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from processor.reading_model import local_ranker  # noqa: E402
-from processor.writer_review import eligible, review_copy, review_topic  # noqa: E402
+from processor.writer_batch import write_article  # noqa: E402
+from processor.writer_review import eligible, review_copy, review_topic, seal  # noqa: E402
 from processor.writer_service import (  # noqa: E402
     QUANTIZATIONS,
     RELEASE,
@@ -30,7 +31,7 @@ from processor.writer_service import (  # noqa: E402
     WriterServer,
     load_release,
 )
-from processor.writing import FIELDS, VERSION, exercise, prompt_digest  # noqa: E402
+from processor.writing import FIELDS, VERSION, exercise, parse, prompt_digest  # noqa: E402
 from scripts.writer_corpus import collect, split  # noqa: E402
 
 
@@ -104,6 +105,8 @@ def evaluate(args):
         raise ValueError("use a review directory outside the repository")
     if args.trial_quantization and (not args.local or args.split != "dev"):
         raise ValueError("compare quantizations only on the local development split")
+    if args.articles and (args.variant != "student" or args.tasks or args.first_only):
+        raise ValueError("--articles uses the student's refresh settings, without task overrides")
     ranker = local_ranker()
     if ranker is None:
         raise ValueError("AI_STACK_READING_MODEL_DIR must point to verified GTE weights")
@@ -124,13 +127,17 @@ def evaluate(args):
         "weights_bytes": weights.size,
         "retry_limit": retries,
         "runtime_sha256": RUNTIME.sha256,
-        "sample": sample_stats(references, args.tasks),
+        "sample": sample_stats(references, () if args.articles else (args.tasks or ("guide",))),
         "threads": args.threads,
         "adapter": digest,
         "variant": args.variant,
         "split": args.split,
         "attempts": cached,
     }
+    if args.articles:
+        # The editorial archive only has long references for a subset of
+        # stories. Refresh decisions must be independent of those references.
+        run["sample"]["article_outcomes"] = {"feature": 0, "guide": 0, "source": 0}
     started = time.monotonic()
     with WriterServer(
         adapter,
@@ -144,9 +151,9 @@ def evaluate(args):
             m = lesson.material
             if not eligible(m):
                 continue
-            for task in lesson.references:
-                if task not in args.tasks:
-                    continue
+            records = {}
+
+            def draft(task, allowed_retries, *, m=m, source=lesson.source, records=records):
                 scores = []
 
                 def review(source, kind, record, scores=scores):
@@ -154,13 +161,13 @@ def evaluate(args):
                     scores.append(round(review_topic(ranker, source, kind, record), 4))
 
                 before = time.monotonic()
-                results = exercise(m, task, server, raw=raw, retries=retries, review=review)
+                results = exercise(m, task, server, raw=raw, retries=allowed_retries, review=review)
                 elapsed = round(time.monotonic() - before, 2)
                 cached.append(
                     {
                         "article": m.key,
                         "task": task,
-                        "source": lesson.source,
+                        "source": source,
                         "prompt_digest": prompt_digest(m, task, raw=raw),
                         "seconds": elapsed,
                         "attempts": results,
@@ -176,10 +183,32 @@ def evaluate(args):
                 )
                 args.output.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n")
                 print(len(cached), task, [a["error"] or "ok" for a in results], elapsed, flush=True)
+                if results[-1]["error"]:
+                    return False
+                records[task] = parse(task, results[-1]["text"])
+                return True
+
+            if args.articles:
+                write_article(
+                    m, draft, lambda seconds: server.deadline - time.monotonic() > seconds
+                )
+                if records:
+                    seal(m, digest, records)
+                outcome = next((k for k in ("feature", "guide") if k in records), "source")
+                run["sample"]["article_outcomes"][outcome] += 1
+            else:
+                for task in lesson.references:
+                    if task in (args.tasks or ("guide",)):
+                        draft(task, retries)
     if server.starts != 1 or server.process.poll() is None or server.sock.parent.exists():
         raise RuntimeError("unexpected service lifetime")
     run.update(stopped=True, elapsed_s=round(time.monotonic() - started, 2))
-    if run["sample"]["tasks"] != dict(Counter(row["task"] for row in cached)):
+    counts = dict(Counter(row["task"] for row in cached))
+    if args.articles:
+        if sum(run["sample"]["article_outcomes"].values()) != run["sample"]["eligible"]:
+            raise RuntimeError("an eligible article is missing from the evaluation")
+        run["sample"]["tasks"] = counts
+    elif run["sample"]["tasks"] != counts:
         raise RuntimeError("an eligible task is missing from the evaluation")
     args.output.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n")
     if args.report:
@@ -209,7 +238,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--first-only", action="store_true", help="Use one identical first prompt per task"
     )
-    parser.add_argument("--tasks", nargs="+", choices=tuple(FIELDS), default=("guide",))
+    parser.add_argument("--tasks", nargs="+", choices=tuple(FIELDS))
+    parser.add_argument(
+        "--articles", action="store_true",
+        help="Rehearse the refresh path on every eligible article, without writing any posts",
+    )
     parser.add_argument("--budget", type=int, default=3600)
     parser.add_argument("--threads", type=int, default=4)
     evaluate(parser.parse_args())
