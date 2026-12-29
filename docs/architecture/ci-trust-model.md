@@ -70,6 +70,8 @@ GitHub 接收 CI 请求后，查询接口可能短暂返回 404。`protected_bra
 
 Hugo 与 Pagefind 构建完成后，`release_marker.py` 创建 `ai_stack_release_v1.json`，绑定精确 SHA、release ID、内容质量、lineage、趋势与图谱摘要。`release_guard.py` 再验证公开树、路由、文件类型和体积预算，防止把意外文件或不完整代际上传到 Pages。
 
+刷新时，趋势索引的 `refresh_as_of` 取自校验通过的 lineage 采集时间。24 小时、7 天、30 天的 `basis.as_of`、关键词历史和图谱联动使用同一截止时间。趋势索引的 `generated_at` 和 `data_as_of` 仍记录最新合格事件的时间。没有新事件也要移动窗口，不能把采集时间当成事件时间。仅用同一快照重建时沿用原采集时间，保证分片可以复现。
+
 部署后，`production-verify` 从同一次运行的 `release-proof-<run_id>` 取回构建清单。`production_smoke.py` 将线上版本和数据时钟与发布标记核对，再按构建清单比对所访问文件的 SHA-256。范围包括首页、文章列表、趋势、图谱、页面引用的资源和文章、Pagefind 目录、RSS 最新三篇正文，以及 lineage、图谱和趋势的全部可达分片。分片并发读取上限为四。缓存收敛期间，旧正文配上新标记仍会触发重试。
 
 摘要分别记录最近成功刷新时间与最新事件时间。成功才上传 `verified-release-<sha>` 并保留 90 天。`notify` 等待验证通过，避免为仍在更新的版本发搜索通知。
