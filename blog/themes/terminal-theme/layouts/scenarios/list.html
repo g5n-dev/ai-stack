@@ -214,6 +214,7 @@
         <p class="sr-only" id="signal-status" role="status" aria-live="polite"></p>
         {{ partial "event-orbit.html" . }}
         <div id="signal-message" class="signal-message">
+          <span class="site-light-trail" aria-hidden="true"></span>
           <strong id="signal-message-title">正在载入趋势</strong>
           <p id="signal-message-text">正在核对主题与去重事件。</p>
           <button type="button" id="signal-retry" hidden>重新加载</button>
@@ -264,9 +265,9 @@
         </div>
 
         <div id="graph-loading" class="graph-state graph-state--loading" role="status" aria-live="polite">
-          <span class="graph-loader" aria-hidden="true"></span>
-          <strong>正在建立图谱链路</strong>
-          <small>仅载入轻量核心拓扑</small>
+          <span class="site-light-trail" aria-hidden="true"></span>
+          <strong>正在载入技术图谱</strong>
+          <small>先显示核心节点，再按需展开关联。</small>
         </div>
 
         <div id="graph-error" class="graph-state graph-state--error" role="alert" hidden>

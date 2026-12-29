@@ -51,6 +51,7 @@ SHOTS = {
     "readme/hero-still": Shot(RELATION, 1280, 660, illustration=True),
     "readme/graph-matrix": Shot(RELATION),
     "readme/graph-demo": Shot(RELATION, motion=True),
+    "readme/graph-day-loading": Shot("/scenarios/?window=24h", 393, 840, motion=True),
     "readme/graph-overview": Shot("/scenarios/?mode=overview"),
     "readme/graph-community": Shot("/scenarios/?mode=community"),
     "readme/graph-focus": Shot(FOCUS),
@@ -224,6 +225,42 @@ def explore_tree(page: Page, frame: int) -> None:
         page.mouse.move(0, 0)
 
 
+def show_loading(page: Page, base: str, shot: Shot, work: Path) -> None:
+    """Hold only the manifest for a readable demo, then release the real request."""
+    page.clock.install()
+    url = base + "/data/stack-trends/index.json"
+    pending = []
+    page.route(url, lambda route: pending.append(route))
+    page.goto(base + shot.route, wait_until="domcontentloaded")
+    trail = page.locator("#signal-message .site-light-trail")
+    expect(trail).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    if not pending:
+        raise RuntimeError("missing trend manifest request")
+    for index in range(24):
+        # CSS animation time is independent of the JS frame clock.
+        trail.evaluate(
+            """(el, time) => {
+                const effects = el.getAnimations({subtree:true});
+                if (effects.length !== 2) throw Error("missing loading light");
+                for (const effect of effects) { effect.pause(); effect.currentTime = time; }
+            }""",
+            round(1000 * index / 15),
+        )
+        page.screenshot(path=work / f"{index:03d}.png", caret="hide")
+    for route in pending:
+        route.continue_()
+    page.unroute(url)
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    expect(trail).to_be_hidden()
+    if page.locator("[data-event-orbit]").is_visible():
+        expect(page.locator("[data-event-orbit] ol a").first).to_have_attribute(
+            "href", re.compile(r".+")
+        )
+    else:
+        expect(page.locator("#trend-matrix")).to_be_visible()
+
+
 def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path) -> None:
     viewport = (1440, 960) if shot.illustration else (shot.width, shot.height)
     page = browser.new_page(
@@ -242,9 +279,13 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
     dest = directory / (name + ".webp")
     dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        prepare(page, base, name, shot)
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
+            loading = name == "readme/graph-day-loading"
+            if loading:
+                show_loading(page, base, shot, work)
+            else:
+                prepare(page, base, name, shot)
             command = ["ffmpeg", "-loglevel", "error", "-y", "-threads", "2"]
             if shot.illustration:
                 paint_flow(page, work, shot.motion)
@@ -278,7 +319,9 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                 now = page.evaluate("Date.now()")
                 page.clock.pause_at(datetime.fromtimestamp(now / 1000 + 0.5, UTC))
                 fps, frames = (15, 84) if name.endswith("/tree") else (10, 30)
-                for index in range(frames):
+                if loading:
+                    fps, frames = 15, 60
+                for index in range(24 if loading else 0, frames):
                     if name.endswith("/tree"):
                         explore_tree(page, index)
                     page.clock.run_for(round(1000 / fps))

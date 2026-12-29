@@ -603,19 +603,6 @@
   cursor: pointer;
 }
 
-.graph-loader {
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgba(77, 182, 172, 0.18);
-  border-top-color: var(--graph-teal-bright);
-  border-radius: 50%;
-  animation: graph-spin 800ms linear infinite;
-}
-
-@keyframes graph-spin {
-  to { transform: rotate(1turn); }
-}
-
 .graph-stage__meta {
   position: absolute;
   z-index: 6;
@@ -1421,11 +1408,6 @@
   .graph-stage::before {
     animation: none !important;
     transform: scale(1.05);
-  }
-
-  .graph-loader {
-    animation: none !important;
-    border-color: var(--graph-teal);
   }
 
   .status-led {

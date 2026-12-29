@@ -1025,6 +1025,44 @@ def test_graph_failure_clears_old_evidence_and_recovers(
     assert page.evaluate("graphSignals.model.windowData.window") == "7d"
 
 
+@pytest.mark.parametrize(
+    ("path", "asset", "panel"),
+    [
+        ("/scenarios/", "**/data/stack-trends/index.json*", ".signal-stage"),
+        ("/scenarios/?window=24h", "**/data/stack-trends/index.json*", "#signal-message"),
+        ("/scenarios/?mode=overview", "**/js/graph-archive.*.js", "#graph-loading"),
+        ("/trends/", "**/data/stack-trends/index.json*", ".trend-status-line"),
+    ],
+)
+def test_loading_light_respects_motion_and_finishes_with_data(
+    page: Page, site_url: str, path: str, asset: str, panel: str
+) -> None:
+    page.set_viewport_size({"width": 320, "height": 740})
+    pending: list[Route] = []
+    page.route(asset, lambda route: pending.append(route))
+    page.goto(site_url + path, wait_until="commit")
+    light = page.locator(panel + " .site-light-trail:visible")
+    expect(light).to_be_visible()
+    expect(light).to_have_attribute("aria-hidden", "true")
+    assert light.evaluate("el => el.getAnimations({subtree: true}).length") == 0
+    assert light.evaluate(
+        """el => {
+            const {left, right} = el.getBoundingClientRect();
+            return left >= 0 && right <= innerWidth;
+        }"""
+    )
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("html")).to_have_attribute("data-motion", "on")
+    assert light.evaluate("el => el.getAnimations({subtree: true}).length") == 2
+    page.locator("[data-motion-toggle]:visible").first.click()
+    assert light.evaluate("el => el.getAnimations({subtree: true}).length") == 0
+    assert pending
+    for route in pending:
+        route.continue_()
+    page.unroute(asset)
+    expect(light).to_be_hidden(timeout=15_000)
+
+
 def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{site_url}/scenarios/", wait_until="networkidle")

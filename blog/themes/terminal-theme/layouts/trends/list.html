@@ -154,8 +154,11 @@
           </div>
         </div>
 
-        <div id="trend-status" class="trend-status" role="status" aria-live="polite" aria-atomic="true">
-          正在载入趋势索引…
+        <div class="trend-status-line">
+          <div id="trend-status" class="trend-status" role="status" aria-live="polite" aria-atomic="true">
+            正在载入趋势索引…
+          </div>
+          <span class="site-light-trail" aria-hidden="true"></span>
         </div>
 
         {{ partial "trend-matrix.html" . }}

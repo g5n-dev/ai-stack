@@ -104,8 +104,13 @@
 
 <p align="center">
   <a href="https://ai-stack.site/scenarios/?mode=overview&amp;window=7d"><img src="./docs/assets/design-qa/graph-layers-phone.webp" alt="手机上查看技术分层，粒子和星云同色" width="38%" /></a>
-  <a href="https://ai-stack.site/scenarios/?window=24h"><img src="./docs/assets/design-qa/graph-day-phone.webp" alt="在手机上点亮时段并查看事件原题与出处" width="38%" /></a>
+  <a href="https://ai-stack.site/scenarios/?window=24h"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/design-qa/graph-day-phone.webp" />
+    <img src="./docs/assets/readme/graph-day-loading.webp" alt="24 小时图谱核对数据时两束粒子掠过，随后显示事件时钟、原题与出处" width="38%" />
+  </picture></a>
 </p>
+
+右图录自手机尺寸的静态页。为了看清粒子流光，录制时把数据请求多留了 1.6 秒。实际打开页面时，数据一到就会展示。30 天页等待时已能阅读带日期的技术动向。
 
 <details>
 <summary><strong>展开查看首页、趋势矩阵、词榜、归档、词典和终端</strong></summary>

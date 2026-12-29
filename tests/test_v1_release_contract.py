@@ -31,7 +31,11 @@ def test_documentation_images_are_reproducible_and_linked() -> None:
         assert body[:4] == b"RIFF" and body[8:12] == b"WEBP", name
         if shot.motion:
             assert body[12:16] == b"VP8X" and b"ANIM" in body, name
-            expected = {"readme/hero": 60, "readme/tree": 84}.get(name, 30)
+            expected = {
+                "readme/hero": 60,
+                "readme/tree": 84,
+                "readme/graph-day-loading": 60,
+            }.get(name, 30)
             assert body.count(b"ANMF") == expected, name
             width, height = (1 + int.from_bytes(body[i:i+3], "little") for i in (24, 27))
         else:

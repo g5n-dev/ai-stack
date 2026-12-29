@@ -1,4 +1,14 @@
 /* Shared by the graph and trend workbenches. */
+.graph-workbench:not([data-signal-state=loading]) .signal-message .site-light-trail,
+.trend-workbench:not([aria-busy=true]) .site-light-trail { display: none; }
+.trend-status-line { position: relative; }
+.trend-status-line .site-light-trail {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  width: min(180px, 33%);
+}
+
 .trend-matrix-panel {
   position: relative;
   margin-top: 4px;

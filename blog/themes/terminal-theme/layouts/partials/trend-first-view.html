@@ -4,7 +4,10 @@
 {{- $history := partialCached "topic-history.html" . .Language.Lang -}}
 {{- if and $brief.items $history -}}
   <div class="first-signals" data-first-signals>
-    <div class="first-signals-head">近 30 天的技术动向 <small>截至 {{ $brief.date }} · 站内去重事件</small></div>
+    <div class="first-signals-head">
+      近 30 天的技术动向 <small>截至 {{ $brief.date }} · 站内去重事件</small>
+      <span class="site-light-trail" aria-hidden="true"></span>
+    </div>
     <div class="first-signals-grid">
     {{- range $brief.items -}}
       {{- $name := .name -}}

@@ -21,6 +21,8 @@
 
 ## 手机与窄屏
 
+在 320、393 和 1,440 像素宽度下暂缓返回索引或绘图脚本，核对 30 天快照、24 小时技术关联、技术分层和趋势矩阵。两束流光以不同速度移动，系统减少动态效果或站内暂停时保留静态粒子。出错或收到数据后隐藏指示。加载提示没有进度值，文章里的数值图则严格按读数裁切。[演示录屏](docs/assets/readme/graph-day-loading.webp)为了展示动画，特意保留了 24 帧加载画面。
+
 | 390 × 844 技术关联 | 320 × 720 窄屏 | 390 × 844 全期邻域 |
 | --- | --- | --- |
 | ![关联图与事件数](docs/assets/design-qa/graph-phone.webp) | ![窄屏可见窗口、榜单入口与中心节点](docs/assets/design-qa/graph-narrow.webp) | ![强化学习邻域及对应窗口的趋势](docs/assets/design-qa/graph-focus-phone.webp) |

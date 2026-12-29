@@ -2145,6 +2145,62 @@ a {
 .kw-leads + li { border-top: none; }
 .kw-no-results { margin-top: 32px; color: var(--pulse-muted); }
 
+/* An indeterminate sweep, never a made-up percentage. The two small
+   particle patterns are painted once and only translated and faded. */
+.site-light-trail {
+  position: relative;
+  display: block;
+  width: min(180px, 100%);
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 51% 50%, #70fae558, #29afdb23 33%, transparent 69%),
+    linear-gradient(90deg, transparent, #559ffb76 22%, #5ae9dc, #81fff6 65%, transparent)
+      center / 100% 1px no-repeat;
+}
+.site-light-trail::before,
+.site-light-trail::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 28%;
+  width: 48%;
+  background:
+    radial-gradient(circle at 80% 50%, white 1px, #92fff8 1.8px, transparent 3px),
+    radial-gradient(ellipse 19% 31% at 80% 50%, #95fff6bf, transparent),
+    radial-gradient(ellipse 47% 7% at 57% 50%, white, transparent),
+    radial-gradient(circle at 67% 29%, #b4ffff .7px, transparent 1.5px),
+    radial-gradient(circle at 53% 68%, #80ebe5 .9px, transparent 1.7px),
+    radial-gradient(circle at 44% 37%, #88ccff .5px, transparent 1.3px),
+    radial-gradient(circle at 15% 63%, #8efff4 .6px, transparent 1.4px);
+}
+.site-light-trail::after {
+  inset: 0 auto 0 14%;
+  width: 60%;
+  opacity: .76;
+  background:
+    radial-gradient(circle at 10% 39%, #70dbff 1px, transparent 2px),
+    radial-gradient(ellipse 38% 9% at 33% 39%, #70dfff91, transparent),
+    radial-gradient(circle at 32% 22%, #c1fffa .6px, transparent 1.5px),
+    radial-gradient(circle at 46% 64%, #49b6ff .8px, transparent 1.6px),
+    radial-gradient(circle at 57% 77%, #8cfaff .7px, transparent 1.5px),
+    radial-gradient(circle at 72% 32%, #bdfffa .5px, transparent 1.4px),
+    radial-gradient(circle at 93% 61%, #4deada .7px, transparent 1.7px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion=on] .site-light-trail::before {
+    animation: site-trail 1.85s ease-in-out -.52s infinite;
+  }
+  :root[data-motion=on] .site-light-trail::after {
+    animation: site-trail 2.73s ease-in-out -1.82s infinite reverse;
+  }
+}
+@keyframes site-trail {
+  0% { opacity: 0; transform: translateX(-124%); }
+  31%, 62% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(102%); }
+}
+
 /* A dated snapshot occupies the chart's place while the client verifies
    the latest history. SVG bars share a single path per series. */
 .first-signals {
@@ -2174,6 +2230,13 @@ a {
   gap: 4px 12px;
   align-items: center;
   font-size: 15px;
+}
+.first-signals-head { position: relative; }
+.first-signals-head .site-light-trail {
+  position: absolute;
+  bottom: -28px;
+  left: 0;
+  width: 100%;
 }
 .first-signals-head small { color: #94b5cb; font-size: 12px; }
 .first-signals-grid {
