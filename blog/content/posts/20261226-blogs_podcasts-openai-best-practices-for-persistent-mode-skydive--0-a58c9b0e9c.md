@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:ecaa2f8185b7af0a975f18349b7838b449662afc0bdf34360
 description: "内容围绕 OpenAI GPT-6.3 Astra 的 Persistent Mode、语音优化的 Computer Use 产品 Skydive，以及个人代理 dots 展开，重点是开发者如何让智能体持续处理长时间任务，并通过人工定义验收标准来控制结果。"
 external_url: https://latent.space/p/openai-agentic-modes
 parent_observation_id: null
-last_seen_at: 2026-12-28T00:00:00Z
+last_seen_at: 2026-12-29T00:00:00Z
 ---
 
 ## 基本信息

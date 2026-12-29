@@ -1,0 +1,263 @@
+{
+  "community_id": "community:tag:Medicine",
+  "generated_at": "2026-12-29T01:53:50Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Brain and cognitive sciences->tag:Health",
+      "source": "tag:Brain and cognitive sciences",
+      "strength": 0.5,
+      "target": "tag:Health",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Brain and cognitive sciences->tag:Medicine",
+      "source": "tag:Brain and cognitive sciences",
+      "strength": 0.5,
+      "target": "tag:Medicine",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Brain and cognitive sciences->tag:Mental health",
+      "source": "tag:Brain and cognitive sciences",
+      "strength": 0.5,
+      "target": "tag:Mental health",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Brain and cognitive sciences->tag:Neuroscience",
+      "source": "tag:Brain and cognitive sciences",
+      "strength": 0.5,
+      "target": "tag:Neuroscience",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Brain and cognitive sciences->tag:Statistics",
+      "source": "tag:Brain and cognitive sciences",
+      "strength": 0.5,
+      "target": "tag:Statistics",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Ethics->tag:Mental health",
+      "source": "tag:Ethics",
+      "strength": 0.5,
+      "target": "tag:Mental health",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Ethics->tag:Safety",
+      "source": "tag:Ethics",
+      "strength": 0.5,
+      "target": "tag:Safety",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Health->tag:Medicine",
+      "source": "tag:Health",
+      "strength": 0.5,
+      "target": "tag:Medicine",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Health->tag:Mental health",
+      "source": "tag:Health",
+      "strength": 0.5,
+      "target": "tag:Mental health",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Health->tag:Neuroscience",
+      "source": "tag:Health",
+      "strength": 0.5,
+      "target": "tag:Neuroscience",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Medicine->tag:Mental health",
+      "source": "tag:Medicine",
+      "strength": 0.5,
+      "target": "tag:Mental health",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Medicine->tag:Neuroscience",
+      "source": "tag:Medicine",
+      "strength": 0.5,
+      "target": "tag:Neuroscience",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Mental health->tag:Neuroscience",
+      "source": "tag:Mental health",
+      "strength": 0.5,
+      "target": "tag:Neuroscience",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Mental health->tag:Safety",
+      "source": "tag:Mental health",
+      "strength": 0.5,
+      "target": "tag:Safety",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 2,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 7,
+      "description": "汇集心理健康领域的技术研究，关注数字工具的应用场景、效果评估与使用边界。",
+      "id": "tag:Mental health",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Mental health",
+      "level": 6,
+      "name": "Mental health",
+      "rank": 110,
+      "related_count": 7,
+      "weighted_degree": 7
+    },
+    {
+      "article_count": 2,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 6,
+      "description": "研究大脑如何支持感知、记忆、学习和决策，以及这些机制与计算模型的联系。",
+      "id": "tag:Brain and cognitive sciences",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Brain and cognitive sciences",
+      "level": 6,
+      "name": "Brain and cognitive sciences",
+      "rank": 117,
+      "related_count": 6,
+      "weighted_degree": 6
+    },
+    {
+      "article_count": 4,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 4,
+      "description": "关注系统运行造成的意外伤害，涵盖风险评估、行为边界和故障保护。",
+      "id": "tag:Safety",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Safety",
+      "level": 6,
+      "name": "Safety",
+      "rank": 133,
+      "related_count": 4,
+      "weighted_degree": 4
+    },
+    {
+      "article_count": 2,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 4,
+      "description": "关注 AI 与数据技术在医学研究、健康服务和医疗工作流程中的应用。",
+      "id": "tag:Health",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Health",
+      "level": 6,
+      "name": "Health",
+      "rank": 137,
+      "related_count": 4,
+      "weighted_degree": 4
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 4,
+      "description": "关注机器学习在医学数据分析、临床研究和医疗信息处理中的应用与评估。",
+      "id": "tag:Medicine",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Medicine",
+      "level": 6,
+      "name": "Medicine",
+      "rank": 143,
+      "related_count": 4,
+      "weighted_degree": 4
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 4,
+      "description": "研究神经系统如何处理信息，以及神经科学实验与计算模型之间的联系。",
+      "id": "tag:Neuroscience",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Neuroscience",
+      "level": 6,
+      "name": "Neuroscience",
+      "rank": 144,
+      "related_count": 4,
+      "weighted_degree": 4
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 3,
+      "description": "研究技术应用中的公平、责任和知情同意等问题，以及决策会影响哪些人。",
+      "id": "tag:Ethics",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Ethics",
+      "level": 6,
+      "name": "Ethics",
+      "rank": 166,
+      "related_count": 3,
+      "weighted_degree": 3
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Medicine",
+      "degree": 2,
+      "description": "统计学研究如何从样本估计总体规律，以及怎样衡量这些估计的不确定性。",
+      "id": "tag:Statistics",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Statistics",
+      "level": 6,
+      "name": "Statistics",
+      "rank": 198,
+      "related_count": 2,
+      "weighted_degree": 2
+    }
+  ],
+  "stats": {
+    "total_links": 14,
+    "total_nodes": 8
+  },
+  "version": 2
+}

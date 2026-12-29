@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:fa087e5c29c8b9c522c0e241707a34bcfb08592fe0dbcd709
 description: "Ramulus 是一种面向长期科研的多智能体系统，通过程序维护由各项主张组成的研究树，使研究能在不同智能体和阶段之间接续。它完成了平面 Delaunay 三角剖分最坏拉伸因子的精确求解，并对两种证明及数值步骤进行了核验。"
 external_url: http://arxiv.org/abs/2612.41435v1
 parent_observation_id: null
-last_seen_at: 2026-12-28T00:00:00Z
+last_seen_at: 2026-12-29T00:00:00Z
 ---
 
 ## 基本信息

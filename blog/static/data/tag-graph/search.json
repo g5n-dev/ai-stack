@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-28T06:24:59Z",
+  "generated_at": "2026-12-29T01:53:50Z",
   "items": [
     {
-      "article_count": 1009,
+      "article_count": 1011,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1692.2
+      "weighted_degree": 1696.2
     },
     {
-      "article_count": 894,
+      "article_count": 895,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 108,
@@ -41,7 +41,7 @@
       "weighted_degree": 1270.2
     },
     {
-      "article_count": 158,
+      "article_count": 159,
       "category": "协议",
       "community_id": "community:tag:AI 编程",
       "degree": 58,
@@ -51,7 +51,7 @@
       "legacy_id": "MCP",
       "name": "MCP",
       "rank": 3,
-      "weighted_degree": 406
+      "weighted_degree": 410
     },
     {
       "article_count": 176,
@@ -145,7 +145,7 @@
       "weighted_degree": 206
     },
     {
-      "article_count": 79,
+      "article_count": 80,
       "category": "平台",
       "community_id": "community:tag:AI 编程",
       "degree": 36,
@@ -155,7 +155,7 @@
       "legacy_id": "Amazon Bedrock AgentCore",
       "name": "Amazon Bedrock AgentCore",
       "rank": 11,
-      "weighted_degree": 177
+      "weighted_degree": 181
     },
     {
       "article_count": 65,
@@ -210,7 +210,7 @@
       "weighted_degree": 156.6
     },
     {
-      "article_count": 62,
+      "article_count": 63,
       "category": "语言",
       "community_id": "community:tag:AI 编程",
       "degree": 44,
@@ -220,10 +220,10 @@
       "legacy_id": "Python",
       "name": "Python",
       "rank": 16,
-      "weighted_degree": 147.6
+      "weighted_degree": 148.6
     },
     {
-      "article_count": 54,
+      "article_count": 55,
       "category": "平台",
       "community_id": "community:tag:AI 编程",
       "degree": 42,
@@ -233,7 +233,7 @@
       "legacy_id": "Amazon Bedrock",
       "name": "Amazon Bedrock",
       "rank": 17,
-      "weighted_degree": 141
+      "weighted_degree": 145
     },
     {
       "article_count": 57,
@@ -275,7 +275,7 @@
       "weighted_degree": 117
     },
     {
-      "article_count": 75,
+      "article_count": 76,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 45,
@@ -285,7 +285,7 @@
       "legacy_id": "生成式 AI",
       "name": "生成式 AI",
       "rank": 21,
-      "weighted_degree": 109
+      "weighted_degree": 113
     },
     {
       "article_count": 104,
@@ -314,7 +314,7 @@
       "weighted_degree": 84
     },
     {
-      "article_count": 77,
+      "article_count": 78,
       "category": "模型",
       "community_id": "community:tag:AI 编程",
       "degree": 19,
@@ -626,7 +626,7 @@
       "weighted_degree": 36
     },
     {
-      "article_count": 20,
+      "article_count": 21,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 16,
@@ -636,7 +636,7 @@
       "legacy_id": "自然语言处理",
       "name": "自然语言处理",
       "rank": 48,
-      "weighted_degree": 33.2
+      "weighted_degree": 34.2
     },
     {
       "article_count": 13,
@@ -1302,7 +1302,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 894,
+      "article_count": 895,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1315,7 +1315,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 62,
+      "article_count": 63,
       "category": "language",
       "community_id": null,
       "degree": 8,
@@ -1601,7 +1601,7 @@
       "weighted_degree": 6
     },
     {
-      "article_count": 20,
+      "article_count": 21,
       "category": "nlp",
       "community_id": null,
       "degree": 6,
@@ -1614,7 +1614,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1060,
+      "article_count": 1062,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1009,
+      "article_count": 1011,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -2303,7 +2303,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 894,
+      "article_count": 895,
       "category": "ai",
       "community_id": null,
       "degree": 3,
@@ -2771,7 +2771,7 @@
       "weighted_degree": 1.6
     },
     {
-      "article_count": 20,
+      "article_count": 21,
       "category": "ai",
       "community_id": null,
       "degree": 2,

@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:9b17720755f764c98e83e92df0c9b4194903f0339df6e6bce
 description: "这篇论文提出一种以语言为核心的世界模型：语言模型持续生成细粒度场景状态，视频生成器主要负责将文本未覆盖的部分渲染成画面。两种模块共享交错历史的注意力并进行联合训练。"
 external_url: http://arxiv.org/abs/2612.41447v1
 parent_observation_id: null
-last_seen_at: 2026-12-28T00:00:00Z
+last_seen_at: 2026-12-29T00:00:00Z
 ---
 
 ## 基本信息
