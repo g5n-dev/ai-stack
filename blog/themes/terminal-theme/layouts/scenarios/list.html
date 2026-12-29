@@ -8,6 +8,7 @@
   {{- $css = $css | append (readFile (printf "static/css/%s" .)) -}}
 {{- end -}}
 {{- $graphCSS := resources.FromString "css/knowledge.css" (delimit $css "\n") | minify | fingerprint -}}
+{{- $motion := partial "browser-bundle.html" (dict "Path" "js/graph-start.js" "Files" (slice "graph-preload.js" "motion.js")) -}}
 {{- $graphJS := partial "browser-bundle.html" (dict
   "Path" "js/knowledge.js"
   "Files" (slice "keywords.js" "matrix-light.js" "trends.js" "graph-relations.js" "graph-signals.js" "graph-workbench.js")
@@ -26,6 +27,7 @@
   "Title" (printf "AI 趋势图谱与技术知识图谱 · %s" .Site.Title)
   "Description" "查看 AI 主题在 24 小时、7 天和 30 天内的热度、变化及共现事件。选中主题可追溯文章，探索技术分层、标签社区与节点邻域。"
   "Styles" $graphStyles
+  "Motion" $motion
   "Scripts" $graphScripts
   "PrioritizeScripts" true
 ) }}
