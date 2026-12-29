@@ -3709,6 +3709,8 @@
             this._detailCommunityId = null;
             this._defaultCommunityExpansion = null;
             this._activeLayout?.stop?.();
+            this._activeLayout = null;
+            this._layoutRunning = false;
             this._stopParticleLoop(true);
             this._stopCommunityFieldLoop(true);
             this._rejectPendingRequests(createAbortError("Graph engine destroyed"));

@@ -111,10 +111,11 @@
       }
       return widths.get(key);
     }
-    labels.addEventListener("click", (event) => {
+    function activate(event) {
       const key = event.target.closest("[data-graph-id]")?.dataset.graphId;
       if (key) engine.cy?.getElementById(key).emit("tap");
-    });
+    }
+    labels.addEventListener("click", activate);
 
     function paint(g, width, height, descriptors, routes, signalMap, windowName) {
       const zoom = engine.cy.zoom();
@@ -248,7 +249,17 @@
     }
 
     function pause() { lights?.clear(); }
-    return { paint, pause, destroy() { pause(); labels.remove(); } };
+    function destroy() {
+      pause();
+      // A retained button (focus, browser tools) should not hold on to
+      // the other labels, their click handler or the entire previous graph.
+      labels.removeEventListener("click", activate);
+      labels.replaceChildren();
+      labels.remove();
+      buttons.clear();
+      widths.clear();
+    }
+    return { paint, pause, destroy };
   }
 
   window.AIStackGraphField = Object.freeze({ mount, subjectId });

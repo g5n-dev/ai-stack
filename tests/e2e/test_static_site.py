@@ -1083,6 +1083,11 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
               return ok && allLayers && document.documentElement.scrollWidth <= innerWidth;
             }"""
         ), (width, height)
+    # Keep a reference to a real label before opening the detail sheet.
+    # Landscape mode can hide every label while this sheet is on top.
+    old = page.locator(".graph-badge").first.evaluate_handle(
+        "badge => ({engine: graphEngine, badge, group: badge.parentNode})"
+    )
     page.locator(".graph-badge").first.click()
     expect(page.locator("#graph-detail")).to_be_visible()
     page.set_viewport_size({"width": 667, "height": 375})
@@ -1090,6 +1095,10 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     page.locator('[data-graph-mode="trends"]').click()
     expect(page.locator(".graph-badges")).to_have_count(0)
     expect(page.locator("#graph-detail")).to_be_hidden()
+    assert old.evaluate("""({engine, badge, group}) => !badge.parentNode && !group.childElementCount
+        && engine.isDestroyed && !engine.worker && !engine._activeLayout
+        && !engine.cy && !engine._projection""")
+    old.dispose()
 
 
 
