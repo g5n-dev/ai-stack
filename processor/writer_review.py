@@ -52,6 +52,10 @@ _METRICS = [
     (r"准确率|正确率", r"accura\w+|准确率|正确率"),
     (r"精确率|查准率", r"\bprecision\b|精确率|查准率"),
     (r"错误率|出错率", r"\berror rate\b|错误率|出错率"),
+    (
+        r"误匹配|错误匹配|误报(?:率)?",
+        r"\b(?:false matches|false match|false positives?)\b|误匹配|错误匹配|误报",
+    ),
     (r"成功率|通过率", r"\b(?:success|test-pass rate)\b|成功率|通过率"),
     (r"召回率|查全率", r"\brecall\b|召回率|查全率"),
     (r"显存|内存占用|内存开销", r"VRAM|memory (?:use|usage|footprint|cost)|GPU memory|显存|内存"),
@@ -66,8 +70,8 @@ _METRICS = [
     ),
 ]
 _METRICS = [(re.compile(cn), re.compile(pattern, re.I)) for cn, pattern in _METRICS]
-_UP = r"升高|增加|提高|提升|上升|增长|变高|更高|略高|翻倍"
-_DOWN = r"降低|下降|减少|下滑|变低|更低|略低|减半|节省|节约|省钱|便宜|省时"
+_UP = r"升高|增加|提高|提升|上升|增长|变高|更高|略高|翻倍|越来越多|越来越高"
+_DOWN = r"降低|下降|减少|下滑|变低|更低|略低|减半|节省|节约|省钱|便宜|省时|越来越少|越来越低"
 _MORE = re.compile(_UP + r"|\b(?:increas\w*|higher|rises?|improv\w*|grows?)\b", re.I)
 _LESS = re.compile(
     _DOWN
@@ -187,6 +191,36 @@ _OPERATIONS = (
     ),
     (r"嵌入表示|向量嵌入|嵌入向量|嵌入模型", r"\bembedding\w*|嵌入"),
     (r"重新拍摄|重拍|补拍", r"re-?(?:shoot|film|captur)\w*|重新拍摄|重拍|补拍"),
+    # Video editing does not imply a frame-by-frame audit, a transcript,
+    # or that multiple objects were recorded in the same shot.
+    (
+        r"逐帧|每(?:一)?帧|一帧(?:一帧|帧)",
+        r"\b(?:frame[- ]by[- ]frame|per[- ]frame|each frame|every frame|all frames|"
+        r"frame[- ]level|individual frames)\b|逐帧|每一?帧|帧级|一帧(?:一帧|帧)",
+    ),
+    (
+        r"台词|对白|旁白",
+        r"\b(?:dialogues?|spoken lines?|voice[- ]?overs?|narration|transcripts?)\b|"
+        r"台词|对白|旁白",
+    ),
+    (r"字幕", r"\b(?:subtitles?|closed caption\w*|caption tracks?)\b|字幕"),
+    (
+        r"(?:同时|一起|一同|合并|放在|放进).{0,8}同一(?:个|段|张)?(?:视频|画面|镜头|照片)",
+        r"\b(?:same (?:video|shot|frame|picture|photo)|(?:recorded|filmed|shown) together)\b|"
+        r"同框|同一(?:个|段|张)?(?:视频|画面|镜头|照片)",
+    ),
+    # A device's memory footprint is not evidence of a particular file
+    # or record taking up that space. Nor is a generic edge device a phone.
+    (
+        r"(?:训练|推理|运行)的?(?:日志|记录文件)",
+        r"\b(?:logs?|logfiles?|log files?)\b|日志|记录文件",
+    ),
+    (r"(?:训练|推理|运行)的?笔记(?!本)", r"\bnotes?\b|笔记(?!本)"),
+    (
+        r"手机(?!器)|智能电话",
+        r"\b(?:smart[- ]?phones?|mobile phones?|handsets?|iphones?)\b|手机(?!器)|智能电话",
+    ),
+    (r"平板电脑", r"\b(?:tablets?|ipads?)\b|平板"),
     (r"模型蒸馏|知识蒸馏", r"distill\w*|蒸馏"),
     (r"文本校对|文字校对|拼写检查", r"proofread\w*|spell[- ]?check\w*|校对|拼写检查"),
     (
@@ -269,7 +303,7 @@ def _check_conditions(evidence: str, prose: str) -> None:
         # does not change the question itself. Check only a direct object.
         verb = r"(?:更换|改动|改变|修改|调整|替换|切换|(?<![交互对调更替切])换)"
         noun = rf"{term}(?!的|顺序|排列|位置|次序|数量|难度|长度|类型)"
-        action = rf"{verb}了?(?:另?一[套道组批个份]|新)?{noun}"
+        action = rf"{verb}了?(?:另?一?[套道组批个份]|新)?的?{noun}"
         if name == "题目":
             action += r"|(?<![交互对调更替切])换题(?!目|序)"
         for clause in _CLAUSE_BREAK.split(prose):
@@ -399,14 +433,17 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     # The model sees fewer sentences than the complete selection. A score
     # in a skipped leaderboard cannot support a claim about a different test.
     selected = context(material, task)
-    evidence = html.unescape(material.title + "\n" + selected)
+    passage = html.unescape(selected)
+    # Headlines can be questions or metaphors. A product name may come
+    # from a title, a measured result or procedure must come from the text.
+    evidence = html.unescape(material.title) + "\n" + passage
     if _OTHER_LINK.search(prose) or _INJECTION.search(prose) or html.unescape(prose) != prose:
         raise ValueError("invalid_text")
     if any(quote not in evidence for quote in _DIALOGUE.findall(prose)):
         raise ValueError("unsupported")
     if any(
-        re.search(action, prose) and not re.search(source, evidence, re.I)
-        for action, source in _OPERATIONS
+        re.search(action, prose) and not re.search(support, passage, re.I)
+        for action, support in _OPERATIONS
     ):
         raise ValueError("unsupported")
     if re.search(r"反射式?微调", prose) and re.search(
@@ -415,7 +452,7 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
         raise ValueError("unsupported")
     # Aligning a rubric with human judgement does not mean people graded
     # each individual submission.
-    if _MANUAL.search(prose) and not (_MANUAL.search(evidence) or _DIRECT_GRADING.search(evidence)):
+    if _MANUAL.search(prose) and not (_MANUAL.search(passage) or _DIRECT_GRADING.search(passage)):
         raise ValueError("unsupported")
     if re.search(r"\$[^$\n]*[\\^_{}][^$\n]*\$|\\(?:begin|end|frac|text)\{", prose):
         raise ValueError("invalid_text")
@@ -428,7 +465,7 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     ):
         raise ValueError("unsupported")
     # A benchmark can report low scores without explaining their cause.
-    if _CAUSE.search(prose) and not _EXPLICIT_CAUSE.search(evidence):
+    if _CAUSE.search(prose) and not _EXPLICIT_CAUSE.search(passage):
         raise ValueError("unsupported")
     if _DIRECTIONS.search(prose):
         raise ValueError("directions")
@@ -465,12 +502,13 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     _check_conditions(source, prose)
     shown = normalized_measures(evidence)
     claims = normalized_measures(prose)
-    _metrics(shown, claims)
+    reported = normalized_measures(passage)
+    _metrics(reported, claims)
+    if measurements(claims) - measurements(reported):
+        raise ValueError("value")
     if source != evidence:
         if set(_NUMBER.findall(claims)) - set(_NUMBER.findall(shown)):
             raise ValueError("number")
-        if measurements(claims) - measurements(shown):
-            raise ValueError("value")
     # A length-bounded label can stop midway through a Latin identifier.
     # Check full names (including dotted versions), not just substrings.
     for name in set(_LATIN.findall(claims)) - {"AI", "LLM"}:

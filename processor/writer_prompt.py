@@ -79,8 +79,19 @@ def fixed_conditions(evidence: str) -> dict[str, str]:
             rf"(?<!not the )\bsame (?:set of )?{en}\b|"
             rf"\b(?:hold|holding|keep|keeping) (?:the )?{en} (?:constant|fixed)\b"
         )
+        # An answer meant for "a different question" may still occur
+        # during a comparison on "the same set of queries". Distinguish
+        # a distractor inside a set from a change of the test set itself.
+        conflict = rf"\b(?:different|varying) (?:sets? of )?{en}\b|不同的?{cn}"
+        if name == "题目" and re.search(
+            rf"\bsame set of {en}\b|(?:同一|相同)[批组套]的?{cn}", evidence, re.I
+        ):
+            conflict = (
+                rf"\b(?:different|varying) (?:sets? of {en}|questions|queries|"
+                rf"(?:question|query) sets?)\b|不同的?(?:一?[批组套]{cn}|{cn}集)"
+            )
         ambiguous = (
-            rf"\b(?:different|varying) (?:sets? of )?{en}\b|不同的?{cn}|"
+            rf"{conflict}|"
             rf"\b(?:not|didn['’]t|never) (?:use |keep )?(?:the )?same (?:set of )?{en}\b"
         )
         if re.search(pattern, evidence, re.I) and not re.search(ambiguous, evidence, re.I):

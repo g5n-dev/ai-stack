@@ -33,6 +33,16 @@ def test_evaluation_prompt_distinguishes_choices_from_scores():
     assert not records_choice_only("这是一道选择题。")
 
 
+def test_a_mismatched_answer_does_not_mean_the_experiment_used_different_inputs():
+    a = "An answer may belong to a different question. We use the same set of queries."
+    b = "相似回答有时来自不同的问题。每轮都在同一组查询上比较。"
+    for description in (a, b):
+        assert set(fixed_conditions(description)) == {"题目"}
+    for changed in ("different questions", "different sets of queries", "different query sets"):
+        assert not fixed_conditions(a + " They also tested " + changed + ".")
+    assert not fixed_conditions(b + "再换不同的查询集进行测试。")
+
+
 def test_assessment_tools_must_have_an_explicit_role():
     en = "The images are assessed using ToolOne, ToolTwo, and zero-shot VisionX."
     cn = "这些图像的标注使用 ToolOne 和 ToolTwo，另有人工复核。"

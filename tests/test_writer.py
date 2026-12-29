@@ -511,6 +511,58 @@ def test_direct_human_scoring_and_response_limits_when_present():
     review_copy(m, "guide", dict(GUIDE, trade="研究者用人工评分，先核对答案的字数。"))
 
 
+@pytest.mark.parametrize(
+    ("insufficient", "support", "claim"),
+    [
+        ("We edit raw video footage.", "We inspect each frame.", "研究者逐帧核对剪辑结果。"),
+        (
+            "The footage includes sound.",
+            "剪辑师会在导出成片之前重新检查画面是否与每一句台词一致。",
+            "剪辑师会看每句台词。",
+        ),
+        ("We index movie clips.", "Editors mark subtitles.", "作者标出了字幕。"),
+        (
+            "One video shows each fall.",
+            "Both objects are filmed together.",
+            "两件物品一起放进同一个视频。",
+        ),
+        (
+            "Training uses memory on an edge device.",
+            "Training notes take up memory.",
+            "训练笔记占用了内存。",
+        ),
+        ("We record memory usage.", "We save training logs.", "作者保留了训练日志。"),
+        ("We test on edge devices.", "We test on smartphones.", "研究者用手机测试。"),
+        (
+            "We test on edge devices.",
+            "研究人员在同一批平板上做了两次测试并且记录运行情况。",
+            "研究者用平板电脑测试。",
+        ),
+    ],
+)
+def test_require_evidence_for_specific_media_and_devices(insufficient, support, claim):
+    guide = dict(GUIDE, why=claim)
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(material(insufficient), "guide", guide)
+    review_copy(material(support), "guide", guide)
+
+
+@pytest.mark.parametrize(
+    ("headline", "claim"),
+    [
+        ("Can training notes fit on a phone?", "训练笔记会保存在手机上。"),
+        ("需要逐帧核对吗？", "研究者逐帧核对了视频。"),
+        ("Can a new system reduce latency?", "新系统降低了延迟。"),
+        ("能装下 64 GB 吗？", "设备装有 64 GB 的存储空间。"),
+    ],
+)
+def test_title_question_does_not_establish_an_action_or_measurement(headline, claim):
+    m = material()
+    source = Material(headline, m.passage, m.spans, m.outline)
+    with pytest.raises(ValueError, match="unsupported|value"):
+        review_copy(source, "guide", dict(GUIDE, why=claim))
+
+
 def test_named_scorer_cannot_change_into_the_subject_of_a_benchmark():
     m = material("The answers are scored using EvalKit and PanelQA.")
     review_copy(m, "guide", dict(GUIDE, why="用 EvalKit 和 PanelQA 评分。"))
@@ -535,6 +587,18 @@ def test_word_limit_cannot_turn_clip_into_cl_or_change_an_identifier():
 def test_controlled_conditions_must_survive_paraphrasing(changed):
     with pytest.raises(ValueError, match="condition"):
         review_copy(material(), "guide", dict(GUIDE, trade=changed))
+
+
+def test_same_query_set_despite_an_answer_to_another_question():
+    title, text = PROBES[1]
+    hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + text, None)
+    m = Material(title, text, hint["spans"], hint.get("outline", {}))
+    for claim in ("测试团队换一组题目重新核对。", "换了批查询再做比较。"):
+        with pytest.raises(ValueError, match="condition"):
+            review_copy(m, "guide", dict(GUIDE, why=claim))
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(m, "guide", dict(GUIDE, why="研究者发现误匹配越来越多。"))
+    review_copy(m, "guide", dict(GUIDE, why="研究者在同一批问题上调整阈值，核对误匹配。"))
 
 
 @pytest.mark.parametrize(
