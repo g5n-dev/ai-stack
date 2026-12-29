@@ -17,6 +17,7 @@ from processor.reading_guide import measurements
 from processor.reading_structure import comparison, reported_rate
 from processor.writer_prompt import (
     assessment_tools,
+    checks_correctness,
     context,
     evaluates_agents,
     fixed_conditions,
@@ -289,8 +290,14 @@ def _separate_rates(line: str) -> bool:
 
 def _check_conditions(evidence: str, prose: str) -> None:
     """Do not turn a controlled variable into the action being tested."""
-    if records_choice_only(evidence) and re.search(r"得分|分数|分值|打分|评分高低", prose):
-        raise ValueError("measurement")
+    if records_choice_only(evidence):
+        if re.search(r"得分|分数|分值|打分|评分高低", prose):
+            raise ValueError("measurement")
+        if not checks_correctness(evidence) and re.search(
+            r"选对(?!象|照)|选错|答对|答错|(?:是否|有没有|能否)选[中了]?(?:了)?正确|"
+            r"正确(?:的)?(?:答[案卷]|选项)|(?:答案|选择)(?:是否|是)?正确|标准答案|对错", prose
+        ):
+            raise ValueError("measurement")
     tools = assessment_tools(evidence)
     if tools:
         # A genuine name can be in the wrong role. "Scored using X" does
@@ -601,7 +608,7 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
             or len(record["caption"]) < 10
         ):
             raise ValueError("diagram")
-    _check_conditions(source, prose)
+    _check_conditions(passage, prose)
     shown = normalized_measures(evidence)
     claims = normalized_measures(prose)
     reported = normalized_measures(passage)

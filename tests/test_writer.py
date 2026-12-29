@@ -741,6 +741,8 @@ def test_same_query_set_despite_an_answer_to_another_question():
     [
         ("对照时保留两套评分标准。", "condition"),
         ("核对模型前后的分数是否也跟着变。", "measurement"),
+        ("交换顺序后，核对模型有没有选对答案。", "measurement"),
+        ("对照标准答案，看模型选中了哪个正确的选项。", "measurement"),
         ("对照时固定作答时间。", "unsupported"),
         ("对照前把答卷分为几组。", "unsupported"),
     ],
@@ -748,6 +750,34 @@ def test_same_query_set_despite_an_answer_to_another_question():
 def test_review_rejects_new_controls_and_changed_observations(changed, reason):
     with pytest.raises(ValueError, match=reason):
         review_copy(material(), "guide", dict(GUIDE, trade=changed))
+
+
+def test_a_recorded_choice_is_distinct_from_an_answer_key_and_a_score():
+    check = dict(GUIDE, trade="对照标准答案，检查调整顺序后哪一轮选对了。")
+    m = material("每道题都有一个标准答案，用来检查评分模型的选择是否正确。")
+    review_copy(m, "guide", check)
+    with pytest.raises(ValueError, match="measurement"):
+        review_copy(m, "guide", dict(GUIDE, why="最后计算两次选择的分数。"))
+    base = material()
+    misleading = Material("模型会选对吗？", base.passage, base.spans, base.outline)
+    with pytest.raises(ValueError, match="measurement"):
+        review_copy(misleading, "guide", check)
+    review_copy(base, "guide", dict(GUIDE, trade="选对照组时先检查答卷顺序是否交换过。"))
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "这里只记录改选，没有标准答案，也不记录分数。",
+        "每次记下选择，不判断对错。",
+        "We did not check correctness and never measured scores.",
+        "Scores and ground truth were not provided.",
+    ],
+)
+def test_negated_measures_cannot_support_answer_keys_or_points(extra):
+    for trade in ("对照标准答案，检查改选时是否选对了。", "互换位置后，检查分数有没有变化。"):
+        with pytest.raises(ValueError, match="measurement"):
+            review_copy(material(extra), "guide", dict(GUIDE, trade=trade))
 
 
 def test_controls_can_be_negated_or_reordered_and_have_to_exist_in_the_source():

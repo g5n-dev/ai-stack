@@ -127,11 +127,34 @@ _CHOICE = re.compile(
 _POINTS = re.compile(
     r"得分|分数|分值|打分|评分高低|\b(?:scores?|points?|ratings?)\b", re.I
 )
+_CORRECTNESS = re.compile(
+    r"正确|准确率|标准答案|参考答案|对错|答对|答错|选对(?!象|照)|选错|"
+    r"\b(?:correct(?:ness)?|incorrect|ground[- ]truth|right answer|"
+    r"reference answers?|accurac(?:y|ies))\b", re.I
+)
+_NEGATED = re.compile(
+    r"没有|不(?:指|用|是|看|做|记录|判断|评|检查|考察|代表|涉及|衡量|计算|存在|提供)|"
+    r"并非|无(?:需|法|分数|得分|标准|参考)|未(?:测|评|记录|核对|提供|给出|设|计算)|"
+    r"\b(?:no|not|never|without|neither|nor|unavailable)\b|n['’]t\b", re.I
+)
+
+
+def _affirmed(pattern: re.Pattern, evidence: str) -> bool:
+    # "No score or answer key was available" supplies neither measurement.
+    return any(
+        pattern.search(part) and not _NEGATED.search(part)
+        for part in re.split(r"[，,。；;!！?？\n]|\.\s", evidence)
+    )
 
 
 def records_choice_only(evidence: str) -> bool:
     """Choosing a response is a different measurement from assigning a score."""
-    return bool(_CHOICE.search(evidence) and not _POINTS.search(evidence))
+    return bool(_CHOICE.search(evidence) and not _affirmed(_POINTS, evidence))
+
+
+def checks_correctness(evidence: str) -> bool:
+    """An observed preference need not have a right answer."""
+    return _affirmed(_CORRECTNESS, evidence)
 
 
 _TESTED_ACTOR = re.compile(
@@ -199,7 +222,7 @@ def focus(title: str, evidence: str) -> str:
     elif _CONTROL.search(evidence):
         question += "说清实验中固定的条件、改变的变量和记录的结果。"
     if records_choice_only(evidence):
-        question += "对照时看最终选择了哪一项。"
+        question += "对照前后选中了哪一项，确认选择是否发生变化。"
     if assessment_tools(evidence):
         question += "区分用来评分的工具和接受评测的对象。"
     if evaluates_agents(evidence):
