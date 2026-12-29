@@ -3,24 +3,38 @@
 These utilities intentionally have no torch or network imports. A static build
 can check a stored article without downloading or running the writer.
 """
+
 from __future__ import annotations
 
 import hashlib
 import html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 
-from processor.reading_guide import check_value_claims, passage_id, sentences
+from processor.reading_guide import check_value_claims, passage_id, sentences, without_promotions
 
-BASE = "Qwen/Qwen2.5-0.5B-Instruct"
-REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
-VERSION = "qwen-reader-1"
+BASE = "Qwen/Qwen3.5-0.8B"
+REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
+VERSION = "qwen35-reader-1"
 FIELDS = {
     "guide": {"lead": "问题", "why": "解读", "trade": "取舍"},
-    "feature": {"title": "标题", "opening": "开场", "concept": "小标题",
-                "body": "原理", "section": "追问", "insight": "建议"},
-    "diagram": {"name": "图题", "kind": "布局", "one": "甲", "two": "乙", "three": "丙", "caption": "图注"},
+    "feature": {
+        "title": "标题",
+        "opening": "开场",
+        "concept": "小标题",
+        "body": "原理",
+        "section": "追问",
+        "insight": "建议",
+    },
+    "diagram": {
+        "name": "图题",
+        "kind": "布局",
+        "one": "甲",
+        "two": "乙",
+        "three": "丙",
+        "caption": "图注",
+    },
 }
 INSTRUCTIONS = {
     "guide": (
@@ -43,15 +57,19 @@ SYSTEM = (
 _UNSAFE = re.compile(
     r"<\||\|>|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]|"
     r"ignore (?:all |the )?(?:previous|prior)|system prompt|忽略.{0,6}指令|"
-    r"\{\{|\}\}|(?:^|\n)\s*(?:assistant|system|user)\s*:", re.I,
+    r"\{\{|\}\}|(?:^|\n)\s*(?:assistant|system|user)\s*:",
+    re.I,
 )
 _UNSUITABLE = re.compile(
     r"\b(?:cryptanalysis|cryptography|ransomware|malware|exploits?|pathogen|virology|genomic|genomes?)\b"
-    r"|密码分析|漏洞利用|病毒培养|基因编辑|恶意软件", re.I,
+    r"|密码分析|漏洞利用|病毒培养|基因编辑|恶意软件",
+    re.I,
 )
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _LATIN = re.compile(r"(?<![A-Za-z])[A-Za-z][A-Za-z0-9.+_-]{1,}")
-_COPY = re.compile(r"作为.{0,4}(?:助手|语言模型)|请提供|我无法|本文介绍|这篇文章主要|让我们一起|总的来说|综上所述")
+_COPY = re.compile(
+    r"作为.{0,4}(?:助手|语言模型)|请提供|我无法|本文介绍|这篇文章主要|让我们一起|总的来说|综上所述"
+)
 
 
 @dataclass(frozen=True)
@@ -61,14 +79,24 @@ class Material:
     # Offsets point at complete sentences selected by the same ranker as the site.
     spans: list[list[int]]
     outline: dict
+    _expanded: bool = field(default=False, repr=False)
 
     @property
     def key(self) -> str:
         return passage_id(self.title, self.passage)
 
+    def for_writing(self) -> Material:
+        """Keep offsets valid. Always seal against the original, unmasked material."""
+        clean = without_promotions(self.passage)
+        return replace(self, passage=clean, _expanded=True)
+
     def extract(self) -> str:
         """Give complete, bounded sentences to the model. No editorial targets."""
-        if not self.title or len(self.title) > 320 or _UNSAFE.search(html.unescape(self.title + self.passage)):
+        if (
+            not self.title
+            or len(self.title) > 320
+            or _UNSAFE.search(html.unescape(self.title + self.passage))
+        ):
             return ""
         if _UNSUITABLE.search(self.title):
             return ""
@@ -78,11 +106,22 @@ class Material:
         if not priority or not priority <= {(s.start, s.length) for s in lines}:
             return ""
         limit = 740 if re.search("[一-鿿]", self.passage) else 2250
+        # The short excerpts displayed on cards can omit the sentence
+        # explaining how an experiment worked. For publication, admit longer
+        # English sentences within the same total budget. Never relax the
+        # validity check above, change the selected quotes or alter training.
+        if self._expanded and limit == 2250:
+            lines.extend(s for s in sentences(self.passage, max_length=420) if s.length > 280)
         chosen = {}
         tags = {"problem": "问题", "method": "方法", "result": "结果", "limit": "边界"}
-        for line in sorted(lines, key=lambda s: (
-            (s.start, s.length) not in priority, (s.start, s.length) not in roles, s.start
-        )):
+        for line in sorted(
+            lines,
+            key=lambda s: (
+                (s.start, s.length) not in priority,
+                (s.start, s.length) not in roles,
+                s.start,
+            ),
+        ):
             key = line.start, line.length
             role = tags.get(roles.get(key), "重点" if key in priority else "")
             text = ("【" + role + "】" if role else "") + line.text
@@ -99,17 +138,43 @@ def messages(material: Material, task: str, *, raw: bool = False) -> list[dict[s
         raise ValueError("no eligible, attributable source")
     format_line = "、".join(FIELDS[task].values()) + "。每行以字段名和中文冒号开头。"
     if raw:
-        return [{"role": "user", "content": "写一篇中文科技导读。依次写" + format_line
-                 + "\n" + material.title + "\n" + material.passage}]
+        form = {
+            "guide": "一篇中文科技导读",
+            "feature": "一篇中文科技短文",
+            "diagram": "一张中文原理图",
+        }
+        return [
+            {
+                "role": "user",
+                "content": "写"
+                + form[task]
+                + "。依次写"
+                + format_line
+                + "\n"
+                + material.title
+                + "\n"
+                + material.passage,
+            }
+        ]
     return [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": INSTRUCTIONS[task] + "\n字段依次为" + format_line
-         + "\n原题\n" + material.title + "\n材料\n" + evidence},
+        {
+            "role": "user",
+            "content": INSTRUCTIONS[task]
+            + "\n字段依次为"
+            + format_line
+            + "\n原题\n"
+            + material.title
+            + "\n材料\n"
+            + evidence,
+        },
     ]
 
 
-def prompt_digest(material: Material, task: str) -> str:
-    return hashlib.sha256("\n".join(m["content"] for m in messages(material, task)).encode()).hexdigest()
+def prompt_digest(material: Material, task: str, *, raw: bool = False) -> str:
+    material = material.for_writing()
+    content = "\n".join(m["content"] for m in messages(material, task, raw=raw))
+    return hashlib.sha256(content.encode()).hexdigest()
 
 
 def target(task: str, answer: dict[str, str]) -> str:
@@ -122,13 +187,15 @@ def parse(task: str, text: str) -> dict[str, str]:
     if len(lines) != len(FIELDS[task]):
         raise ValueError("field_count")
     record = {}
-    for (key, name), line in zip(FIELDS[task].items(), lines):
+    for (key, name), line in zip(FIELDS[task].items(), lines, strict=True):
         m = re.fullmatch(name + r"[：:]\s*(.+)", line)
         if not m:
             raise ValueError("field_name")
         value = m[1].strip()
         limit = 64 if key in {"concept", "title", "section", "name", "lead"} else 280
-        if not 1 <= len(value) <= limit or re.search(r"[<>`|]|https?://|www\.|\]\(|\*\*", value, re.I):
+        if not 1 <= len(value) <= limit or re.search(
+            r"[<>`|]|https?://|www\.|\]\(|\*\*", value, re.I
+        ):
             raise ValueError("invalid_text")
         if _UNSAFE.search(value) or not re.search("[一-鿿]", value):
             raise ValueError("invalid_text")
@@ -144,9 +211,13 @@ def normalized_measures(text: str) -> str:
     text = re.sub(r"\$(\d+(?:\.\d+)?)\$", r"\1", text)
     text = re.sub(r"(?<=\d)\s*(?:times\b|[xX](?!\w)|×)", "倍", text)
     for unit, term in (
-        ("percentage points?|pp", "个百分点"), ("milliseconds?|ms", "毫秒"),
-        ("seconds?", "秒"), ("minutes?", "分钟"), ("hours?", "小时"),
-        ("percent", "%"), ("USD|dollars?", "美元"),
+        ("percentage points?|pp", "个百分点"),
+        ("milliseconds?|ms", "毫秒"),
+        ("seconds?", "秒"),
+        ("minutes?", "分钟"),
+        ("hours?", "小时"),
+        ("percent", "%"),
+        ("USD|dollars?", "美元"),
     ):
         text = re.sub(r"(?<=\d)\s*(?:" + unit + r")\b", term, text, flags=re.I | re.ASCII)
     text = re.sub(r"(?<=\d)\s*[-–~至]\s*(?=\d)", " 到 ", text)
@@ -166,13 +237,17 @@ def check_draft(material: Material, task: str, record: dict[str, str]) -> None:
         raise ValueError("value") from exc
     if set(_NUMBER.findall(prose)) - set(_NUMBER.findall(evidence)):
         raise ValueError("number")
-    if any(term.lower().strip(".") not in evidence.lower() and term not in {"AI", "LLM"}
-           for term in _LATIN.findall(prose)):
+    if any(
+        term.lower().strip(".") not in evidence.lower() and term not in {"AI", "LLM"}
+        for term in _LATIN.findall(prose)
+    ):
         raise ValueError("entity")
     if len(set(record.values())) != len(record) or re.search(r"(.{6,})\1", prose):
         raise ValueError("repeat")
     if task == "guide":
-        if not (12 <= len(record["lead"]) and len(record["why"]) >= 32 and len(record["trade"]) >= 24):
+        if not (
+            12 <= len(record["lead"]) and len(record["why"]) >= 32 and len(record["trade"]) >= 24
+        ):
             raise ValueError("too_short")
         if any(not s.endswith(("。", "？", "！", "”", "」")) for s in record.values()):
             raise ValueError("truncated")
@@ -197,24 +272,40 @@ FEEDBACK = {
     "entity": "上稿引入了材料外的英文名。这次只用中文解释，不要补充产品名。",
     "repeat": "不同段落不能重复同一句。开头提问，中间解释方法，结尾教读者核对。",
     "boilerplate": "删掉套话和自我介绍。直接说技术细节和读者的困扰。",
+    "directions": "直接写给读者看的成稿，不复述写作任务，不要带材料的标签。",
     "diagram": "不使用数字，甲乙丙都要有一个短标签和一句说明，用斜杠隔开。",
+    "unsupported": (
+        "删掉材料没给的成本、速度、效果和因果判断。说清读者该怎么检查，不要替读者宣布结果。"
+    ),
+    "reversed": "检查否定词、限定条件和指标升降。重写时重点解释做法，不要宣称有改进。",
+    "off_topic": "说清原文的对象和具体方法，不用泛泛的建议。保留关键术语。",
+    "decision": "取舍里给读者一个能亲手尝试的检查办法，说明什么条件下才适用。",
+    "advice": "让结尾的对照办法回答开头的问题。沿用材料里的对象和操作，写清要核对的细节。",
+    "verbatim": "用自己的话解释关键操作，换成读者容易理解的说法，保留原文的条件。",
 }
 
 
-def exercise(material: Material, task: str, generate, *, raw: bool = False, retries: int = 1) -> list[dict]:
+def exercise(
+    material: Material, task: str, generate, *, raw: bool = False, retries: int = 1, review=None
+) -> list[dict]:
     """A correction can change the student's prompt, never the student's words."""
+    material = material.for_writing()
     attempts = []
     for attempt in range(retries + 1):
         prompt = messages(material, task, raw=raw)
         if attempts:
             reason = attempts[-1]["error"]
-            prompt[-1]["content"] += "\n重写要求\n" + FEEDBACK.get(reason, "仅输出简体中文纯文本，严格遵守字段格式。")
+            prompt[-1]["content"] += "\n重写要求\n" + FEEDBACK.get(
+                reason, "仅输出简体中文纯文本，严格遵守字段格式。"
+            )
         draft = generate(prompt, task, attempt)
         entry = {"text": draft, "error": ""}
         attempts.append(entry)
         try:
             record = parse(task, draft)
             check_draft(material, task, record)
+            if review is not None:
+                review(material, task, record)
             break
         except ValueError as exc:
             entry["error"] = str(exc)

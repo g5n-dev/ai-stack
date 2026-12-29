@@ -17,7 +17,7 @@ import yaml
 
 from ai_stack.content_quality import analyze_post, markdown_frontmatter
 from ai_stack.topic_groups import evidence_subjects
-from processor.reading_guide import passage_id, public_passage, valid_spans
+from processor.reading_guide import passage_id, public_passage, valid_spans, without_promotions
 from processor.reading_model import EvidenceRanker
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ def anchors(title: str, passage: str) -> tuple[frozenset[str], frozenset[str]]:
     """Only concrete, attested topics vote. Neither author nor raw tags can join posts."""
     topics, _, extra = rules()
     title = _NON_MEMORY.sub(".", title)
-    body = _NON_MEMORY.sub(".", html.unescape(passage[:1500]))
+    body = _NON_MEMORY.sub(".", html.unescape(without_promotions(passage[:1500])))
     headline = set(evidence_subjects([], title, "")) & topics
     found = set(evidence_subjects([], title, body)) & topics
     for label, pattern in extra.items():

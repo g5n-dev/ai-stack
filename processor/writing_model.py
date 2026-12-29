@@ -1,4 +1,5 @@
 """Pinned CPU-only Qwen student shared by local training and CI inference."""
+
 from __future__ import annotations
 
 import hashlib
@@ -10,10 +11,27 @@ from pathlib import Path
 from processor.writing import BASE, REVISION
 
 ASSETS = {
-    "config.json": (659, "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45"),
-    "tokenizer.json": (7_031_645, "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"),
-    "tokenizer_config.json": (7305, "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"),
-    "model.safetensors": (988_097_824, "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"),
+    "config.json": (2907, "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204"),
+    "tokenizer.json": (
+        12_807_982,
+        "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    ),
+    "tokenizer_config.json": (
+        16_709,
+        "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+    ),
+    "chat_template.jinja": (
+        7755,
+        "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    ),
+    "model.safetensors.index.json": (
+        50_900,
+        "d8a08838a613b025eb7952ed9db11696213e57e76a375661ef5c12f9dd5dcf4e",
+    ),
+    "model.safetensors-00001-of-00001.safetensors": (
+        1_746_942_600,
+        "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+    ),
 }
 TOKENS = {"guide": 300, "feature": 490, "diagram": 224}
 
@@ -24,7 +42,12 @@ def sha256(path: Path) -> str:
 
 
 def valid(path: Path, size: int, digest: str) -> bool:
-    return path.is_file() and not path.is_symlink() and path.stat().st_size == size and sha256(path) == digest
+    return (
+        path.is_file()
+        and not path.is_symlink()
+        and path.stat().st_size == size
+        and sha256(path) == digest
+    )
 
 
 def prepare(directory: Path) -> None:
@@ -53,7 +76,9 @@ def prepare(directory: Path) -> None:
                     break
                 except requests.RequestException as exc:
                     if attempt == 2:
-                        raise RuntimeError(f"Qwen download failed: {name} ({type(exc).__name__})") from None
+                        raise RuntimeError(
+                            f"Qwen download failed: {name} ({type(exc).__name__})"
+                        ) from None
                     time.sleep(2**attempt)
                 finally:
                     tmp.unlink(missing_ok=True)
@@ -64,22 +89,37 @@ def load_base(directory: Path):
     if not all(valid(directory / name, *pair) for name, pair in ASSETS.items()):
         raise ValueError("missing or invalid CPU writer assets")
     import torch
-    from transformers import Qwen2ForCausalLM, Qwen2TokenizerFast
+    from transformers import Qwen2Tokenizer, Qwen3_5ForCausalLM, Qwen3_5TextConfig
 
-    # Only the four pinned files enter the model loader, even on a cache hit.
+    # Only the pinned files enter the model loader, even on a cache hit.
     torch.set_num_threads(min(4, os.cpu_count() or 1))
     with tempfile.TemporaryDirectory(dir=directory.parent) as tmp:
         for name in ASSETS:
             os.link(directory / name, Path(tmp) / name)
-        tok = Qwen2TokenizerFast.from_pretrained(tmp, local_files_only=True)
-        model = Qwen2ForCausalLM.from_pretrained(
-            tmp, dtype=torch.float32, local_files_only=True, use_safetensors=True, attn_implementation="sdpa",
+        tok = Qwen2Tokenizer.from_pretrained(tmp, local_files_only=True)
+        config = Qwen3_5TextConfig.from_pretrained(tmp, local_files_only=True)
+        model, report = Qwen3_5ForCausalLM.from_pretrained(
+            tmp,
+            config=config,
+            dtype=torch.float32,
+            local_files_only=True,
+            use_safetensors=True,
+            attn_implementation="sdpa",
+            output_loading_info=True,
         )
+        if any(report.get(k) for k in ("missing_keys", "mismatched_keys", "error_msgs")):
+            raise ValueError("incomplete Qwen text decoder")
     return tok, model.eval()
 
 
 def encode(tok, prompt: list[dict]) -> list[int]:
-    ids = tok.apply_chat_template(prompt, tokenize=True, add_generation_prompt=True)
+    ids = tok.apply_chat_template(
+        prompt,
+        tokenize=True,
+        return_dict=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
     if len(ids) > 2048:
         raise ValueError("excessive writer prompt")
     return ids
@@ -96,8 +136,13 @@ class Writer:
         ids = torch.tensor([encode(self.tok, prompt)], dtype=torch.long)
         with torch.inference_mode():
             output = self.model.generate(
-                input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=TOKENS[task],
-                do_sample=False, use_cache=True, repetition_penalty=1.06 if not attempt else 1.12,
-                pad_token_id=self.tok.pad_token_id, eos_token_id=self.tok.eos_token_id,
+                input_ids=ids,
+                attention_mask=torch.ones_like(ids),
+                max_new_tokens=TOKENS[task],
+                do_sample=False,
+                use_cache=True,
+                repetition_penalty=1.06 if not attempt else 1.12,
+                pad_token_id=self.tok.pad_token_id,
+                eos_token_id=self.tok.eos_token_id,
             )
-        return self.tok.decode(output[0, ids.size(1):], skip_special_tokens=True).strip()
+        return self.tok.decode(output[0, ids.size(1) :], skip_special_tokens=True).strip()

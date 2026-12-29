@@ -3,6 +3,7 @@
 Run outside CI. The output directory is a review artifact.
 Neither training nor evaluation edits Posts or approves an adapter for use.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,11 +19,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+# This CLI never needs torch on an Actions runner, even when invoked by mistake.
+if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+    raise SystemExit("Run training locally. CI only loads reviewed adapters.")
+
 import torch  # noqa: E402
 from peft import LoraConfig, get_peft_model  # noqa: E402
 
-from processor.writing import BASE, REVISION, VERSION, check_draft, exercise, messages, parse  # noqa: E402
+from processor.writing import (  # noqa: E402
+    BASE,
+    REVISION,
+    VERSION,
+    check_draft,
+    exercise,
+    messages,
+    parse,
+)
 from processor.writing_model import Writer, encode, load_base, prepare, sha256  # noqa: E402
+from scripts.writer_checkpoint import checkpoint, fingerprint, restore  # noqa: E402
 from scripts.writer_corpus import Lesson, collect, manifest, split, stats  # noqa: E402
 
 SEED = 314159
@@ -32,7 +46,11 @@ PEAK_LR = 0.00018
 
 
 def save(path: Path, data) -> None:
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    os.replace(tmp, path)
 
 
 def samples(rows: list[Lesson], tok):
@@ -60,7 +78,7 @@ def loss(model, example):
     base = model.get_base_model()
     hidden = base.model(input_ids=ids, use_cache=False).last_hidden_state
     # A causal prediction at n - 1 is scored against token n, including EOS.
-    logits = base.lm_head(hidden[0, start - 1:-1])
+    logits = base.lm_head(hidden[0, start - 1 : -1])
     return torch.nn.functional.cross_entropy(logits.float(), ids[0, start:])
 
 
@@ -82,8 +100,20 @@ def train(tok, base, parts, out: Path):
         raise ValueError("not enough grounded examples")
     # Freezing the lower blocks also avoids retaining their activations on CPU.
     config = LoraConfig(
-        r=8, lora_alpha=16, lora_dropout=0.03, bias="none", task_type="CAUSAL_LM",
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        r=8,
+        lora_alpha=16,
+        lora_dropout=0.03,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=[
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+            "gate_proj",
+            "up_proj",
+            "down_proj",
+        ],
         layers_to_transform=list(range(12, 24)),
     )
     model = get_peft_model(base, config)
@@ -97,39 +127,80 @@ def train(tok, base, parts, out: Path):
     warmup = max(1, total_steps // 12)
     step = 0
     report = {
-        "model": BASE, "revision": REVISION, "recipe": VERSION, "seed": SEED, "peak_lr": PEAK_LR,
-        "batch": BATCH, "epochs": EPOCHS, "trainable": sum(p.numel() for p in params),
-        "lessons": stats(parts), "tasks": dict(Counter(t[-1] for t in training)),
-        "train_rejections": skipped, "dev_rejections": dev_skipped,
+        "model": BASE,
+        "revision": REVISION,
+        "recipe": VERSION,
+        "seed": SEED,
+        "peak_lr": PEAK_LR,
+        "batch": BATCH,
+        "epochs": EPOCHS,
+        "trainable": sum(p.numel() for p in params),
+        "lessons": stats(parts),
+        "tasks": dict(Counter(t[-1] for t in training)),
+        "train_rejections": skipped,
+        "dev_rejections": dev_skipped,
     }
     print("setup", report)
-    report["history"] = [{"epoch": 0, "dev": dev_loss(model, dev)}]
-    best = report["history"][0]["dev"]["guide"]
-    print("initial dev", report["history"][0])
+    state_path = out / "training-state.safetensors"
+    signature = fingerprint(report, training, dev)
+    completed = 0
+    partial_loss = 0.0
+    if state_path.exists():
+        saved = restore(state_path, signature, params, optimizer)
+        completed, partial_loss = saved["step"], saved["loss_sum"]
+        report = saved["report"]
+        if completed > total_steps or len(report["history"]) != (completed - 1) // batches + 1:
+            raise ValueError("invalid checkpoint position")
+        print("resuming after update", completed, "of", total_steps)
+    else:
+        report["history"] = [{"epoch": 0, "dev": dev_loss(model, dev)}]
+        print("initial dev", report["history"][0])
+    best = min(row["dev"]["guide"] for row in report["history"])
     rng = random.Random(SEED)
     for epoch in range(1, EPOCHS + 1):
-        model.train()
+        # Replay the same permutations on resume. The checkpoint at an epoch
+        # boundary is written before validation, so replay that validation too.
         rng.shuffle(training)
+        if epoch < len(report["history"]):
+            step += batches
+            continue
+        model.train()
         epoch_start = time.monotonic()
-        epoch_loss = 0.
+        epoch_loss, partial_loss = partial_loss, 0.0
         for offset in range(0, len(training), BATCH):
             step += 1
-            ratio = min(1., step / warmup)
+            if step <= completed:
+                continue
+            ratio = min(1.0, step / warmup)
             if step > warmup:
-                ratio = 0.1 + 0.9 * (1 + math.cos(math.pi * (step - warmup) / (total_steps - warmup))) / 2
+                ratio = (
+                    0.1
+                    + 0.9 * (1 + math.cos(math.pi * (step - warmup) / (total_steps - warmup))) / 2
+                )
             for group in optimizer.param_groups:
                 group["lr"] = PEAK_LR * ratio
-            batch = training[offset:offset + BATCH]
+            batch = training[offset : offset + BATCH]
             optimizer.zero_grad(set_to_none=True)
             for example in batch:
                 item_loss = loss(model, example)
                 (item_loss / len(batch)).backward()
                 epoch_loss += item_loss.detach().item()
-            torch.nn.utils.clip_grad_norm_(params, 1., error_if_nonfinite=True)
+            torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
             optimizer.step()
-            if step == 1 or step % 8 == 0:
-                print("step", step, "/", total_steps, "epoch", epoch, "seconds", round(time.monotonic() - epoch_start),
-                      "mean loss", round(epoch_loss / (offset + len(batch)), 4))
+            checkpoint(state_path, signature, report, step, epoch_loss, params, optimizer)
+            if step == 1 or step % 4 == 0:
+                print(
+                    "step",
+                    step,
+                    "/",
+                    total_steps,
+                    "epoch",
+                    epoch,
+                    "seconds",
+                    round(time.monotonic() - epoch_start),
+                    "mean loss",
+                    round(epoch_loss / (offset + len(batch)), 4),
+                )
         scores = dev_loss(model, dev)
         result = {"epoch": epoch, "train": round(epoch_loss / len(training), 5), "dev": scores}
         report["history"].append(result)
@@ -137,7 +208,9 @@ def train(tok, base, parts, out: Path):
         # Model selection never sees the test partition.
         if scores["guide"] < best:
             best = scores["guide"]
-            model.save_pretrained(out / "adapter", safe_serialization=True, save_embedding_layers=False)
+            model.save_pretrained(
+                out / "adapter", safe_serialization=True, save_embedding_layers=False
+            )
             path = out / "adapter" / "adapter_config.json"
             settings = json.loads(path.read_text())
             settings["base_model_name_or_path"] = BASE
@@ -162,24 +235,33 @@ def evaluate(tok, model, rows, out: Path, name: str, *, raw=False, guides_only=F
                 continue
             start = time.monotonic()
             drafts = exercise(row.material, task, writer, raw=raw, retries=0 if raw else 1)
-            results.append({
-                "article": row.material.key, "task": task, "source": row.source, "attempts": drafts,
-                "seconds": round(time.monotonic() - start, 2),
-            })
+            results.append(
+                {
+                    "article": row.material.key,
+                    "task": task,
+                    "source": row.source,
+                    "attempts": drafts,
+                    "seconds": round(time.monotonic() - start, 2),
+                }
+            )
             stats[task + ".count"] += 1
             stats[task + ".initial"] += int(not drafts[0]["error"])
             stats[task + ".accepted"] += int(not drafts[-1]["error"])
             save(out / (name + ".json"), results)
             # Content is kept out of runner logs, including workflow commands in
             # untrusted text. The downloadable JSON retains every actual attempt.
-            print(name, row.material.key[:8], task, results[-1]["seconds"], [d["error"] or "ok" for d in drafts])
+            print(
+                name,
+                row.material.key[:8],
+                task,
+                results[-1]["seconds"],
+                [d["error"] or "ok" for d in drafts],
+            )
     print(name, dict(stats))
     return dict(stats)
 
 
 def main():
-    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
-        raise SystemExit("Run training locally. CI only loads reviewed adapters.")
     from peft import PeftModel
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -187,8 +269,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("stage", choices=["baseline", "train", "student"])
     args = parser.parse_args()
-    if args.output.resolve().is_relative_to((ROOT / "blog").resolve()):
-        parser.error("artifacts must stay outside the site")
+    if args.output.resolve().is_relative_to(ROOT):
+        parser.error("keep private training checkpoints outside the repository")
     args.output.mkdir(parents=True, exist_ok=True)
     parts = split(collect())
     print("articles and formats", stats(parts))
@@ -201,10 +283,20 @@ def main():
         save(args.output / "split.json", manifest(parts))
         # Compare the same unseen prompts before any updates to the model.
         for raw in (True, False):
-            evaluate(tok, base, parts["dev"], args.output, "base" if raw else "harness", raw=raw, guides_only=True)
+            evaluate(
+                tok,
+                base,
+                parts["dev"],
+                args.output,
+                "base" if raw else "harness",
+                raw=raw,
+                guides_only=True,
+            )
     elif args.stage == "train":
-        if json.loads((args.output / "split.json").read_text()) != manifest(parts):
+        path = args.output / "split.json"
+        if path.exists() and json.loads(path.read_text()) != manifest(parts):
             raise ValueError("release or teachers changed after baseline")
+        save(path, manifest(parts))
         train(tok, base, parts, args.output)
     else:
         model = PeftModel.from_pretrained(base, str(args.output / "adapter"), local_files_only=True)

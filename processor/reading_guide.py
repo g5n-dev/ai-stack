@@ -18,6 +18,21 @@ logger = logging.getLogger(__name__)
 # its source quote, never the interpretation, source footer or private data.
 _CONCLUSION = re.compile(r"(?m)^## (?:核心结论|30 秒结论)[ \t]*\n+([^\n]+(?:\n+[^#\n][^\n]*)*)")
 _SENTENCE = re.compile(r"[^\n。！？!?]+?(?:[。！？!?][”’」』]?|[.](?=\s|$))")
+_SPONSOR = re.compile(
+    r"^(?:(?:this (?:episode|newsletter|post|article) is )?sponsored by\b|"
+    r"sponsor(?:ed)? (?:message|segment)\b|advertisement\b|"
+    r"(?:本期|本集|本文|本节目).{0,8}由.{1,35}赞助|(?:赞助商|赞助内容|广告时间|商业推广)(?:[：:\s]|$))",
+    re.I,
+)
+_RESUME = re.compile(
+    r"^(?:#{1,5}\s+|[-=_]{3,}$|end of (?:ad|sponsor)\b|back to (?:the|our)\b|"
+    r"(?:广告结束|回到正文|回到正题|继续阅读|正文开始))", re.I,
+)
+_OFFER = re.compile(
+    r"^(?:try\b.{0,100}\bfree\b|sign up (?:now|for)\b|claim your\b|"
+    r"get (?:your|a) free\b|start (?:your|a) free trial\b|领取优惠|立即注册|免费试用)",
+    re.I,
+)
 _UNSUITABLE = re.compile(
     r"(?i)(?:https?://|www\.|[<>]|\]\(|\{\{|\}\}|(?:^|\s)#{1,6}\s|\x60{3}|[$\\][a-z]+\{"
     r"|ignore (?:all |the )?(?:previous|prior)|忽略.{0,4}指令|system prompt|click here|subscribe"
@@ -69,7 +84,36 @@ def passage_id(title: str, passage: str) -> str:
     return hashlib.sha256(f"{title}\n{passage}".encode("utf-8")).hexdigest()
 
 
-def sentences(passage: str) -> list[Span]:
+def without_promotions(passage: str) -> str:
+    """Mask advertised blocks without shifting the attribution of later quotes.
+
+    A stand-alone 'Sponsored by' often has no sentence terminator. Filtering
+    after sentence splitting loses the marker and leaves the pitch behind.
+    If the end of an ad is ambiguous, don't use the remainder as evidence.
+    """
+    output = []
+    sponsored = offered = False
+    for line in passage.splitlines(keepends=True):
+        body = line.strip().removeprefix(">").strip().strip("*_ ").strip()
+        offer = bool(_OFFER.search(body))
+        if _SPONSOR.search(body.lstrip("# ")):
+            sponsored, offered = True, False
+        elif sponsored:
+            # Plain-text podcast transcripts often have unmarked headings
+            # after a trial offer. Require a short, standalone section name.
+            heading = offered and not offer and 3 <= len(body) <= 72 and not re.search(
+                r"[.!?。！？,，:：/]", body
+            )
+            if _RESUME.search(body) or heading:
+                sponsored = offered = False
+        if sponsored or offer:
+            offered = offered or (sponsored and offer)
+            line = re.sub(r"[^\r\n]", " ", line)
+        output.append(line)
+    return "".join(output)
+
+
+def sentences(passage: str, *, max_length: int = 280) -> list[Span]:
     """Keep complete, standalone sentences. Positions use Unicode code points."""
     result = []
     for match in _SENTENCE.finditer(passage):
@@ -81,7 +125,7 @@ def sentences(passage: str) -> list[Span]:
             len(text) >= 12 and len(re.findall(r"[%％]", text)) == 2 and quantified(text)
             and bool(re.search(r"率从|率由", text))
         )
-        if len(raw) > 280 or (len(text) < 19 and not compact_pair) or _UNSUITABLE.search(text):
+        if len(raw) > max_length or (len(text) < 19 and not compact_pair) or _UNSUITABLE.search(text):
             continue
         if len(re.findall(r"[a-zA-Z\u3400-\u9fff]", text)) < (6 if compact_pair else 14):
             continue
@@ -112,7 +156,11 @@ def select_spans(
     The model only ranks pre-filtered source sentences. A missing model uses
     the same candidates and a lexical prior. No generation or remote fallback.
     """
-    candidates = sentences(passage)
+    clean = without_promotions(passage)
+    candidates = [
+        span for span in sentences(passage)
+        if clean[span.start:span.start + span.length].strip()
+    ]
     if not candidates:
         return []
     from processor.reading_structure import QUERIES, outline
@@ -177,6 +225,7 @@ def editing_notes(title: str, text: str) -> str:
     # never splice unrelated fragments together as one sentence.
     choices: dict[str, str] = {}
     roles = {"problem": "问题", "method": "做法", "result": "结果", "limit": "限制"}
+    text = without_promotions(text)
     parts = [text]
     if len(text) > 3000:
         tail = text[-1200:]
@@ -221,14 +270,16 @@ _SALES_COPY = re.compile(
 )
 
 
+def measurements(text: str) -> set[str]:
+    """Keep the amount and unit together. Never convert currencies or units."""
+    return {
+        re.sub(r"[\s,]", "", m[0]).lower().replace("％", "%").replace("×", "x")
+        for m in _MEASUREMENT.finditer(text.replace("\\%", "%"))
+    }
+
+
 def check_value_claims(evidence: str, prose: str) -> None:
     """A number in the input is not permission to invent a unit or a price."""
-    def measurements(text: str) -> set[str]:
-        return {
-            re.sub(r"[\s,]", "", m[0]).lower().replace("％", "%").replace("×", "x")
-            for m in _MEASUREMENT.finditer(text.replace("\\%", "%"))
-        }
-
     if measurements(prose) - measurements(evidence):
         raise ValueError("unsupported measurement or price")
     if _SALES_COPY.search(prose):

@@ -3,6 +3,7 @@
 The references are used for loss and scoring only. A prompt is built solely
 from the title and the visible, attributed source. No raw snapshots are read.
 """
+
 from __future__ import annotations
 
 import collections
@@ -38,8 +39,15 @@ def references(note: dict, story: dict) -> dict[str, str]:
         if figure["kind"] in {"parallel", "process"}:
             diagram = {
                 "kind": "流程" if figure["kind"] == "process" else "并列",
-                "name": figure["name"], "caption": figure["caption"],
-                **dict(zip(("one", "two", "three"), [" / ".join(item) for item in figure["items"]], strict=True)),
+                "name": figure["name"],
+                "caption": figure["caption"],
+                **dict(
+                    zip(
+                        ("one", "two", "three"),
+                        [" / ".join(item) for item in figure["items"]],
+                        strict=True,
+                    )
+                ),
             }
             result["diagram"] = target("diagram", diagram)
     for task, text in result.items():
@@ -57,7 +65,7 @@ def collect(root: Path = ROOT) -> list[Lesson]:
     result = []
     for path in sorted((root / "blog/content/posts").glob("*.md")):
         doc = path.read_text(encoding="utf-8")
-        match = re.search(r'''(?m)^source_payload_sha256:[ \t]*["']?(sha256:[a-f0-9]{64})''', doc)
+        match = re.search(r"""(?m)^source_payload_sha256:[ \t]*["']?(sha256:[a-f0-9]{64})""", doc)
         if not match or match[1] not in notes:
             continue
         meta = markdown_frontmatter(doc)
@@ -66,7 +74,9 @@ def collect(root: Path = ROOT) -> list[Lesson]:
         status = pages.get(f"posts/{path.name}", {}).get("status")
         if (
             status in {"archived", "quarantined", "needs_source_recovery"}
-            or meta.get("draft") or meta.get("archived") or meta.get("lineage_noindex")
+            or meta.get("draft")
+            or meta.get("archived")
+            or meta.get("lineage_noindex")
             or meta.get("source_capture_mode") == "metadata_only"
         ):
             continue
@@ -104,18 +114,21 @@ def split(lessons: list[Lesson]) -> dict[str, list[Lesson]]:
         if len(group) <= 2 * n:
             raise ValueError("insufficient independent articles")
         partitions["test"].extend(group[:n])
-        partitions["dev"].extend(group[n:n*2])
-        partitions["train"].extend(group[n*2:])
+        partitions["dev"].extend(group[n : n * 2])
+        partitions["train"].extend(group[n * 2 :])
     return partitions
 
 
 def manifest(parts: dict[str, list[Lesson]]) -> dict:
     return {
         stage: {
-            row.material.key: {task: hashlib.sha256(text.encode()).hexdigest()
-                               for task, text in row.references.items()}
+            row.material.key: {
+                task: hashlib.sha256(text.encode()).hexdigest()
+                for task, text in row.references.items()
+            }
             for row in rows
-        } for stage, rows in parts.items()
+        }
+        for stage, rows in parts.items()
     }
 
 
