@@ -801,6 +801,20 @@ def test_keep_total_counts_with_their_objects_and_population():
     review_copy(rounded, "guide", dict(GUIDE, why="原文写明用了三十多条提示词。"))
 
 
+def test_an_unreported_population_cannot_borrow_another_objects_count():
+    m = material("We use 30 occupational prompts across four T2I models.")
+    review_copy(m, "guide", dict(GUIDE, why="作者比较了四个模型和 30 条职业提示词。"))
+    for claim in ("图片分别来自四类职业。", "研究覆盖 30 种职业。", "有四项任务。"):
+        with pytest.raises(ValueError, match="population"):
+            review_copy(m, "guide", dict(GUIDE, why=claim))
+    both = material("We compare four models across four job categories.")
+    review_copy(both, "guide", dict(GUIDE, why="这次研究涉及四类职业和四种模型。"))
+    prompt = material("研究者让四个模型分别测试四种职业提示词并保存生成的图片。")
+    review_copy(prompt, "guide", dict(GUIDE, why="研究者用四种职业提示词测试四个模型。"))
+    with pytest.raises(ValueError, match="population"):
+        review_copy(prompt, "guide", dict(GUIDE, why="研究涉及四种职业。"))
+
+
 def test_reject_close_repetition_even_with_different_word_order_and_punctuation():
     dup = dict(
         FEATURE,
@@ -891,6 +905,20 @@ def test_an_excluded_training_step_is_not_a_reported_training_run(source):
 def test_a_later_inference_step_does_not_exclude_initial_training():
     m = material("We train a model on old data and use it without further training.")
     review_copy(m, "guide", dict(GUIDE, why="作者先在旧数据上训练模型。"))
+
+
+@pytest.mark.parametrize(
+    "source",
+    ["We still use a single video of each movement.", "每次实验都只提供一段动作录像作为输入。"],
+)
+def test_a_single_recording_does_not_establish_a_single_frame(source):
+    m = material(source)
+    review_copy(m, "guide", dict(GUIDE, why="研究者使用一段完整的动作视频。"))
+    for line in ("从一帧视频里可以看出什么？", "单张动作照片能用来判断吗？", "只用单帧也可以。"):
+        with pytest.raises(ValueError, match="unsupported"):
+            review_copy(m, "guide", dict(GUIDE, lead=line))
+    still = material("The test uses a single frame extracted from the video.")
+    review_copy(still, "guide", dict(GUIDE, why="实验取视频中的单帧作输入。"))
 
 
 @pytest.mark.parametrize(

@@ -399,6 +399,23 @@ def _check_conditions(evidence: str, prose: str) -> None:
     """Do not turn a controlled variable into the action being tested."""
     if _asserts_training(prose) and not _asserts_training(evidence):
         raise ValueError("unsupported")
+    # One recording can contain many frames. Its duration and the number
+    # of frames actually used are separate experimental conditions.
+    if (
+        re.search(r"\b(?:videos?|footage|clips?)\b|视频|录像", evidence, re.I)
+        and re.search(
+            r"单帧|(?<![每第])一帧(?:视频|画面|图像)|单张[^，。？！\n]{0,8}(?:照片|图片|图像)",
+            prose,
+        )
+        and not re.search(
+            r"\b(?:frames?|images?|stills|photos?|photographs?|pictures?|snapshots?)\b|"
+            r"\b(?:a|one|single) still\b|"
+            r"帧|静态图|照片|图片|图像",
+            evidence,
+            re.I,
+        )
+    ):
+        raise ValueError("unsupported")
     # A layer overlaid on the input may come from a different source.
     if (
         re.search(r"\b(?:overla(?:y\w*|id)|superimpos\w*)\b|叠加|叠到|叠在", evidence, re.I)
@@ -488,6 +505,10 @@ _COUNTED = (
     (r"[个种条](?:职业|输入)?提示词", r"(?:occupational |input )?prompts?"),
     (r"[个种项]任务", r"(?:real-world )?tasks?"),
     (r"[个款种]模型", r"(?:T2I |generative |language )?models?"),
+    (
+        r"[种个类]职业(?!提示词)",
+        r"occupations?|professions?|(?:job|occupational) categories",
+    ),
 )
 
 
@@ -500,7 +521,16 @@ def _check_counts(evidence: str, prose: str) -> None:
     small = "|".join(_COUNT_WORDS)
     digits = "零〇一二两三四五六七八九十百千万亿"
     magnitude = rf"(?:[{digits}\d]*[十百千万亿][{digits}]*|\d+)"
+    claim_pattern = rf"(?<![{digits}\d.])([2-9]\d*|1\d+|{small})\s*"
+    observations_by_unit = {}
+    reported_counts: set[int] = set()
     for unit, term in _COUNTED:
+        pattern = rf"(?<![\w.])(\d+|{small})\s+(?:{term})\b|{claim_pattern}{unit}"
+        observations = list(re.finditer(pattern, evidence, re.I | re.ASCII))
+        observations_by_unit[unit] = observations
+        reported_counts.update(amount(m[1] or m[2]) for m in observations)
+
+    for unit, observations in observations_by_unit.items():
         # The decoder sometimes turns an exact total into a different,
         # approximate one (e.g. 420 prompts → 四十多个提示词). Never infer
         # the value of a rounded phrase or introduce a new unit conversion.
@@ -510,14 +540,15 @@ def _check_counts(evidence: str, prose: str) -> None:
             ):
                 continue
             raise ValueError("population")
-        stated = rf"(?<![零〇一二两三四五六七八九十百千万\d.])([2-9]\d*|1\d+|{small})\s*{unit}"
-        claims = list(re.finditer(stated, prose))
+        claims = list(re.finditer(claim_pattern + unit, prose))
         if not claims:
             continue
-        pattern = rf"(?<![\w.])(\d+|{small})\s+(?:{term})\b|{stated}"
-        observations = list(re.finditer(pattern, evidence, re.I | re.ASCII))
         counts = {amount(m[1] or m[2]) for m in observations}
         if not counts:
+            # An otherwise valid number may belong only to another object.
+            # Four models do not establish the number of occupations.
+            if any(amount(match[1]) in reported_counts for match in claims):
+                raise ValueError("population")
             continue
         for claim in claims:
             n = amount(claim[1])
