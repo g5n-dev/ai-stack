@@ -19,6 +19,7 @@ from ai_stack.source_contract import apply_source_contract, promote_interpreted_
 from processor.reading_article import (
     MAX_LENGTH,
     RELATIONS,
+    _typeset,
     arrange,
     article_plan,
     classify,
@@ -310,6 +311,24 @@ def test_offline_audit_rejects_changed_relationships_without_editing_posts(tmp_p
         assert path.read_text() == corrupted
 
 
+def typeset_source():
+    formulae = (
+        r"对比 A$^2$、B$^{3}$、$E/ρ$ 与 $σ_Y/ρ$ 时，2$\times$ 是倍率，"
+        r"$25 是价格，`x$^2$` 是代码。"
+    )
+    return source(STORY.replace("每个任务", formulae + "每个任务"))
+
+
+def test_plain_text_math_keeps_code_currency_and_unsupported_expressions():
+    m = typeset_source()
+    book = article_plan(m).seal(m)
+    assert r"A$^2$" in m.passage
+    text = article_readback(m, book)["text"]
+    assert "对比 A²、B³、E/ρ 与 σ_Y/ρ 时，2× 是倍率，$25 是价格，x$^2$ 是代码。" in text
+    for literal in (r"$$A$^2$$$", r"\$E/ρ$", r"$A+B$", r"$\frac{E}{ρ}$", r"1$^20$"):
+        assert _typeset(literal) == literal
+
+
 @pytest.mark.skipif(shutil.which("hugo") is None, reason="requires Hugo")
 def test_hugo_binds_one_opinion_and_original_prose_to_the_public_capture(tmp_path):
     posts = tmp_path / "content/posts"
@@ -336,8 +355,11 @@ def test_hugo_binds_one_opinion_and_original_prose_to_the_public_capture(tmp_pat
     (tmp_path / "layouts/single.html").write_text('{{ partial "article-reading.html" . }}')
     m = source()
     book = article_plan(m).seal(m, 1, SHA)
+    symbols = typeset_source()
+    printed = article_plan(symbols).seal(symbols)
     for slug, content in {
         "clean": post(m, book),
+        "symbols": post(symbols, printed),
         "stale": post(m, book),
         "tampered": post(m, {**book, "breaks": [1, 6]}),
         "wrong": post(m, book, "interpreted_brief"),
@@ -358,6 +380,9 @@ def test_hugo_binds_one_opinion_and_original_prose_to_the_public_capture(tmp_pat
     page = view("clean")
     assert "Qwen 辅助分段" in page.get_text()
     assert [p.get_text() for p in page.select(".source-article > p")] == paragraphs(m, book)
+    formulae = view("symbols").select_one(".source-article")
+    assert [p.get_text() for p in formulae.select("p[lang]")] == paragraphs(symbols, printed)
+    assert formulae.select_one("code").get_text() == "x$^2$"
     assert [p.get_text() for p in page.select(".source-perspective p")] == [editorial_line(book)]
     links = page.select(".source-locations a")
     assert len(links) == 6

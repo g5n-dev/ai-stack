@@ -368,6 +368,16 @@ def validate_article(material: Material, data: dict) -> None:
         raise ValueError("unbound article structure")
 
 
+def _typeset(text: str) -> str:
+    """Match the small set of inline forms displayed in source-article.html."""
+    if "$" not in text or "$$" in text or r"\$" in text:
+        return text
+    text = re.sub(r"([A-Za-z0-9Α-Ωα-ω])\$\^(?:2|\{2\})\$", r"\g<1>²", text)
+    text = re.sub(r"([A-Za-z0-9Α-Ωα-ω])\$\^(?:3|\{3\})\$", r"\g<1>³", text)
+    text = re.sub(r"([0-9])\$\\times\$", r"\g<1>×", text)
+    return re.sub(r"\$([A-Za-zΑ-Ωα-ω](?:_[A-Za-z0-9Α-Ωα-ω])?/[A-Za-zΑ-Ωα-ω])\$", r"\1", text)
+
+
 def paragraphs(material: Material, data: dict) -> list[str]:
     """Return the same text as the article page, for private offline review."""
     validate_article(material, data)
@@ -376,8 +386,9 @@ def paragraphs(material: Material, data: dict) -> list[str]:
         raw = html.unescape(material.passage[offset : offset + size])
         text = re.sub(r"\\([\\()\[\]{}_#*<>%])", r"\1", raw).replace("\\%", "%")
         text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
-        if text.count(chr(96)) % 2 == 0:
-            text = text.replace(chr(96), "")
+        parts = text.split(chr(96))
+        if len(parts) % 2:
+            text = "".join(part if i % 2 else _typeset(part) for i, part in enumerate(parts))
         lines.append(text)
     start = 0
     result = []

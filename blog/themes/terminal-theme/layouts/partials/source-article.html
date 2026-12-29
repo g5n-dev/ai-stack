@@ -25,7 +25,19 @@
           {{- $parts := split $line "`" -}}
           {{- if eq (mod (len $parts) 2) 1 -}}
             {{- range $j, $part := $parts -}}
-              {{- if eq (mod $j 2) 1 -}}<code>{{ $part }}</code>{{- else -}}{{ $part }}{{- end -}}
+              {{- if eq (mod $j 2) 1 -}}
+                <code>{{ $part }}</code>
+              {{- else -}}
+                {{- /* Plain text only. Match _typeset in reading_article.py, preserving code,
+                      prices, display math and unrecognized formulae verbatim. */ -}}
+                {{- if and (in $part "$") (not (in $part "$$")) (not (in $part `\$`)) -}}
+                  {{- $part = $part | replaceRE `([A-Za-z0-9Α-Ωα-ω])\$\^(?:2|\{2\})\$` "${1}²" -}}
+                  {{- $part = $part | replaceRE `([A-Za-z0-9Α-Ωα-ω])\$\^(?:3|\{3\})\$` "${1}³" -}}
+                  {{- $part = $part | replaceRE `([0-9])\$\\times\$` "${1}×" -}}
+                  {{- $part = $part | replaceRE `\$([A-Za-zΑ-Ωα-ω](?:_[A-Za-z0-9Α-Ωα-ω])?/[A-Za-zΑ-Ωα-ω])\$` "$1" -}}
+                {{- end -}}
+                {{- $part -}}
+              {{- end -}}
             {{- end -}}
           {{- else -}}{{ $line }}{{- end -}}
         </span>
