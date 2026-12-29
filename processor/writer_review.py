@@ -110,6 +110,34 @@ _WRITTEN_MEASURE = re.compile(
     rf"{_NUMERAL}(?:点{_NUMERAL})?(?:倍|成(?=以上|以下|左右|[。！ ，]|$)|个百分点|"
     r"美[元金]|人民币|元(?!素|数|组|方程|操作|测试)|块钱|毫秒|秒钟|分钟|小时|折优惠)"
 )
+# A pixel offset is not a physical distance. Keep the number (including
+# approximations) and unit together, even if both units appear in the source.
+_DISTANCE = re.compile(
+    rf"(?<![0-9.])(\d+(?:\.\d+)?|{_NUMERAL}|few|several)"
+    r"(?:\s*[-‐‑]?\s*个?\s*)"
+    r"(像素|毫米|厘米|英寸|(?:pixels?|px|millimet(?:er|re)s?|mm|centimet(?:er|re)s?|cm|inch(?:es)?)\b)",
+    re.I | re.ASCII,
+)
+
+
+def _distances(text: str) -> set[tuple[str, str]]:
+    result = set()
+    for amount, unit in _DISTANCE.findall(text.lower()):
+        if unit.isascii():
+            if unit.startswith("p"):
+                unit = "像素"
+            elif unit.startswith("m"):
+                unit = "毫米"
+            elif unit.startswith("c"):
+                unit = "厘米"
+            else:
+                unit = "英寸"
+        if amount in {"few", "several"}:
+            amount = "几"
+        result.add((amount, unit))
+    return result
+
+
 _SLOGAN = re.compile(
     r"核心是看|解决.{0,12}痛点|值得关注的是|随着.{0,20}飞速发展|赋能|革命性突破|堪称神器|不容错过"
 )
@@ -202,7 +230,7 @@ _OPERATIONS = (
     ),
     (
         r"训练|微调|培训模型",
-        r"\b(?:pre[- ]?)?train(?:ed|ing|s)?\b|fine[- ]?tun\w*|训练|微调|培训模型",
+        r"\b(?:(?:pre|re)[- ]?)?train(?:ed|ing|s)?\b|fine[- ]?tun\w*|训练|微调|培训模型",
     ),
     (r"嵌入表示|向量嵌入|嵌入向量|嵌入模型", r"\bembedding\w*|嵌入"),
     (r"重新拍摄|重拍|补拍", r"re-?(?:shoot|film|captur)\w*|重新拍摄|重拍|补拍"),
@@ -236,6 +264,13 @@ _OPERATIONS = (
         r"\b(?:smart[- ]?phones?|mobile phones?|handsets?|iphones?)\b|手机(?!器)|智能电话",
     ),
     (r"平板电脑", r"\b(?:tablets?|ipads?)\b|平板"),
+    (r"相机|摄像机|摄像头", r"\bcameras?\b|相机|摄像机|摄像头|机位"),
+    (r"机器人", r"\b(?:robot\w*|chatbots?|bots?)\b|机器人"),
+    (
+        r"(?:照片|图像|图片|画面|视频)(?:先|再|被)?(?:切分|分割|拆分|拆成|剪成)",
+        r"\b(?:split(?:ting)?|divid\w*|partition\w*|segment\w*|crop\w*|cut\w*)\b|"
+        r"切分|分割|拆分|拆成|剪成|裁剪",
+    ),
     (r"模型蒸馏|知识蒸馏", r"distill\w*|蒸馏"),
     (r"文本校对|文字校对|拼写检查", r"proofread\w*|spell[- ]?check\w*|校对|拼写检查"),
     (
@@ -253,11 +288,15 @@ _OPERATIONS = (
         r"\bgroups?\b|partition\w*|split\w*|分组|分成|分为",
     ),
 )
-_MANUAL = re.compile(r"(?:靠|由|要|需|以)?(?:人工|人眼|人类)(?:直接)?(?:复核|核对|评分|打分|评估)")
+_MANUAL = re.compile(
+    r"(?:靠|由|要|需|以)?(?:人工|人眼|人类)(?:直接)?(?:复核|核对|评分|打分|评估)|"
+    r"(?:评分员|评测员|评审员)[^。？！\n]{0,18}(?:打分|评分|验收)"
+)
 _DIRECT_GRADING = re.compile(
     r"\b(?:evaluated|scored|graded|checked|rated|verified) by (?:a |the )?human|"
     r"\bhuman (?:raters?|graders?|evaluators?|reviewers?)\b|"
-    r"\b(?:human|manual) (?:review|grading|checks?|evaluation|verification)\b",
+    r"\b(?:human|manual) (?:review|grading|checks?|evaluation|verification)\b|"
+    r"评分员|评测员|评审员",
     re.I,
 )
 _UNFINISHED_LABEL = re.compile(
@@ -271,6 +310,28 @@ _HYPOTHETICAL = re.compile(
     r"what if\b|设想(?:一下)?|不妨设想|假如|假设(?:你|您|我|有|要)|想象一下)",
     re.I,
 )
+_TRAINING = re.compile(
+    r"\b(?:re[- ]?)?train(?:ed|ing|s)?\b|fine[- ]?tun\w*|训练|微调", re.I
+)
+_NO_TRAINING = re.compile(
+    r"\b(?:no|not(?!\s+(?:only|just))|never|without|doesn't|didn't|needn't|avoid(?:s|ed|ing)?)\b"
+    r"(?:[\s-]+\w+){0,5}[\s-]+$|"
+    r"(?:无需|不用|不必|不能|并未|从未|没有|不需要|未做|未曾|免去|未进行)"
+    r"[^，。！？；\n]{0,12}$|(?:免|未|不)(?:再|重新|单独)?$",
+    re.I,
+)
+
+
+def _asserts_training(text: str) -> bool:
+    """A frozen model or 'without task-specific training' is not a training step."""
+    for clause in _CLAUSE_BREAK.split(text):
+        for match in _TRAINING.finditer(clause):
+            before = clause[:match.start()]
+            if before.endswith("预") or re.search(r"\bpre[- ]$", before, re.I):
+                continue
+            if not _NO_TRAINING.search(before):
+                return True
+    return False
 
 
 def _reported_lines(passage: str) -> str:
@@ -304,6 +365,8 @@ def _separate_rates(line: str) -> bool:
 
 def _check_conditions(evidence: str, prose: str) -> None:
     """Do not turn a controlled variable into the action being tested."""
+    if _asserts_training(prose) and not _asserts_training(evidence):
+        raise ValueError("unsupported")
     if records_choice_only(evidence):
         if re.search(r"得分|分数|分值|打分|评分高低", prose):
             raise ValueError("measurement")
@@ -441,6 +504,8 @@ def _check_counts(evidence: str, prose: str) -> None:
 
 def _metrics(evidence: str, prose: str) -> None:
     _check_counts(evidence, prose)
+    if _distances(prose) - _distances(evidence):
+        raise ValueError("value")
     # A percentage reported on one dataset cannot become a universal
     # success rate or move to a different benchmark mentioned elsewhere.
     if "%" in prose:

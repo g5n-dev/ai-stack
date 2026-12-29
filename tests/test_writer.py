@@ -784,6 +784,78 @@ def test_require_evidence_for_specific_media_and_devices(insufficient, support, 
 
 
 @pytest.mark.parametrize(
+    ("source", "right", "wrong"),
+    [
+        ("A few-pixel offset is visible.", "几像素", "几厘米"),
+        ("A 3-pixel shift on a 15 cm screen.", "3 个像素", "3厘米"),
+        ("The tolerance is 2 millimetres.", "2毫米", "2英寸"),
+        ("The camera records a 5 cm gap.", "5 厘米", "几厘米"),
+        ("当位移有几毫米时，屏幕上会显示一条线来提示观察者。", "几毫米", "几个像素"),
+    ],
+)
+def test_offsets_keep_their_original_units_and_precision(source, right, wrong):
+    m = material(source)
+    review_copy(m, "guide", dict(GUIDE, why=f"检查相差{right}的情况。"))
+    with pytest.raises(ValueError, match="value"):
+        review_copy(m, "guide", dict(GUIDE, why=f"检查相差{wrong}的情况。"))
+
+
+def test_unselected_short_line_does_not_support_a_distance_claim():
+    with pytest.raises(ValueError, match="value"):
+        review_copy(material("位移有几毫米。"), "guide", dict(GUIDE, why="检查相差几毫米的情况。"))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "The frozen model works without task-specific training.",
+        "We use a pre-trained encoder and do not fine-tune it.",
+        "The detector can be applied without retraining.",
+        "这个模型使用固定参数，整个过程中无需针对每份输入单独微调。",
+        "这里直接使用了预训练模型，没有再用新材料重新训练。",
+    ],
+)
+def test_an_excluded_training_step_is_not_a_reported_training_run(source):
+    m = material(source)
+    for claim in ("作者用这些输入重新训练模型。", "作者先用输入数据微调模型。"):
+        with pytest.raises(ValueError, match="unsupported"):
+            review_copy(m, "guide", dict(GUIDE, why=claim))
+    review_copy(m, "guide", dict(GUIDE, why="不必另外训练模型。"))
+
+
+def test_a_later_inference_step_does_not_exclude_initial_training():
+    m = material("We train a model on old data and use it without further training.")
+    review_copy(m, "guide", dict(GUIDE, why="作者先在旧数据上训练模型。"))
+
+
+def test_human_calibration_does_not_mean_that_a_person_scored_each_entry():
+    rubric = material("We use a grading rubric calibrated to human judgment.")
+    claim = dict(GUIDE, why="评测员根据任务要求逐个打分。")
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(rubric, "guide", claim)
+    review_copy(material("Human graders assigned scores to the results."), "guide", claim)
+
+
+@pytest.mark.parametrize(
+    ("source", "detail", "claim"),
+    [
+        ("We compare photos.", "We use two cameras.", "作者使用相机。"),
+        ("A coding agent edits a scene.", "A robot edits a scene.", "机器人编辑了场景。"),
+        (
+            "The method projects reference views onto a photo.",
+            "We first split the photo into patches.",
+            "把照片拆成小块，再逐个比较。",
+        ),
+    ],
+)
+def test_illustrative_opening_cannot_invent_an_operation_or_device(source, detail, claim):
+    article = dict(FEATURE, opening=claim)
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(material(source), "feature", article)
+    review_copy(material(detail), "feature", article)
+
+
+@pytest.mark.parametrize(
     "setup",
     [
         "Imagine deploying the model on a smartphone with limited memory.",
