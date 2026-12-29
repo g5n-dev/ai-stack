@@ -114,6 +114,48 @@ def enable(monkeypatch):
     monkeypatch.setattr(batch, "WriterServer", FakeServer)
 
 
+def test_ci_coverage_is_per_detail_and_does_not_reward_a_question():
+    from scripts.check_writer import coverage
+
+    rubric = "同一问题的两份答卷互换顺序，检查模型的选择是否改变，两轮评分标准保持一致。"
+    assert coverage("zh", dict(lead=rubric, why="", trade="")) == []
+    assert len(coverage("zh", dict(why=rubric, trade=rubric))) == 4
+    cache = "对同一批查询调整阈值，对照误匹配情况。这项测试没有测速度。"
+    assert len(coverage("en", dict(why=cache, trade="核对阈值。"))) == 4
+
+
+def test_ci_uses_one_batch_and_scores_only_the_reviewed_outputs(monkeypatch, tmp_path, capsys):
+    from scripts import check_writer as probe
+
+    class Probe(FakeServer):
+        def __init__(self):
+            super().__init__(Path("adapter"), budget=240)
+            self.deadline = 0
+            self.sock = tmp_path / "removed" / "service"
+            self.process = SimpleNamespace(poll=lambda: 0 if self.closed else None)
+
+        def __call__(self, prompt, task, attempt):
+            self.deadline = time.monotonic() + 150
+            value = super().__call__(prompt, task, attempt)
+            if self.requests == 2:
+                return value
+            return value.replace("答卷的内容", "99999 份答卷的内容")
+
+    server = Probe()
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr(probe, "EvidenceRanker", lambda *a, **kw: Ranker())
+    monkeypatch.setattr(probe, "load_release", lambda path: (Path("adapter"), SHA))
+    monkeypatch.setattr(probe, "WriterServer", lambda *a, **kw: server)
+    result = probe.check(tmp_path, tmp_path, None)
+    assert server.closed == 1 and server.tasks == [("guide", i) for i in (0, 1, 0, 1)]
+    assert not result["probes"]["zh"]["first"] and result["probes"]["zh"]["accepted"]
+    assert not result["probes"]["en"]["covered"]
+    assert result["possible"] == 8 and 2 <= result["hits"] <= 4
+    assert str(result["hits"]) + "/8" in summary.read_text()
+    assert GUIDE["why"] not in capsys.readouterr().out + summary.read_text()
+
+
 def test_short_or_untrusted_material_does_not_start_model(enable):
     m = material()
     two = "这份记录有几个候选答案，并列出模型给出的选择。研究人员记录了每份答卷的位置。"

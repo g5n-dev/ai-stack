@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -13,9 +16,10 @@ sys.path.insert(0, str(ROOT))
 
 from processor.reading_guide import reading_hint  # noqa: E402
 from processor.reading_model import EvidenceRanker  # noqa: E402
-from processor.writer_review import review_copy, review_topic, seal  # noqa: E402
+from processor.writer_batch import BatchWriter  # noqa: E402
+from processor.writer_review import validate_generated  # noqa: E402
 from processor.writer_service import RELEASE, WriterServer, load_release  # noqa: E402
-from processor.writing import Material, exercise, parse  # noqa: E402
+from processor.writing import Material  # noqa: E402
 
 # Fixed synthetic inputs. They contain neither target sentences nor private material.
 PROBES = [
@@ -36,27 +40,101 @@ PROBES = [
 ]
 
 
+# These anchors never go into the model input. They measure coverage of
+# specific details in the explanation and advice, not truth or style.
+ANCHORS = {
+    "zh": {
+        "order": r"(?:换|调|反转|颠倒|互置|改变).{0,9}(?:位置|次序|顺序|先后)|"
+        r"(?:位置|次序|顺序|先后).{0,5}(?:换|调|反转|颠倒|改变)",
+        "choice": r"选择|改选|选中|选了|选的|选哪",
+        "same_question": r"(?:同一|相同|固定|保留).{0,5}(?:问题|题目|道题)|"
+        r"(?:问题|题目).{0,5}(?:不变|相同|一致|没变)",
+        "same_rubric": r"(?:同一|同样|相同|固定|保留).{0,5}评[分判](?:标准|规则)|"
+        r"评[分判](?:标准|规则).{0,8}(?:不变|相同|一致|没变)",
+    },
+    "en": {
+        "threshold": r"阈值|门槛|相似度界限",
+        "false_match": r"误匹配|错配|错误的?匹配|匹配错误|误命中|误配",
+        "same_queries": r"(?:同一|固定|相同|保留).{0,6}(?:查询|问题|题目|批题|组题)|"
+        r"(?:查询|问题|题目).{0,6}(?:不变|相同|一致|没变)",
+        "scope": r"(?:单[一份个本]|一[份个本套]|一种|同一).{0,8}手册|"
+        r"(?:没[有测]|未|不).{0,6}(?:速度|耗时|时延)",
+    },
+}
+
+
+def coverage(language: str, record: dict) -> list[str]:
+    body = record["why"] + "\n" + record["trade"]
+    return [key for key, pattern in ANCHORS[language].items() if re.search(pattern, body)]
+
+
+def report(result: dict) -> None:
+    print(json.dumps(result, ensure_ascii=False))
+    if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(path).open("a", encoding="utf-8") as stream:
+            stream.write(
+                "\n### Qwen3.5-0.8B · 双语导读\n\n"
+                "| 来源语言 | 首稿通过 | 最终通过 | 解读和建议覆盖的要点 |\n"
+                "| --- | --- | --- | --- |\n"
+            )
+            for lang, row in result["probes"].items():
+                first = "是" if row["first"] else "否"
+                final = "是" if row["accepted"] else "否"
+                hits = len(row["covered"])
+                stream.write(f"| {lang} | {first} | {final} | {hits}/{len(ANCHORS[lang])} |\n")
+            stream.write(
+                f"\n共覆盖 {result['hits']}/{result['possible']} 个预设要点。"
+                "退回稿件计零，命中词组不代表事实正确。\n\n"
+                f"服务启动 {result['starts']} 次，收到 {result['requests']} 个请求，"
+                f"共用 {result['elapsed_s']} 秒。进程已退出，临时模型目录已删除。\n"
+            )
+
+
 def check(model_dir: Path, release: Path, local: Path | None) -> dict:
     ranker = EvidenceRanker(model_dir, strict=True)
     adapter, digest = load_release(release)
     checks = Counter()
+    probes = {}
+    started = time.monotonic()
 
-    def review(m, task, record):
-        review_copy(m, task, record)
-        review_topic(ranker, m, task, record)
-
-    with WriterServer(adapter, budget=200, local=local) as server:
-        for title, text in PROBES:
+    # Only the paths and budget differ from an hourly refresh. Exercise
+    # the real dispatch, retry, review, sealing and teardown code.
+    server = WriterServer(adapter, budget=200, local=local)
+    writer = BatchWriter(start=lambda: (server, digest))
+    try:
+        for lang, (title, text) in zip(ANCHORS, PROBES, strict=True):
             hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + text, ranker)
             source = Material(title, text, hint["spans"], hint.get("outline", {}))
-            (attempt,) = exercise(source, "guide", server, retries=0, review=review)
-            record = parse("guide", attempt["text"])
-            if not attempt["error"]:
-                seal(source, digest, {"guide": record})
-            checks[attempt["error"] or "accepted"] += 1
+            before = writer.counts.copy()
+            sent = server.requests
+            stored = writer.write(source, ranker)
+            delta = writer.counts - before
+            requests = server.requests - sent
+            malformed = sum(
+                delta["guide." + k] for k in ("field_count", "field_name", "invalid_text")
+            )
+            if (
+                writer.stopped
+                or requests not in (1, 2)
+                or requests != delta.total()
+                or malformed == requests
+                or any(not key.startswith("guide.") for key in delta)
+            ):
+                raise ValueError("probe did not return a structured guide")
+            if stored:
+                validate_generated(source, json.loads(json.dumps(stored)))
+            checks["accepted" if stored else "rejected"] += 1
+            probes[lang] = {
+                "first": bool(stored) and requests == 1,
+                "accepted": bool(stored),
+                "requests": requests,
+                "covered": coverage(lang, stored["guide"]) if stored else [],
+            }
+    finally:
+        writer.close()
     if (
         server.starts != 1
-        or server.requests != len(PROBES)
+        or server.requests != sum(row["requests"] for row in probes.values())
         or server.process.poll() is None
         or server.sock.parent.exists()
     ):
@@ -69,10 +147,15 @@ def check(model_dir: Path, release: Path, local: Path | None) -> dict:
         "stopped": True,
         "temporary_files": 0,
         "checks": checks,
+        "attempts": writer.counts,
+        "probes": probes,
+        "hits": sum(len(row["covered"]) for row in probes.values()),
+        "possible": sum(map(len, ANCHORS.values())),
+        "elapsed_s": round(time.monotonic() - started, 2),
     }
-    print(json.dumps(result, ensure_ascii=False))
-    if not checks["accepted"]:
-        raise ValueError("no probe cleared publication review")
+    report(result)
+    if not checks["accepted"] or max(len(row["covered"]) for row in probes.values()) < 2:
+        raise ValueError("no reviewed probe covered at least two expected details")
     return result
 
 

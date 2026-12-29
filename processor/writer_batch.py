@@ -46,11 +46,17 @@ def write_article(
 
 
 class BatchWriter:
-    def __init__(self):
+    def __init__(self, *, start: Callable[[], tuple[WriterServer, str]] | None = None):
         self.server = None
         self.adapter = ""
+        self._start = start or self._new_server
         self.stopped = False
         self.counts = Counter()
+
+    @staticmethod
+    def _new_server():
+        adapter, digest = load_release()
+        return WriterServer(adapter, budget=BUDGET_SECONDS), digest
 
     def close(self):
         if self.stopped:
@@ -88,8 +94,7 @@ class BatchWriter:
         records = {}
         try:
             if not self.server:
-                adapter, self.adapter = load_release()
-                self.server = WriterServer(adapter, budget=BUDGET_SECONDS)
+                self.server, self.adapter = self._start()
             elif not self._has_time(12):
                 self.close()
                 return None
