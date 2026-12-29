@@ -371,7 +371,18 @@ def _check_counts(evidence: str, prose: str) -> None:
         return int(raw) if raw.isascii() and raw.isdecimal() else _COUNT_WORDS[raw.lower()]
 
     small = "|".join(_COUNT_WORDS)
+    digits = "零〇一二两三四五六七八九十百千万亿"
+    magnitude = rf"(?:[{digits}\d]*[十百千万亿][{digits}]*|\d+)"
     for unit, term in _COUNTED:
+        # The decoder sometimes turns an exact total into a different,
+        # approximate one (e.g. 420 prompts → 四十多个提示词). Never infer
+        # the value of a rounded phrase or introduce a new unit conversion.
+        for claim in re.finditer(rf"({magnitude})\s*(多|余|来|几)?\s*{unit}", prose):
+            if claim[0] in evidence or (
+                not claim[2] and (claim[1].isdecimal() or claim[1] == "十")
+            ):
+                continue
+            raise ValueError("population")
         stated = rf"(?<![零〇一二两三四五六七八九十百千万\d.])([2-9]\d*|1\d+|{small})\s*{unit}"
         claims = list(re.finditer(stated, prose))
         if not claims:

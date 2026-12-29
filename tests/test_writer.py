@@ -646,6 +646,9 @@ def test_keep_total_counts_with_their_objects_and_population():
         "从四个模型分别抽取 1200 张图片。",
         "研究拿四种提示词测了四个模型。",
         "研究使用 1200 条提示词和 30 张图。",
+        "研究把四十多个提示词交给四个模型。",
+        "研究使用 30 多条提示词。",
+        "研究统计了一百二十张图片。",
     ):
         with pytest.raises(ValueError, match="population"):
             review_copy(m, "guide", dict(GUIDE, why=claim))
@@ -656,6 +659,8 @@ def test_keep_total_counts_with_their_objects_and_population():
     chinese = material("全部模型一共生成了 1200 张图片，每张图片都附上提示词。")
     with pytest.raises(ValueError, match="population"):
         review_copy(chinese, "guide", dict(GUIDE, why="每个模型生成 1200 张图片。"))
+    rounded = material("研究者把三十多条提示词交给同一组评分模型来比较它们的答卷。")
+    review_copy(rounded, "guide", dict(GUIDE, why="原文写明用了三十多条提示词。"))
 
 
 def test_reject_close_repetition_even_with_different_word_order_and_punctuation():
