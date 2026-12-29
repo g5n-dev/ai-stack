@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T01:53:50Z",
+  "generated_at": "2026-12-29T09:32:16Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -941,7 +941,7 @@
       "strength": 1,
       "target": "tag:视频生成",
       "type": "cooccurrence",
-      "weight": 7
+      "weight": 8
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:视频编辑",
@@ -3509,7 +3509,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 6
+      "weight": 7
     },
     {
       "id": "edge:cooccurrence:tag:Anthropic->tag:生成式 AI",
@@ -9892,7 +9892,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1011,
+      "article_count": 1012,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9906,7 +9906,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1696.2
+      "weighted_degree": 1697.2
     },
     {
       "article_count": 34,
@@ -10538,7 +10538,7 @@
       "weighted_degree": 19
     },
     {
-      "article_count": 64,
+      "article_count": 65,
       "category": "机构",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10552,7 +10552,7 @@
       "name": "Anthropic",
       "rank": 30,
       "related_count": 16,
-      "weighted_degree": 57
+      "weighted_degree": 58
     },
     {
       "article_count": 9,
@@ -10844,7 +10844,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 78,
+      "article_count": 79,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12425,7 +12425,7 @@
       "weighted_degree": 244
     },
     {
-      "article_count": 895,
+      "article_count": 896,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12439,7 +12439,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1270.2
+      "weighted_degree": 1271.2
     },
     {
       "article_count": 53,
@@ -12867,7 +12867,7 @@
       "weighted_degree": 81
     },
     {
-      "article_count": 31,
+      "article_count": 32,
       "category": "场景",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12881,7 +12881,7 @@
       "name": "视频生成",
       "rank": 38,
       "related_count": 17,
-      "weighted_degree": 45
+      "weighted_degree": 46
     },
     {
       "article_count": 2,

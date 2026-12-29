@@ -1,0 +1,82 @@
+{
+  "community_id": "community:tag:Drug discovery",
+  "generated_at": "2026-12-29T09:32:16Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Chemistry->tag:Drug discovery",
+      "source": "tag:Chemistry",
+      "strength": 0.5,
+      "target": "tag:Drug discovery",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Chemistry->tag:Materials science and engineering",
+      "source": "tag:Chemistry",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 2,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Drug discovery",
+      "degree": 3,
+      "description": "关注 AI 如何根据分子结构预测性质、筛选材料和辅助理解化学过程。",
+      "id": "tag:Chemistry",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Chemistry",
+      "level": 6,
+      "name": "Chemistry",
+      "rank": 155,
+      "related_count": 3,
+      "weighted_degree": 3
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Drug discovery",
+      "degree": 2,
+      "description": "关注计算模型如何辅助早期药物研究，以及预测结果如何通过实验评估。",
+      "id": "tag:Drug discovery",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Drug discovery",
+      "level": 6,
+      "name": "Drug discovery",
+      "rank": 194,
+      "related_count": 2,
+      "weighted_degree": 2
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Drug discovery",
+      "degree": 2,
+      "description": "研究材料结构与性能的关系，利用模拟和机器学习筛选符合设计要求的候选材料。",
+      "id": "tag:Materials science and engineering",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Materials science and engineering",
+      "level": 6,
+      "name": "Materials science and engineering",
+      "rank": 214,
+      "related_count": 1,
+      "weighted_degree": 1.6
+    }
+  ],
+  "stats": {
+    "total_links": 2,
+    "total_nodes": 3
+  },
+  "version": 2
+}

@@ -2,21 +2,21 @@
   "algorithm": "deterministic-weighted-label-propagation",
   "communities": [
     {
-      "article_count": 2500,
+      "article_count": 2503,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-11368fd6aed2.json",
+      "hotspot_file": "community-hotspots/01-248c03239757.json",
       "id": "community:tag:AI 编程",
       "leader_id": "tag:AI Agent",
       "name": "AI Agent",
       "node_count": 106,
       "rank": 1,
-      "tag_occurrences": 4991,
-      "weighted_degree": 9041
+      "tag_occurrences": 4996,
+      "weighted_degree": 9045
     },
     {
       "article_count": 68,
       "hotspot_count": 12,
-      "hotspot_file": "community-hotspots/02-d64b468dc2cd.json",
+      "hotspot_file": "community-hotspots/02-3fc04863d570.json",
       "id": "community:tag:Google Cloud",
       "leader_id": "tag:Gemini",
       "name": "Gemini",
@@ -28,7 +28,7 @@
     {
       "article_count": 28,
       "hotspot_count": 10,
-      "hotspot_file": "community-hotspots/03-f15ef25cf0f6.json",
+      "hotspot_file": "community-hotspots/03-bb263ac267fd.json",
       "id": "community:tag:Amazon EventBridge",
       "leader_id": "tag:Amazon Quick Suite",
       "name": "Amazon Quick Suite",
@@ -40,7 +40,7 @@
     {
       "article_count": 7,
       "hotspot_count": 8,
-      "hotspot_file": "community-hotspots/04-e58e5ef3dc14.json",
+      "hotspot_file": "community-hotspots/04-abafbcd4f6d3.json",
       "id": "community:tag:Medicine",
       "leader_id": "tag:Safety",
       "name": "Safety",
@@ -52,7 +52,7 @@
     {
       "article_count": 5,
       "hotspot_count": 6,
-      "hotspot_file": "community-hotspots/05-4608cdd4a315.json",
+      "hotspot_file": "community-hotspots/05-2ba9e7aa94e4.json",
       "id": "community:tag:Open Source",
       "leader_id": "tag:Data Infrastructure",
       "name": "Data Infrastructure",
@@ -64,7 +64,7 @@
     {
       "article_count": 6,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/06-929745527a83.json",
+      "hotspot_file": "community-hotspots/06-e6e38479eb34.json",
       "id": "community:tag:Weather",
       "leader_id": "tag:Algorithms",
       "name": "Algorithms",
@@ -76,7 +76,7 @@
     {
       "article_count": 4,
       "hotspot_count": 5,
-      "hotspot_file": "community-hotspots/07-d57d0dd3fc99.json",
+      "hotspot_file": "community-hotspots/07-6df202ca0daf.json",
       "id": "community:tag:Amazon RDS",
       "leader_id": "tag:Amazon Elastic Kubernetes Service",
       "name": "Amazon Elastic Kubernetes Service",
@@ -88,7 +88,7 @@
     {
       "article_count": 2,
       "hotspot_count": 4,
-      "hotspot_file": "community-hotspots/08-4262a48f106c.json",
+      "hotspot_file": "community-hotspots/08-7dacf6a3eb53.json",
       "id": "community:tag:Kimi K3",
       "leader_id": "tag:ACP",
       "name": "ACP",
@@ -100,7 +100,7 @@
     {
       "article_count": 2,
       "hotspot_count": 3,
-      "hotspot_file": "community-hotspots/09-e4609509b045.json",
+      "hotspot_file": "community-hotspots/09-fa7920e02281.json",
       "id": "community:tag:Elastic Load Balancing",
       "leader_id": "tag:AWS Fargate",
       "name": "AWS Fargate",
@@ -112,7 +112,7 @@
     {
       "article_count": 2,
       "hotspot_count": 3,
-      "hotspot_file": "community-hotspots/10-4baf730fa028.json",
+      "hotspot_file": "community-hotspots/10-a285b6835ae8.json",
       "id": "community:tag:Drug discovery",
       "leader_id": "tag:Chemistry",
       "name": "Chemistry",
@@ -124,7 +124,7 @@
     {
       "article_count": 13,
       "hotspot_count": 2,
-      "hotspot_file": "community-hotspots/11-515d4d67f3fd.json",
+      "hotspot_file": "community-hotspots/11-35825d74f843.json",
       "id": "community:tag:Mistral 5",
       "leader_id": "tag:Mistral 5",
       "name": "Mistral 5",
@@ -145,7 +145,7 @@
       "weighted_degree": 60.2
     }
   ],
-  "generated_at": "2026-12-29T01:53:50Z",
+  "generated_at": "2026-12-29T09:32:16Z",
   "iterations": 4,
   "limit": 11,
   "links": [

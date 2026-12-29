@@ -56,7 +56,7 @@
       "focus-shards/033-782eb9960fef.json",
       "focus-shards/034-c1b3d750984e.json",
       "focus-shards/035-f3b93658ce12.json",
-      "focus-shards/036-46b062875903.json",
+      "focus-shards/036-08ae8b57fe69.json",
       "focus-shards/037-3c2ee21e75dc.json",
       "focus-shards/038-7824b597e85a.json",
       "focus-shards/039-d2be03765b0f.json",
@@ -81,7 +81,7 @@
       "focus-shards/058-1542c4839aed.json",
       "focus-shards/059-9f3738661aa9.json",
       "focus-shards/060-64e3b3a224bf.json",
-      "focus-shards/061-892071af5705.json",
+      "focus-shards/061-0d585b5b3ff9.json",
       "focus-shards/062-562eb24632e8.json",
       "focus-shards/063-9f2b54fdc81e.json",
       "focus-shards/064-d7d70387e29c.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-29T01:53:50Z",
+  "generated_at": "2026-12-29T09:32:16Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.0394069449863443,
+      "avg_tags_per_article": 2.038971161340608,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1011,
+            "article_count": 1012,
             "category": "领域",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -230,7 +230,7 @@
         [
           "大语言模型",
           {
-            "article_count": 895,
+            "article_count": 896,
             "category": "领域",
             "description": "大语言模型（LLM）从大量文本中学习语言规律，可以根据上下文生成文本、回答问题或编写代码。",
             "id": "大语言模型",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2563,
+      "total_articles": 2566,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1188,
       "total_tags": 186
     },
-    "total_articles": 2563,
+    "total_articles": 2566,
     "total_communities": 12,
     "total_links": 1298,
     "total_nodes": 255

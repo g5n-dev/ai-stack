@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-29T01:53:50Z",
+  "generated_at": "2026-12-29T09:32:16Z",
   "items": [
     {
-      "article_count": 1011,
+      "article_count": 1012,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1696.2
+      "weighted_degree": 1697.2
     },
     {
-      "article_count": 895,
+      "article_count": 896,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 108,
@@ -38,7 +38,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1270.2
+      "weighted_degree": 1271.2
     },
     {
       "article_count": 159,
@@ -314,7 +314,7 @@
       "weighted_degree": 84
     },
     {
-      "article_count": 78,
+      "article_count": 79,
       "category": "模型",
       "community_id": "community:tag:AI 编程",
       "degree": 19,
@@ -392,7 +392,7 @@
       "weighted_degree": 61
     },
     {
-      "article_count": 64,
+      "article_count": 65,
       "category": "机构",
       "community_id": "community:tag:AI 编程",
       "degree": 16,
@@ -402,7 +402,7 @@
       "legacy_id": "Anthropic",
       "name": "Anthropic",
       "rank": 30,
-      "weighted_degree": 57
+      "weighted_degree": 58
     },
     {
       "article_count": 25,
@@ -496,7 +496,7 @@
       "weighted_degree": 47
     },
     {
-      "article_count": 31,
+      "article_count": 32,
       "category": "场景",
       "community_id": "community:tag:AI 编程",
       "degree": 17,
@@ -506,7 +506,7 @@
       "legacy_id": "视频生成",
       "name": "视频生成",
       "rank": 38,
-      "weighted_degree": 45
+      "weighted_degree": 46
     },
     {
       "article_count": 16,
@@ -1302,7 +1302,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 895,
+      "article_count": 896,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1614,7 +1614,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1062,
+      "article_count": 1063,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1011,
+      "article_count": 1012,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -2303,7 +2303,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 895,
+      "article_count": 896,
       "category": "ai",
       "community_id": null,
       "degree": 3,

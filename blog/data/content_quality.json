@@ -1,8 +1,8 @@
 {
-  "active_count": 3487,
+  "active_count": 3490,
   "archived_count": 276,
   "complete_count": 123,
-  "interpreted_brief_count": 431,
+  "interpreted_brief_count": 433,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25502,11 +25502,26 @@
         "source_excerpt_truncated"
       ]
     },
+    "posts/20261229-arxiv-reelvolve-recursively-self-evolving-code-video-age-0-311b51e526.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
     "posts/20261229-arxiv-waterproof-river-an-ai-tutor-for-waterproof-5-68315666c5.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
+    },
+    "posts/20261229-blogs_podcasts-ainews-declaude-developer-sentiment-toward-anthrop-0-7d8995f580.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     },
     "posts/20261229-blogs_podcasts-how-wex-built-a-shared-identity-aware-mcp-gateway--0-9d21573280.md": {
       "reasons": [
@@ -25521,6 +25536,12 @@
       "status": "source_brief"
     },
     "posts/20261229-hacker_news-check-if-claudes-trojan-ran-on-your-device-2-0032b46613.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261229-hacker_news-removing-a-fraud-prevention-test-from-claude-0-e348331de8.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25559,11 +25580,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2933,
-  "source_file_count": 3763,
-  "source_tree_sha256": "64fb699b689863c4c9cca5894fe23dd2de206d38b6a45fa83a3b684cd63ef74f",
-  "verified_provenance_count": 3487,
+  "source_brief_count": 2934,
+  "source_file_count": 3766,
+  "source_tree_sha256": "9570eb6057aa775267aacf3571370a38813c8c2c714e622b8ea45eb7c9443894",
+  "verified_provenance_count": 3490,
   "warning_counts": {
-    "source_excerpt_truncated": 859
+    "source_excerpt_truncated": 860
   }
 }
