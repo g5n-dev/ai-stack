@@ -9,6 +9,7 @@ import re
 import sys
 import time
 from collections import Counter
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,12 @@ from processor.reading_guide import reading_hint  # noqa: E402
 from processor.reading_model import EvidenceRanker  # noqa: E402
 from processor.writer_batch import BatchWriter  # noqa: E402
 from processor.writer_review import validate_generated  # noqa: E402
-from processor.writer_service import RELEASE, WriterServer, load_release  # noqa: E402
+from processor.writer_service import (  # noqa: E402
+    RELEASE,
+    WriterServer,
+    handle_termination,
+    load_release,
+)
 from processor.writing import Material  # noqa: E402
 
 # Fixed synthetic inputs. They contain neither target sentences nor private material.
@@ -100,8 +106,7 @@ def check(model_dir: Path, release: Path, local: Path | None) -> dict:
     # Only the paths and budget differ from an hourly refresh. Exercise
     # the real dispatch, retry, review, sealing and teardown code.
     server = WriterServer(adapter, budget=200, local=local)
-    writer = BatchWriter(start=lambda: (server, digest))
-    try:
+    with handle_termination(), closing(BatchWriter(start=lambda: (server, digest))) as writer:
         for lang, (title, text) in zip(ANCHORS, PROBES, strict=True):
             hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + text, ranker)
             source = Material(title, text, hint["spans"], hint.get("outline", {}))
@@ -130,8 +135,6 @@ def check(model_dir: Path, release: Path, local: Path | None) -> dict:
                 "requests": requests,
                 "covered": coverage(lang, stored["guide"]) if stored else [],
             }
-    finally:
-        writer.close()
     if (
         server.starts != 1
         or server.requests != sum(row["requests"] for row in probes.values())

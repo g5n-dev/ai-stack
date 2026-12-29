@@ -12,11 +12,14 @@ import http.client
 import json
 import os
 import platform
+import signal
 import socket
 import subprocess
 import tarfile
 import tempfile
+import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -69,6 +72,23 @@ ADAPTER = "reader-f16.gguf"
 
 class WriterError(RuntimeError):
     """No model content or request data should reach CI logs."""
+
+
+@contextmanager
+def handle_termination():
+    """Let the enclosing batch's finally blocks reap the child on SIGTERM."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def terminate(signum, frame):
+        raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, terminate)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
 
 
 def load_release(directory: Path = RELEASE) -> tuple[Path, str]:

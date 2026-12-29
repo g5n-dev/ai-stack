@@ -156,6 +156,30 @@ def test_ci_uses_one_batch_and_scores_only_the_reviewed_outputs(monkeypatch, tmp
     assert GUIDE["why"] not in capsys.readouterr().out + summary.read_text()
 
 
+def test_ci_reaps_the_batch_on_termination_and_restores_the_handler(monkeypatch, tmp_path):
+    from scripts import check_writer as probe
+
+    class Interrupted(FakeServer):
+        def __call__(self, prompt, task, attempt):
+            super().__call__(prompt, task, attempt)
+            signal.raise_signal(signal.SIGTERM)
+
+    server = Interrupted(Path("adapter"), budget=240)
+    monkeypatch.setattr(probe, "EvidenceRanker", lambda *a, **kw: Ranker())
+    monkeypatch.setattr(probe, "load_release", lambda path: (Path("adapter"), SHA))
+    monkeypatch.setattr(probe, "WriterServer", lambda *a, **kw: server)
+    # Never let a regression terminate the pytest process.
+    previous = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    try:
+        with pytest.raises(SystemExit) as exc:
+            probe.check(tmp_path, tmp_path, None)
+        assert exc.value.code == 128 + signal.SIGTERM
+        assert server.starts == server.requests == server.closed == 1
+        assert signal.getsignal(signal.SIGTERM) == signal.SIG_IGN
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
 def test_short_or_untrusted_material_does_not_start_model(enable):
     m = material()
     two = "这份记录有几个候选答案，并列出模型给出的选择。研究人员记录了每份答卷的位置。"

@@ -4,17 +4,15 @@ from __future__ import annotations
 
 import logging
 import os
-import signal
-import threading
 import time
 from collections import Counter
 from collections.abc import Callable
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from processor.writer_prompt import supports_feature
 from processor.writer_review import eligible, review_copy, review_topic, seal
-from processor.writer_service import WriterServer, load_release
+from processor.writer_service import WriterServer, handle_termination, load_release
 from processor.writing import Material, exercise, parse
 
 logger = logging.getLogger(__name__)
@@ -193,19 +191,8 @@ def writing_batch():
         yield None
         return
     writer = BatchWriter()
-
-    def terminate(signum, frame):
-        raise SystemExit(128 + signum)
-
-    main = threading.current_thread() is threading.main_thread()
-    if main:
-        previous = signal.signal(signal.SIGTERM, terminate)
     try:
-        yield writer
+        with handle_termination(), closing(writer):
+            yield writer
     finally:
-        try:
-            writer.close()
-            writer.report()
-        finally:
-            if main:
-                signal.signal(signal.SIGTERM, previous)
+        writer.report()

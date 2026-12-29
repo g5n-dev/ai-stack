@@ -29,6 +29,7 @@ from processor.writer_service import (  # noqa: E402
     RUNTIME,
     WEIGHTS,
     WriterServer,
+    handle_termination,
     load_release,
 )
 from processor.writing import FIELDS, VERSION, exercise, parse, prompt_digest  # noqa: E402
@@ -139,7 +140,7 @@ def evaluate(args):
         # stories. Refresh decisions must be independent of those references.
         run["sample"]["article_outcomes"] = {"feature": 0, "guide": 0, "source": 0}
     started = time.monotonic()
-    with WriterServer(
+    with handle_termination(), WriterServer(
         adapter,
         budget=args.budget,
         local=args.local,
