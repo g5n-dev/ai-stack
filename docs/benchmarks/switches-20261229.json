@@ -1,0 +1,160 @@
+{
+  "chromium": "143.0.7499.4",
+  "mobile": true,
+  "cycles": 10,
+  "results": [
+    {
+      "samples": [
+        {
+          "cycle": 1,
+          "workers": 0,
+          "heap_mib": 5.4,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 2,
+          "workers": 0,
+          "heap_mib": 5.66,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 3,
+          "workers": 0,
+          "heap_mib": 5.9,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 4,
+          "workers": 0,
+          "heap_mib": 6.47,
+          "listeners": 105,
+          "retained_graphs": 1
+        },
+        {
+          "cycle": 5,
+          "workers": 0,
+          "heap_mib": 6.69,
+          "listeners": 105,
+          "retained_graphs": 1
+        },
+        {
+          "cycle": 6,
+          "workers": 0,
+          "heap_mib": 6.86,
+          "listeners": 105,
+          "retained_graphs": 1
+        },
+        {
+          "cycle": 7,
+          "workers": 0,
+          "heap_mib": 7.46,
+          "listeners": 106,
+          "retained_graphs": 2
+        },
+        {
+          "cycle": 8,
+          "workers": 0,
+          "heap_mib": 7.5,
+          "listeners": 106,
+          "retained_graphs": 2
+        },
+        {
+          "cycle": 9,
+          "workers": 0,
+          "heap_mib": 7.71,
+          "listeners": 106,
+          "retained_graphs": 2
+        },
+        {
+          "cycle": 10,
+          "workers": 0,
+          "heap_mib": 7.78,
+          "listeners": 106,
+          "retained_graphs": 2
+        }
+      ],
+      "commit": "fafefb2dbca54c617b60df5795257a158abe6b83"
+    },
+    {
+      "samples": [
+        {
+          "cycle": 1,
+          "workers": 0,
+          "heap_mib": 5.5,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 2,
+          "workers": 0,
+          "heap_mib": 5.72,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 3,
+          "workers": 0,
+          "heap_mib": 5.8,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 4,
+          "workers": 0,
+          "heap_mib": 5.8,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 5,
+          "workers": 0,
+          "heap_mib": 5.92,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 6,
+          "workers": 0,
+          "heap_mib": 5.94,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 7,
+          "workers": 0,
+          "heap_mib": 5.96,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 8,
+          "workers": 0,
+          "heap_mib": 5.99,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 9,
+          "workers": 0,
+          "heap_mib": 6.15,
+          "listeners": 104,
+          "retained_graphs": 0
+        },
+        {
+          "cycle": 10,
+          "workers": 0,
+          "heap_mib": 6.19,
+          "listeners": 104,
+          "retained_graphs": 0
+        }
+      ],
+      "commit": "fe40a6edda2540053a5eda20be9da04443d77e8a"
+    }
+  ],
+  "measurement": "2026-12-29",
+  "snapshot": "2026-12-28",
+  "method": "scripts/benchmark_graph.py --switches --runs 10 on two Hugo builds. One mobile tab per build, 393x840 DPR2. Retain one real label button per visit. Observe engine and Cytoscape weak references after two collections per cycle. Other CPU work active. No timing comparison."
+}

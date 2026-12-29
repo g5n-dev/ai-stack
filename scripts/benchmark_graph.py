@@ -4,6 +4,7 @@
 The default target is a painted diagram with verified history, a selected topic and a
 usable focus target. A loading indicator, a text fallback or a graph painted
 before its co-occurrences arrive does not count. Run offline after both builds.
+Use --switches for a separate mobile retention test in a single, warm tab.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import Browser, sync_playwright
+from playwright.sync_api import TimeoutError as BrowserTimeout
 
 
 @cache
@@ -104,7 +106,7 @@ MEASURE = """(() => {
         const entries = [...performance.getEntriesByType("navigation"),
                          ...performance.getEntriesByType("resource")];
         const sum = key => entries.reduce((total, item) => total + item[key], 0);
-        const sample = {draw_ms: draw, ready_ms: ready, requests: entries.length,
+        const sample = {draw_ms: draw, frame_ms: ready, requests: entries.length,
           nodes: document.getElementsByTagName('*').length,
           ranking_svg_children: document.querySelectorAll('#signal-list svg *').length,
           svg_children: document.querySelectorAll('svg *').length,
@@ -113,7 +115,10 @@ MEASURE = """(() => {
         // The readiness timestamp and response sizes above stay fixed.
         setTimeout(() => {
           const paint = performance.getEntriesByName("first-contentful-paint")[0];
-          window.graphSample = {...sample, fcp_ms: paint?.startTime, cls, blocked_ms: blocked};
+          // A short article can lay out before Chromium presents its first
+          // content to the screen. Never report readiness before that paint.
+          window.graphSample = {...sample, fcp_ms: paint?.startTime,
+            ready_ms: Math.max(ready, paint?.startTime || 0), cls, blocked_ms: blocked};
         }, 200);
       });
     } else requestAnimationFrame(check);
@@ -137,6 +142,10 @@ def sample(
     try:
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
+        # Window Resource Timing excludes fetches inside a dedicated worker.
+        # Keep a second count up to the post-paint check, including workers.
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
         cdp = context.new_cdp_session(page)
         cdp.send("Network.enable")
         if rtt:
@@ -154,20 +163,116 @@ def sample(
         # frames. Bound the whole wait on the Playwright side instead.
         page.add_init_script(MEASURE.replace("__READY__", ROUTES[route][1]))
         page.goto(url, wait_until="commit")
-        result = page.wait_for_function(
-            "() => window.graphSample", polling=100, timeout=20_000
-        ).json_value()
+        try:
+            result = page.wait_for_function(
+                "() => window.graphSample", polling=100, timeout=20_000
+            ).json_value()
+        except BrowserTimeout as exc:
+            state = page.evaluate("""() => ({
+                document: document.readyState, visibility: document.visibilityState,
+                runtime: typeof window.AIStackGraphWorkbench,
+                loaded: performance.getEntriesByType('resource')
+                  .map(item => new URL(item.name).pathname),
+                graph: window.graphSignals?.phase,
+                points: window.graphSignals?.model?.points?.length,
+                overlaps: Boolean(window.graphSignals?.model?.overlaps),
+                trends: document.querySelector('#trend-workbench')?.dataset.loadState,
+                failures: performance.getEntriesByType('resource')
+                  .filter(item => item.responseStatus >= 400)
+                  .map(item => [new URL(item.name).pathname, item.responseStatus])
+            })""")
+            raise RuntimeError(f"Not ready at {url}: {state}, errors={errors}") from exc
         if errors:
             raise RuntimeError(errors)
         if not result.get("fcp_ms"):
             raise RuntimeError("missing first contentful paint")
+        result["requests_including_workers_at_check"] = len(requests)
         return result
     finally:
         context.close()
 
 
+def switch_views(browser: Browser, url: str, runs: int) -> list[dict]:
+    """Simulate a focus or inspector reference surviving a graph change."""
+    with browser.new_context(
+        viewport={"width": 393, "height": 840},
+        device_scale_factor=2,
+        is_mobile=True,
+        has_touch=True,
+        locale="zh-CN",
+        reduced_motion="no-preference",
+    ) as context:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        cdp = context.new_cdp_session(page)
+        cdp.send("Performance.enable")
+        page.goto(url, wait_until="networkidle")
+        page.evaluate("window.testRefs = []")
+
+        def window(name):
+            page.locator(f'[data-graph-window="{name}"]').tap()
+            page.wait_for_function(
+                """key => window.graphSignals?.phase === 'ready'
+                    && graphSignals.model.windowData?.window === key""",
+                arg=name,
+            )
+
+        records = []
+        for cycle in range(1, runs + 1):
+            window("24h")
+            pins = page.locator(".orbit-times button")
+            if pins.count():
+                pins.last.tap()
+            window("7d")
+            for mode in ("overview", "community"):
+                page.locator(f'[data-graph-mode="{mode}"]').tap()
+                page.wait_for_function(
+                    """mode => window.graphEngine?.mode === mode
+                       && document.querySelector('#graph-workbench.is-ready .graph-badge')""",
+                    arg=mode,
+                )
+                if mode == "overview":
+                    # Keep only one real button per cycle. Its former graph and
+                    # all sibling buttons must be releasable independently.
+                    page.evaluate("""() => {
+                        testRefs.push({label: document.querySelector('.graph-badge'),
+                           engine: new WeakRef(graphEngine), cy: new WeakRef(graphEngine.cy)});
+                    }""")
+            page.locator('[data-graph-mode="trends"]').tap()
+            page.wait_for_function("() => !window.graphEngine && graphSignals.model.points.length")
+            window("30d")
+            page.locator("#signal-list-toggle").tap()
+            page.locator("#signal-list [data-topic-id]").first.tap()
+            page.wait_for_function("() => " + ROUTES["graph"][1])
+            page.evaluate("""() => new Promise(resolve =>
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve(0))))""")
+            for _ in range(2):
+                cdp.send("HeapProfiler.collectGarbage")
+            metrics = {m["name"]: m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}
+            records.append(
+                {
+                    "cycle": cycle,
+                    "workers": len(page.workers),
+                    "heap_mib": round(metrics["JSHeapUsedSize"] / 1048576, 2),
+                    "listeners": metrics["JSEventListeners"],
+                    "retained_graphs": page.evaluate(
+                        "testRefs.filter(r => r.engine.deref() || r.cy.deref()).length"
+                    ),
+                }
+            )
+            if errors:
+                raise RuntimeError(errors)
+        return records
+
+
 def measure(
-    paths: list[Path], runs: int, rtt: int, route: str = "graph", mobile: bool = False
+    paths: list[Path],
+    runs: int,
+    rtt: int,
+    route: str = "graph",
+    mobile: bool = False,
+    switches: bool = False,
 ) -> dict[str, Any]:
     if runs < 1 or rtt < 0:
         raise ValueError("runs must be positive and latency must be non-negative")
@@ -186,12 +291,27 @@ def measure(
             threading.Thread(target=server.serve_forever, daemon=True).start()
             stack.callback(server.shutdown)
             urls.append(f"http://127.0.0.1:{server.server_port}" + ROUTES[route][0])
+        if switches:
+            if route != "graph" or rtt:
+                raise ValueError("--switches uses the default graph on an unrestricted loopback")
+            return {
+                "chromium": version,
+                "mobile": True,
+                "cycles": runs,
+                "results": [
+                    {"path": str(path), "samples": switch_views(browser, url, runs)}
+                    for path, url in zip(paths, urls, strict=True)
+                ],
+            }
         # Discard one warmup per server to remove initial compression time.
         # Every load, even warmup, gets a fresh browser context and HTTP cache.
         indices = list(range(len(paths)))
         for cycle in range(runs + 1):
             for i in indices if cycle % 2 else reversed(indices):
-                result = sample(browser, urls[i], rtt, route, mobile)
+                try:
+                    result = sample(browser, urls[i], rtt, route, mobile)
+                except RuntimeError as exc:
+                    raise RuntimeError(f"{paths[i]} sample {cycle}: {exc}") from exc
                 if cycle:
                     samples[i].append(result)
     return {
@@ -221,6 +341,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", type=Path, nargs="+", help="Hugo public directories")
     parser.add_argument("--runs", type=int, default=9)
+    parser.add_argument(
+        "--switches", action="store_true", help="cycle graph views on mobile and check GC"
+    )
     parser.add_argument("--route", choices=list(ROUTES), default="graph")
     parser.add_argument(
         "--mobile", action="store_true", help="393 × 840 viewport, 2× pixel ratio, touch"
@@ -231,7 +354,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(
         json.dumps(
-            measure(args.paths, args.runs, args.rtt, args.route, args.mobile),
+            measure(args.paths, args.runs, args.rtt, args.route, args.mobile, args.switches),
             indent=2,
             ensure_ascii=False,
         )
