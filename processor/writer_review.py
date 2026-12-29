@@ -339,24 +339,34 @@ _TRAINING = re.compile(
     r"\b(?:re[- ]?)?train(?:ed|ing|s)?\b|fine[- ]?tun\w*|训练|微调", re.I
 )
 _NO_TRAINING = re.compile(
-    r"\b(?:no|not(?!\s+(?:only|just))|never|without|doesn't|didn't|needn't|avoid(?:s|ed|ing)?)\b"
+    r"\b(?:no|not(?!\s+(?:only|just))|never|without|doesn['’]t|didn['’]t|needn['’]t|"
+    r"avoid(?:s|ed|ing)?|skip(?:s|ped|ping)?|eliminat(?:e[sd]?|ing) the need for)\b"
     r"(?:[\s-]+\w+){0,5}[\s-]+$|"
-    r"(?:无需|不用|不必|不能|并未|从未|没有|不需要|未做|未曾|免去|未进行)"
+    r"(?:无[需须]|不用|不必|不能|并未|从未|没有|不再?需要|未做|未曾|未进行)"
     r"[^，。！？；\n]{0,12}$|(?:免|未|不)(?:再|重新|单独)?$",
     re.I,
 )
+_SKIPS_TRAINING = re.compile(
+    r"(?:省去|省掉|免去|跳过)了?(?:逐|对每个|每个|单独|重新|重复|额外|特定|的|"
+    r"场景|任务|设备|样本|数据集){0,6}$"
+)
 
 
-def _asserts_training(text: str) -> bool:
-    """A frozen model or 'without task-specific training' is not a training step."""
+def _training_claims(text: str) -> set[str]:
+    """Separate initial training, skipped fine-tuning and a pre-trained model."""
+    claims = set()
     for clause in _CLAUSE_BREAK.split(text):
         for match in _TRAINING.finditer(clause):
             before = clause[:match.start()]
             if before.endswith("预") or re.search(r"\bpre[- ]$", before, re.I):
                 continue
-            if not _NO_TRAINING.search(before):
-                return True
-    return False
+            skipped = (
+                _NO_TRAINING.search(before)
+                or _SKIPS_TRAINING.search(before)
+                or re.match(r"[-‐‑]free\b", clause[match.end():], re.I)
+            )
+            claims.add("skipped" if skipped else "performed")
+    return claims
 
 
 def _reported_lines(passage: str) -> str:
@@ -397,7 +407,7 @@ def _separate_rates(line: str) -> bool:
 
 def _check_conditions(evidence: str, prose: str) -> None:
     """Do not turn a controlled variable into the action being tested."""
-    if _asserts_training(prose) and not _asserts_training(evidence):
+    if _training_claims(prose) - _training_claims(evidence):
         raise ValueError("unsupported")
     # One recording can contain many frames. Its duration and the number
     # of frames actually used are separate experimental conditions.

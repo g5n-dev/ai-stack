@@ -890,6 +890,9 @@ def test_unselected_short_line_does_not_support_a_distance_claim():
         "The frozen model works without task-specific training.",
         "We use a pre-trained encoder and do not fine-tune it.",
         "The detector can be applied without retraining.",
+        "The new inference method is training-free.",
+        "The method eliminates the need for per-scene fine-tuning.",
+        "这个方法利用已有模型的结果，省去了逐场景微调。",
         "这个模型使用固定参数，整个过程中无需针对每份输入单独微调。",
         "这里直接使用了预训练模型，没有再用新材料重新训练。",
     ],
@@ -900,6 +903,16 @@ def test_an_excluded_training_step_is_not_a_reported_training_run(source):
         with pytest.raises(ValueError, match="unsupported"):
             review_copy(m, "guide", dict(GUIDE, why=claim))
     review_copy(m, "guide", dict(GUIDE, why="不必另外训练模型。"))
+
+
+def test_omitting_a_reported_training_step_needs_separate_support():
+    claim = dict(GUIDE, why="这个方法省去了逐场景微调。")
+    no_step = material("This method works without per-scene fine-tuning.")
+    review_copy(no_step, "guide", claim)
+    m = material("We fine-tune the model separately for each scene.")
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(m, "guide", claim)
+    review_copy(m, "guide", dict(GUIDE, why="省去额外准备后再重新训练模型。"))
 
 
 def test_a_later_inference_step_does_not_exclude_initial_training():
