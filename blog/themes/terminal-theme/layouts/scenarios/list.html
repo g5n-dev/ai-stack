@@ -16,10 +16,24 @@
 ) -}}
 {{- $graphStyles := slice $graphCSS.RelPermalink -}}
 {{- $graphScripts := slice $graphJS -}}
-{{- $worker := partial "browser-bundle.html" (dict "Path" "js/graph-parser.js" "Files" (slice "data-parser-worker.js")) -}}
+{{- /* A structural visit already needs the worker, manifest and core graph.
+       Ship just these two small inputs with the worker, never in the HTML.
+       Quote JSON as data, not executable code. Retain lazy fetch for large
+       or nonstandard datasets and keep the larger shards separate. */ -}}
+{{- $graphAssetVersion := md5 (readFile "static/data/tag-graph/index.json") -}}
+{{- $indexURL := printf "%s?v=%s" ("data/tag-graph/index.json" | relURL) $graphAssetVersion -}}
+{{- $seed := dict -}}
+{{- if fileExists "static/data/tag-graph/core.json" -}}
+  {{- $index := readFile "static/data/tag-graph/index.json" -}}
+  {{- $core := readFile "static/data/tag-graph/core.json" -}}
+  {{- if and (le (add (len $index) (len $core)) 131072) (eq (transform.Unmarshal $index).files.core "core.json") -}}
+    {{- $json := jsonify (dict "url" $indexURL "index" (transform.Unmarshal $index) "core" (transform.Unmarshal $core)) -}}
+    {{- $seed = dict "AI_STACK_GRAPH_SEED" (jsonify $json) -}}
+  {{- end -}}
+{{- end -}}
+{{- $worker := partial "browser-bundle.html" (dict "Path" "js/graph-parser.js" "Files" (slice "data-parser-worker.js") "Defines" $seed) -}}
 {{- $archive := partial "browser-bundle.html" (dict "Path" "js/graph-archive.js"
   "Files" (slice "graph-field.js" "cytoscape-graph-engine.js" "graph-intelligence.js" "cytoscape-graph-renderer.js")) -}}
-{{- $graphAssetVersion := md5 (readFile "static/data/tag-graph/index.json") -}}
 {{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
 {{- $glossary := .Site.Data.topic_glossary | default dict -}}
 {{ partial "site-head.html" (dict
@@ -51,7 +65,7 @@
       id="graph-workbench"
       class="site-shell site-shell--workbench graph-workbench"
       data-view="trends"
-      data-index-url="{{ printf "%s?v=%s" ("data/tag-graph/index.json" | relURL) $graphAssetVersion }}"
+      data-index-url="{{ $indexURL }}"
       data-trends-index-url="{{ "data/stack-trends/index.json" | relURL }}"
       data-base-path="{{ .Site.Home.RelPermalink }}"
       data-worker-url="{{ $worker }}"

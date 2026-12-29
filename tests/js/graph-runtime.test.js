@@ -252,7 +252,7 @@ function buildFixture() {
   return fixtures;
 }
 
-function createWorkerHarness(fixtures = buildFixture()) {
+function createWorkerHarness(fixtures = buildFixture(), seed) {
   const posted = [];
   const fetched = [];
   const requested = [];
@@ -263,6 +263,7 @@ function createWorkerHarness(fixtures = buildFixture()) {
   };
   const context = vm.createContext({
     self,
+    ...(seed ? { AI_STACK_GRAPH_SEED: JSON.stringify(seed) } : {}),
     URL,
     TextDecoder,
     TextEncoder,
@@ -311,6 +312,24 @@ test("bootstrap prefers v2 metadata and fetches core only", async () => {
   assert.equal(response.data.version, 2);
   assert.equal(response.data.graph.nodes.length, 2);
   assert.deepEqual(worker.fetched, ["/graph/index.json", "/graph/core.json"]);
+});
+
+test("a matching bundled snapshot skips both cold requests without changing the graph", async () => {
+  const data = buildFixture();
+  const url = "/graph/index.json?v=build-1";
+  const seed = { url, index: data["/graph/index.json"], core: data["/graph/core.json"] };
+  const built = createWorkerHarness(data, seed);
+  const live = createWorkerHarness(data);
+  const start = async (worker) =>
+    success(await worker.request("bootstrap", { indexUrl: url }), "bootstrap").data;
+  const expected = await start(live);
+  assert.deepEqual(structuredClone(await start(built)), structuredClone(expected));
+  assert.deepEqual(built.requested, []);
+  await built.request("bootstrap", { indexUrl: "/graph/index.json?v=build-2" });
+  assert.deepEqual(built.requested, ["/graph/index.json?v=build-2", "/graph/core.json?v=build-2"]);
+  const custom = createWorkerHarness(data, seed);
+  await custom.request("bootstrap", { indexUrl: url, baseUrl: "/graph/" });
+  assert.deepEqual(custom.requested, [url, "/graph/core.json?v=build-1"]);
 });
 
 test("bootstrap stays within the first-screen request budget and pins core to the index generation", async () => {

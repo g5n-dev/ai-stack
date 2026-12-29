@@ -88,6 +88,13 @@ ROUTES = {
         document.querySelector("article .site-reading-title")?.offsetHeight &&
         document.querySelector("article .article-topics a")""",
     ),
+    "comparison": (
+        "/posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680/",
+        """document.readyState !== "loading" &&
+        document.querySelector("article .site-reading-title")?.offsetHeight &&
+        document.querySelector(".story-bars")?.offsetHeight &&
+        document.querySelectorAll(".story-bars .story-bar-value").length === 2""",
+    ),
 }
 
 MEASURE = """(() => {
