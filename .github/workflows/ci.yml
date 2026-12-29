@@ -57,15 +57,7 @@ jobs:
           pip install -r requirements.txt
           pip install pytest==9.0.3
 
-      # The PR runner may read the refresh cache of public weights, but
-      # must never write a cache after checking out an untrusted target.
-      - name: Restore pinned CPU reading weights
-        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7
-        with:
-          path: ${{ runner.temp }}/ai-stack-gte
-          key: gte-cpu-${{ hashFiles('processor/reading_model.py') }}
-
-      - name: Run multilingual evidence extraction and article matching on CPU
+      - name: Exercise multilingual extraction and a single Qwen writing batch on CPU
         timeout-minutes: 5
         env:
           TOKENIZERS_PARALLELISM: "false"
@@ -73,8 +65,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-reading.txt
+          trap 'rm -rf -- "$RUNNER_TEMP/ai-stack-gte"' EXIT
           python3 scripts/prepare_reading_model.py "$RUNNER_TEMP/ai-stack-gte"
           python3 scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci
+          python3 scripts/check_writer.py "$RUNNER_TEMP/ai-stack-gte"
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -159,6 +153,7 @@ jobs:
             tests/test_source_interpreter.py \
             tests/test_reading_guide.py \
             tests/test_reading_tree.py \
+            tests/test_writer*.py \
             tests/test_juejin_full_article.py \
             tests/test_evidence_pipeline.py \
             tests/test_pipeline_cli.py \

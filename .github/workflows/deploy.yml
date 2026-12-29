@@ -78,16 +78,7 @@ jobs:
       - name: Install refresh dependencies
         run: python3 -m pip install --disable-pip-version-check -r requirements.txt
 
-      # No tokens or article data in this cache. Check both model files on
-      # every restore. Publishing and verification never require inference.
-      - name: Cache pinned multilingual sentence ranker
-        if: ${{ env.AI_STACK_REFRESH_DATA == 'true' && vars.AI_STACK_LOCAL_READING != 'off' }}
-        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7
-        continue-on-error: true
-        with:
-          path: ${{ runner.temp }}/ai-stack-gte
-          key: gte-cpu-${{ hashFiles('processor/reading_model.py') }}
-
+      # Both local models are scoped to this job. No shared model cache.
       - name: Verify multilingual reading inference before the hourly crawl
         if: ${{ env.AI_STACK_REFRESH_DATA == 'true' && vars.AI_STACK_LOCAL_READING != 'off' }}
         timeout-minutes: 5
@@ -113,6 +104,7 @@ jobs:
       - name: Refresh Posts with crawler and model
         if: ${{ env.AI_STACK_REFRESH_DATA == 'true' }}
         env:
+          AI_STACK_WRITER: ${{ vars.AI_STACK_WRITER == 'off' && 'off' || 'on' }}
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.ANTHROPIC_AUTH_TOKEN }}
           ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}
           ANTHROPIC_MODEL: ${{ secrets.ANTHROPIC_MODEL }}
@@ -122,6 +114,10 @@ jobs:
           python3 scripts/generate_content.py \
             --dedupe-scope global \
             --runtime-profile "$AI_STACK_RUNTIME_PROFILE"
+
+      - name: Remove temporary reading weights
+        if: ${{ always() && env.AI_STACK_REFRESH_DATA == 'true' }}
+        run: rm -rf -- "$RUNNER_TEMP/ai-stack-gte"
 
       - name: Sanitize public source URLs
         run: python3 scripts/generate_content.py --sanitize-relrefs-only

@@ -14,7 +14,7 @@ AI Stack 是静态博客，但生产链同时处理外部内容、模型密钥�
 
 ## 触发契约
 
-- Pull Request 运行 `PR CI / Unit Tests`，只读验证测试、内容固定点和交付构建。
+- 非草稿代码 PR 由 `Protected PR Gate` 运行基线控制器，触发 `PR CI` 的 `workflow_dispatch`。测试作业以只读权限检出 PR 的精确 SHA，验证测试、内容固定点和交付构建。控制器将结论写入 `Unit Tests`。
 - `main` push 走快速发布，不采集、不调用模型。
 - `17 * * * *` 和手动 `refresh_data=true` 运行完整刷新。
 - `41 * * * *` 运行只读生产状态巡检。
@@ -28,7 +28,7 @@ refresh → validate → persist → build → deploy → production-verify → 
 
 | Job | Git / Pages 权限 | 机密 | 可产生的副作用 |
 | --- | --- | --- | --- |
-| `refresh` | `contents: read` | 完整刷新时的模型与可选搜索配置 | 只产生 refresh artifact |
+| `refresh` | `contents: read` | 完整刷新时的模型与可选搜索配置 | 刷新交付包 |
 | `validate` | `contents: read` | 无 | 只产生 validated artifact |
 | `persist` | `contents: write` | 无模型/渠道密钥 | CAS 写入 `blog`、`data` 白名单 |
 | `build` | `contents: read` | 公开 IndexNow ownership variable | Pages artifact、release marker/proof |
@@ -37,6 +37,14 @@ refresh → validate → persist → build → deploy → production-verify → 
 | `notify` | `contents: read` | 可选搜索索引配置 | 生产验证后通知搜索索引 |
 
 顶层权限为空。job 通过 `needs` 只接收必要输出，Git 写入与 Pages 写入不会同时存在。可选社交发布器在 `config/publisher.yaml` 中默认关闭，不应把搜索索引通知描述成社交渠道发布回执。
+
+### 单次任务内的模型与权限
+
+完整刷新在 `runner.temp` 中准备固定版本的 GTE 权重和分词器，用完即删。启动脚本校验每个文件的长度和 SHA-256。准备步骤没有模型接口密钥，`AI_STACK_LOCAL_READING=off` 可跳过。服务端仅在有合格新稿时使用临时目录解包校验过的 llama.cpp CPU 运行时与 Qwen Q8 权重。子进程只接收明确列出的本地环境变量，不继承采集凭据或代理配置，只监听私有目录内的 Unix 套接字。
+
+PR 与定时任务分别取得固定版本文件，不共享模型缓存。训练只在本地执行。PR 只运行公开样例，校验实际的中英文选句、跨语言检索、写作请求与进程回收。失败会中断测试。新稿的模型部分必须绑定公开材料、选句与参数标识，后续校验独立执行。摘要值可以发现陈旧或损坏的内容，无法证明文字事实无误。[评测说明](../READING_MODELS.md)记录了版本和门槛。
+
+选句以公开段落的摘要值和 Unicode 字符区间交付。关联文章只记录路径名、摘要值和共同主题。`validate` 与 `build` 离线核对选句范围、可引用性与历史链接。静态站点不接收权重、向量或原始抓取包。
 
 ## Artifact 复验
 
@@ -93,7 +101,7 @@ Hugo 与 Pagefind 构建完成后，`release_marker.py` 创建 `ai_stack_release
 workflow 文件无法单独证明 GitHub Settings 已启用。维护者仍需核对：
 
 - Actions 默认权限为只读，禁止 Actions 审批 Pull Request；
-- `main` 禁止删除与 force push，并要求 `PR CI / Unit Tests`；
+- `main` 禁止删除与 force push，并要求精确头提交上的 `Unit Tests`。
 - `github-pages`、`production-recovery` 和删除环境按风险设置审批；
 - 第三方 action 固定到已审查的完整 commit SHA；
 - 真实密钥只存在于 Secrets，不进入 Variables、artifact、日志、截图或文档。

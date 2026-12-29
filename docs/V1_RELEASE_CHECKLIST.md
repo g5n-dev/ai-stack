@@ -20,10 +20,14 @@ python3 scripts/build_content_quality_manifest.py \
   --fail-on-unverified-provenance
 cmp --silent blog/data/content_quality.json /tmp/content_quality.json
 python3 scripts/repair_historical_content.py --check
+python3 scripts/build_reading_guides.py --check
 ```
 
 - [ ] 活跃文章没有 quarantined 项或空章节。
 - [ ] 来源链接、日期、标签、内容模式和转写说明完整。
+- [ ] 抽查仅标题、摘要、解读和转写。摘要值失配时旧导读隐藏，只有标题时不给收益承诺，费用或性能数字可以回到原文核对。
+- [ ] 完整刷新同批新稿只启动一次 Qwen，结束及异常时回收进程与临时权重。没有合格材料就不启动。轮次之间不复用模型缓存。
+- [ ] 训练和导出只在本地进行。CI 验证参数摘要、双语样例与回收结果。离线校验、普通推送与浏览器不下载权重。
 - [ ] 无法恢复的历史来源保留透明归档原因，不发布推测正文。
 - [ ] 质量 manifest 的 `source_tree_sha256` 与当前文章树一致。
 
@@ -42,11 +46,13 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ```bash
 python3 scripts/verify_graph.py --assets-only --public-dir blog/static
-node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs tests/js/test_graph_intelligence.mjs
+node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs tests/js/test_graph_intelligence.mjs tests/js/test_graph_relations.mjs
 ```
 
-- [ ] 图谱默认显示趋势矩阵，首次进入结构视图才加载 Cytoscape、Worker 和图谱分片。
-- [ ] 对照趋势页的 24 小时、7 天、30 天排行、同渠道状态、曲线与流光。筛选新出现或上升后，跨页返回仍保留原排名与选词。
+- [ ] 图谱默认显示技术关联，机构和品牌有独立入口。首次进入结构视图才加载 Cytoscape、Worker 和图谱分片。
+- [ ] 对照 24 小时、7 天、30 天的同渠道状态、曲线与证据。综合按技术关联排序，热度榜保留原有顺序。新出现或上升筛选跨页返回仍保留排名与选词。
+- [ ] 点击一条边或使用 `Shift + Enter`，核对两期共同事件、中心分母、邻居分母和标题线索数。切换中心与浏览器返回后检查 `topic` 和 `peer`。
+- [ ] 通过[界面验收](../design-qa.md)复测真实首屏和小屏。记录加载口径、请求数与冷启动中位数。
 - [ ] 技术分层使用核心图，明确区分全期结构和本期事件。节点证据符合当前窗口，切换到空窗口或加载失败时旧数据清空。
 - [ ] community 与 focus 只请求当前可见子图；任一视图不超过 100 节点、500 边。
 - [ ] focus 最多 80 条边，粒子只沿高亮路径且有明确上限。
@@ -66,7 +72,7 @@ node --test tests/js/test_trends.mjs
 - [ ] 24h、7d、30d 窗口均可加载，分片哈希与字节数匹配。
 - [ ] 热度按稳定 `event_id` 的 `unique_events` 计数，只合并 allowlist 认可的 `same_event`，且 `redundant_observations = observations - unique_events`。
 - [ ] 信号、来源、场景和主题筛选真实改变结果，URL 刷新后状态保持。
-- [ ] 默认节点只显示主题与状态；hover/focus 展示分数、证据与来源。
+- [ ] 矩阵标明主题类型与读数，悬停或键盘聚焦能读到分数、证据与来源。
 - [ ] 每个趋势均可下钻到证据文章与相关图谱，并保留返回上下文。
 
 ## 6. Hugo、搜索与静态资源
@@ -77,6 +83,7 @@ npm run build:css
 cd blog
 hugo --minify --cleanDestinationDir
 cd ..
+cp blog/data/content_quality.json blog/public/data/content-quality.json
 npm run build:search
 ```
 
@@ -112,7 +119,7 @@ npm run build:search
 - [ ] [首页](https://ai-stack.site/) 能看到最新文章时间和真实统计。
 - [ ] [搜索](https://ai-stack.site/search/) 可按关键词、来源和标签查到文章。
 - [ ] [趋势](https://ai-stack.site/trends/?window=30d) 可筛选、hover 查看解释并双通道下钻。
-- [ ] [图谱](https://ai-stack.site/scenarios/) 可切换趋势矩阵、技术分层、标签社区、节点邻域，可搜索并清除选择。
+- [ ] [图谱](https://ai-stack.site/scenarios/) 可切换技术关联、技术分层、标签社区和节点邻域，可搜索并清除选择。共同事件中的导读与文章详情一致。
 - [ ] 抽查文章详情：正文、标签、来源和返回路径完整。
 - [ ] 关键 JS、CSS、Graph JSON 与趋势分片均为 HTTP 200，无控制台异常。
 
