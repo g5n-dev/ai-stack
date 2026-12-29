@@ -10,6 +10,7 @@ from collections.abc import Callable
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from processor.reading_article import Article, arrange, article_plan
 from processor.writer_prompt import supports_feature
 from processor.writer_review import eligible, review_copy, review_topic, seal
 from processor.writer_service import WriterServer, handle_termination, load_release
@@ -87,7 +88,14 @@ class BatchWriter:
         else:
             hint = meta.get("reading_hint")
             writer = hint.get("writer") if isinstance(hint, dict) else None
-            if isinstance(writer, dict) and self.adapter and writer.get("adapter") == self.adapter:
+            article = hint.get("article") if isinstance(hint, dict) else None
+            if isinstance(article, dict) and article.get("spans"):
+                self.saved["article"] += 1
+                if self.adapter and article.get("adapter") == self.adapter:
+                    self.saved["layout"] += 1
+            elif (
+                isinstance(writer, dict) and self.adapter and writer.get("adapter") == self.adapter
+            ):
                 self.saved["feature" if "feature" in writer else "guide"] += 1
                 if "diagram" in writer:
                     self.saved["diagram"] += 1
@@ -100,7 +108,9 @@ class BatchWriter:
         counts, saved = self.articles, self.saved
         starts = self.server.starts if self.server else 0
         requests = self.server.requests if self.server else 0
-        total = sum(saved[k] for k in ("metadata", "source", "guide", "feature", "other"))
+        total = sum(
+            saved[k] for k in ("metadata", "source", "guide", "feature", "article", "other")
+        )
         logger.info("Writing decisions: articles=%s saved=%s", dict(counts), dict(saved))
         if path := os.environ.get("GITHUB_STEP_SUMMARY"):
             lines = (
@@ -111,6 +121,7 @@ class BatchWriter:
                 f"{saved['guide']} | {saved['feature']} | {saved['diagram']} |\n\n"
                 f"共写入 {total} 篇，含标题线索 {saved['metadata']} 篇、保留来源 "
                 f"{saved['source']} 篇、其他写作流程 {saved['other']} 篇。"
+                f"原文选读 {saved['article']} 篇，模型参与分段 {saved['layout']} 篇。"
                 "图解随短文写入，不另计篇数。\n\n"
                 f"服务启动 {starts} 次，请求 {requests} 次，运行 {self.elapsed_s} 秒。"
                 f"中断 {counts['interrupted']} 次，缺少抽取模型 {counts['no_ranker']} 篇。"
@@ -137,6 +148,41 @@ class BatchWriter:
     def _has_time(self, seconds):
         return self.server.deadline - time.monotonic() > seconds
 
+    def _ready(self) -> bool:
+        if self.stopped:
+            return False
+        if not self.server:
+            self._started_at = time.monotonic()
+            self.server, self.adapter = self._start()
+        elif not self._has_time(12):
+            self.close()
+            return False
+        return True
+
+    def organize(self, material: Material, article: Article, ranker) -> dict:
+        """A failed or unavailable tie-break preserves the deterministic article."""
+        if len(article.options) < 2 or ranker is None or self.stopped:
+            return article.seal(material)
+        self.articles["eligible"] += 1
+        before = self.server.requests if self.server else 0
+        try:
+            if self._ready():
+                data = arrange(material, article, self.server, self.adapter)
+                if "adapter" in data:
+                    self.counts["layout.ok"] += 1
+                    self.articles["accepted"] += 1
+                else:
+                    self.counts["layout.invalid"] += 1
+                return data
+        except Exception as exc:
+            logger.warning("Paragraph choice unavailable (%s)", type(exc).__name__)
+            self.articles["interrupted"] += 1
+            self.close()
+        finally:
+            if self.server and self.server.requests > before:
+                self.articles["submitted"] += 1
+        return article.seal(material)
+
     def write(self, material: Material, ranker) -> dict | None:
         if ranker is None:
             self.articles["no_ranker"] += 1
@@ -149,11 +195,7 @@ class BatchWriter:
         records = {}
         before = self.server.requests if self.server else 0
         try:
-            if not self.server:
-                self._started_at = time.monotonic()
-                self.server, self.adapter = self._start()
-            elif not self._has_time(12):
-                self.close()
+            if not self._ready():
                 return None
 
             def draft(task, retries):
@@ -183,6 +225,19 @@ class BatchWriter:
             # A failed offline round trip must not discard a valid source.
             self.counts["rejected_on_recheck"] += 1
             return None
+
+
+def prepare_reading(material: Material, ranker, writer: BatchWriter | None) -> dict:
+    """Only called for a new public source brief after its archive checks."""
+    article = article_plan(material)
+    if article:
+        data = writer.organize(material, article, ranker) if writer else article.seal(material)
+        return {"article": data}
+    # Disconnected long material needs the source, not an invented bridge.
+    if writer and not supports_feature(material):
+        if result := writer.write(material, ranker):
+            return {"writer": result}
+    return {}
 
 
 @contextmanager

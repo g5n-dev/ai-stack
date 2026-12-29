@@ -1,0 +1,93 @@
+# One editorial opinion, separate from the author's words. Both concepts must
+# occur close together in the visible passage. Order breaks ties. Keep keys and
+# text stable for published editions. Do not match a title, brand or source ID.
+work_and_measurement:
+  cues:
+    - '代码|编程|软件开发|软件工程|\b(?:coding|software engineering|code quality)\b'
+    - '评估|评价标准|评测|测试集|考核|\b(?:benchmark\w*|evaluation|test suite)\b'
+  line: 我们选择怎样衡量代码，也在选择怎样的工作值得被肯定。
+representation:
+  cues:
+    - '性别|族裔|种族|少数群体|\b(?:gender|race|racial|ethnic\w*|demographic)\b'
+    - '刻板印象|代表性|偏见|\b(?:stereotypes?|misrepresentation|representation|bias)\b'
+  line: 判断一种呈现是否公平，还要看谁总是缺席。
+attention:
+  cues:
+    - '阅读量|点击量|引用量|浏览量|\b(?:readership|page views?|clicks?|citation counts?)\b'
+    - '论文|选文|书单|文献|\b(?:papers?|publications?|reading list)\b'
+  line: 值得读的作品，也包括那些还没来得及被看见的。
+creative_judgment:
+  cues:
+    - '创作|剪辑|审美|艺术性|\b(?:creative|aesthetic\w*|artistic|video production|film editing)\b'
+    - '分数|打分|评分|评测|\b(?:graded|grading|benchmarks?|scores?)\b'
+  line: 给创作打分时，评分者自己的审美也在接受检验。
+observation:
+  cues:
+    - '参考图|多个视角|多视角|多视图|\b(?:auxiliary views?|cross[- ]view|multiple views?|reference images?)\b'
+    - '重建|补全|遮挡|\b(?:reconstruct\w*|occlusion\w*|image completion|inpainting)\b'
+  line: 再逼真的补全，也该让人分得清哪里是观察，哪里是推想。
+simulation:
+  cues:
+    - '合成数据|仿真|模拟环境|\b(?:synthetic data|simulation\w*|simulated)\b'
+    - '真实环境|实物|实测|现实世界|\breal[- ](?:world|videos?|experiments?|data|measurements?|observations?)\b'
+  line: 模拟最有启发的时刻，或许正是现实给出不同答案的时候。
+learning_from_failure:
+  cues:
+    - '试错|错误|失误|失败|\b(?:mistakes?|failures?|failed attempts?)\b'
+    - '反思|恢复过程|自我改进|\b(?:reflect\w*|recovery|self[- ]training)\b'
+  line: 想从失误中学到东西，值得记住的是当时还有哪些选择。
+correction:
+  cues:
+    - '反馈|反复修正|\b(?:feedback|refinement|correction)\b'
+    - '定位错误|查找错误|检查对象|\b(?:locate errors?|error localization|what to inspect|diagnos\w*)\b'
+  line: 承认自己可能错了，还得知道该回到哪里求证。
+prediction:
+  cues:
+    - '预测|建模|\b(?:predict\w*|mode[l]+ing)\b'
+    - '实验观测|实验数据|可观测量|实验测量|\b(?:experimental (?:observ\w*|measurements?|data|values?)|observables?)\b'
+  line: 好的预测也该告诉我们，怎样的观察足以推翻它。
+delegation:
+  cues:
+    - '自动化|智能体|自动执行|\b(?:automate\w*|automation|agentic|ai agents?)\b'
+    - '审批|批准|人工确认|人工复核|\b(?:approve[sd]?|approval|human review|human oversight)\b'
+  line: 把执行交给工具时，我们更该想清楚自己签字认可的是什么。
+autonomy:
+  cues:
+    - '自主运行|持续运行|长时任务|\b(?:autonomous\w*|work independently|long[- ]running|persistent mode)\b'
+    - '智能体|代理任务|\b(?:agents?|agentic)\b'
+  line: 衡量自主性时，也该问谁有权让任务停下。
+hidden_cost:
+  cues:
+    - '参数量|微调|参数更新|\b(?:parameters?|fine[- ]tuning)\b'
+    - '显存|内存占用|峰值内存|\b(?:memory (?:usage|footprint|consumption)|out[- ]of[- ]memory)\b'
+  line: 衡量节省了多少，得先说清哪些开销一直没被算进去。
+roles:
+  cues:
+    - '消息模板|消息列表|对话历史|\b(?:chat messages?|message templates?|chat history)\b'
+    - '角色|系统规则|\b(?:speaker roles?|system instructions?|role mapping)\b'
+  line: 理解一句话，往往要先知道是谁以什么身份说的。
+standards:
+  cues:
+    - '标准化|统一接口|开放标准|\b(?:standardization|open standards?|interoperability)\b'
+    - '协议|客户端|服务器|\b(?:protocols?|clients?|servers?)\b'
+  line: 共同的约定，给彼此不同的做法留出了合作的空间。
+privacy:
+  cues:
+    - '个人信息|隐私|个人数据|\b(?:privacy|personal information|personal data)\b'
+    - '同意|授权|撤回|\b(?:permission|consent|withdrawal)\b'
+  line: 真正的同意，也该包括日后改变主意的自由。
+access:
+  cues:
+    - '无障碍|视障|听障|\b(?:accessibility|disabilities|screen readers?)\b'
+    - '设计|交互|界面|\b(?:design|interaction|interfaces?)\b'
+  line: 设计者心目中那个普通人，决定了谁得额外费力。
+open_tools:
+  cues:
+    - '开源|开放权重|\b(?:open[- ]source|open weights)\b'
+    - '许可|再分发|修改权|\b(?:licen[cs]\w*|redistribution|reuse rights)\b'
+  line: 判断一件工具有多开放，不妨看使用者能替它做多少决定。
+memory:
+  cues:
+    - '长期记忆|对话记忆|\b(?:long[- ]term memory|conversation memory)\b'
+    - '遗忘|删除|保留期限|\b(?:forget\w*|delet\w*|retention)\b'
+  line: 选择记住什么，也意味着承担何时该遗忘的责任。

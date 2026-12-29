@@ -1,0 +1,55 @@
+{{- /* One visible article, with no generated bridges. Pagefind keeps the
+      full captured text in the source record just below it. */ -}}
+{{- $data := .article -}}
+{{- $labels := dict "problem" "问题" "input" "输入" "method" "做法" "comparison" "对照" "setup" "条件" "result" "结果" "limit" "限制" "context" "背景" -}}
+{{- $lang := cond (gt (len (findRE "[一-鿿]" (delimit $data.lines "") 12)) 10) "zh-Hans" "en" -}}
+<section class="article-reading article-story source-article" data-pagefind-ignore="all" aria-labelledby="reading-title">
+  <div class="reading-byline">
+    <span id="reading-title">原文选读 · {{ if eq .page.Params.source_capture_mode "abstract" }}论文摘要{{ else }}来源节选{{ end }}{{ if $data.model }} · Qwen 辅助分段{{ end }}</span>
+    {{ with .page.Params.external_url }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer nofollow">原始来源 ↗</a>{{ end }}
+  </div>
+  {{- with $data.perspective -}}
+    <aside class="source-perspective" lang="zh-Hans" aria-labelledby="perspective-title">
+      <span id="perspective-title">编辑观点</span>
+      <p>{{ . }}</p>
+    </aside>
+  {{- end -}}
+  {{- $start := 0 -}}
+  {{- range $paragraph, $cut := $data.breaks -}}
+    <p lang="{{ $lang }}">
+    {{- $space := false -}}
+    {{- range $i, $line := $data.lines -}}
+      {{- if and (ge $i $start) (lt $i (int $cut)) -}}
+        {{- if $space }}{{ " " }}{{ end -}}
+        <span id="excerpt-{{ add $i 1 }}">
+          {{- $parts := split $line "`" -}}
+          {{- if eq (mod (len $parts) 2) 1 -}}
+            {{- range $j, $part := $parts -}}
+              {{- if eq (mod $j 2) 1 -}}<code>{{ $part }}</code>{{- else -}}{{ $part }}{{- end -}}
+            {{- end -}}
+          {{- else -}}{{ $line }}{{- end -}}
+        </span>
+        {{- $space = not (findRE "[。！？][”’」』]?$" $line 1) -}}
+      {{- end -}}
+    {{- end -}}
+    </p>
+    {{- $start = int $cut -}}
+  {{- end -}}
+  {{- with .figure -}}
+    {{- if in (slice "change" "rate") .kind -}}{{ partial "article-figure.html" . }}{{- end -}}
+  {{- end -}}
+  {{- $seen := slice -}}
+  <nav class="source-locations" aria-label="定位文中原句">
+    <span>定位原句</span>
+    {{- range $data.relations -}}
+      {{- if and (reflect.IsSlice .) (eq (len .) 4) -}}
+        {{- $role := index . 1 -}}
+        {{- if and (isset $labels $role) (not (in $seen $role)) -}}
+          {{- $number := add 1 (int (index . 0)) -}}
+          <a href="#excerpt-{{ $number }}">{{ index $labels $role }}<sup>{{ $number }}</sup></a>
+          {{- $seen = $seen | append $role -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  </nav>
+</section>

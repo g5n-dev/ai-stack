@@ -1942,13 +1942,15 @@ class SuperEnhancedContentGenerator:
                 # A full rewrite exposes a previous model's conclusion, not
                 # the original. An interpreted brief already has an analysis.
                 # Keep their GTE highlights and links without a second writer.
-                if content_mode == "source_brief" and (writer := getattr(self, "_writer", None)):
+                if content_mode == "source_brief":
+                    from processor.writer_batch import prepare_reading
                     from processor.writing import Material
 
                     material = Material(title, passage, hint["spans"], hint.get("outline", {}))
-                    if accepted := writer.write(material, ranker):
-                        hint["writer"] = accepted
-                lines.insert(frontmatter_end, "reading_hint: " + json.dumps(hint, ensure_ascii=False))
+                    hint.update(prepare_reading(material, ranker, getattr(self, "_writer", None)))
+                lines.insert(
+                    frontmatter_end, "reading_hint: " + json.dumps(hint, ensure_ascii=False)
+                )
         return '\n'.join(lines)
 
     def _format_evidence_backed_rewrite(self, item: dict) -> list[str]:

@@ -121,4 +121,11 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return (dict "story" $story "writer" $info.writer "figure" $figure "outline" $outline "note" $note "lens" $lens "evidence" $evidence "interpretation" $interpretation "uses" $uses "check" $check) -}}
+{{- $article := dict -}}
+{{- if and (not $note) (not $titleOnly) $reading.article -}}
+  {{- $article = $reading.article -}}
+  {{- if not (in $article.lines (partial "reading-sentence.html" (dict "span" $reading.outline.result "passage" $reading.passage))) -}}
+    {{- $figure = dict -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "story" $story "article" $article "writer" $info.writer "figure" $figure "outline" $outline "note" $note "lens" $lens "evidence" $evidence "interpretation" $interpretation "uses" $uses "check" $check) -}}

@@ -6,6 +6,9 @@
 {{- $evidence := $reading.evidence -}}
 {{- $interpretation := $reading.interpretation -}}
 {{- $uses := $reading.uses -}}
+{{- if $reading.article -}}
+  {{- partial "source-article.html" (dict "page" . "article" $reading.article "figure" $reading.figure) -}}
+{{- else -}}
 <section class="article-reading{{ if $reading.story }} article-story{{ end }}" data-pagefind-ignore="all" aria-labelledby="reading-title">
   <div class="reading-byline">
     <span>{{ if $titleOnly }}标题线索 · 待核实{{ else }}{{ if $reading.writer }}Qwen3.5-0.8B {{ if $reading.story }}解读{{ else }}导读{{ end }}{{ else if $note }}编辑导读{{ else }}阅读提示{{ end }} · {{ if $rewrite }}原文整理{{ else if eq .Params.source_capture_mode "abstract" }}论文摘要{{ else }}来源节选{{ end }}{{ end }}</span>
@@ -80,3 +83,4 @@
     {{- end }}
   {{- end }}
 </section>
+{{- end -}}
