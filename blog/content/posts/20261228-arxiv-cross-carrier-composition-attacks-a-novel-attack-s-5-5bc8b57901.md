@@ -15,7 +15,7 @@ observation_id: obs_5bc8b579013c632f726865c9165d4cff6be2ee88b0c52cf28e593c76d079
 event_id: evt_f0e67e6de6393ae60e993727f34fc23726f36a664b3d8bdaeb86fa454dbb0f1b
 revision_id: rev_afacfffb29dea2f00b0aa82ef5aa1fb3e199e09c8c8f31578b563ee0ab4eb950
 source_published_at: 2026-12-24T18:37:23Z
-first_seen_at: 2026-12-28T06:23:32.361195Z
+first_seen_at: 2026-12-28T06:36:03Z
 timestamp_confidence: publisher
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:3c95a9e0df511131e0af239b04b5e98950ef7a5386faf71c3
 description: "这篇论文提出一种跨载体组合攻击：将分别来自技能、记忆和 MCP 工具等不同载体的恶意改动组合起来，使每个组件单独通过安全检查，却在协同执行任务时突破安全边界。作者还构建了自动化红队框架 CrossCraft 来生成和验证此类攻击。"
 external_url: http://arxiv.org/abs/2612.41397v1
 parent_observation_id: null
-last_seen_at: 2026-12-28T06:23:32.361195Z
+last_seen_at: 2026-12-29T00:00:00Z
 ---
 
 ## 基本信息

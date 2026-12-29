@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:5cdee190670015fec406e24715e3ce36eb1049cf7aa9ce9eb
 description: "本文研究有限群反复取自同构群后是否会周期性回到原群，结论是：若某一步与原群同构，那么第一次取自同构群时就已经同构。证明重点考察有限 \\(p\\)-群，并附有由 AI agents 完成的 Lean 形式化证明。"
 external_url: http://arxiv.org/abs/2612.41408v1
 parent_observation_id: null
-last_seen_at: 2026-12-28T00:00:00Z
+last_seen_at: 2026-12-29T00:00:00Z
 ---
 
 ## 基本信息

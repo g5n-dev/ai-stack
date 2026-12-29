@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-28T06:24:59Z",
+  "generated_at": "2026-12-29T01:53:50Z",
   "items": [
     {
-      "article_count": 1008,
+      "article_count": 1010,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 85,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1370.2
+      "weighted_degree": 1374.2
     },
     {
-      "article_count": 936,
+      "article_count": 938,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 85,
@@ -38,10 +38,10 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1202.2
+      "weighted_degree": 1203.2
     },
     {
-      "article_count": 158,
+      "article_count": 159,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 45,
@@ -51,7 +51,7 @@
       "legacy_id": "MCP",
       "name": "MCP",
       "rank": 3,
-      "weighted_degree": 375
+      "weighted_degree": 379
     },
     {
       "article_count": 151,
@@ -145,7 +145,7 @@
       "weighted_degree": 181
     },
     {
-      "article_count": 79,
+      "article_count": 80,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 27,
@@ -155,7 +155,7 @@
       "legacy_id": "Amazon Bedrock AgentCore",
       "name": "Amazon Bedrock AgentCore",
       "rank": 11,
-      "weighted_degree": 167
+      "weighted_degree": 171
     },
     {
       "article_count": 56,
@@ -171,7 +171,7 @@
       "weighted_degree": 146.6
     },
     {
-      "article_count": 54,
+      "article_count": 55,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 37,
@@ -181,10 +181,10 @@
       "legacy_id": "Amazon Bedrock",
       "name": "Amazon Bedrock",
       "rank": 13,
-      "weighted_degree": 140
+      "weighted_degree": 144
     },
     {
-      "article_count": 62,
+      "article_count": 63,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 32,
@@ -194,7 +194,7 @@
       "legacy_id": "Python",
       "name": "Python",
       "rank": 14,
-      "weighted_degree": 139.6
+      "weighted_degree": 140.6
     },
     {
       "article_count": 57,
@@ -249,7 +249,7 @@
       "weighted_degree": 104.6
     },
     {
-      "article_count": 75,
+      "article_count": 76,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 38,
@@ -259,7 +259,20 @@
       "legacy_id": "生成式 AI",
       "name": "生成式 AI",
       "rank": 19,
-      "weighted_degree": 100
+      "weighted_degree": 104
+    },
+    {
+      "article_count": 78,
+      "category": "article_tag",
+      "community_id": "community:tag:大语言模型",
+      "degree": 16,
+      "description": "Anthropic 的 AI 模型与助手系列，可用于对话、长文档分析和编程。",
+      "id": "tag:Claude",
+      "layer": "tag",
+      "legacy_id": "Claude",
+      "name": "Claude",
+      "rank": 20,
+      "weighted_degree": 98
     },
     {
       "article_count": 104,
@@ -271,19 +284,6 @@
       "layer": "tag",
       "legacy_id": "OpenAI",
       "name": "OpenAI",
-      "rank": 20,
-      "weighted_degree": 97
-    },
-    {
-      "article_count": 77,
-      "category": "article_tag",
-      "community_id": "community:tag:大语言模型",
-      "degree": 16,
-      "description": "Anthropic 的 AI 模型与助手系列，可用于对话、长文档分析和编程。",
-      "id": "tag:Claude",
-      "layer": "tag",
-      "legacy_id": "Claude",
-      "name": "Claude",
       "rank": 21,
       "weighted_degree": 97
     },
@@ -340,7 +340,7 @@
       "weighted_degree": 78
     },
     {
-      "article_count": 36,
+      "article_count": 37,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 22,
@@ -350,7 +350,7 @@
       "legacy_id": "自然语言处理",
       "name": "自然语言处理",
       "rank": 26,
-      "weighted_degree": 62.2
+      "weighted_degree": 63.2
     },
     {
       "article_count": 33,
@@ -886,7 +886,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 936,
+      "article_count": 938,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -899,7 +899,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 62,
+      "article_count": 63,
       "category": "language",
       "community_id": null,
       "degree": 8,
@@ -1198,7 +1198,7 @@
       "weighted_degree": 6
     },
     {
-      "article_count": 36,
+      "article_count": 37,
       "category": "nlp",
       "community_id": null,
       "degree": 6,
@@ -1263,7 +1263,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1025,
+      "article_count": 1027,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -1315,7 +1315,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1008,
+      "article_count": 1010,
       "category": "ai",
       "community_id": null,
       "degree": 5,
@@ -1900,7 +1900,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 936,
+      "article_count": 938,
       "category": "ai",
       "community_id": null,
       "degree": 3,
@@ -2342,7 +2342,7 @@
       "weighted_degree": 1.6
     },
     {
-      "article_count": 36,
+      "article_count": 37,
       "category": "ai",
       "community_id": null,
       "degree": 2,
