@@ -531,6 +531,13 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           ref: ${{ needs.build.outputs.exact_sha }}
+          persist-credentials: false
+
+      - name: Read the guarded file hashes from this build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-proof-${{ github.run_id }}
+          path: /tmp/release-evidence
 
       - name: Verify production after cache convergence
         env:
@@ -542,6 +549,7 @@ jobs:
             --base-url "https://ai-stack.site/" \
             --expected-sha "$EXPECTED_SHA" \
             --expected-release-id "$EXPECTED_RELEASE_ID" \
+            --tree-manifest /tmp/release-evidence/public-tree-manifest.json \
             >/tmp/production-smoke.json
           python3 - <<'PY'
           import json
@@ -549,6 +557,13 @@ jobs:
           from pathlib import Path
 
           report = json.loads(Path("/tmp/production-smoke.json").read_text())
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as out:
+              out.write(
+                  "### ai-stack.site 线上核对\n\n"
+                  f"发布版本 {report['exact_sha']}，核对 {report['verified_files']} 个文件。"
+                  f"RSS 前 {len(report['recent_articles'])} 篇、搜索目录和入口页均与构建一致。\n\n"
+                  f"最近刷新 {report['refresh_as_of']}，最新数据 {report['data_as_of']}。\n"
+              )
           evidence = {
               "schema_version": "verified_production_release_v1",
               "exact_sha": os.environ["EXPECTED_SHA"],

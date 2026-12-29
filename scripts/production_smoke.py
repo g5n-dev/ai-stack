@@ -12,9 +12,13 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+from collections import deque
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from html.parser import HTMLParser
+from threading import Lock
 
 
 class ProductionSmokeError(RuntimeError):
@@ -126,6 +130,42 @@ def _fetch_path(
     fetch: Callable[[str], bytes],
 ) -> bytes:
     return fetch(_cache_url(base_url, path, token))
+
+
+def delivery_digests(path: str) -> dict[str, str]:
+    """Use the manifest from this run's build, never a list supplied by the CDN."""
+    if __package__:
+        from .release_guard import ReleaseValidationError, _load_public_tree_manifest
+    else:
+        from release_guard import ReleaseValidationError, _load_public_tree_manifest
+    try:
+        manifest = _load_public_tree_manifest(path)
+    except ReleaseValidationError as exc:
+        raise ProductionSmokeError("invalid release proof") from exc
+    return {entry["path"]: entry["sha256"] for entry in manifest["files"]}
+
+
+def _artifact_path(url: str) -> str:
+    path = urllib.parse.unquote(urllib.parse.urlsplit(url).path).removeprefix("/")
+    return path + "index.html" if not path or path.endswith("/") else path
+
+
+def _feed_articles(body: bytes, base_url: str, token: str) -> list[str]:
+    """The build's RSS is ordered by date, independently of home page curation."""
+    try:
+        items = ET.fromstring(body).findall("./channel/item")[:3]
+        paths = []
+        for item in items:
+            link = _cache_url(base_url, (item.findtext("link") or "").strip(), token)
+            path = urllib.parse.urlsplit(link).path
+            if not re.fullmatch(r"/posts/[^/]+/", urllib.parse.unquote(path)):
+                raise ProductionSmokeError("invalid production feed article")
+            paths.append(path)
+    except (ET.ParseError, ValueError) as exc:
+        raise ProductionSmokeError("invalid production feed") from exc
+    if not paths or len(set(paths)) != len(paths):
+        raise ProductionSmokeError("empty or duplicate production feed entries")
+    return paths
 
 
 def _json_object(body: bytes) -> dict[str, object]:
@@ -308,27 +348,37 @@ def _remote_product_tree(
     token: str,
     fetch: Callable[[str], bytes],
 ) -> tuple[str, dict[str, dict[str, object]]]:
-    pending: list[tuple[str, str | None]] = [("index.json", None)]
+    pending: deque[tuple[str, str | None]] = deque([("index.json", None)])
     records: dict[str, str] = {}
     payloads: dict[str, dict[str, object]] = {}
-    while pending:
-        relative, expected = pending.pop(0)
-        if relative in records:
-            if expected and records[relative] != expected:
-                raise ProductionSmokeError("conflicting production shard hash")
-            continue
-        if len(records) >= 10_000:
-            raise ProductionSmokeError("production shard count limit exceeded")
-        body = _fetch_path(base_url, f"/data/{product}/{relative}", token, fetch)
-        digest = hashlib.sha256(body).hexdigest()
-        if expected is not None and (
-            not _DIGEST.fullmatch(expected) or digest != expected
-        ):
-            raise ProductionSmokeError("production shard hash mismatch")
-        payload = _json_object(body)
-        records[relative] = digest
-        payloads[relative] = payload
-        pending.extend(_references(payload))
+
+    def read(relative: str) -> bytes:
+        return _fetch_path(base_url, f"/data/{product}/{relative}", token, fetch)
+
+    # Four independent reads bound both CDN load and buffered response
+    # memory. Keep discovery, digest checks and traversal on one thread.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        while pending:
+            batch = [pending.popleft() for _ in range(min(4, len(pending)))]
+            paths = dict.fromkeys(path for path, _ in batch if path not in records)
+            if len(records) + len(paths) > 10_000:
+                raise ProductionSmokeError("production shard count limit exceeded")
+            downloads = {path: pool.submit(read, path) for path in paths}
+            for relative, expected in batch:
+                if relative in records:
+                    if expected and records[relative] != expected:
+                        raise ProductionSmokeError("conflicting production shard hash")
+                    continue
+                body = downloads[relative].result()
+                digest = hashlib.sha256(body).hexdigest()
+                if expected is not None and (
+                    not _DIGEST.fullmatch(expected) or digest != expected
+                ):
+                    raise ProductionSmokeError("production shard hash mismatch")
+                payload = _json_object(body)
+                records[relative] = digest
+                payloads[relative] = payload
+                pending.extend(_references(payload))
     return hashlib.sha256(_canonical_bytes(sorted(records.items()))).hexdigest(), payloads
 
 
@@ -346,7 +396,9 @@ def _validate_quality_payload(body: bytes) -> dict[str, object]:
     for field in ("active_count", "verified_provenance_count"):
         value = quality.get(field)
         if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
-            raise ProductionSmokeError("production quality active/verified counts must be non-empty")
+            raise ProductionSmokeError(
+                "production quality active/verified counts must be non-empty"
+            )
     return quality
 
 
@@ -478,7 +530,23 @@ def _verify_once(
     expected_release_id: str,
     token: str,
     fetch: Callable[[str], bytes],
+    expected_files: Mapping[str, str] | None = None,
 ) -> dict[str, object]:
+    verified = set()
+    if expected_files is not None:
+        download = fetch
+        lock = Lock()
+
+        def checked_fetch(url: str) -> bytes:
+            body = download(url)
+            path = _artifact_path(url)
+            if hashlib.sha256(body).hexdigest() != expected_files.get(path):
+                raise ProductionSmokeError(f"production bytes differ from build for {path!r}")
+            with lock:
+                verified.add(path)
+            return body
+
+        fetch = checked_fetch
     marker = _json_object(
         _fetch_path(base_url, "/ai_stack_release_v1.json", token, fetch)
     )
@@ -516,6 +584,15 @@ def _verify_once(
         raise ProductionSmokeError("production Pagefind asset is missing") from exc
     if not pagefind:
         raise ProductionSmokeError("production Pagefind asset is empty")
+    recent = []
+    if expected_files is not None:
+        # A fresh marker can coexist with an old RSS feed, catalog or article
+        # during cache convergence. Verify all three before notifying indexes.
+        feed = _fetch_path(base_url, "/index.xml", token, fetch)
+        recent = _feed_articles(feed, base_url, token)
+        _fetch_path(base_url, "/pagefind/catalog.json", token, fetch)
+        linked = {_artifact_path(link) for link in links.articles}
+        links.articles.update(link for link in recent if _artifact_path(link) not in linked)
     for target in sorted(links.articles):
         body = _fetch_path(base_url, target, token, fetch)
         text = body.decode("utf-8", errors="replace")
@@ -566,6 +643,8 @@ def _verify_once(
         "assets": len(assets) + 1,
         "internal_articles": len(links.articles),
         "verified_products": shard_products,
+        "verified_files": len(verified),
+        "recent_articles": recent,
         **clocks,
     }
 
@@ -577,6 +656,7 @@ def run_smoke(
     expected_release_id: str,
     fetch: Callable[[str], bytes] = _default_fetch,
     sleep: Callable[[int], object] = time.sleep,
+    expected_files: Mapping[str, str] | None = None,
 ) -> dict[str, object]:
     if not _FULL_SHA.fullmatch(expected_sha):
         raise ProductionSmokeError("expected release SHA is invalid")
@@ -591,8 +671,9 @@ def run_smoke(
                 base_url,
                 expected_sha=expected_sha,
                 expected_release_id=expected_release_id,
-                token=f"{attempt}-{delay}",
+                token=f"{expected_release_id}-{attempt}-{delay}",
                 fetch=fetch,
+                expected_files=expected_files,
             )
         except (KeyError, OSError, ProductionSmokeError) as exc:
             last_error = exc if isinstance(exc, ProductionSmokeError) else ProductionSmokeError(
@@ -607,6 +688,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--expected-sha", required=True)
     parser.add_argument("--expected-release-id", required=True)
+    parser.add_argument("--tree-manifest", help="Verify served bytes against this build's proof")
     return parser
 
 
@@ -617,6 +699,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.base_url,
             expected_sha=args.expected_sha,
             expected_release_id=args.expected_release_id,
+            expected_files=delivery_digests(args.tree_manifest) if args.tree_manifest else None,
         )
     except ProductionSmokeError as exc:
         print(f"production-smoke: {exc}", file=__import__("sys").stderr)

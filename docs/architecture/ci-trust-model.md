@@ -54,13 +54,17 @@ refresh → validate → persist → build → deploy → production-verify → 
 
 `persist` 检出当前 `main`，首先要求 HEAD 等于 `refresh` 记录的 base SHA。`git_cas_writer.py` 只允许指定根与文件模式；远端不再等于 expected base 时失败，不 rebase、reset、force push 或覆盖赢家。
 
+GitHub 接收 CI 请求后，查询接口可能短暂返回 404。`protected_branch_merge.py` 在原有超时内最多重读三次同一个运行编号，只在首次查到任务前重试。任务消失、权限错误、工作流或 SHA 不匹配都会中止。不会再次调度、寻找另一轮绿灯或重发写请求。
+
 `build` 随后检出 `persisted_sha`，重新执行确定性派生链和 CSS 构建，并要求工作树零差异。这证明“被持久化的内容”与“将要发布的静态资产”来自同一个固定点。
 
 ## Release marker、生产验证与回执
 
 Hugo 与 Pagefind 构建完成后，`release_marker.py` 创建 `ai_stack_release_v1.json`，绑定精确 SHA、release ID、内容质量、lineage、趋势与图谱摘要。`release_guard.py` 再验证公开树、路由、文件类型和体积预算，防止把意外文件或不完整代际上传到 Pages。
 
-部署后，`production_smoke.py` 等待缓存收敛并核对线上 SHA、release ID、关键页面和数据。成功才上传 `verified-release-<sha>`，保留 90 天；`notify` 依赖该 job，因此不会为未上线或烟测失败的版本发搜索通知。
+部署后，`production-verify` 从同一次运行的 `release-proof-<run_id>` 取回构建清单。`production_smoke.py` 将线上版本和数据时钟与发布标记核对，再按构建清单比对所访问文件的 SHA-256。范围包括首页、文章列表、趋势、图谱、页面引用的资源和文章、Pagefind 目录、RSS 最新三篇正文，以及 lineage、图谱和趋势的全部可达分片。分片并发读取上限为四。缓存收敛期间，旧正文配上新标记仍会触发重试。
+
+摘要分别记录最近成功刷新时间与最新事件时间。成功才上传 `verified-release-<sha>` 并保留 90 天。`notify` 等待验证通过，避免为仍在更新的版本发搜索通知。
 
 这个回执只证明“精确版本曾通过生产烟测”。它不证明每小时调度都产生新文章，也不等同于 7 天 SLO 报表。静态博客的日常可靠性由小时巡检、Actions 历史和回执共同覆盖，无需常驻监控服务。
 
