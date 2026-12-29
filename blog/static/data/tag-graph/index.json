@@ -81,7 +81,7 @@
       "focus-shards/058-1542c4839aed.json",
       "focus-shards/059-9f3738661aa9.json",
       "focus-shards/060-64e3b3a224bf.json",
-      "focus-shards/061-e423abba3582.json",
+      "focus-shards/061-f09370991396.json",
       "focus-shards/062-278e6fe4dba6.json",
       "focus-shards/063-9f2b54fdc81e.json",
       "focus-shards/064-d7d70387e29c.json",
@@ -93,7 +93,7 @@
       "focus-shards/070-6ef7db7078f2.json",
       "focus-shards/071-da3ff754c598.json",
       "focus-shards/072-e58ea9c49ea0.json",
-      "focus-shards/073-d5720de5c05b.json",
+      "focus-shards/073-0cea561cad51.json",
       "focus-shards/074-a9798e855e2e.json",
       "focus-shards/075-799be1dbba67.json",
       "focus-shards/076-588491ad1bc9.json",
@@ -136,7 +136,7 @@
       "focus-shards/113-27ed0227c225.json",
       "focus-shards/114-67d1e79755d5.json",
       "focus-shards/115-55c58599ddd7.json",
-      "focus-shards/116-3701143c37a8.json",
+      "focus-shards/116-3a8ed9df3f1f.json",
       "focus-shards/117-04036782741b.json",
       "focus-shards/118-377a65195f2c.json",
       "focus-shards/119-b06bdc2e0617.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-29T01:53:50Z",
+  "generated_at": "2026-12-29T09:32:16Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 1.8759658397722652,
+      "avg_tags_per_article": 1.8757108042242079,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1010,
+            "article_count": 1011,
             "category": "article_tag",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -230,7 +230,7 @@
         [
           "大语言模型",
           {
-            "article_count": 938,
+            "article_count": 940,
             "category": "article_tag",
             "description": "大语言模型（LLM）从大量文本中学习语言规律，可以根据上下文生成文本、回答问题或编写代码。",
             "id": "大语言模型",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2459,
+      "total_articles": 2462,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 784,
       "total_tags": 152
     },
-    "total_articles": 2459,
+    "total_articles": 2462,
     "total_communities": 12,
     "total_links": 892,
     "total_nodes": 221

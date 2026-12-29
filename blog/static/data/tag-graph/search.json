@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-29T01:53:50Z",
+  "generated_at": "2026-12-29T09:32:16Z",
   "items": [
     {
-      "article_count": 1010,
+      "article_count": 1011,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 85,
@@ -28,7 +28,7 @@
       "weighted_degree": 1374.2
     },
     {
-      "article_count": 938,
+      "article_count": 940,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 85,
@@ -38,7 +38,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1203.2
+      "weighted_degree": 1205.2
     },
     {
       "article_count": 159,
@@ -262,7 +262,7 @@
       "weighted_degree": 104
     },
     {
-      "article_count": 78,
+      "article_count": 79,
       "category": "article_tag",
       "community_id": "community:tag:大语言模型",
       "degree": 16,
@@ -272,7 +272,7 @@
       "legacy_id": "Claude",
       "name": "Claude",
       "rank": 20,
-      "weighted_degree": 98
+      "weighted_degree": 99
     },
     {
       "article_count": 104,
@@ -366,6 +366,19 @@
       "weighted_degree": 59
     },
     {
+      "article_count": 65,
+      "category": "article_tag",
+      "community_id": "community:tag:大语言模型",
+      "degree": 13,
+      "description": "开发 Claude 系列模型和 Claude Code 的人工智能研究与技术机构。",
+      "id": "tag:Anthropic",
+      "layer": "tag",
+      "legacy_id": "Anthropic",
+      "name": "Anthropic",
+      "rank": 28,
+      "weighted_degree": 57
+    },
+    {
       "article_count": 50,
       "category": "article_tag",
       "community_id": "community:tag:Google Cloud",
@@ -375,7 +388,7 @@
       "layer": "tag",
       "legacy_id": "Gemini",
       "name": "Gemini",
-      "rank": 28,
+      "rank": 29,
       "weighted_degree": 57
     },
     {
@@ -388,21 +401,8 @@
       "layer": "tag",
       "legacy_id": "AI 安全",
       "name": "AI 安全",
-      "rank": 29,
-      "weighted_degree": 56.6
-    },
-    {
-      "article_count": 64,
-      "category": "article_tag",
-      "community_id": "community:tag:大语言模型",
-      "degree": 13,
-      "description": "开发 Claude 系列模型和 Claude Code 的人工智能研究与技术机构。",
-      "id": "tag:Anthropic",
-      "layer": "tag",
-      "legacy_id": "Anthropic",
-      "name": "Anthropic",
       "rank": 30,
-      "weighted_degree": 56
+      "weighted_degree": 56.6
     },
     {
       "article_count": 26,
@@ -886,7 +886,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 938,
+      "article_count": 940,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1263,7 +1263,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1027,
+      "article_count": 1028,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -1315,7 +1315,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1010,
+      "article_count": 1011,
       "category": "ai",
       "community_id": null,
       "degree": 5,
@@ -1900,7 +1900,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 938,
+      "article_count": 940,
       "category": "ai",
       "community_id": null,
       "degree": 3,
