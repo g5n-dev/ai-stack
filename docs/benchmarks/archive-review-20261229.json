@@ -1,0 +1,199 @@
+{
+  "evaluated_commit": "cb0e2f12f218e5d6d372bd562d9f2284d2ab4d8b",
+  "training_stage": "archive",
+  "archive_updates": 102,
+  "local_budget_s": 7200,
+  "run": {
+    "writer": "qwen35-reader-1",
+    "weights_sha256": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "weights_bytes": 811843840,
+    "retry_limit": 1,
+    "runtime_sha256": "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9",
+    "adapter": "0baeb93c54b0306cd042dcbdf2956bda19425c3d8f7de30897ff8490e5b53397",
+    "sample": {
+      "articles": 15,
+      "eligible": 12,
+      "skipped": 3,
+      "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+      "tasks": {
+        "feature": 12,
+        "guide": 12
+      },
+      "article_outcomes": {
+        "feature": 0,
+        "guide": 2,
+        "source": 10
+      }
+    },
+    "threads": 1,
+    "variant": "student",
+    "split": "dev",
+    "starts": 1,
+    "requests": 24,
+    "tokens": 2861,
+    "startup_s": 4.62,
+    "elapsed_s": 1514.09,
+    "stopped": true,
+    "request_timeout_s": 300,
+    "prompts_sha256": "80f601ad221ce8373ab6d014d95fea6aace213dc3e7ecaf5644f51ea37791d0b",
+    "summary": {
+      "guide": {
+        "articles": 12,
+        "first_pass": 2,
+        "retried": 0,
+        "accepted": 2,
+        "rejected": {
+          "decision": 1,
+          "unsupported": 4,
+          "advice": 2,
+          "opening": 1,
+          "off_topic": 2
+        },
+        "median_seconds": 40.55
+      },
+      "feature": {
+        "articles": 12,
+        "first_pass": 0,
+        "retried": 0,
+        "accepted": 0,
+        "rejected": {
+          "unsupported": 6,
+          "repeat": 2,
+          "number": 1,
+          "advice": 1,
+          "opening": 1,
+          "decision": 1
+        },
+        "median_seconds": 86.28
+      }
+    }
+  },
+  "review": {
+    "rubric": "article-review-v1",
+    "split": "dev",
+    "adapter": "0baeb93c54b0306cd042dcbdf2956bda19425c3d8f7de30897ff8490e5b53397",
+    "weights": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+    "eligible": 12,
+    "accepted": 2,
+    "source_only": 10,
+    "skipped": 3,
+    "fact_pass": 0,
+    "fact_zero": 2,
+    "dimensions": {
+      "facts": {
+        "assessed": 2,
+        "credited": 0,
+        "possible_accepted": 8,
+        "possible_eligible": 48
+      },
+      "explanation": {
+        "assessed": 1,
+        "credited": 0,
+        "possible_accepted": 4,
+        "possible_eligible": 24
+      },
+      "decision": {
+        "assessed": 0,
+        "credited": 0,
+        "possible_accepted": 4,
+        "possible_eligible": 24
+      },
+      "clarity": {
+        "assessed": 2,
+        "credited": 0,
+        "possible_accepted": 4,
+        "possible_eligible": 24
+      }
+    },
+    "points": 0,
+    "possible_accepted": 20,
+    "possible_eligible": 120,
+    "articles": {
+      "53bceb4588bea135456bccf0461c4cef8ed7ede429078986460335a7ba7f75b8": {
+        "article": "0cab77940850",
+        "outcome": "guide",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 1,
+          "explanation": 1,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "cac0c8010c8b43f9ccc3e90700fcfe9861db0185ea3ac692d36d5421a252a94d": {
+        "article": "13b122b657c4",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "7da95a66eb10e3aed6bc468cce07a618d15853aed63c133ac86da783d0e10149": {
+        "article": "16982f769b60",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "85a4e3e59519698a30f45b4844154e14cbb6abac04f4a7003c1fe1c2a5202ccd": {
+        "article": "212a84168288",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "23379f38f328a0e2f63c59883d74068b9fff3fe77463cf9a37353fbe2eb000af": {
+        "article": "247ee5511711",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "783f3aa2559666c08c37797bd4557db35b2a5376c8ae7ff8344111dbf528b896": {
+        "article": "2559d174a98b",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "502821a206c004826437e5d535d589570291887d3f53ea1ce52b6241650deaf3": {
+        "article": "2716e41bff27",
+        "outcome": "guide",
+        "diagram": false,
+        "credit": 0,
+        "marks": {
+          "facts": 1,
+          "explanation": 0,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "df4649558a4a45dd003f967678bfeaf431d44baf7a6620e5cf0d11193ee2d70d": {
+        "article": "2dcff81e6577",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "60cc3ba7fa6d1a36edfefcea19f1adb1b3845411371da41e7b82845b8c0fdaff": {
+        "article": "2e0d4027cd85",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "ab91f35beae4b1b747e76bec5734b885fe7d572039f8537a154ebbf7df1d7a8c": {
+        "article": "3389583160c1",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "0630b6edb40b75928ac73ab172a637629e11ca25511bb750ec30dcc5b54160f9": {
+        "article": "3493d1029933",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      },
+      "1928f9e9a641ad0a0a86f12376bd2625f1ceb5a1a6cb5313af9d75bb93d75d86": {
+        "article": "3578f9978895",
+        "outcome": "source",
+        "diagram": false,
+        "credit": 0
+      }
+    }
+  }
+}
