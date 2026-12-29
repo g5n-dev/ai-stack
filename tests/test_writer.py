@@ -894,6 +894,18 @@ def test_human_calibration_does_not_mean_that_a_person_scored_each_entry():
     review_copy(material("Human graders assigned scores to the results."), "guide", claim)
 
 
+def test_readership_cannot_stand_in_for_citations_downloads_or_peer_review():
+    m = material("We ranked the reports by readership and interviewed researchers.")
+    review_copy(m, "guide", dict(GUIDE, why="作者按阅读量对报告进行排序。"))
+    for metric in ("引用次数", "被引量", "下载量", "审稿意见"):
+        with pytest.raises(ValueError, match="metric|unsupported"):
+            review_copy(m, "guide", dict(GUIDE, why=f"作者根据{metric}对报告进行排序。"))
+    evidence = material("We compare citation counts and downloads alongside peer reviews.")
+    review_copy(evidence, "guide", dict(GUIDE, why="作者比较了引用次数、下载量和审稿意见。"))
+    review_copy(material(), "guide", dict(GUIDE, trade="下载数据后，先核对原文所引用数据的范围。"))
+    review_copy(m, "guide", dict(GUIDE, trade="审稿人可以核对选稿依据，还要另看读者数量。"))
+
+
 @pytest.mark.parametrize(
     ("source", "detail", "claim"),
     [

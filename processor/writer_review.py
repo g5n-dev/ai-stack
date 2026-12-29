@@ -53,6 +53,16 @@ _METRICS = [
         r"run time|inference time|wall.clock|时间|加速|速度|更快|更慢|耗时|用时",
     ),
     (r"吞吐", r"throughput|tokens? (?:per|/)|吞吐"),
+    # Readership, downloads and citations describe different activities.
+    (
+        r"(?:引用|被引)(?:量|次数|频次|数(?!据|字|值))",
+        r"\b(?:citations?|cited|cites)\b|引用(?:量|次数|频次|数(?!据|字|值))|被引",
+    ),
+    (
+        r"下载(?:量|次数|数(?!据|字|值))",
+        r"\b(?:downloads|download counts?)\b|下载(?:量|次数|数(?!据|字|值))",
+    ),
+    (r"阅读(?:量|次数)", r"\b(?:readership|reads|page views?)\b|阅读量|阅读次数"),
     (r"准确率|正确率", r"accura\w+|准确率|正确率"),
     (r"精确率|查准率", r"\bprecision\b|精确率|查准率"),
     (r"错误率|出错率", r"\berror rate\b|错误率|出错率"),
@@ -283,6 +293,10 @@ _OPERATIONS = (
         r"切分|分割|拆分|拆成|剪成|裁剪",
     ),
     (r"模型蒸馏|知识蒸馏", r"distill\w*|蒸馏"),
+    (
+        r"(?:审稿|同行评审)(?:人的?)?(?:记录|意见|报告|打分|评分)",
+        r"\b(?:peer[- ]review\w*|reviewers?|referee(?:s| reports?)?)\b|审稿|同行评审",
+    ),
     (r"文本校对|文字校对|拼写检查", r"proofread\w*|spell[- ]?check\w*|校对|拼写检查"),
     (
         r"(?:答案|回复|回答|输出)(?:的)?(?:长度|字数)",
