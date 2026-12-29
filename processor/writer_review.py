@@ -15,8 +15,10 @@ import re
 
 from processor.reading_guide import measurements
 from processor.reading_structure import comparison
-from processor.writer_prompt import fixed_conditions, usable_lines
+from processor.writer_prompt import context, fixed_conditions, usable_lines
 from processor.writing import (
+    _LATIN,
+    _NUMBER,
     _UNSUITABLE,
     BASE,
     FIELDS,
@@ -176,6 +178,20 @@ _OPERATIONS = (
     (r"嵌入表示|向量嵌入|嵌入向量|嵌入模型", r"\bembedding\w*|嵌入"),
     (r"重新拍摄|重拍|补拍", r"re-?(?:shoot|film|captur)\w*|重新拍摄|重拍|补拍"),
     (r"模型蒸馏|知识蒸馏", r"distill\w*|蒸馏"),
+    (r"文本校对|文字校对|拼写检查", r"proofread\w*|spell[- ]?check\w*|校对|拼写检查"),
+    (
+        r"(?:答案|回复|回答|输出)(?:的)?(?:长度|字数)",
+        r"\b(?:answer|response|output) (?:length|tokens?)|length of (?:the )?"
+        r"(?:answer|response|output)|word count|字数|长度限|(?:回答|答案|回复|输出)的?长度",
+    ),
+    (r"提问方式|问题的措辞", r"phras(?:e|ing)|wording|提问方式|措辞|问法"),
+)
+_MANUAL = re.compile(r"(?:靠|由|要|需|以)?(?:人工|人眼|人类)(?:直接)?(?:复核|核对|评分|打分|评估)")
+_DIRECT_GRADING = re.compile(
+    r"\b(?:evaluated|scored|graded|checked|rated|verified) by (?:a |the )?human|"
+    r"\bhuman (?:raters?|graders?|evaluators?|reviewers?)\b|"
+    r"\b(?:human|manual) (?:review|grading|checks?|evaluation|verification)\b",
+    re.I,
 )
 _UNFINISHED_LABEL = re.compile(
     r"(?:(?<!总|之|加)和|(?<!参)与|(?<!目|标)的|[或把将让几]|以及|为了|关于|一个)$"
@@ -321,7 +337,10 @@ def _check_overlap(evidence: str, record: dict[str, str]) -> None:
 def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     """Run after check_draft. Reject risky wording, never 'repair' it."""
     prose = "\n".join(record.values())
-    evidence = html.unescape(material.title + "\n" + material.extract())
+    source = html.unescape(material.title + "\n" + material.extract())
+    # The model sees fewer sentences than the complete selection. A score
+    # in a skipped leaderboard cannot support a claim about a different test.
+    evidence = html.unescape(material.title + "\n" + context(material, task))
     if _OTHER_LINK.search(prose) or _INJECTION.search(prose) or html.unescape(prose) != prose:
         raise ValueError("invalid_text")
     if any(quote not in evidence for quote in _DIALOGUE.findall(prose)):
@@ -334,6 +353,10 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     if re.search(r"反射式?微调", prose) and re.search(
         r"\breflective fine[- ]tuning\b", evidence, re.I
     ):
+        raise ValueError("unsupported")
+    # Aligning a rubric with human judgement does not mean people graded
+    # each individual submission.
+    if _MANUAL.search(prose) and not (_MANUAL.search(evidence) or _DIRECT_GRADING.search(evidence)):
         raise ValueError("unsupported")
     if re.search(r"\$[^$\n]*[\\^_{}][^$\n]*\$|\\(?:begin|end|frac|text)\{", prose):
         raise ValueError("invalid_text")
@@ -380,8 +403,20 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
             or len(record["caption"]) < 10
         ):
             raise ValueError("diagram")
-    _check_conditions(evidence, prose)
-    _metrics(normalized_measures(evidence), normalized_measures(prose))
+    _check_conditions(source, prose)
+    shown = normalized_measures(evidence)
+    claims = normalized_measures(prose)
+    _metrics(shown, claims)
+    if source != evidence:
+        if set(_NUMBER.findall(claims)) - set(_NUMBER.findall(shown)):
+            raise ValueError("number")
+        if measurements(claims) - measurements(shown):
+            raise ValueError("value")
+        if any(
+            name.lower().strip(".") not in shown.lower() and name not in {"AI", "LLM"}
+            for name in _LATIN.findall(claims)
+        ):
+            raise ValueError("entity")
     if task != "diagram":
         advice = record.get("trade") or record["insight"]
         if not _DECISION.search(advice):
@@ -389,9 +424,9 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
     sentences = [s.strip() for s in re.split("[。！？\\n]", prose) if len(s.strip()) > 9]
     if len(sentences) != len(set(sentences)):
         raise ValueError("repeat")
-    if any(len(s) >= 35 and s in evidence for s in sentences):
+    if any(len(s) >= 35 and s in source for s in sentences):
         raise ValueError("verbatim")
-    _check_overlap(evidence, record)
+    _check_overlap(source, record)
 
 
 ADVICE_MIN = 0.62

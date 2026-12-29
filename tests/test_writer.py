@@ -61,8 +61,11 @@ DIAGRAM = {
 }
 
 
-def material(extra=""):
+def material(extra="", *, compact=False):
     title, text = PROBES[0]
+    if compact:
+        # Two setup sentences leave room for a precise numeric result.
+        text = text.split("？", 1)[1]
     text += extra
     hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + text, None)
     return Material(title, text, hint["spans"], hint.get("outline", {}))
@@ -469,6 +472,13 @@ def test_disabled_writer_and_signal_cleanup(enable, monkeypatch):
         ("", "用样本核对账单，每次只需两元。", "unsupported"),
         ("", "请先验证一下，这种方法的效果远超传统工具。", "unsupported"),
         ("", "先培训模型再检查答案的评分。", "unsupported"),
+        ("", "实验固定了问题数量、提问方式和回答长度，再比较结果。", "unsupported"),
+        ("", "先对照答案，再检查模型是否完成文字校对。", "unsupported"),
+        (
+            "The rubrics were calibrated to human judgment.",
+            "检查答卷后，研究者靠人工评分。",
+            "unsupported",
+        ),
         ("", "对比时，固定的是哪些条件，改变的是什么变量，记录的结果是什么。", "directions"),
         ("", "核对实验中固定的条件、改变的变量和记录的结果。", "directions"),
         ("We use the same set of queries.", "核对单题的实验结果。", "condition"),
@@ -478,6 +488,11 @@ def test_disabled_writer_and_signal_cleanup(enable, monkeypatch):
 def test_reject_unsubstantiated_or_unsafe_prose(extra, claim, reason):
     with pytest.raises(ValueError, match=reason):
         review_copy(material(extra), "guide", dict(GUIDE, trade=claim))
+
+
+def test_direct_human_scoring_and_response_limits_when_present():
+    m = material("Human raters checked responses of the same word count.")
+    review_copy(m, "guide", dict(GUIDE, trade="研究者用人工评分，先核对答案的字数。"))
 
 
 @pytest.mark.parametrize(
@@ -567,7 +582,8 @@ def test_punctuation_does_not_disguise_a_copied_paragraph_or_repeated_question()
 
 
 def test_numbers_have_to_match_the_right_metric_even_when_both_exist():
-    source = material("The accuracy was 91% and recall was 63% on the validation set.")
+    result = "The accuracy was 91% and recall was 63% on the validation set."
+    source = material(result, compact=True)
     for claim in (
         "检查这份记录，准确率为63%。",
         "对照答卷，精确率为91%。",
@@ -580,6 +596,25 @@ def test_numbers_have_to_match_the_right_metric_even_when_both_exist():
     good = dict(GUIDE, why=GUIDE["why"] + "验证集上的准确率为91%，召回率为63%。")
     check_draft(source, "guide", good)
     review_copy(source, "guide", good)
+    # With more usable context the score is omitted. Even a correct
+    # guess must not pass when it is absent from the model's prompt.
+    more = material(result)
+    assert "91%" not in publication_messages(more, "guide")[-1]["content"]
+    with pytest.raises(ValueError, match="unsupported"):
+        review_copy(more, "guide", good)
+
+
+def test_background_benchmark_cannot_support_a_claim_about_the_method():
+    m = material("ProjectDelta was 80% faster at a separate rendering task.")
+    assert "ProjectDelta" in m.extract()
+    assert "ProjectDelta" not in publication_messages(m, "guide")[-1]["content"]
+    for sentence, reason in (
+        ("这样就能更快定位偏差。", "unsupported"),
+        ("这正是 ProjectDelta 的原理。", "entity"),
+        ("这里一共收集了80份答卷。", "number"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            review_copy(m, "guide", dict(GUIDE, why=GUIDE["why"] + sentence))
 
 
 @pytest.mark.parametrize(
@@ -610,7 +645,7 @@ def test_prompt_in_one_field_rejects_a_correct_explanation_before_ranking():
 
 
 def test_check_direction_units_escaped_numbers_and_finish():
-    m = material("The accuracy drops from 79% to 53% in this controlled test.")
+    m = material("The accuracy drops from 79% to 53% in this controlled test.", compact=True)
     record = dict(
         GUIDE,
         trade="这组实验的准确率从79%下降到53%。先对照评分记录，再看只换位置是否也会改变结论。",
