@@ -1,4 +1,4 @@
-"""Development-only contrast sets for questions and recommendations.
+"""Development-only contrast sets for questions, recommendations and diagrams.
 
 For each teacher guide, offer every other guide's advice as a distractor.
 This tests discourse relevance, not factual accuracy. No Qwen calls, test
@@ -20,10 +20,12 @@ sys.path.insert(0, str(ROOT))
 from processor.reading_model import REPOSITORY, REVISION, EvidenceRanker  # noqa: E402
 from processor.writer_review import (  # noqa: E402
     ADVICE_MIN,
+    DIAGRAM_POINT_MIN,
     HEADING_MIN,
     OPENING_MIN,
     eligible,
     heading_query,
+    point_queries,
     topic_sources,
 )
 from processor.writing import parse  # noqa: E402
@@ -31,17 +33,29 @@ from scripts.writer_corpus import collect, split  # noqa: E402
 
 
 def score_pairs(matrix: list[list[float]], threshold: float = ADVICE_MIN) -> dict:
-    size = len(matrix)
-    if size < 2 or any(len(row) != size or not all(map(math.isfinite, row)) for row in matrix):
-        raise ValueError("expected a finite square matrix of article pairings")
+    return score_matches(matrix, list(range(len(matrix))), len(matrix), threshold)
+
+
+def score_matches(
+    matrix: list[list[float]], expected: list[int], columns: int, threshold: float
+) -> dict:
+    """Compare each question or point to its source and all other sources."""
+    if (
+        columns < 2
+        or not matrix
+        or len(matrix) != len(expected)
+        or any(not 0 <= i < columns for i in expected)
+        or any(len(row) != columns or not all(map(math.isfinite, row)) for row in matrix)
+    ):
+        raise ValueError("expected a finite matrix of article pairings")
     return {
         "threshold": threshold,
-        "matching": size,
-        "matching_kept": sum(row[i] >= threshold for i, row in enumerate(matrix)),
-        "swapped": size * (size - 1),
+        "matching": len(matrix),
+        "matching_kept": sum(row[i] >= threshold for i, row in zip(expected, matrix, strict=True)),
+        "swapped": len(matrix) * (columns - 1),
         "swapped_rejected": sum(
             value < threshold
-            for i, row in enumerate(matrix)
+            for i, row in zip(expected, matrix, strict=True)
             for j, value in enumerate(row)
             if i != j
         ),
@@ -73,6 +87,17 @@ def evaluate(directory: Path) -> dict:
         [min(a / HEADING_MIN["lead"], b / OPENING_MIN) for a, b in zip(left, right, strict=True)]
         for left, right in zip(openings, responses, strict=True)
     ]
+    # Only a subset of the eligible articles has a reference diagram.
+    # Use all eligible sources as distractors for each individual point.
+    diagrams = [
+        (i, r.references["diagram"]) for i, r in enumerate(lessons) if "diagram" in r.references
+    ]
+    points = [(i, q) for i, text in diagrams for q in point_queries(parse("diagram", text))]
+    point_columns = []
+    for article in lessons:
+        lines = topic_sources(article.material.for_writing(), "diagram")[1]
+        point_columns.append([max(row) for row in ranker.scores([q for _, q in points], lines)])
+    point_scores = [list(row) for row in zip(*point_columns, strict=True)]
     return {
         "model": REPOSITORY,
         "revision": REVISION,
@@ -84,6 +109,12 @@ def evaluate(directory: Path) -> dict:
         "question_vs_source": score_pairs(openings, HEADING_MIN["lead"]),
         "question_vs_response": score_pairs(responses, OPENING_MIN),
         "question_requires_both": score_pairs(together, 1.0),
+        "diagram_reference_sha256": hashlib.sha256(
+            "\n".join(text for _, text in diagrams).encode()
+        ).hexdigest(),
+        "diagram_point_vs_source": score_matches(
+            point_scores, [i for i, _ in points], len(lessons), DIAGRAM_POINT_MIN
+        ),
     }
 
 

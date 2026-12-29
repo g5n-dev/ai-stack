@@ -235,6 +235,31 @@ def test_dev_advice_calibration_counts_ordered_swaps_and_keeps_the_diagonal_sepa
             score_pairs(invalid)
 
 
+def test_several_diagram_points_can_share_the_same_source_in_a_contrast_set():
+    from scripts.check_writer_advice import score_matches
+
+    scores = [[0.1, 0.52, 0.9], [0.5, 0.8, 0.2], [0.8, 0.1, 0.2]]
+    report = score_matches(scores, [1, 1, 2], 3, 0.52)
+    assert (report["matching"], report["matching_kept"]) == (3, 2)
+    assert (report["swapped"], report["swapped_rejected"]) == (6, 4)
+    for indices in ([0, 1], [-1, 0, 1], [0, 1, 3]):
+        with pytest.raises(ValueError):
+            score_matches(scores, indices, 3, 0.52)
+
+
+def test_topic_review_only_uses_sentences_visible_to_the_current_task():
+    from processor.writer_prompt import context
+    from processor.writer_review import topic_sources
+
+    m = material(METHOD_DETAILS).for_writing()
+    assert context(m, "feature") != context(m, "diagram")
+    for task in ("feature", "guide", "diagram"):
+        lines, masked = topic_sources(m, task)
+        assert lines == context(m, task).splitlines()
+        assert len(lines) == len(masked)
+        assert all("【" not in s for s in masked)
+
+
 def test_proper_noun_or_paper_number_alone_cannot_pass_the_topic_check():
     original = material("We report a study of ProjectTheta-2025 in the supplement.")
     m = Material("ProjectTheta-2025", original.passage, original.spans, original.outline)
@@ -1051,15 +1076,25 @@ def test_unchanged_number_of_samples_cannot_be_reduced_in_the_advice():
     review_copy(material(), "guide", dict(GUIDE, trade="保留二份答卷，再核对两次评判。"))
 
 
-def test_on_topic_caption_cannot_hide_an_unrelated_diagram():
+@pytest.mark.parametrize("stray", range(5))
+def test_every_diagram_point_needs_evidence_even_with_a_matching_title(stray):
+    diagram = dict(DIAGRAM, two="互换 / ProjectTheta-2025 保留每份答卷的内容")
+
     class IrrelevantDrawing(Ranker):
         def scores(self, queries, sentences):
-            assert len(queries) == 2 and queries[0] == DIAGRAM["caption"]
-            assert "互换，保留每份答卷的内容" in queries[1]
-            return [[0.90] * len(sentences), [1.0] + [0.41] * (len(sentences) - 1)]
+            assert len(queries) == 5 and queries[0] == diagram["caption"]
+            assert "互换，ProjectTheta-2025" in queries[1]
+            assert "保留每份答卷的内容" in queries[3] and "ProjectTheta" not in queries[3]
+            rows = super().scores(queries, sentences)
+            n = len(sentences) // 2
+            # The title and all non-target columns look highly relevant.
+            weak, strong = [0.41] * n, [0.99] * n
+            rows[stray] = [1.0] + (weak + strong if stray < 2 else strong + weak)
+            return rows
 
     with pytest.raises(ValueError, match="off_topic"):
-        review_topic(IrrelevantDrawing(), material(), "diagram", DIAGRAM)
+        review_topic(IrrelevantDrawing(), material(), "diagram", diagram)
+    assert review_topic(Ranker(), material(), "diagram", diagram) == 0.77
 
 
 def test_punctuation_does_not_disguise_a_copied_paragraph_or_repeated_question():

@@ -24,8 +24,8 @@ from processor.writer_prompt import (
     instructions,
     records_choice_only,
     source_lines,
-    usable_lines,
     uses_input_prompts,
+    without_roles,
 )
 from processor.writing import (
     _LATIN,
@@ -738,6 +738,7 @@ def review_copy(material: Material, task: str, record: dict[str, str]) -> None:
 
 ADVICE_MIN = 0.62
 OPENING_MIN = 0.60
+DIAGRAM_POINT_MIN = 0.52
 HEADING_MIN = {"lead": 0.56, "opening": 0.54, "title": 0.54, "section": 0.52}
 _COMMON_SUBJECTS = re.compile(
     r"人工智能|大语言模型|语言模型|大模型|模型|研发人员|研究人员|研究者|开发者|研究团队|"
@@ -758,12 +759,18 @@ def heading_query(text: str) -> str:
     return reduced if len(reduced) >= 10 else phrase
 
 
-def topic_sources(material: Material) -> tuple[list[str], list[str]]:
-    lines = sorted(
-        usable_lines(material),
-        key=lambda line: not line.startswith(("【方法】", "【重点】")),
-    )[:6]
-    return lines, [_mask(re.sub(r"^【.+?】", "", s)) for s in lines]
+def topic_sources(material: Material, task: str = "guide") -> tuple[list[str], list[str]]:
+    """Use exactly the sentences selected for this prompt, in source order."""
+    lines = context(material, task).splitlines()
+    return lines, [_mask(without_roles(s)) for s in lines]
+
+
+def diagram_points(record: dict[str, str]) -> list[str]:
+    return [record[k].replace(" / ", "，") for k in ("one", "two", "three")]
+
+
+def point_queries(record: dict[str, str]) -> list[str]:
+    return [_mask(point) for point in diagram_points(record)]
 
 
 def review_topic(ranker, material: Material, task: str, record: dict[str, str]) -> float:
@@ -771,15 +778,18 @@ def review_topic(ranker, material: Material, task: str, record: dict[str, str]) 
     probe = record.get("why") or record.get("body") or record["caption"]
     # A repeated paper name can give an unrelated description a high score.
     # Check the action a second time without the title, names or model numbers.
-    lines, masked = topic_sources(material)
+    lines, masked = topic_sources(material, task)
     sources = [material.title, *lines]
     queries = [probe]
     split = len(sources)
     thresholds = []
     question = None
     if task == "diagram":
-        # A pertinent caption alone must not clear an unrelated illustration.
-        queries.append("。".join(record[k].replace(" / ", "，") for k in ("one", "two", "three")))
+        # Check each point without the article title, proper names or other
+        # points. Two relevant steps cannot vouch for an unrelated third one.
+        queries.append("。".join(diagram_points(record)))
+        queries.extend(point_queries(record))
+        sources.extend(masked)
     else:
         # Check the proposed experiment against both the opening question
         # and the explanation. Source sentences seldom give reader advice.
@@ -813,7 +823,9 @@ def review_topic(ranker, material: Material, task: str, record: dict[str, str]) 
         raise ValueError("off_topic")
     score = max(scores[0][:split])
     if task == "diagram":
-        score = min(score, max(scores[1][1:]))
+        if any(max(row[split:]) < DIAGRAM_POINT_MIN for row in scores[2:]):
+            raise ValueError("off_topic")
+        score = min(max(row[1:split]) for row in scores[:2])
     else:
         # A fluent second sentence can still stray onto another subject.
         if len(queries[1]) < 12 or any(
