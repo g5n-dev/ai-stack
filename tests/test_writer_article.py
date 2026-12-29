@@ -8,6 +8,7 @@ import subprocess
 import time
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -30,7 +31,10 @@ from processor.writer_batch import BatchWriter, prepare_reading
 from processor.writer_service import _grammar
 from processor.writing import Material
 from scripts import build_reading_guides as audit
+from scripts import evaluate_writer, score_writer
 from scripts.generate_content import SuperEnhancedContentGenerator
+from scripts.writer_corpus import Lesson
+from scripts.writer_readback import article_readback
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "1" * 64
@@ -341,3 +345,123 @@ def test_hugo_binds_one_opinion_and_original_prose_to_the_public_capture(tmp_pat
     build()
     assert view("clean").select_one(".source-article")
     assert not view("clean").select_one(".source-perspective")
+
+
+@pytest.mark.parametrize("variant", ["student", "extractive"])
+def test_scoring_checks_replayed_layout_opinion_and_article_set(tmp_path, monkeypatch, variant):
+    for key in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(key, raising=False)
+    lessons = [Lesson("news", source(title=TITLE + str(i)), {"guide": "UNUSED"}) for i in range(2)]
+    for module in (evaluate_writer, score_writer):
+        monkeypatch.setattr(module, "collect", lambda: lessons)
+        monkeypatch.setattr(module, "split", lambda rows: {"dev": rows})
+    monkeypatch.setattr(evaluate_writer, "local_ranker", object)
+    monkeypatch.setattr(evaluate_writer, "load_release", lambda _: (Path("adapter"), SHA))
+    created = []
+
+    class Probe(Service):
+        def __init__(self, adapter, **kwargs):
+            super().__init__()
+            created.append(self)
+            self.process = SimpleNamespace(poll=lambda: 0 if self.closed else None)
+            self.sock = tmp_path / "removed" / "test.sock"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+    monkeypatch.setattr(evaluate_writer, "WriterServer", Probe)
+    args = SimpleNamespace(
+        output=tmp_path / "private.json",
+        report=tmp_path / "report.json",
+        articles=True,
+        variant=variant,
+        tasks=None,
+        split="dev",
+        local=None,
+        release=tmp_path,
+        threads=1,
+        first_only=False,
+        trial_quantization=None,
+        budget=240,
+        request_timeout=90,
+        free_prose=False,
+    )
+    evaluate_writer.evaluate(args)
+    run = json.loads(args.output.read_text())
+    public = json.loads(args.report.read_text())
+    assert public == evaluate_writer.public_report(run)
+    assert run["stopped"] and len(created) == created[0].closed == 1
+    assert "UNUSED" not in args.output.read_text()
+    assert "编码规范" not in args.report.read_text()
+    assert "article_data" not in args.report.read_text()
+    assert run["starts"] == int(variant == "student")
+    assert run["requests"] == run["sample"]["model_layouts"] == 2 * run["starts"]
+    assert run["sample"]["perspectives"] == run["sample"]["article_outcomes"]["article"] == 2
+    first, second = score_writer.candidates(run)
+    grades = {first: [4, 2, 1, 2], second: [2, 2, 2, 2]}
+    scored = score_writer.score(run, grades)
+    assert scored["fact_zero"] == 1 and scored["points"] == 9
+    assert scored["articles"][second]["credit"] == 0
+    assert scored["articles"][first]["editorial_perspective"]
+    assert scored["articles"][first]["model_layout"] == (variant == "student")
+    assert "编码规范" not in json.dumps(scored, ensure_ascii=False)
+    for key, value in (("text", "篡改原句"), ("figure", {"rate": ["命中率", "50", "A"]})):
+        corrupted = copy.deepcopy(run)
+        corrupted["attempts"][0]["attempts"][0][key] = value
+        with pytest.raises(ValueError, match="displayed article changed"):
+            score_writer.score(corrupted, grades)
+    broken = copy.deepcopy(run)
+    broken["sample"]["model_layouts"] += 1
+    with pytest.raises(ValueError, match="decision counts"):
+        score_writer.candidates(broken)
+    run["starts"] = int(not run["starts"])
+    with pytest.raises(ValueError):
+        score_writer.candidates(run)
+    with pytest.raises(ValueError):
+        evaluate_writer.public_report(run)
+
+
+def test_readback_includes_only_anchored_measurements():
+    report = "This model achieves an 80.9% success rate on Trial-X."
+    m = source(STORY + report)
+    result = [len(STORY), len(report)]
+    rate = ["成功率", "80.9", "Trial-X"]
+    m = Material(m.title, m.passage, m.spans, {"result": result, "rate": rate})
+    plan = article_plan(m)
+    visible = article_readback(m, plan.seal(m))
+    assert visible["figure"] == {"rate": rate}
+    assert "Trial-X 上的测试结果\n成功率 80.9%" in visible["text"]
+    stray = Material(
+        m.title, m.passage, m.spans, {"result": result, "rate": ["成功率", "81", "Trial-X"]}
+    )
+    with pytest.raises(ValueError, match="chart"):
+        article_readback(stray, article_plan(stray).seal(stray))
+
+
+def test_controls_cannot_inspect_holdout_or_run_in_ci(tmp_path, monkeypatch):
+    for key in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(key, raising=False)
+    args = SimpleNamespace(
+        output=tmp_path / "drafts.json",
+        variant="extractive",
+        trial_quantization=None,
+        split="test",
+        articles=True,
+        tasks=None,
+        first_only=False,
+        free_prose=False,
+    )
+    with pytest.raises(ValueError, match="dev only"):
+        evaluate_writer.evaluate(args)
+    args.free_prose = True
+    args.variant = "student"
+    with pytest.raises(ValueError, match="dev only"):
+        evaluate_writer.evaluate(args)
+    args.free_prose = False
+    monkeypatch.setenv("CI", "true")
+    with pytest.raises(SystemExit):
+        evaluate_writer.evaluate(args)
+    assert not args.output.exists()

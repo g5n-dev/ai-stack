@@ -11,20 +11,82 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from processor.reading_article import VERSION as ARTICLE_VERSION  # noqa: E402
+from processor.reading_article import article_plan  # noqa: E402
+from processor.writer_review import eligible  # noqa: E402
+from scripts.writer_corpus import collect, split  # noqa: E402
+from scripts.writer_readback import article_readback, completed_batch  # noqa: E402
 
 COLUMNS = {"facts": 4, "explanation": 2, "decision": 2, "clarity": 2}
 
 
+def _verify_readbacks(run: dict) -> dict:
+    """Rebuild the visible text from the frozen corpus before accepting any mark."""
+    sample = run["sample"]
+    rows = [row for row in run["attempts"] if row["task"] == "article"]
+    if sample.get("article_mode") != ARTICLE_VERSION:
+        if rows:
+            raise ValueError("missing article mode")
+        return {}
+    cohort = split(collect())[run["split"]]
+    material = {r.material.key: r.material for r in cohort if eligible(r.material)}
+    if len(cohort) != sample["articles"] or sample["skipped"] != len(cohort) - len(material):
+        raise ValueError("article denominator changed")
+    if material.keys() != {row["article"] for row in run["attempts"]}:
+        raise ValueError("article set changed")
+    readbacks = {}
+    requested = selected = perspectives = 0
+    for row in rows:
+        article = row["article"]
+        m = material[article]
+        data = row["article_data"]
+        displayed = article_readback(m, data)
+        if row["attempts"] != [displayed]:
+            raise ValueError("displayed article changed")
+        plan = article_plan(m)
+        needed = bool(run["variant"] == "student" and plan and len(plan.options) == 2)
+        if needed != bool(row["prompt_digest"]):
+            raise ValueError("missing or unexpected model decision")
+        if needed:
+            words = "\n".join(msg["content"] for msg in plan.prompt())
+            if hashlib.sha256(words.encode()).hexdigest() != row["prompt_digest"]:
+                raise ValueError("layout prompt changed")
+            requested += 1
+        if not data:
+            continue
+        if "adapter" in data:
+            if not row["prompt_digest"] or data["adapter"] != run["adapter"]:
+                raise ValueError("layout did not use the evaluated adapter")
+            selected += 1
+        perspectives += int("perspective" in data)
+        readbacks[article] = data
+    if (requested, selected, perspectives) != (
+        sample["layout_requests"],
+        sample["model_layouts"],
+        sample["perspectives"],
+    ) or requested > run["requests"]:
+        raise ValueError("article decision counts changed")
+    return readbacks
+
+
 def candidates(run: dict) -> dict[str, dict]:
     sample = run["sample"]
-    if not run.get("stopped") or run["starts"] != 1 or "article_outcomes" not in sample:
+    if not completed_batch(run) or "article_outcomes" not in sample:
         raise ValueError("need a complete --articles evaluation")
+    readbacks = _verify_readbacks(run)
     articles = {}
     for row in run["attempts"]:
         task, article = row["task"], row["article"]
-        if task not in {"feature", "guide", "diagram"} or not re.fullmatch("[a-f0-9]{64}", article):
+        if task not in {"feature", "guide", "diagram", "article"} or not re.fullmatch(
+            "[a-f0-9]{64}", article
+        ):
             raise ValueError("unexpected article or task")
         attempts = articles.setdefault(article, {})
         if task in attempts:
@@ -55,16 +117,29 @@ def candidates(run: dict) -> dict[str, dict]:
     results = {}
     for article, tasks in sorted(articles.items()):
         accepted = {k: v["text"] for k, v in tasks.items() if not v["error"]}
-        kinds = {"feature", "guide"} & accepted.keys()
-        if len(kinds) > 1 or ("diagram" in tasks and "feature" not in kinds):
+        kinds = {"feature", "guide", "article"} & accepted.keys()
+        if (
+            len(kinds) > 1
+            or ("diagram" in tasks and "feature" not in kinds)
+            or ("article" in tasks and len(tasks) != 1)
+        ):
             raise ValueError("unexpected combination of sections")
-        raw = json.dumps([article, accepted], sort_keys=True, ensure_ascii=False).encode()
+        payload = [article, accepted]
+        chart = False
+        if article in readbacks:
+            figure = tasks["article"]["figure"]
+            payload.extend([readbacks[article], figure])
+            chart = bool(figure)
+        raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()
         digest = hashlib.sha256(raw).hexdigest()
         results[digest] = {
             "article": article[:12],
             "outcome": next(iter(kinds), "source"),
-            "diagram": "diagram" in accepted,
+            "diagram": "diagram" in accepted or chart,
         }
+        if article in readbacks:
+            results[digest]["model_layout"] = "adapter" in readbacks[article]
+            results[digest]["editorial_perspective"] = "perspective" in readbacks[article]
     outcomes = Counter(row["outcome"] for row in results.values())
     if outcomes != Counter(sample["article_outcomes"]):
         raise ValueError("inconsistent outcome counts")
@@ -84,9 +159,13 @@ def score(run: dict, marks: dict) -> dict:
         if key not in needed:
             continue
         values = marks[key]
-        if not isinstance(values, list) or len(values) != len(COLUMNS) or any(
-            type(n) is not int or not 0 <= n <= maximum
-            for n, maximum in zip(values, COLUMNS.values(), strict=True)
+        if (
+            not isinstance(values, list)
+            or len(values) != len(COLUMNS)
+            or any(
+                type(n) is not int or not 0 <= n <= maximum
+                for n, maximum in zip(values, COLUMNS.values(), strict=True)
+            )
         ):
             raise ValueError("invalid editorial mark")
         row["marks"] = dict(zip(COLUMNS, values, strict=True))

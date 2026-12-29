@@ -521,6 +521,7 @@ def test_article_rehearsal_ignores_teacher_formats_and_reports_outcomes(tmp_path
         output=tmp_path / "private.json", report=tmp_path / "report.json", articles=True,
         variant="student", tasks=None, split="dev", local=None, release=tmp_path, threads=1,
         first_only=False, trial_quantization=None, budget=240, request_timeout=90,
+        free_prose=True,
     )
     evaluate_writer.evaluate(args)
     summary = json.loads(args.report.read_text())
