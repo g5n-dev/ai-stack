@@ -124,12 +124,16 @@ def test_ci_coverage_is_per_detail_and_does_not_reward_a_question():
     assert len(coverage("en", dict(why=cache, trade="核对阈值。"))) == 4
 
 
-def test_ci_uses_one_batch_and_scores_only_the_reviewed_outputs(monkeypatch, tmp_path, capsys):
+@pytest.mark.parametrize("threads", [1, 4])
+def test_ci_uses_one_batch_and_scores_only_the_reviewed_outputs(
+    monkeypatch, tmp_path, capsys, threads
+):
     from scripts import check_writer as probe
 
     class Probe(FakeServer):
         def __init__(self):
             super().__init__(Path("adapter"), budget=240)
+            self.threads = threads
             self.deadline = 0
             self.sock = tmp_path / "removed" / "service"
             self.process = SimpleNamespace(poll=lambda: 0 if self.closed else None)
@@ -146,14 +150,37 @@ def test_ci_uses_one_batch_and_scores_only_the_reviewed_outputs(monkeypatch, tmp
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     monkeypatch.setattr(probe, "EvidenceRanker", lambda *a, **kw: Ranker())
     monkeypatch.setattr(probe, "load_release", lambda path: (Path("adapter"), SHA))
-    monkeypatch.setattr(probe, "WriterServer", lambda *a, **kw: server)
-    result = probe.check(tmp_path, tmp_path, None)
+
+    def make_server(adapter, *, budget, local, threads):
+        assert budget == 200 and threads == server.threads
+        return server
+
+    monkeypatch.setattr(probe, "WriterServer", make_server)
+    if threads == 1:
+        monkeypatch.delenv("CI", raising=False)
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+        result = probe.check(tmp_path, tmp_path, tmp_path, threads=threads)
+    else:
+        result = probe.check(tmp_path, tmp_path, None)
+    assert result["threads"] == threads
     assert server.closed == 1 and server.tasks == [("guide", i) for i in (0, 1, 0, 1)]
     assert not result["probes"]["zh"]["first"] and result["probes"]["zh"]["accepted"]
     assert not result["probes"]["en"]["covered"]
     assert result["possible"] == 8 and 2 <= result["hits"] <= 4
     assert str(result["hits"]) + "/8" in summary.read_text()
     assert GUIDE["why"] not in capsys.readouterr().out + summary.read_text()
+
+
+@pytest.mark.parametrize("env", ["CI", "GITHUB_ACTIONS"])
+def test_ci_probe_never_changes_thread_count_for_a_local_measurement(monkeypatch, tmp_path, env):
+    from scripts.check_writer import check
+
+    for n in (0, 1, -1):
+        with pytest.raises(ValueError, match="threads|thread counts"):
+            check(tmp_path, tmp_path, None, threads=n)
+    monkeypatch.setenv(env, "true")
+    with pytest.raises(ValueError, match="outside CI"):
+        check(tmp_path, tmp_path, tmp_path, threads=1)
 
 
 def test_ci_reaps_the_batch_on_termination_and_restores_the_handler(monkeypatch, tmp_path):

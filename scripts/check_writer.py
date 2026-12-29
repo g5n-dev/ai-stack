@@ -96,7 +96,11 @@ def report(result: dict) -> None:
             )
 
 
-def check(model_dir: Path, release: Path, local: Path | None) -> dict:
+def check(model_dir: Path, release: Path, local: Path | None, *, threads: int = 4) -> dict:
+    if threads < 1 or (
+        threads != 4 and (local is None or os.getenv("CI") or os.getenv("GITHUB_ACTIONS"))
+    ):
+        raise ValueError("custom thread counts require local files outside CI")
     ranker = EvidenceRanker(model_dir, strict=True)
     adapter, digest = load_release(release)
     checks = Counter()
@@ -105,7 +109,7 @@ def check(model_dir: Path, release: Path, local: Path | None) -> dict:
 
     # Only the paths and budget differ from an hourly refresh. Exercise
     # the real dispatch, retry, review, sealing and teardown code.
-    server = WriterServer(adapter, budget=200, local=local)
+    server = WriterServer(adapter, budget=200, local=local, threads=threads)
     with handle_termination(), closing(BatchWriter(start=lambda: (server, digest))) as writer:
         for lang, (title, text) in zip(ANCHORS, PROBES, strict=True):
             hint = reading_hint(title, "source_brief", "## 来源摘要/节选\n\n> " + text, ranker)
@@ -144,6 +148,7 @@ def check(model_dir: Path, release: Path, local: Path | None) -> dict:
         raise ValueError("writer service lifetime incorrect")
     result = {
         "starts": server.starts,
+        "threads": server.threads,
         "requests": server.requests,
         "tokens": server.output_tokens,
         "startup_s": server.startup_s,
@@ -169,5 +174,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "--local", type=Path, help="Use hash-verified local assets for offline diagnostics"
     )
+    parser.add_argument(
+        "--threads", type=int, default=4, help="CPU threads for local diagnostics outside CI"
+    )
     args = parser.parse_args()
-    check(args.model_dir, args.release, args.local)
+    check(args.model_dir, args.release, args.local, threads=args.threads)
