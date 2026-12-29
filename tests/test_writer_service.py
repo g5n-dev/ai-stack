@@ -35,6 +35,23 @@ def test_only_local_benchmarks_can_change_base_quantization(monkeypatch, tmp_pat
     assert probe.starts == 0 and probe.process is None
 
 
+@pytest.mark.parametrize("variable", ["CI", "GITHUB_ACTIONS"])
+def test_only_offline_review_can_extend_an_individual_request(monkeypatch, tmp_path, variable):
+    assert service.WriterServer(None, budget=240).request_timeout == 90
+    with pytest.raises(service.WriterError, match="local"):
+        service.WriterServer(None, budget=3600, request_timeout=300)
+    monkeypatch.setenv(variable, "true")
+    with pytest.raises(service.WriterError, match="outside CI"):
+        service.WriterServer(None, budget=3600, request_timeout=300, local=tmp_path)
+    for key in ("CI", "GITHUB_ACTIONS"):
+        monkeypatch.delenv(key, raising=False)
+    for value in (0, 601):
+        with pytest.raises(service.WriterError, match="1-600"):
+            service.WriterServer(None, budget=3600, request_timeout=value, local=tmp_path)
+    server = service.WriterServer(None, budget=150, request_timeout=300, local=tmp_path)
+    assert server.budget == 150 and server.request_timeout == 300
+
+
 @pytest.mark.parametrize("task", ["guide", "feature", "diagram"])
 def test_decoder_requires_the_same_fields_as_the_article_parser(task):
     grammar = service._grammar(task)

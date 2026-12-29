@@ -94,6 +94,7 @@ def public_report(run: dict) -> dict:
     prompts = sorted((row["article"], row["task"], row["prompt_digest"]) for row in run["attempts"])
     return {
         **{field: run[field] for field in fields},
+        "request_timeout_s": run.get("request_timeout_s", 90),
         "prompts_sha256": hashlib.sha256(json.dumps(prompts).encode()).hexdigest(),
         "summary": summary(run["attempts"]),
     }
@@ -130,6 +131,7 @@ def evaluate(args):
         "runtime_sha256": RUNTIME.sha256,
         "sample": sample_stats(references, () if args.articles else (args.tasks or ("guide",))),
         "threads": args.threads,
+        "request_timeout_s": args.request_timeout,
         "adapter": digest,
         "variant": args.variant,
         "split": args.split,
@@ -145,6 +147,7 @@ def evaluate(args):
         budget=args.budget,
         local=args.local,
         threads=args.threads,
+        request_timeout=args.request_timeout,
         constrain=not raw,
         trial_quantization=args.trial_quantization,
     ) as server:
@@ -245,5 +248,12 @@ if __name__ == "__main__":
         help="Rehearse the refresh path on every eligible article, without writing any posts",
     )
     parser.add_argument("--budget", type=int, default=3600)
+    parser.add_argument(
+        "--request-timeout",
+        type=int,
+        default=90,
+        help="Per request, in seconds. Only change with --local on a slow CPU. "
+        "The total batch budget still applies.",
+    )
     parser.add_argument("--threads", type=int, default=4)
     evaluate(parser.parse_args())

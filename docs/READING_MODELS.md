@@ -205,6 +205,8 @@ python3 scripts/evaluate_writer.py student "$work/articles-dev.json" \
 
 逐字段对照只覆盖老师留有答案的格式。`--articles` 则让每篇合格材料走一次采集时的写作流程，统计短文、导读和保留来源各有几篇，另列尝试生成图解的次数。回放用一个进程运行整个开发集，默认允许 3,600 秒，避免把多批数据压进一次定时采集的 240 秒。它不创建文章。
 
+共享 CPU 上的长稿可能超过单次 90 秒的请求时限。离线回放时可同时传入 `--local 参数目录 --threads 1 --request-timeout 300`，并在结果中记录时限。整批预算仍然有效。CI 和定时刷新保持单次 90 秒的限制。
+
 `--report` 只导出汇总。比较前先核对合格文章的摘要值与任务数，确认加约束的两组还用了同一批首轮提示词。首稿通过和重试后通过分别统计，耗时中位数包含单篇重试。逐篇的输出、退回原因与语义分数只保存在本地评审文件中。
 
 比较不同训练阶段时，给 `student` 分别传入 `--release "$work/release"` 和 `--release "$work/practice-release"`，使用不同输出路径。比较量化版本时，先把[版本清单](../processor/writer_service.py)中的运行时和候选 GGUF 放到站点以外的同一目录。加上 `--local` 指定该目录、`--trial-quantization Q6_K` 等量化名称和 `--first-only`，对比相同首稿任务。只允许在本地开发集切换量化版本。

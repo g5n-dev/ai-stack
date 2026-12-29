@@ -254,13 +254,16 @@ class WriterServer:
         threads: int = 4,
         constrain: bool = True,
         trial_quantization: str | None = None,
+        request_timeout: int = 90,
     ):
         # Local measurements use the same service and adapter. A refresh
         # always downloads only the exact variant in the release manifest.
-        if trial_quantization is not None and (
-            local is None or os.getenv("CI") or os.getenv("GITHUB_ACTIONS")
-        ):
+        offline = local is not None and not (os.getenv("CI") or os.getenv("GITHUB_ACTIONS"))
+        if trial_quantization is not None and not offline:
             raise WriterError("weight comparisons require local files outside CI")
+        if not 1 <= request_timeout <= 600 or (request_timeout != 90 and not offline):
+            raise WriterError("custom timeout requires local files outside CI (1-600 seconds)")
+        self.request_timeout = request_timeout
         self.weights = QUANTIZATIONS[trial_quantization] if trial_quantization else WEIGHTS
         self.adapter = adapter
         self.budget = budget
@@ -336,7 +339,7 @@ class WriterServer:
             "--no-slots",
             "--offline",
             "--timeout",
-            "90",
+            str(self.request_timeout),
         ]
         if self.adapter is not None:
             args += ["--lora", str(self.adapter.resolve())]
@@ -409,7 +412,9 @@ class WriterServer:
                 payload["grammar"] = _grammar(task)
             self.requests += 1
             code, data = self._send(
-                "/v1/chat/completions", payload, min(90, _remaining(self.deadline))
+                "/v1/chat/completions",
+                payload,
+                min(self.request_timeout, _remaining(self.deadline)),
             )
             _remaining(self.deadline)
             if code != 200:
