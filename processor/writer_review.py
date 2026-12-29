@@ -232,6 +232,17 @@ _OPERATIONS = (
         r"训练|微调|培训模型",
         r"\b(?:(?:pre|re)[- ]?)?train(?:ed|ing|s)?\b|fine[- ]?tun\w*|训练|微调|培训模型",
     ),
+    # Training *in* an environment does not train the environment. Require
+    # a direct object, excluding e.g. "训练了模拟器中的控制器".
+    (
+        r"(?:训练|微调)(?:了|出|出了|得到)(?:一[个套种])?"
+        r"(?:模拟器|仿真器|(?:模拟|仿真)环境)(?!中|内|里|上|的)",
+        r"\b(?:train(?:ed|ing|s)?|fine[- ]?tun\w*) (?:an? |the |our )?"
+        r"(?:(?:neural|differentiable|physics) )?(?:simulators?|simulat(?:ed|ion) environments?)\b|"
+        r"\b(?:simulators?|simulat(?:ed|ion) environments?) (?:was |were |is |are )?"
+        r"(?:trained|fine[- ]?tuned)\b|"
+        r"(?:训练|微调)(?:了|出|出了|得到)?(?:一[个套种])?(?:模拟器|仿真器|(?:模拟|仿真)环境)",
+    ),
     (r"嵌入表示|向量嵌入|嵌入向量|嵌入模型", r"\bembedding\w*|嵌入"),
     (r"重新拍摄|重拍|补拍", r"re-?(?:shoot|film|captur)\w*|重新拍摄|重拍|补拍"),
     # Video editing does not imply a frame-by-frame audit, a transcript,
@@ -367,6 +378,24 @@ def _check_conditions(evidence: str, prose: str) -> None:
     """Do not turn a controlled variable into the action being tested."""
     if _asserts_training(prose) and not _asserts_training(evidence):
         raise ValueError("unsupported")
+    # A layer overlaid on the input may come from a different source.
+    if (
+        re.search(r"\b(?:overla(?:y\w*|id)|superimpos\w*)\b|叠加|叠到|叠在", evidence, re.I)
+        and re.search(
+            r"从(?:原始)?(?:输入|原图|图像|图片|照片)(?:图像|图片|照片|帧)?(?:中|里)?"
+            r"(?:直接)?(?:提取|抽取|反推)",
+            prose,
+        )
+        and not re.search(
+            r"\b(?:extract\w*|deriv\w*|infer\w*|recover\w*|comput\w*|obtain\w*)\b"
+            r"[^.;\n]{0,90}\bfrom (?:the |an? |each )?(?:original |raw )?"
+            r"(?:input|images?|pictures?|photos?|frames?)\b|"
+            r"从[^，。；\n]{0,12}(?:输入|原图|图像|图片|照片)[^，。；\n]{0,8}(?:提取|抽取|反推)",
+            evidence,
+            re.I,
+        )
+    ):
+        raise ValueError("roles")
     if records_choice_only(evidence):
         if re.search(r"得分|分数|分值|打分|评分高低", prose):
             raise ValueError("measurement")

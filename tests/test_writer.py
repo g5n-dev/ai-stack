@@ -853,6 +853,39 @@ def test_a_later_inference_step_does_not_exclude_initial_training():
     review_copy(m, "guide", dict(GUIDE, why="作者先在旧数据上训练模型。"))
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        "We use a controller trained in a simulated environment.",
+        "研究者只在仿真环境中训练了控制器，随后再使用真实数据评测。",
+    ],
+)
+def test_training_platform_is_not_the_model_being_trained(source):
+    m = material(source)
+    for claim in ("作者训练了模拟器。", "团队只训练了仿真环境。"):
+        with pytest.raises(ValueError, match="unsupported"):
+            review_copy(m, "guide", dict(GUIDE, why=claim))
+    for claim in ("作者在模拟器中训练了控制器。", "团队训练了仿真环境中的控制器。"):
+        review_copy(m, "guide", dict(GUIDE, why=claim))
+    trained = material("The researchers trained a neural simulator using recorded data.")
+    review_copy(trained, "guide", dict(GUIDE, why="作者训练了模拟器。"))
+
+
+@pytest.mark.parametrize(
+    "overlay,extraction",
+    [
+        ("We overlay contours on the input.", "We extract the contours from the original image."),
+        ("程序把轮廓叠加到输入图像上，便于核查。", "程序先从输入图像中提取轮廓，再叠加回去。"),
+    ],
+)
+def test_overlaying_on_an_input_does_not_imply_extraction_from_it(overlay, extraction):
+    reverse = dict(GUIDE, trade="先核对程序怎样从输入图像里提取轮廓。")
+    with pytest.raises(ValueError, match="roles"):
+        review_copy(material(overlay), "guide", reverse)
+    review_copy(material(overlay), "guide", dict(GUIDE, why="程序把轮廓叠在输入图像上。"))
+    review_copy(material(overlay + " " + extraction), "guide", reverse)
+
+
 def test_human_calibration_does_not_mean_that_a_person_scored_each_entry():
     rubric = material("We use a grading rubric calibrated to human judgment.")
     claim = dict(GUIDE, why="评测员根据任务要求逐个打分。")
