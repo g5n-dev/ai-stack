@@ -767,10 +767,13 @@ class SuperEnhancedContentGenerator:
 
             # 3. 生成超级增强版 Markdown 文章
             logger.info("\n[3/4] Generating Markdown posts...")
-            posts_created = self._generate_posts(
-                processed_data,
-                generated_at=content_now(),
-            )
+            from processor.writer_batch import writing_batch
+
+            with writing_batch() as self._writer:
+                posts_created = self._generate_posts(
+                    processed_data,
+                    generated_at=content_now(),
+                )
             generation_stats = getattr(self, "last_generation_stats", {})
             logger.info(
                 "✓ Markdown write summary: processed=%s created=%s "
@@ -1915,22 +1918,31 @@ class SuperEnhancedContentGenerator:
             from processor.reading_model import local_ranker
             from processor.reading_tree import Article, load_history
 
-            # Only point into visible sentences. Never export raw full captures,
-            # model output or an unverified field supplied by a crawler.
+            # Only visible evidence enters the writer. Never trust a hint
+            # supplied by a crawler or republish a private capture.
             body = "\n".join(lines[frontmatter_end + 2:])
             ranker = local_ranker()
             hint = reading_hint(title, content_mode, body, ranker)
             if hint:
+                passage = public_passage(content_mode, body)
                 if getattr(self, "posts_dir", None):
                     article = Article.from_passage(
                         Path(current_filename or "").stem, title, url, date,
-                        public_passage(content_mode, body), hint["spans"],
+                        passage, hint["spans"],
                     )
                     if article.labels:
                         if not hasattr(self, "_reading_history"):
                             self._reading_history = load_history(self.posts_dir, ranker)
                         if branches := self._reading_history.branches(article):
                             hint["branches"] = branches
+                # Read the archive once before starting the writer's batch clock.
+                # Neither neighbouring articles nor old model outputs enter its prompt.
+                if writer := getattr(self, "_writer", None):
+                    from processor.writing import Material
+
+                    material = Material(title, passage, hint["spans"], hint.get("outline", {}))
+                    if accepted := writer.write(material, ranker):
+                        hint["writer"] = accepted
                 lines.insert(frontmatter_end, "reading_hint: " + json.dumps(hint, ensure_ascii=False))
         return '\n'.join(lines)
 

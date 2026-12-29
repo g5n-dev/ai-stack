@@ -55,6 +55,38 @@ _CONTROL = re.compile(
     r"\bholding .{1,35} fixed|\bcontrolled (?:test|comparison|experiment)",
     re.I,
 )
+# Only concrete constants. A "controlled experiment" alone does not tell
+# us what changed. Keep a shared term for the brief and the review pass.
+_CONDITIONS = (
+    ("题目", r"(?:问题|题目|试题|查询)", r"(?:questions?|queries|query)"),
+    (
+        "评分标准",
+        r"评(?:分|判)(?:标准|规则|准则)",
+        r"(?:scoring|grading) (?:criteria|rules?|rubric)",
+    ),
+    ("测试集", r"(?:评测集|测试集|测试数据)", r"(?:test|evaluation) (?:sets?|data(?:sets?)?)"),
+)
+
+
+def fixed_conditions(evidence: str) -> dict[str, str]:
+    """Only report a condition explicitly held constant in this material."""
+    fields = {}
+    for name, cn, en in _CONDITIONS:
+        pattern = (
+            rf"(?<![不非])(?<!不是)(?:同一|同样|相同)[道个份组批套]?的?{cn}|"
+            rf"(?<![不未])(?:固定|保持){cn}不变|"
+            rf"(?<!not the )\bsame (?:set of )?{en}\b|"
+            rf"\b(?:hold|holding|keep|keeping) (?:the )?{en} (?:constant|fixed)\b"
+        )
+        ambiguous = (
+            rf"\b(?:different|varying) (?:sets? of )?{en}\b|不同的?{cn}|"
+            rf"\b(?:not|didn['’]t|never) (?:use |keep )?(?:the )?same (?:set of )?{en}\b"
+        )
+        if re.search(pattern, evidence, re.I) and not re.search(ambiguous, evidence, re.I):
+            fields[name] = cn
+    return fields
+
+
 _COST = re.compile(
     r"费用|开支|价格|预算|成本|售价|省钱|划算|"
     r"\b(?:price|pricing|costs?|budget|dollars?|usd|cheaper)\b",
@@ -72,6 +104,8 @@ def focus(title: str, evidence: str) -> str:
         question = "说清评测对象、评测任务与标准。"
     elif _COMPARISON.search(title):
         question = "点出两种做法的差别和选择条件。"
+    elif constants := fixed_conditions(evidence):
+        question = "说清对照中固定的条件（" + "、".join(constants) + "），说明只改变了什么。"
     elif _CONTROL.search(evidence):
         question = "说清实验中固定的条件、改变的变量和记录的结果。"
     else:

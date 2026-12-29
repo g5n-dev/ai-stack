@@ -1,7 +1,21 @@
 """Prompt contracts. No model files, network or live articles are needed."""
 
-from processor.writer_prompt import focus
+from processor.writer_prompt import fixed_conditions, focus
 from processor.writing import Material, messages, publication_messages
+
+
+def test_control_variables_are_extracted_only_when_explicit():
+    en = "We hold the test data fixed and use the same set of queries."
+    cn = "两组采用相同的评分标准，使用同一道题目，保持测试集不变。"
+    assert set(fixed_conditions(en)) == {"测试集", "题目"}
+    assert set(fixed_conditions(cn)) == {"评分标准", "题目", "测试集"}
+    brief = focus("顺序偏差", cn)
+    assert "题目、评分标准、测试集" in brief and "改变" in brief
+    assert not fixed_conditions("两次评测使用不同的题目。The scoring rules are not the same.")
+    assert not fixed_conditions("We ran controlled tests with two sets of questions.")
+    assert not fixed_conditions("这不是同一个问题。")
+    assert not fixed_conditions("We tried the same test set and two different test sets.")
+    assert not fixed_conditions("We did not use the same scoring rules for both.")
 
 
 def test_prompts_prioritise_the_method_and_limit_not_scores_or_navigation():

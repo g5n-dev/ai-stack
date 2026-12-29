@@ -1,0 +1,193 @@
+"""Compare field-only Qwen, the evidence harness and the exported student locally.
+
+Never include reference prose in inference or send drafts to a third party.
+Development is for iteration. Reserve test for the selected release. Raw
+attempts stay under the supplied private review directory, outside git.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import statistics
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from processor.reading_model import local_ranker  # noqa: E402
+from processor.writer_review import eligible, review_copy, review_topic  # noqa: E402
+from processor.writer_service import (  # noqa: E402
+    RELEASE,
+    RUNTIME,
+    WEIGHTS,
+    WriterServer,
+    load_release,
+)
+from processor.writing import FIELDS, VERSION, exercise, prompt_digest  # noqa: E402
+from scripts.writer_corpus import collect, split  # noqa: E402
+
+
+def summary(rows: list[dict]) -> dict:
+    counts = {}
+    for task in FIELDS:
+        group = [row for row in rows if row["task"] == task]
+        samples = [row["attempts"] for row in group]
+        if samples:
+            counts[task] = {
+                "articles": len(samples),
+                "first_pass": sum(not a[0]["error"] for a in samples),
+                "retried": sum(len(a) > 1 for a in samples),
+                "accepted": sum(not a[-1]["error"] for a in samples),
+                "rejected": dict(Counter(a[-1]["error"] for a in samples if a[-1]["error"])),
+                "median_seconds": round(statistics.median(row["seconds"] for row in group), 2),
+            }
+    return counts
+
+
+def sample_stats(rows, tasks) -> dict:
+    """Keep the skipped and attempted denominators visible in every comparison."""
+    selected = [row for row in rows if eligible(row.material)]
+    names = sorted({row.material.key for row in selected})
+    return {
+        "articles": len(rows),
+        "eligible": len(names),
+        "skipped": len(rows) - len(names),
+        "eligible_sha256": hashlib.sha256("\n".join(names).encode()).hexdigest(),
+        "tasks": dict(
+            Counter(task for row in selected for task in row.references if task in tasks)
+        ),
+    }
+
+
+def public_report(run: dict) -> dict:
+    """Allow only aggregate counts, timings and reproducibility information."""
+    if not run.get("stopped") or run["starts"] != 1:
+        raise ValueError("incomplete run")
+    fields = (
+        "writer",
+        "weights_sha256",
+        "runtime_sha256",
+        "adapter",
+        "sample",
+        "threads",
+        "variant",
+        "split",
+        "starts",
+        "requests",
+        "tokens",
+        "startup_s",
+        "elapsed_s",
+        "stopped",
+    )
+    # Same inputs and instructions in both the harness and student groups.
+    prompts = sorted((row["article"], row["task"], row["prompt_digest"]) for row in run["attempts"])
+    return {
+        **{field: run[field] for field in fields},
+        "prompts_sha256": hashlib.sha256(json.dumps(prompts).encode()).hexdigest(),
+        "summary": summary(run["attempts"]),
+    }
+
+
+def evaluate(args):
+    if os.getenv("CI") or os.getenv("GITHUB_ACTIONS"):
+        raise SystemExit("Use the short CI smoke test. Keep draft reviews local.")
+    if args.output.resolve().is_relative_to(ROOT):
+        raise ValueError("use a review directory outside the repository")
+    ranker = local_ranker()
+    if ranker is None:
+        raise ValueError("AI_STACK_READING_MODEL_DIR must point to verified GTE weights")
+    adapter, digest = load_release(args.release) if args.variant == "student" else (None, "")
+    raw = args.variant == "plain"
+    references = split(collect())[args.split]
+    cached = []
+    args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if args.output.exists() or (
+        args.report and (args.report.exists() or args.report.resolve() == args.output.resolve())
+    ):
+        raise ValueError("pick an unused file to preserve earlier results")
+    run = {
+        "writer": VERSION,
+        "weights_sha256": WEIGHTS.sha256,
+        "runtime_sha256": RUNTIME.sha256,
+        "sample": sample_stats(references, args.tasks),
+        "threads": args.threads,
+        "adapter": digest,
+        "variant": args.variant,
+        "split": args.split,
+        "attempts": cached,
+    }
+    started = time.monotonic()
+    with WriterServer(
+        adapter, budget=args.budget, local=args.local, threads=args.threads, constrain=not raw
+    ) as server:
+        for lesson in references:
+            m = lesson.material
+            if not eligible(m):
+                continue
+            for task in lesson.references:
+                if task not in args.tasks:
+                    continue
+                scores = []
+
+                def review(source, kind, record, scores=scores):
+                    review_copy(source, kind, record)
+                    scores.append(round(review_topic(ranker, source, kind, record), 4))
+
+                before = time.monotonic()
+                results = exercise(m, task, server, raw=raw, retries=0 if raw else 1, review=review)
+                elapsed = round(time.monotonic() - before, 2)
+                cached.append(
+                    {
+                        "article": m.key,
+                        "task": task,
+                        "source": lesson.source,
+                        "prompt_digest": prompt_digest(m, task, raw=raw),
+                        "seconds": elapsed,
+                        "attempts": results,
+                        "similarities": scores,
+                    }
+                )
+                run.update(
+                    summary=summary(cached),
+                    starts=server.starts,
+                    requests=server.requests,
+                    tokens=server.output_tokens,
+                    startup_s=server.startup_s,
+                )
+                args.output.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n")
+                print(len(cached), task, [a["error"] or "ok" for a in results], elapsed, flush=True)
+    if server.starts != 1 or server.process.poll() is None or server.sock.parent.exists():
+        raise RuntimeError("unexpected service lifetime")
+    run.update(stopped=True, elapsed_s=round(time.monotonic() - started, 2))
+    if run["sample"]["tasks"] != dict(Counter(row["task"] for row in cached)):
+        raise RuntimeError("an eligible task is missing from the evaluation")
+    args.output.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n")
+    if args.report:
+        with args.report.open("x", encoding="utf-8") as f:
+            json.dump(public_report(run), f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    print("review", json.dumps(summary(cached), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("variant", choices=("plain", "harness", "student"))
+    parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--report", type=Path, help="also save aggregate results without any drafts"
+    )
+    parser.add_argument("--split", default="dev", choices=("dev", "test"))
+    parser.add_argument(
+        "--local", type=Path, help="Local directory with the two hash-verified inference assets"
+    )
+    parser.add_argument("--release", type=Path, default=RELEASE)
+    parser.add_argument("--tasks", nargs="+", choices=tuple(FIELDS), default=("guide",))
+    parser.add_argument("--budget", type=int, default=3600)
+    parser.add_argument("--threads", type=int, default=4)
+    evaluate(parser.parse_args())

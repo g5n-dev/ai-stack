@@ -269,7 +269,7 @@ def run(
         inline = meta.get("reading_hint", {})
         if "reading_hint" in meta and (
             not isinstance(inline, dict) or not {"digest", "spans"} <= inline.keys()
-            or inline.keys() - {"digest", "spans", "outline", "branches"}
+            or inline.keys() - {"digest", "spans", "outline", "branches", "writer"}
         ):
             raise ValueError(f"invalid reading_hint fields in {path.name}")
         if meta.get("source_capture_mode") == "metadata_only":
@@ -335,6 +335,15 @@ def run(
             continue
         if not valid_spans(passage, spans):
             raise ValueError(f"invalid reading spans for {path.name}")
+        if "writer" in inline:
+            from processor.writer_review import validate_generated
+            from processor.writing import Material
+
+            try:
+                validate_generated(Material(title, passage, spans, structure), inline["writer"])
+            except (TypeError, ValueError) as error:
+                raise ValueError(f"invalid writer output in {path.name}: {error}") from error
+            section["model_reading"] += 1
         if not inline:
             selections[key] = spans
         articles[path.stem] = Article.from_passage(

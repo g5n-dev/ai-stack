@@ -204,27 +204,28 @@ def test_ci_requires_real_inference_refresh_can_fall_back_and_publication_stays_
         (job, step)
         for job, spec in workflow["jobs"].items()
         for step in spec["steps"]
-        if "scripts/prepare_reading_model.py" in str(step) or "ai-stack-gte" in str(step)
+        if "scripts/prepare_reading_model.py" in str(step)
     ]
-    assert len(prepare_steps) == 2
+    assert len(prepare_steps) == 1
     for name, step in prepare_steps:
         assert name == "refresh"
         assert "AI_STACK_REFRESH_DATA == 'true'" in step["if"]
         assert "AI_STACK_LOCAL_READING != 'off'" in step["if"]
         assert step["continue-on-error"] is True
         assert "secrets." not in str(step)
-    assert "runner.temp" in prepare_steps[0][1]["with"]["path"]
-    assert "hashFiles('processor/reading_model.py')" in prepare_steps[0][1]["with"]["key"]
-    assert "AI_STACK_READING_MODEL_DIR=" in prepare_steps[1][1]["run"]
-    assert 'scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci' in prepare_steps[1][1]["run"]
+    assert "AI_STACK_READING_MODEL_DIR=" in prepare_steps[0][1]["run"]
+    assert 'scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci' in prepare_steps[0][1]["run"]
+    cleanup = next(step for step in workflow["jobs"]["refresh"]["steps"] if "Remove temporary" in step["name"])
+    assert "always()" in cleanup["if"] and 'rm -rf -- "$RUNNER_TEMP/ai-stack-gte"' in cleanup["run"]
     ci = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())
     steps = [s for s in ci["jobs"]["unit-tests"]["steps"] if "ai-stack-gte" in str(s)]
-    assert len(steps) == 2
-    assert steps[0]["uses"].startswith("actions/cache/restore@")
-    assert steps[0]["with"] == prepare_steps[0][1]["with"]
+    assert len(steps) == 1
+    assert "actions/cache" not in str(workflow) + str(ci)
     assert all("secrets." not in str(s) and not s.get("if") and not s.get("continue-on-error") for s in steps)
-    assert "prepare_reading_model.py" in steps[1]["run"]
-    assert 'scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci' in steps[1]["run"]
+    assert "prepare_reading_model.py" in steps[0]["run"]
+    assert 'scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci' in steps[0]["run"]
+    assert 'scripts/check_writer.py "$RUNNER_TEMP/ai-stack-gte"' in steps[0]["run"]
+    assert "trap" in steps[0]["run"] and "EXIT" in steps[0]["run"]
     for path in (".github/workflows/ci.yml", "scripts/rebuild_release_data.sh"):
         source = (root / path).read_text()
         assert "scripts/build_reading_guides.py --check" in source

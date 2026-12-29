@@ -22,6 +22,7 @@ from processor.scenario_analyzer import ScenarioAnalyzer
 from processor.ai_filter import AIThemeFilter
 from processor.evidence_rewriter import EvidenceBackedRewriter
 from processor.source_interpreter import SourceInterpreter
+from processor.writer_batch import writer_enabled
 from processor.tech_stack import export_to_json
 from runtime_profile import apply_anthropic_runtime_profile, get_runtime_profile
 from ai_stack.source_contract import verify_source_contract
@@ -85,7 +86,7 @@ class ProcessorOrchestrator:
         self.ai_filter = AIThemeFilter(self.client, ai_filter_config)
         self.source_interpreter = SourceInterpreter(
             self.client,
-            enabled=not isinstance(self.client, NullAnthropicClient),
+            enabled=not writer_enabled() and not isinstance(self.client, NullAnthropicClient),
         )
 
     def _extract_json(self, text: str) -> Optional[dict]:
