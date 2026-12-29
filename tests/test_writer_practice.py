@@ -5,6 +5,7 @@ import copy
 import pytest
 import yaml
 
+from processor.writer_prompt import gloss
 from processor.writing import parse, publication_messages
 from scripts.writer_corpus import collect, split, stats
 from scripts.writer_practice import EXERCISES, lesson, practice
@@ -14,14 +15,14 @@ def test_exercises_match_the_runtime_and_are_independent_of_news():
     archive = split(collect())
     batches = practice(archive)
     assert stats(batches) == {
-        "train": {"guide": 40, "feature": 8, "diagram": 8},
-        "dev": {"guide": 8},
+        "train": {"guide": 96, "feature": 48, "diagram": 32},
+        "dev": {"guide": 20, "feature": 4, "diagram": 2},
     }
     for batch in batches.values():
         for example in batch:
             for name, reference in example.references.items():
                 prompt = publication_messages(example.material, name)
-                assert example.material.title in prompt[-1]["content"]
+                assert gloss(example.material.title) in prompt[-1]["content"]
                 assert reference not in str(prompt)
                 record = parse(name, reference)
                 assert not any(value in str(prompt) for value in record.values() if len(value) > 14)

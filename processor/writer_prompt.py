@@ -15,13 +15,15 @@ from processor.writing import FIELDS, SYSTEM, Material
 
 BRIEF = {
     "guide": (
-        "写一则三行中文科普导读。问题从原文中的难题切入。解读用一句话直接回答，"
-        "说清作者用什么办法解决什么问题。取舍建议读者用哪组材料做对照，核对什么变化。"
+        "写三行中文科普导读。问题从读者遇到的具体困难切入，简短自然。"
+        "解读用一句白话回答，讲清楚作者对什么做了什么，有什么用。"
+        "取舍指出谁值得读、可以对照原文核对哪个条件、为什么。"
     ),
     "feature": (
-        "给技术读者写一篇中文科普短文。标题点明主题。开场直接转述材料里的难题，"
-        "交代谁遇到了什么困难。小标题点出方法。原理讲清作者具体做了什么、为什么有用。"
-        "追问一个适用条件，再建议读者怎么对照核查。不要虚构场景。"
+        "给好奇的读者写一篇通俗的中文科技短文。标题要具体。开场用一句读者会问的话点出难题。"
+        "拟一个短小标题。原理直接回答，按原文解释做法，保留先后顺序和限制条件。"
+        "追问一个影响选择的问题。建议点出适合的读者和理由，告诉他回原文核对什么。"
+        "每段提供新信息，场景和做法都要有材料支持。"
     ),
     "diagram": (
         "用一张中文原理图解释作者的做法。图题点题，布局选流程或并列。甲、乙、丙各写一个"
@@ -212,7 +214,7 @@ def assessment_tools(evidence: str) -> set[str]:
 
 def focus(title: str, evidence: str) -> str:
     if _EVALUATION.search(title):
-        question = "说清评测对象、评测任务与标准。"
+        question = "选一项具体任务，讲清谁接受评测、按什么标准检查。"
     elif _COMPARISON.search(title):
         question = "点出两种做法的差别和选择条件。"
     else:
@@ -222,9 +224,9 @@ def focus(title: str, evidence: str) -> str:
     elif _CONTROL.search(evidence):
         question += "说清实验中固定的条件、改变的变量和记录的结果。"
     if records_choice_only(evidence):
-        question += "对照前后选中了哪一项，确认选择是否发生变化。"
+        question += "观察的是选择。对照前后选中了哪一项，检查有没有改选。"
     if assessment_tools(evidence):
-        question += "区分用来评分的工具和接受评测的对象。"
+        question += "评分工具负责检查，接受评测的是另一方。"
     if evaluates_agents(evidence):
         question += "受测的是智能体。分清它接到的任务和交付的作品。"
     if uses_input_prompts(evidence):
@@ -324,6 +326,17 @@ _TERMS = {
     r"calibrated to human judg[e]?ment": "参照人的判断进行校准",
     r"false matches": "误匹配",
     r"semantic cache": "语义缓存",
+    r"feed[- ]forward": "前馈式",
+    r"variable number of": "数量可变的",
+    r"end[- ]to[- ]end": "端到端",
+    r"recovery trajectories": "纠错过程",
+    r"occupational prompts": "职业提示词",
+    r"occupation[- ]specific": "特定职业的",
+    r"zero[- ]shot": "零样本",
+    r"agentic tools": "智能体工具",
+    r"confidence threshold": "置信度阈值",
+    r"call graph": "调用图",
+    r"timestamp": "时间戳",
 }
 
 

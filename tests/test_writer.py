@@ -1050,7 +1050,7 @@ def test_prompt_in_one_field_rejects_a_correct_explanation_before_ranking():
         )
     review_copy(material(), "guide", dict(GUIDE, trade="先对照结果，逐一核对每个字段的值。"))
     review_copy(material(), "guide", dict(GUIDE, trade="先检查一共六个字段是否都能解析。"))
-    echoed = "先核对一轮结果。评测对象、评测任务与标准分别列在问题、解读和取舍三行。"
+    echoed = "先核对一轮结果。选一项具体任务，讲清谁接受评测、按什么标准检查。"
     original = material()
     named = Material("Benchmarking scoring", original.passage, original.spans, original.outline)
     with pytest.raises(ValueError, match="directions"):

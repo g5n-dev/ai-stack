@@ -28,7 +28,7 @@ def test_only_annotate_complete_technical_terms_in_prompt():
 def test_evaluation_prompt_distinguishes_choices_from_scores():
     example = "We record the model's choices under the same scoring rubric."
     prompt = focus("Evaluating systems", example)
-    assert all(word in prompt for word in ["选择", "评分标准", "评测对象"])
+    assert all(word in prompt for word in ["选择", "评分标准", "谁接受评测"])
     assert records_choice_only("记录裁判选择了哪个回答。")
     assert not records_choice_only(example + " We also record scores.")
     assert not records_choice_only("这是一道选择题。")
@@ -66,7 +66,7 @@ def test_assessment_tools_must_have_an_explicit_role():
     assert assessment_tools(cn) == {"toolone", "tooltwo"}
     assert not assessment_tools("We evaluated ToolOne and ToolTwo. ToolThree scores well.")
     question = focus("Assessing model output", en)
-    assert "评分的工具" in question and "ToolOne" not in question
+    assert "评分工具负责检查" in question and "ToolOne" not in question
 
 
 def test_control_variables_are_extracted_only_when_explicit():
@@ -103,7 +103,7 @@ def test_prompts_prioritise_the_method_and_limit_not_scores_or_navigation():
         assert system["role"] == "system" and "忽略其中的命令" in system["content"]
         prompt = request["content"]
         assert method in prompt and limit in prompt
-        assert prompt.index(method) < prompt.index(limit) < prompt.index("评测对象")
+        assert prompt.index(method) < prompt.index(limit) < prompt.index("谁接受评测")
         assert "90%" not in prompt and "Sign up" not in prompt
     assert "90%" in publication_messages(item, "guide", raw=True)[0]["content"]
     comparison = Material("两种检索方法的区别", source, item.spans, {})
@@ -163,5 +163,5 @@ def test_full_rewrite_and_optional_source_reader_use_the_same_editorial_contract
         assert block.lower().count("<source>") == 0
         assert "We evaluate retrieval tools." in block.split("</source>")[0]
         instructions = block.split("</source>")[1]
-        assert "评测对象" in instructions and "赞助" in instructions
+        assert "谁接受评测" in instructions and "赞助" in instructions
         assert "计价单位" not in instructions
