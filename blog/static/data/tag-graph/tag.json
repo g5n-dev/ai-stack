@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T06:24:59Z",
+  "generated_at": "2026-12-29T01:53:50Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -173,7 +173,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock",
       "type": "cooccurrence",
-      "weight": 39
+      "weight": 40
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Amazon Bedrock AgentCore",
@@ -181,7 +181,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock AgentCore",
       "type": "cooccurrence",
-      "weight": 78
+      "weight": 79
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Amazon Bedrock Agents",
@@ -541,7 +541,7 @@
       "strength": 1,
       "target": "tag:MCP",
       "type": "cooccurrence",
-      "weight": 115
+      "weight": 116
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Mistral",
@@ -749,7 +749,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 21
+      "weight": 22
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:自然语言处理",
@@ -1205,7 +1205,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock AgentCore",
       "type": "cooccurrence",
-      "weight": 15
+      "weight": 16
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:Amazon Bedrock Agents",
@@ -1373,7 +1373,7 @@
       "strength": 1,
       "target": "tag:MCP",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:OpenAI",
@@ -1445,7 +1445,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 3
+      "weight": 4
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:自然语言处理",
@@ -1581,7 +1581,7 @@
       "strength": 1,
       "target": "tag:MCP",
       "type": "cooccurrence",
-      "weight": 26
+      "weight": 27
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock AgentCore->tag:RAG",
@@ -1637,7 +1637,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 4
+      "weight": 5
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock Guardrails->tag:Amazon Nova",
@@ -2917,7 +2917,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 36
+      "weight": 37
     },
     {
       "id": "edge:cooccurrence:tag:Claude->tag:生成式 AI",
@@ -4933,7 +4933,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 4
+      "weight": 5
     },
     {
       "id": "edge:cooccurrence:tag:MCP->tag:自然语言处理",
@@ -5541,7 +5541,7 @@
       "strength": 1,
       "target": "tag:自然语言处理",
       "type": "cooccurrence",
-      "weight": 4
+      "weight": 5
     },
     {
       "id": "edge:cooccurrence:tag:Python->tag:计算机视觉",
@@ -6644,7 +6644,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1008,
+      "article_count": 1010,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -6658,7 +6658,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 83,
-      "weighted_degree": 1370.2
+      "weighted_degree": 1374.2
     },
     {
       "article_count": 36,
@@ -6729,7 +6729,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 54,
+      "article_count": 55,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -6743,10 +6743,10 @@
       "name": "Amazon Bedrock",
       "rank": 13,
       "related_count": 37,
-      "weighted_degree": 140
+      "weighted_degree": 144
     },
     {
-      "article_count": 79,
+      "article_count": 80,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -6760,7 +6760,7 @@
       "name": "Amazon Bedrock AgentCore",
       "rank": 11,
       "related_count": 27,
-      "weighted_degree": 167
+      "weighted_degree": 171
     },
     {
       "article_count": 1,
@@ -7596,7 +7596,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 77,
+      "article_count": 78,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -7608,9 +7608,9 @@
       "legacy_id": "Claude",
       "level": 6,
       "name": "Claude",
-      "rank": 21,
+      "rank": 20,
       "related_count": 16,
-      "weighted_degree": 97
+      "weighted_degree": 98
     },
     {
       "article_count": 151,
@@ -8344,7 +8344,7 @@
       "weighted_degree": 1.6
     },
     {
-      "article_count": 158,
+      "article_count": 159,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -8358,7 +8358,7 @@
       "name": "MCP",
       "rank": 3,
       "related_count": 45,
-      "weighted_degree": 375
+      "weighted_degree": 379
     },
     {
       "article_count": 1,
@@ -8526,7 +8526,7 @@
       "legacy_id": "OpenAI",
       "level": 6,
       "name": "OpenAI",
-      "rank": 20,
+      "rank": 21,
       "related_count": 19,
       "weighted_degree": 97
     },
@@ -8599,7 +8599,7 @@
       "weighted_degree": 78
     },
     {
-      "article_count": 62,
+      "article_count": 63,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -8613,7 +8613,7 @@
       "name": "Python",
       "rank": 14,
       "related_count": 31,
-      "weighted_degree": 139.6
+      "weighted_degree": 140.6
     },
     {
       "article_count": 4,
@@ -9007,7 +9007,7 @@
       "weighted_degree": 192
     },
     {
-      "article_count": 936,
+      "article_count": 938,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -9021,7 +9021,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 83,
-      "weighted_degree": 1202.2
+      "weighted_degree": 1203.2
     },
     {
       "article_count": 128,
@@ -9143,7 +9143,7 @@
       "weighted_degree": 59
     },
     {
-      "article_count": 75,
+      "article_count": 76,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -9157,10 +9157,10 @@
       "name": "生成式 AI",
       "rank": 19,
       "related_count": 38,
-      "weighted_degree": 100
+      "weighted_degree": 104
     },
     {
-      "article_count": 36,
+      "article_count": 37,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -9174,7 +9174,7 @@
       "name": "自然语言处理",
       "rank": 26,
       "related_count": 20,
-      "weighted_degree": 62.2
+      "weighted_degree": 63.2
     },
     {
       "article_count": 105,

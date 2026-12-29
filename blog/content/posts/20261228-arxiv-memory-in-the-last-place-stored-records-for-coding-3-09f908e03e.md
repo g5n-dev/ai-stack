@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:1ffacc82d18ebb48a9a7ebb82534f779178defa97cd9b5933
 description: "这项研究提出一种“最后一次尝试”记忆机制：编码代理先独立解题，全部尝试失败后才读取历史修复记录，并让所有末次尝试共享预付损失预算。离线实验显示，合适的记录能增加通过测试的函数，而错误记录造成的额外损失可由预算约束。"
 external_url: http://arxiv.org/abs/2612.41406v1
 parent_observation_id: null
-last_seen_at: 2026-12-28T00:00:00Z
+last_seen_at: 2026-12-29T00:00:00Z
 ---
 
 ## 基本信息
