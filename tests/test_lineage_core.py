@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -478,6 +479,85 @@ def test_registry_retains_observation_times_through_replay_and_baseline(tmp_path
     registry.resolve_batch([], historical_baseline=[original])
     registry.save(root, generated_at="2026-07-02T15:00:00Z")
     check_window()
+
+
+@pytest.mark.parametrize("confidence", [TimestampConfidence.GIT, TimestampConfidence.OBSERVED])
+def test_undated_recapture_retains_the_origin_of_the_saved_time(
+    confidence: TimestampConfidence,
+    tmp_path: Path,
+) -> None:
+    saved = _observation(
+        url="https://github.com/example/project",
+        title="example/project",
+        text="Project metadata",
+        published_at=None,
+        confidence=confidence,
+        capture_mode="metadata_only",
+        completeness="metadata_only",
+    )
+    registry = LineageRegistry()
+    registry.resolve_batch([saved])
+    registry.save(tmp_path, generated_at="2026-07-01T10:00:00Z")
+    registry = LineageRegistry.load(tmp_path)
+    new = replace(
+        saved,
+        timestamp_confidence=TimestampConfidence.UNKNOWN,
+        first_seen_at="2026-07-02T09:00:00Z",
+        last_seen_at="2026-07-02T00:00:00Z",
+    )
+    registry.resolve_batch([new])
+    row = registry._records[saved.observation_id]
+    assert row["first_seen_at"] == saved.first_seen_at
+    assert row["last_seen_at"] == new.last_seen_at
+    assert row["timestamp_confidence"] == confidence.value
+
+    # A different, earlier instant does not inherit the later time's provenance.
+    registry.resolve_batch([replace(new, first_seen_at="2026-06-30T12:30:00Z")])
+    assert registry._records[saved.observation_id]["timestamp_confidence"] == "unknown"
+    dated = replace(
+        new,
+        source_published_at="2026-06-30T12:10:00Z",
+        timestamp_confidence=TimestampConfidence.FEED,
+    )
+    registry.resolve_batch([dated])
+    assert registry._records[saved.observation_id]["timestamp_confidence"] == "feed"
+
+
+def test_title_only_post_and_recapture_keep_one_revision_per_payload(tmp_path: Path) -> None:
+    title = "A title-only submission"
+    post = replace(
+        _observation(
+            url="https://news.example/item/5",
+            title=title,
+            text="",
+            capture_mode="metadata_only",
+            completeness="metadata_only",
+        ),
+        source_payload_sha256="sha256:" + hashlib.sha256(title.encode()).hexdigest(),
+    )
+    registry = LineageRegistry()
+    first = registry.resolve_batch([post]).items[0]
+    registry.save(tmp_path, generated_at="2026-07-01T10:00:00Z")
+    registry = LineageRegistry.load(tmp_path)
+    # A source Post has no excerpt. The feed uses its title as raw metadata.
+    same = replace(post, source_text=title, last_seen_at="2026-07-02T00:00:00Z")
+    assert registry.resolve_batch([same]).items[0].revision_id == first.revision_id
+    revised = replace(
+        same,
+        title="Revised headline",
+        source_text="Revised headline",
+        source_payload_sha256="sha256:" + hashlib.sha256(b"Revised headline").hexdigest(),
+    )
+    changed = registry.resolve_batch([revised]).items[0]
+    assert changed.revision_id != first.revision_id
+    registry.resolve_batch([], historical_baseline=[replace(revised, source_text="")])
+    assert registry._records[post.observation_id]["revision_id"] == changed.revision_id
+    # Neither a missing digest nor a fresh body can be treated as identical.
+    unbound = replace(post, source_payload_sha256=None)
+    assert registry.resolve_batch([unbound]).items[0].revision_id != changed.revision_id
+    registry.resolve_batch([post])
+    full = replace(post, capture_mode="full_text", source_text=_words(0, 120))
+    assert registry.resolve_batch([full]).items[0].revision_id != first.revision_id
 
 
 def test_registry_same_url_new_revision_updates_without_self_duplicate_or_suppression(
