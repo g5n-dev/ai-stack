@@ -29,6 +29,8 @@
 
 [模型榜单](https://ai-stack.site/models/)默认展示公开评测。**19 个任务独立排名**。点前三名或列表中的型号，查看分数方向、原榜、评测方法和站内文章。仅有同系列资料时，页面会标明它与所选型号的关系。
 
+[手机端实测](./design-qa.md#模型榜单首屏复测)中，直接打开主榜，约 0.24 秒出现文字，约 0.62 秒能看到前三名、选中项和相关文章。进入年榜才加载竞速动画、角色图集和历史成绩。测试模拟 5 Mbps 下行、80 毫秒延迟，取 9 次冷启动的中位数。
+
 ### 谁在往上冲，谁守住了第一？
 
 打开[对话偏好周榜](https://ai-stack.site/models/?board=arena&period=week#rank-movement)，点「回放」。12 月 24 日到 28 日，Gemini 4 Hydrogen 从第 16 名升到第 12 名，Mistral 5 Flash 从第 103 名落到第 110 名。新上榜的 Muse Glimmer 排在第 94 名。榜首仍是 GPT-6.3 Astra，两次举臂庆祝卫冕。
@@ -80,7 +82,7 @@
 
 试试输入完整型号 [DeepSeek-V3](https://ai-stack.site/models/?board=arena&q=DeepSeek-V3#rank-filter)。即使带后缀的版本得分更高，页面也会优先选中原型号，并在其他任务的预览中为它保留位置。筛选尺寸或按成本排序时保留原名次，前三席也保持不变。
 
-**分数和成本分别核验。** Arena 原榜暂时打不开时，点「分数来源」可以看这期成绩对应的官方数据集。若新一期只有分数，页面会收起成本列和成本排序。[查看核验规则](./docs/README.md#arena-成绩与成本的核验)
+**分数和成本分别核验。** Arena 原榜暂时打不开时，若官方数据集通过核验，页面会标出「分数来源」。若新一期只有分数，页面会收起成本列和成本排序。[查看核验规则](./docs/README.md#arena-成绩与成本的核验)
 
 另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 19 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
 
