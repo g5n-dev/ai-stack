@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -441,6 +442,42 @@ def test_registry_circuit_breaker_keeps_relationship_but_disables_suppression() 
     assert all(item.relation is RelationKind.EXACT_COPY for item in batch.items)
     assert all(item.suppress is False for item in batch.items)
     assert batch.stats["suppressed"] == 0
+
+
+def test_registry_retains_observation_times_through_replay_and_baseline(tmp_path: Path) -> None:
+    root = tmp_path / "registry"
+    original = _observation(
+        url="https://origin.example/revisited",
+        title="Evidence",
+        text=_words(0, 120),
+        first_seen_at="2026-07-01T09:00:00Z",
+    )
+    later = replace(
+        original,
+        first_seen_at="2026-07-01T09:00:00.280000Z",
+        last_seen_at="2026-07-02T00:00:00Z",
+    )
+    registry = LineageRegistry()
+    registry.resolve_batch([original])
+    registry.resolve_batch([later])
+    registry.save(root, generated_at="2026-07-02T15:00:00Z")
+
+    def check_window() -> None:
+        records = [
+            row
+            for p in (root / "registry").glob("*.json")
+            for row in json.loads(p.read_bytes())["observations"]
+        ]
+        assert len(records) == 1
+        assert records[0]["first_seen_at"] == original.first_seen_at
+        assert records[0]["last_seen_at"] == later.last_seen_at
+
+    check_window()
+    registry = LineageRegistry.load(root)
+    registry.resolve_batch([original])
+    registry.resolve_batch([], historical_baseline=[original])
+    registry.save(root, generated_at="2026-07-02T15:00:00Z")
+    check_window()
 
 
 def test_registry_same_url_new_revision_updates_without_self_duplicate_or_suppression(
