@@ -2724,7 +2724,7 @@
   // A sparse day can be shown without granting ranks to one-off subjects.
   // Keep events without tags. Verify totals before any scope or query filter.
   function isSparseDay(data) {
-    return data?.window === "24h" && !!data.basis?.current.total && !data.trends.length;
+    return data?.window === "24h" && Number.isInteger(data.basis?.current.total) && !data.trends.length;
   }
 
   function dayEvents(data, rows, state = {}, kinds = new Map()) {
@@ -2749,6 +2749,12 @@
     const dial = panel.querySelector(".orbit-dial"), preview = panel.querySelector(".orbit-preview");
     const pins = panel.querySelector(".orbit-times"), list = panel.querySelector("ol");
     const more = panel.querySelector("[data-orbit-more]");
+    const summary = panel.querySelector(".orbit-summary");
+    summary.querySelector("button").addEventListener("click", () => {
+      const week = root.querySelector('[data-graph-window="7d"], [data-trend-window="7d"]');
+      week?.focus();
+      week?.click();
+    });
     const light = win.AIStackMatrixLight?.(dial.querySelector("canvas"));
     const base = root.dataset.basePath || "/";
     let active, buckets, entries, model, last, shown = 0, painted = 0;
@@ -2816,6 +2822,8 @@
       if (panel.hidden) return;
       light?.clear();
       panel.hidden = true;
+      summary.hidden = true;
+      panel.classList.remove("is-count-only");
       pins.replaceChildren();
       list.replaceChildren();
       preview.removeAttribute("href");
@@ -2823,9 +2831,31 @@
       painted = 0;
       active = entries = last = buckets = model = null;
     }
-    function show(next, rows) {
+    function show(next, rows, data = next.windowData) {
+      // The verified window has both counts. Never infer a time, title or
+      // article URL until the entire event history agrees with those counts.
+      // An empty *filtered* array is a search result, not a zero-event day.
+      if (isSparseDay(data) && rows == null) {
+        const { current, previous } = data.basis;
+        const notice = current.total
+          ? "本期事件明细尚未就绪，先显示两个时段的收录数。"
+          : "这个时段没有新收录，可以拉长时间范围查看近期文章。";
+        if (last !== data || entries) {
+          clear();
+          last = data;
+          panel.hidden = summary.hidden = false;
+          panel.classList.add("is-count-only");
+          panel.querySelector(".orbit-total strong").textContent = String(current.total);
+          summary.querySelector("strong").textContent = previous.total + " → " + current.total;
+          summary.querySelector("p").textContent = notice;
+          const { start, end } = windowRange(data);
+          panel.querySelector(".orbit-foot").textContent =
+            "北京时间 " + formatTimestamp(start) + " — " + formatTimestamp(end) + "，按去重事件计数。";
+        }
+        return notice;
+      }
       if (!rows?.length) return clear();
-      if (last === next.windowData && rows.length === entries.length && rows.every((r, i) => r === entries[i])) return;
+      if (last === next.windowData && rows.length === entries?.length && rows.every((r, i) => r === entries[i])) return;
       clear();
       last = next.windowData;
       model = next;
@@ -3314,8 +3344,13 @@
     const orbit = eventOrbit(root, windowObject);
     function renderMatrix(ranking = currentBoard()) {
       const day = dayEvents(model.windowData, model.wordRows, model.state, model.wordPanel?.kinds);
-      orbit?.show(model, day);
-      if (day) {
+      const notice = orbit?.show(model, day);
+      if (notice) {
+        elements.empty.hidden = true;
+        elements.resultCount.textContent = model.windowData.basis.current.total + " 条事件";
+        elements.filterSummary.textContent = "本期与前 24 小时的全部收录";
+        setStatus(notice);
+      } else if (day) {
         elements.empty.hidden = day.length > 0;
         elements.resultCount.textContent = day.length + " 条事件";
         elements.filterSummary.textContent = [...filterLabels(model.state), "按北京时间查看去重事件"].join(" · ");

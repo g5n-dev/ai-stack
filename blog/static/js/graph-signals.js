@@ -369,9 +369,11 @@
       if (!active) return;
       root.classList.toggle("is-ready", phase === "ready");
       const day = T.dayEvents(data, model.wordRows, state, kinds);
-      root.classList.toggle("is-event-day", Boolean(day));
-      if (toggle.getAttribute("aria-expanded") !== "true") toggle.textContent = day ? "线索" : "榜单";
-      orbit?.show(model, day);
+      const windowData = data || pendingHistory?.data;
+      const notice = orbit?.show(model, day, windowData);
+      const clock = Boolean(day || notice);
+      root.classList.toggle("is-event-day", clock);
+      if (toggle.getAttribute("aria-expanded") !== "true") toggle.textContent = clock ? "线索" : "榜单";
       get("graph-live-state").textContent = snapshotLabel();
       const stamp = get("signal-as-of");
       const refreshed = data && model.index.refresh_as_of;
@@ -380,15 +382,15 @@
       stamp.title = data ? "事件数据截止 " + T.formatTimestamp(data.data_as_of) + "（北京时间）" : "";
       const conditions = T.filterLabels(state);
       const matching = conditions.length ? "匹配 " + current.length + " / " : "";
-      get("signal-title").textContent = day ? "事件时钟" : state.brands ? "品牌关联" : "技术关联";
-      get("signal-stats").textContent = day ? label + " · " + day.length + " 条事件" : data ? [label, matching + (state.brands
+      get("signal-title").textContent = clock ? "事件时钟" : state.brands ? "品牌关联" : "技术关联";
+      get("signal-stats").textContent = clock ? label + " · " + (day?.length ?? windowData.basis.current.total) + " 条事件" : data ? [label, matching + (state.brands
         ? brands.length + " 个品牌" : subjects.length + " 个技术主题"),
         data.basis && data.basis.current.total + " 条去重事件"].filter(Boolean).join(" · ") : label;
       for (const button of filters) {
         const signal = button.dataset.signalFilter;
         const brand = signal === "brands";
-        const count = day ? (signal === "all" || brand
-          ? data.discovery.filter(d => R.isBrand(d.name, kinds) === brand).length : 0)
+        const count = clock ? (signal === "all" || brand
+          ? windowData.discovery.filter(d => R.isBrand(d.name, kinds) === brand).length : 0)
           : T.filterTrends(brand ? brands : subjects, { ...state, signal: brand ? "all" : signal }).length;
         const pressed = state.brands ? brand : state.signal === signal;
         button.setAttribute("aria-pressed", String(pressed));
@@ -402,14 +404,15 @@
       query.disabled = !data;
       highlightReset();
       elements.matrixPanel.hidden = !current.length;
-      get("signal-explorer").hidden = !!day || (!current.length && !(data?.discovery.length && model.wordTraces && ranking.candidates.length));
+      get("signal-explorer").hidden = clock || (!current.length && !(data?.discovery.length && model.wordTraces && ranking.candidates.length));
       // The loading message occupies the same flex column as the canvas.
       // Remove it before measuring, or the first graph is drawn twice.
-      if (current.length || day?.length) message("", "");
+      if (current.length || day?.length || notice) message("", "");
       renderRows(day);
       renderSelection();
       paint();
       if (phase === "error") message("暂时无法载入" + label + "趋势", "本期数据未通过加载或校验，已清除上期结果。", "重新加载");
+      else if (notice) get("signal-status").textContent = notice;
       else if (!data) message("正在载入" + label + "趋势", "正在核对主题与去重事件。");
       else if (day?.length) get("signal-status").textContent = "24 小时内 " + day.length + " 条去重事件，按时间查看。";
       else if (day) message("没有匹配的事件", "换个关键词，或查看这一天的全部收录。", "清除筛选");
@@ -501,7 +504,10 @@
         if (request !== controller) return;
         if (index.history && data.basis) {
           pendingHistory = { data, history };
-          if (active) return showHistory();
+          if (active) {
+            if (T.isSparseDay(data)) render();
+            return showHistory();
+          }
           model.windowData = data;
           phase = "ready";
         } else accept(data, null);

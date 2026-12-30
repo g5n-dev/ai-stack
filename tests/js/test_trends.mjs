@@ -32,6 +32,10 @@ test("a sparse day preserves untagged events, both boundaries, filters and proof
   assert.equal(Trends.dayEvents(data, [start, end, end]), null);
   assert.equal(Trends.dayEvents({ ...data, window: "7d" }, rows), null);
   assert.equal(Trends.dayEvents({ ...data, trends: [{ topic: "推理" }] }, rows), null);
+  const empty = { ...data, basis: { ...data.basis, current: { total: 0 } } };
+  assert.equal(Trends.isSparseDay(empty), true);
+  assert.equal(Trends.dayEvents(empty, [old]), null);
+  assert.equal(Trends.isSparseDay({ ...data, basis: null }), false);
 });
 
 test("the heat matrix keeps technical ranks, explicit brands and graph projections intact", () => {
