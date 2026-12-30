@@ -75,7 +75,8 @@
     const tier = (name) => {
       const kind = kinds.get(name);
       if (["版本", "工具", "平台", "协议"].includes(kind)) return 0;
-      if (kind === "领域" || kind === "机构") return 2;
+      if (isBrand(name, kinds)) return 3;
+      if (kind === "领域") return 2;
       return 1;
     };
     return candidates.filter(({ name }) => counts.has(name))
@@ -616,7 +617,8 @@
       }
       context.append(node("span", "", sources.join(" · ")));
       if (headlines) context.append(node("span", "kw-limited", `${headlines} 条仅有标题`));
-      const peers = sorted(related).filter(([, count]) => count >= 2).slice(0, 4);
+      const peers = sorted(related).filter(([, count]) => count >= 2)
+        .sort(([a], [b]) => Number(isBrand(a, kinds)) - Number(isBrand(b, kinds))).slice(0, 4);
       if (peers.length && words.length < 4) {
         const wrap = node("div", "kw-peers", "同时出现");
         for (const [name, count] of peers) {
@@ -990,7 +992,8 @@
         defaults = [...new Set(preferred.map((row) => row.name))].slice(0, 3);
         if (!defaults.length) defaults = suggestions.filter((name) => technical({ name })).slice(0, 2);
         if (!defaults.length) defaults = suggestions.slice(0, 2);
-        suggestions = [...new Set([...suggestions, ...subjects])];
+        suggestions = [...new Set([...suggestions, ...subjects])]
+          .sort((a, b) => Number(isBrand(a, kinds)) - Number(isBrand(b, kinds)));
         words = requested?.length ? canonicalWords(requested, suggestions) : defaults;
         traces = checkedTraces(rows, data);
         onHistory?.(rows, data, traces);

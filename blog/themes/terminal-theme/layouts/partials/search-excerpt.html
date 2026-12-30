@@ -1,0 +1,28 @@
+{{- /* Only quote the passage already published on this page. Older records
+      may lack offsets. Keep a complete opening sentence in that case. */ -}}
+{{- $reading := partialCached "reading-data.html" . .RelPermalink -}}
+{{- $line := "" -}}
+{{- $intro := "(?i)^(welcome to |we sat down with |this post is co-written|in this episode,|[0-9]+:[0-9]+|欢迎收听)" -}}
+{{- $skip := "(?i)https?://|www[.]|[<>]|sponsored by|^advertisement|^本期赞助|^subscribe " -}}
+{{- range first 1 $reading.spans -}}
+  {{- $line = partial "reading-sentence.html" (dict "span" . "passage" $reading.passage) -}}
+{{- end -}}
+{{- if and $reading.passage (or (not $line) (findRE $intro $line 1) (findRE $skip $line 1)) -}}
+  {{- $line = "" -}}
+  {{- $words := findRE `[a-z0-9]{4,}` (lower .Title) -}}
+  {{- $words = $words | complement (slice "with" "from" "your" "this" "that" "about" "into" "what" "when" "their" "using" "have") -}}
+  {{- range first 8 (split $reading.passage "\n") -}}
+    {{- $start := replaceRE "^> ?" "" . | strings.TrimSpace -}}
+    {{- if findRE $skip $start 1 }}{{ break }}{{ end -}}
+    {{- if findRE $intro $start 1 }}{{ continue }}{{ end -}}
+    {{- with findRESubmatch `^(.{15,278}?(?:[。！？]|[.!?]["”]?(?:\s|$)))` $start 1 -}}
+      {{- $sentence := index (index . 0) 1 | strings.TrimSpace -}}
+      {{- $match := intersect $words (findRE `[a-z0-9]{4,}` (lower $sentence)) -}}
+      {{- if or (and $match (ge (strings.RuneCount $sentence) 70)) (findRE "[一-鿿]" $sentence 1) -}}
+        {{- $line = $sentence -}}
+        {{- break -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $line -}}

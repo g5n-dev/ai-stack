@@ -302,6 +302,7 @@ def test_search_is_keyboard_operable_filtered_and_same_origin(page: Page, site_u
 
     expect(page.locator("#search-source option")).not_to_have_count(1, timeout=15_000)
     page.locator("#search-query").fill("VideoGPA")
+    page.locator("#search-filter-toggle").click()
     page.locator("#search-source-trigger").click()
     page.locator(
         '#search-source-listbox [role="option"][data-value="arxiv"]'
@@ -375,6 +376,56 @@ def test_search_heat_links_real_intersections_without_loading_pagefind(
     expect(page.locator("h1")).to_be_visible()
 
 
+def test_heat_shows_source_lines_and_keeps_brand_links_shareable(page: Page, site_url: str) -> None:
+    page.goto(site_url + "/search/", wait_until="networkidle")
+    heat = page.locator("#search-heat")
+    if not heat.count():
+        return
+    entries = json.loads(heat.get_attribute("data-entries") or "[]")
+    brands = set(json.loads(heat.get_attribute("data-brands") or "[]"))
+    counts = Counter(t for row in entries for t in set(row["terms"]))
+    subjects = set(counts) - brands
+    terms = heat.locator(".heat-tile__name").all_text_contents()
+    assert [counts[t] for t in terms] == sorted(
+        (counts[t] for t in subjects or counts), reverse=True
+    )[:16]
+    if subjects:
+        assert not brands.intersection(terms)
+    buttons = heat.locator(".heat-brand")
+    separate = buttons.evaluate_all("els => els.map(b => b.dataset.term)")
+    assert set(separate) == set(counts) - subjects - set(terms)
+    assert all(not row["excerpt"] for row in entries if row["level"] == "仅标题")
+    by_url = {row["url"]: row for row in entries}
+    for link in heat.locator("#heat-docs a").all():
+        row = by_url[link.get_attribute("href")]
+        if row["excerpt"]:
+            expect(link.locator(".heat-doc__quote")).to_have_text(row["excerpt"])
+            label = "转写" if row["rewrite"] else "原文"
+            expect(link.locator(".heat-doc__label")).to_have_text(label)
+        else:
+            expect(link.locator(".heat-doc__quote")).to_have_count(0)
+    if not separate:
+        return
+    brand = separate[0]
+    buttons.first.click()
+    expected = {row["url"] for row in entries if brand in row["terms"]}
+    expect(heat.locator("#heat-count")).to_have_text(f"{len(expected)} 篇")
+    chosen = {brand}
+    enabled = heat.locator('.heat-tile[aria-disabled="false"]')
+    if enabled.count():
+        word = enabled.first.get_attribute("data-term")
+        enabled.first.click()
+        chosen.add(word)
+        expected = {url for url in expected if word in by_url[url]["terms"]}
+    page.reload(wait_until="networkidle")
+    assert set(parse_qs(urlparse(page.url).query)["hot"]) == chosen
+    expect(buttons.first).to_have_attribute("aria-pressed", "true")
+    expect(heat.locator("#heat-count")).to_have_text(f"{len(expected)} 篇")
+    assert {a.get_attribute("href") for a in heat.locator("#heat-docs a").all()} <= expected
+    heat.locator("#heat-clear").click()
+    expect(buttons.first).to_have_attribute("aria-pressed", "false")
+
+
 def test_search_heat_intersects_pagefind_before_limiting_the_page(
     page: Page, site_url: str, public_dir: Path
 ) -> None:
@@ -392,6 +443,7 @@ def test_search_heat_intersects_pagefind_before_limiting_the_page(
     subset = {url for url in urls if lookup[url] == source}
     tile.click()
     page.locator("#search-query").focus()
+    page.locator("#search-filter-toggle").click()
     page.locator("#search-source-trigger").click()
     page.locator(f'#search-source-listbox [role=option][data-value="{source}"]').click()
     page.locator("#search-submit").click()
@@ -507,7 +559,7 @@ def test_trends_initializes_and_all_primary_controls_change_real_state(
     page.locator("#trend-clear").click()
     expect(page.locator("#trend-filter-summary")).to_have_attribute("data-active", "false")
     expect(page.locator("#trend-filter-summary")).to_have_text(
-        re.compile(r"共 \d+ 个主题，按综合热度排序。")
+        re.compile(r"共 \d+ 个主题，技术优先，编号为综合热度排名。")
     )
     assert "source=" not in page.url and "scenario=" not in page.url
 
@@ -600,6 +652,18 @@ def test_trends_typography_uses_the_shared_site_scale(
     assert response is not None and response.ok
     expect(page.locator(".search-page__title")).to_have_css("font-size", desktop["title"])
     expect(page.locator(".search-page__lead")).to_have_css("font-size", desktop["lead"])
+    query_box = page.locator(".search-field--query")
+    assert query_box.evaluate(
+        """el => {
+          const {left, right, width} = el.getBoundingClientRect();
+          return width < innerWidth / 2 && Math.abs(left + right - document.documentElement.clientWidth) < 1;
+        }"""
+    )
+    expect(page.locator("#search-additional")).to_be_hidden()
+    base_glow = query_box.evaluate("el => getComputedStyle(el).boxShadow")
+    assert base_glow != "none"
+    page.locator("#search-query").focus()
+    expect(query_box).not_to_have_css("box-shadow", base_glow)
 
     page.set_viewport_size({"width": 390, "height": 844})
     response = page.goto(f"{site_url}/trends/?window=30d", wait_until="networkidle")
@@ -822,7 +886,12 @@ def test_graph_and_trends_share_a_window_and_rendering(
         )
 
     rows = ranking("#trend-list [data-topic-id]", ".trend-card__meta")
-    assert [row[0] for row in rows] == expected
+    kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+    ordered = sorted(data["trends"], key=lambda item: kinds.get(item["topic"]) in {"机构", "品牌"})
+    assert [row[0] for row in rows] == [item["id"] for item in ordered]
+    assert page.locator("#trend-list .trend-card__rank").all_text_contents() == [
+        f"{expected.index(item['id']) + 1:02d}" for item in ordered
+    ]
     # Check actual pixels on all layers at fixed geometry. The graph now
     # shows an evidence-filtered neighbourhood rather than the heat board.
     def matrix_images() -> list[str]:
@@ -2016,7 +2085,13 @@ def test_mobile_search_keeps_the_active_topic_in_view(page: Page, site_url: str)
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(site_url + "/search/?tag=RAG", wait_until="networkidle")
     toggle = page.locator("#search-filter-toggle")
-    expect(toggle).to_have_text("标签 RAG")
+    assert page.locator(".search-field--query").evaluate(
+        "el => Math.abs(el.getBoundingClientRect().left * 2 + el.offsetWidth - innerWidth) < 1"
+    )
+    summary = page.locator("#search-active-filters")
+    expect(summary).to_be_visible()
+    expect(summary).to_have_text("标签 RAG")
+    expect(toggle).to_have_accessible_name("更多筛选")
     expect(toggle).to_have_attribute("aria-expanded", "false")
     expect(page.locator("#search-additional")).to_be_hidden()
     expect(page.locator("#search-results li").first).to_be_in_viewport()
@@ -2024,15 +2099,26 @@ def test_mobile_search_keeps_the_active_topic_in_view(page: Page, site_url: str)
     toggle.click()
     expect(page.locator("#search-tag")).to_have_value("RAG")
     page.locator("#search-submit").click()
-    expect(toggle).to_have_text("标签 RAG")
+    expect(summary).to_be_visible()
+    expect(summary).to_have_text("标签 RAG")
     expect(page.locator("#search-additional")).to_be_hidden()
     page.locator('#search-form [type="reset"]').click()
-    expect(toggle).to_have_text("更多筛选")
+    expect(toggle).to_have_accessible_name("更多筛选")
+    expect(summary).to_be_hidden()
     expect(page.locator("#search-results li")).to_have_count(0)
     assert "tag" not in parse_qs(urlparse(page.url).query)
     page.set_viewport_size({"width": 1250, "height": 844})
-    expect(toggle).to_be_hidden()
+    expect(toggle).to_be_visible()
+    expect(page.locator("#search-additional")).to_be_hidden()
+    toggle.click()
     expect(page.locator("#search-additional")).to_be_visible()
+    expect(toggle).to_have_accessible_name("收起筛选")
+    page.locator("#search-tag").fill("RAG")
+    page.locator("#search-tag").press("Escape")
+    page.locator("#search-tag").press("Enter")
+    expect(toggle).to_be_focused()
+    expect(summary).to_have_text("标签 RAG")
+    expect(page.locator("#search-results li").first).to_be_visible()
 
 
 def test_keyword_failure_preserves_matrix_and_can_recover(page: Page, site_url: str) -> None:

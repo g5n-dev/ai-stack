@@ -893,3 +893,35 @@ test("heat pair counts are intersections, including sparse and empty periods", (
   for (const { terms, count } of index.pairs) assert.equal(index.matches(terms).length, count);
   assert.deepEqual(Search.heatIndex([], end).pairs, []);
 });
+
+test("a brand surge cannot displace technical terms or inflate their intersection", () => {
+  const end = 1840000000;
+  const orgs = ["OpenAI", "Anthropic"];
+  const rows = Array.from({ length: 17 }, (_, i) => ({
+    at: end - i, url: `/posts/${i}/`,
+    terms: [...orgs, "Claude Code", "版本" + i],
+  }));
+  rows.push({ at: end, url: "/posts/brand/", terms: ["OpenAI", "OpenAI"] });
+  const model = Search.heatIndex(rows, end, orgs);
+  assert.equal(model.top.length, 16);
+  assert.equal(model.top[0], "Claude Code");
+  assert.ok(!model.top.some(t => orgs.includes(t)));
+  assert.ok(model.pairs.length && model.pairs.every(p => p.terms.every(t => !orgs.includes(t))));
+  assert.deepEqual(model.secondary, orgs);
+  assert.equal(model.matches(["OpenAI"]).length, 18);
+  assert.equal(model.activity(model.matches(["Claude Code"]), "OpenAI").count, 17);
+  assert.equal(model.matches(["Anthropic", "版本3"])[0].url, "/posts/3/");
+  assert.equal(model.matches([]).at(-1).url, "/posts/brand/");
+  assert.deepEqual(Search.rankFilterValues({ OpenAI: 89, GPU: 4 }, 2, model.brands), ["GPU", "OpenAI"]);
+});
+
+test("a brand-only period keeps its terms and ranks readable articles ahead of bare headlines", () => {
+  const end = 1840000000;
+  const model = Search.heatIndex([
+    { at: end, url: "/posts/title/", terms: ["A"] },
+    { at: end - 1, url: "/posts/story/", terms: ["B", "A"], excerpt: "原句。" },
+  ], end, ["A", "B"]);
+  assert.deepEqual(model.top, ["A", "B"]);
+  assert.deepEqual(model.secondary, []);
+  assert.deepEqual(model.matches(["A"]).map(x => x.url), ["/posts/story/", "/posts/title/"]);
+});

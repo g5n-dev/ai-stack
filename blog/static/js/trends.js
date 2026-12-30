@@ -1137,10 +1137,19 @@
       ranks.set(item.id, positions.get(item.topic));
     }
     if (board.length) trends.sort((a, b) => ranks.get(a.id) - ranks.get(b.id));
+    // Group the default list without rewriting scores or global rank numbers.
+    // Facets, explicit searches and the new/rising boards use their own order.
+    const technicalFirst = kinds && (!state.signal || state.signal === "all")
+      && !state.query && !state.source && !state.scenario;
+    if (technicalFirst) {
+      const isBrand = (item) => Number(["机构", "品牌"].includes(kinds.get(item.topic)));
+      trends.sort((a, b) => isBrand(a) - isBrand(b));
+    }
     const ranked = [...trends].sort((a, b) => ranks.get(a.id) - ranks.get(b.id));
     const preferred = compareWords(state.words).map((word) =>
       ranked.find((item) => normalizeCompare(item.topic) === normalizeCompare(word))).filter(Boolean);
-    const center = trends.find((item) => item.id === state.topic) || preferred[0] || ranked[0];
+    const center = trends.find((item) => item.id === state.topic) || preferred[0]
+      || (technicalFirst ? trends[0] : ranked[0]);
     const label = board.length ? state.signal === "new" ? "新出现榜" : "升幅榜" : "综合热度";
     const query = normalizeCompare(state.query);
     const candidates = (data?.discovery || []).filter((item) => normalizeCompare(item.name).includes(query));
@@ -3381,7 +3390,7 @@
       elements.filterSummary.dataset.active = String(activeFilters.length > 0);
       elements.filterSummary.textContent = activeFilters.length
         ? `${activeFilters.join(" / ")} · 命中 ${trends.length} 个主题 · 编号沿用${ranking.label}排名`
-        : `共 ${trends.length} 个主题，按综合热度排序。`;
+        : `共 ${trends.length} 个主题，技术优先，编号为综合热度排名。`;
       const limited = trends.filter((item) => item.state === "insufficient").length;
       const coverage = limited ? `，其中 ${limited} 个样本不足，暂不判断涨跌` : "";
       const visible = model.state.view === "matrix"

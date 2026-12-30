@@ -6,6 +6,7 @@
   if (!g) return;
   const motion = window.AIStackMotion;
   const hero = canvas.parentElement;
+  const centered = canvas.dataset.particles === "center";
   const focus = { x: .68, y: .5, strength: 0 };
   const target = { ...focus };
   let time = 0, width = 0, height = 0;
@@ -63,7 +64,7 @@
     g.clearRect(0, 0, width, height);
     g.globalCompositeOperation = "lighter";
     const mobile = width < 680;
-    const start = mobile ? 0.16 : 0.19;
+    const start = centered ? 0 : mobile ? 0.16 : 0.19;
     const w = width * (1 - start);
     const t = time * 1.34;
     const ox = width * start;
