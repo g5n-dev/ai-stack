@@ -5,6 +5,7 @@
 {{- $coverage := newScratch -}}
 {{- $root := "static/data/stack-trends/" -}}
 {{- $result := dict -}}
+{{- $recent := slice -}}
 {{- if $snapshot.basis -}}
   {{- $manifest := readFile (printf "%sindex.json" $root) | transform.Unmarshal -}}
   {{- /* trend-snapshot verifies this cutoff even when a refresh adds no events. */ -}}
@@ -27,6 +28,7 @@
           {{- if eq $day 60 -}}{{- $day = 59 -}}{{- end -}}
           {{- $bucket := printf "%d" $day -}}
           {{- $period := cond (lt $day 30) "previous" "current" -}}
+          {{- if eq $period "current" -}}{{- $recent = $recent | append . -}}{{- end -}}
           {{- $coverage.Add $bucket 1 -}}
           {{- $coverage.Add $period 1 -}}
           {{- range .terms -}}
@@ -43,7 +45,7 @@
         {{- errorf "Inconsistent %s period in keyword history" . -}}
       {{- end -}}
     {{- end -}}
-    {{- $result = dict "counts" $counts.Values "coverage" $coverage.Values "start" $start "end" $end -}}
+    {{- $result = dict "counts" $counts.Values "coverage" $coverage.Values "start" $start "end" $end "recent" $recent -}}
   {{- end -}}
 {{- end -}}
 {{- return $result -}}
