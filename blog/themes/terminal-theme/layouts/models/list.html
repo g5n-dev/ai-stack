@@ -37,7 +37,8 @@
   {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
     "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-board.js" "particles.js")) -}}
-  {{ partial "site-head.html" (dict "Page" . "Description" .Description "InlineModelStyles" true
+  {{- $sheets := slice "tailwind.css" "style.css" "discovery.css" "model-board.css" -}}
+  {{ partial "site-head.html" (dict "Page" . "Description" .Description "InlineModelStyles" $sheets
     "Scripts" (slice $bundle) "PrioritizeScripts" true "BundledMotion" true "ModelCheers" true) }}
   {{ partial "section-breadcrumb.html" . }}
   <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "CollectionPage" "name" .Title "description" .Description "url" .Permalink "inLanguage" .Site.LanguageCode }}</script>

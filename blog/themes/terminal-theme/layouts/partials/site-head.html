@@ -94,8 +94,8 @@
 {{- /* Start the deferred bundle first. Deliver the same styles in cascade
       order with the page, ahead of its larger score tables. Only local,
       fixed build inputs belong here. Never interpolate page or feed data. */ -}}
-{{- range slice "tailwind" "style" "discovery" "model-board" -}}
-  {{- $file := printf "static/css/%s.css" . -}}
+{{- range index . "InlineModelStyles" -}}
+  {{- $file := printf "static/css/%s" . -}}
   {{- $css := readFile $file -}}
   {{- if or (not $css) (in (lower $css) "</style") -}}
     {{- errorf "Invalid model page stylesheet %s" $file -}}
