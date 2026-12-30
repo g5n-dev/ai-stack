@@ -21,6 +21,7 @@ from processor.writer_prompt import (
     context,
     evaluates_agents,
     fixed_conditions,
+    generation_tools,
     instructions,
     records_choice_only,
     source_lines,
@@ -314,6 +315,17 @@ def _check_conditions(evidence: str, prose: str) -> None:
             raise ValueError("measurement")
     tools = assessment_tools(evidence)
     if tools:
+        # A list of evaluators may contain real source names, while the
+        # claim that they *produced* the samples is still unsupported.
+        assessors_only = tools - generation_tools(evidence)
+        for match in re.finditer(
+            r"(?<![a-zA-Z0-9_.-])([a-zA-Z][a-zA-Z0-9_.-]{2,})\s*"
+            r"(?:来|负责|分别|直接|模型)?(?:生成|合成)(?:出|了)?"
+            r"(?:的|这些|一批|多张|一组|一段)?(?:图像|图片|照片|视频|文本|音频|答案|回答|样本)",
+            prose,
+        ):
+            if match[1].lower() in assessors_only:
+                raise ValueError("roles")
         # A genuine name can be in the wrong role. "Scored using X" does
         # not mean that X was one of the models being tested.
         for targets in re.findall(
@@ -336,7 +348,9 @@ def _check_conditions(evidence: str, prose: str) -> None:
     if uses_input_prompts(evidence) and re.search(
         r"(?:从|根据|对|通过|利用)[^。？！；,，\n]{0,25}"
         r"(?:模型|图片|图像|音频|文本|视频|生成结果|输出)[^。？！；,，\n]{0,8}"
-        r"(?:提取|还原|恢复|反推|重建|推断)[^。？！；,，\n]{0,10}提示词", prose
+        r"(?:提取|还原|恢复|反推|重建|推断)[^。？！；,，\n]{0,10}提示词|"
+        r"(?:模型|工具|系统)(?:分别|各自|直接)?生成(?:的|了)?"
+        r"(?:\s*\d+\s*[条个种])?(?:职业|图像|文本)?提示词", prose
     ):
         raise ValueError("roles")
     if re.search(r"\bset of (?:queries|questions)\b|一组(?:查询|问题)", evidence, re.I):
