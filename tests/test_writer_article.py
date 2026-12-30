@@ -19,6 +19,7 @@ from ai_stack.source_contract import apply_source_contract, promote_interpreted_
 from processor.reading_article import (
     MAX_LENGTH,
     RELATIONS,
+    _balanced,
     _typeset,
     arrange,
     article_plan,
@@ -158,6 +159,30 @@ def test_source_does_not_open_on_a_broken_clause_and_its_pronoun():
         "这部分内容也将为后文中另一个更完整的案例打下基础。"
     )
     m = source(lead + STORY)
+    assert "".join(paragraphs(m, article_plan(m).seal(m))) == STORY
+
+
+def test_inline_abbreviations_in_continuous_prose_keep_their_exact_offsets():
+    first = r"We compare the results \(e.g. cost vs. accuracy\) for a new query."
+    last = "The authors repeat the experiment with a different group."
+    passage = "📖\n> " + first + " " + last
+    spans = sentences(passage, continuous=True)
+    assert [row.text for row in spans] == [first, last]
+    assert [passage[s.start : s.start + s.length] for s in spans] == [first, last]
+    assert _balanced(first)
+    assert _balanced("We measure 1) cost, 2) latency, and 3) consistency.")
+    assert _balanced(r"Compare 1\) throughput and 2\) storage.")
+    assert not _balanced("Which of the two queries) was retained (by the tool?")
+    assert not _balanced("The result（from an earlier trial) was discarded.")
+    assert not _balanced("Unfinished [reference.")
+    orphan = "One example among several others) could easily be mistaken for the whole rule."
+    m = source(orphan + "\n> " + STORY)
+    assert "".join(paragraphs(m, article_plan(m).seal(m))) == STORY
+
+
+def test_a_trailing_preview_without_the_actual_problem_is_removed():
+    teaser = "This is where the challenge begins."
+    m = source(STORY + " " + teaser)
     assert "".join(paragraphs(m, article_plan(m).seal(m))) == STORY
 
 

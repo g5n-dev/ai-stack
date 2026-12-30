@@ -18,6 +18,9 @@ logger = logging.getLogger(__name__)
 # its source quote, never the interpretation, source footer or private data.
 _CONCLUSION = re.compile(r"(?m)^## (?:核心结论|30 秒结论)[ \t]*\n+([^\n]+(?:\n+[^#\n][^\n]*)*)")
 _SENTENCE = re.compile(r"[^\n。！？!?]+?(?:[。！？!?][”’」』]?|[.](?=\s|$))")
+_ABBREVIATION = r"\b(?:e\.g|i\.e|et al|fig|vs|dr|mr|prof)\."
+_INLINE_ABBREVIATION = re.compile(_ABBREVIATION + r"(?=[ \t]+\S)", re.I)
+_END_ABBREVIATION = re.compile(_ABBREVIATION + "$", re.I)
 _QUALIFIER = re.compile(
     r"^(?:因为|这是因为|前提是|原因是|只有在|只有当|仅限|仅当|仅在|除非|例外是|但|不过|然而|"
     r"(?:because|unless|except|provided that|only (?:when|if|in|on|under|for|with)|"
@@ -128,13 +131,17 @@ def qualifies_previous(text: str) -> bool:
     return bool(_QUALIFIER.match(text))
 
 
-def sentences(
-    passage: str, *, max_length: int = 280, include_qualifiers: bool = False
-) -> list[Span]:
+def sentences(passage: str, *, max_length: int = 280, continuous: bool = False) -> list[Span]:
     """Select standalone evidence by default. Only continuous prose can retain short caveats."""
     result = []
-    for match in _SENTENCE.finditer(passage):
-        raw = match[0].lstrip().removeprefix("> ").removeprefix("- ").lstrip()
+    # An inline "e.g." or "vs." is not a sentence boundary. Mask only
+    # the final period for splitting; offsets and text refer to the original.
+    scan = passage
+    if continuous:
+        scan = _INLINE_ABBREVIATION.sub(lambda m: m[0][:-1] + "·", passage)
+    for match in _SENTENCE.finditer(scan):
+        line = passage[match.start() : match.end()]
+        raw = line.lstrip().removeprefix("> ").removeprefix("- ").lstrip()
         text = html.unescape(raw)
         # A complete Chinese metric change can be much shorter than its
         # English translation. It still needs both units and a named measure.
@@ -144,14 +151,12 @@ def sentences(
             and quantified(text)
             and bool(re.search(r"率从|率由", text))
         )
-        compact = compact_pair or (
-            include_qualifiers and len(text) >= 7 and qualifies_previous(text)
-        )
+        compact = compact_pair or (continuous and len(text) >= 7 and qualifies_previous(text))
         if len(raw) > max_length or (len(text) < 19 and not compact) or _UNSUITABLE.search(text):
             continue
         if len(re.findall(r"[a-zA-Z\u3400-\u9fff]", text)) < (6 if compact else 14):
             continue
-        if re.search(r"(?i)\b(?:e\.g|i\.e|et al|fig|vs|dr|mr|prof)\.$", text):
+        if _END_ABBREVIATION.search(text):
             continue
         result.append(Span(match.end() - len(raw), len(raw), text))
     return result[:24]

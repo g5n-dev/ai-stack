@@ -94,7 +94,7 @@ memory:
 agency:
   cues:
     - '预测|预判|\b(?:predict\w*|anticipat\w*)\b'
-    - '预防|避免失误|阻止|事先干预|\b(?:prevent\w*|avoid\w* (?:harm|errors?|collisions?|failures?|risks?)|interven\w*)\b'
+    - '预防|避免失误|阻止|事先干预|\b(?:prevent\w*|avoid\w* (?:harm|errors?|collisions?|failures?|risks?)|interven\w* before)\b'
   line: 预见一种后果的意义，在于行动之前还有重新选择的余地。
 causality:
   cues:

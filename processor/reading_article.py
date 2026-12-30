@@ -127,6 +127,7 @@ _BOUNDARY = re.compile(
 )
 _TEASER = re.compile(
     r"^(?:[“\"]?(?:imagine|suppose|consider)\b|for example\b|in terms of use cases\b|"
+    r"this is where the (?:challenge|problem|difficulty) (?:appears|arises|begins)\b|"
     r"next[, ]|(?:a few|examples) are (?:shown|highlighted) below|"
     r"接下来|再举个例子|举个例子|试想|例如[，、])",
     re.I,
@@ -165,6 +166,22 @@ def _missing_qualification(passage: str, last: Span) -> bool:
     return qualifies_previous(tail)
 
 
+_CLOSING = {"(": ")", "（": "）", "[": "]", "【": "】", "{": "}"}
+
+
+def _balanced(text: str) -> bool:
+    """Avoid starting inside a parenthesis even after a source was truncated."""
+    # List labels such as "1) cost, 2) speed" are not closing delimiters.
+    text = re.sub(r"(?<!\S)(?:\d{1,2}|i{1,3}|iv)\\?\)(?=\s)", "", text)
+    expected = []
+    for char in text:
+        if char in _CLOSING:
+            expected.append(_CLOSING[char])
+        elif char in "）)]】}" and (not expected or expected.pop() != char):
+            return False
+    return not expected
+
+
 def _runs(material: Material) -> list[list[Sentence]]:
     passage = material.passage
     clean = without_promotions(passage)
@@ -172,7 +189,7 @@ def _runs(material: Material) -> list[list[Sentence]]:
     current: list[Sentence] = []
     seen: set[str] = set()
     end = 0
-    for span in sentences(clean, max_length=420, include_qualifiers=True):
+    for span in sentences(clean, max_length=420, continuous=True):
         raw = passage[span.start : span.start + span.length]
         gap = passage[end : span.start]
         end = span.start + span.length
@@ -188,6 +205,7 @@ def _runs(material: Material) -> list[list[Sentence]]:
             raw != clean[span.start : end]
             or _SKIP.search(span.text)
             or span.text in seen
+            or not _balanced(span.text)
             or span.text.count("“") != span.text.count("”")
             or span.text.count('"') % 2
             or span.text.count("「") != span.text.count("」")
