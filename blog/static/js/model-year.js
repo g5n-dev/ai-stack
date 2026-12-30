@@ -59,8 +59,14 @@
       if (tag === "button") el.type = "button";
       return el;
     };
-    const pressed = (el, yes) => el.setAttribute("aria-pressed", String(yes));
-    const expanded = (el, yes) => el.setAttribute("aria-expanded", String(yes));
+    const flag = (el, key, value) => {
+      if (el.getAttribute(key) !== String(value)) el.setAttribute(key, value);
+    };
+    const pressed = (el, yes) => flag(el, "aria-pressed", yes);
+    const expanded = (el, yes) => flag(el, "aria-expanded", yes);
+    function label(el, value) {
+      if (el.textContent !== String(value)) el.textContent = value;
+    }
     const setChoices = (el, values, all, current) => {
       el.replaceChildren();
       if (all) el.add(new Option(all, ""));
@@ -173,7 +179,7 @@
       headline(event, color, ability);
       const role = racers.suit(row).role;
       avatar.dataset.role = role;
-      avatar.lastElementChild.textContent = event.product ? "重演" : ability;
+      avatar.lastElementChild.textContent = ability;
       avatar.title = event.product ? "重演 " + event.model + " · " + kinds[event.kind] :
         "播放 " + row.name + (role ? " · " + role : "") + " 的动作「" + ability + "」";
       avatar.setAttribute("aria-label", avatar.title);
@@ -206,18 +212,21 @@
           button.append(node("b"), node("strong"), node("i"), node("span"));
           key.append(button);
         }
-        button.pilot = entry.row;
-        button.style.setProperty("--pilot", racers.color(entry.row));
+        if (button.pilot !== entry.row) {
+          button.pilot = entry.row;
+          button.style.setProperty("--pilot", racers.color(entry.row));
+        }
         const old = last.find(e => e.row === entry.row);
         const move = old ? old.rank - entry.rank : 0;
         const [rank, title, change, score] = button.children;
-        rank.textContent = entry.rank;
-        title.textContent = entry.name;
-        change.textContent = move ? (move > 0 ? "↑ " : "↓ ") + Math.abs(move) :
-          entry.row.firstSeen === state.tick && state.tick > 0 ? "新" : "";
-        change.className = move === 0 ? "" : move > 0 ? "up" : "down";
-        score.textContent = format(entry.score);
-        button.title = "追踪 " + entry.name + " · 第 " + entry.rank + " 名 · " + score.textContent;
+        label(rank, entry.rank);
+        label(title, entry.name);
+        label(change, move ? (move > 0 ? "↑ " : "↓ ") + Math.abs(move) :
+          entry.row.firstSeen === state.tick && state.tick > 0 ? "新" : "");
+        const dir = move === 0 ? "" : move > 0 ? "up" : "down";
+        if (change.className !== dir) change.className = dir;
+        label(score, format(entry.score));
+        flag(button, "title", "追踪 " + entry.name + " · 第 " + entry.rank + " 名 · " + score.textContent);
       }
       while (key.children.length > count) key.lastElementChild.remove();
       markKey();
@@ -229,7 +238,7 @@
       byId("year-day").textContent = stamp;
       const tag = follow ? "追踪 " + watchName() : unique.getAttribute("aria-pressed") === "true" ? "每系一款" :
         series.value || (sota.getAttribute("aria-pressed") === "true" ? "SOTA" : tier.value);
-      byId("year-count").textContent = (tag ? tag + " · " : "同场 ") + data.length + " 款";
+      label(byId("year-count"), (tag ? tag + " · " : "同场 ") + data.length + " 款");
       byId("year-position").textContent = (lap > 1 ? "第 " + lap + " 轮 · " : "") +
         (tick - race.first + 1) + " / " + (race.end - race.first + 1) + " 期";
       slider.value = tick;
@@ -238,9 +247,9 @@
       canvas.setAttribute("aria-valuetext", stamp + (top ? " · " + top.name + " " + format(top.score) : ""));
       leader.hidden = !top;
       if (top) {
-        leader.querySelector("span").textContent = top.rank === 1 ? "当期榜首" : "筛选领先";
-        leader.querySelector("strong").textContent = top.name;
-        leader.title = "追踪 " + top.name + " · " + format(top.score);
+        label(leader.querySelector("span"), top.rank === 1 ? "当期榜首" : "筛选领先");
+        label(leader.querySelector("strong"), top.name);
+        flag(leader, "title", "追踪 " + top.name + " · " + format(top.score));
       }
       standings();
       const ratio = (tick - race.first) / (race.end - race.first || 1);
@@ -254,9 +263,11 @@
       loop.hidden = play.hidden;
       pressed(loop, looping);
       loop.title = looping ? "循环回放已开启，点击改为单次播放" : "单次播放，点击开启循环";
+      state.playing = !paused;
       panel.dataset.lap = lap;
       replay.hidden = !motion.enabled || !race;
       panel.dataset.phase = timeline && !paused ? "drawing" : "ready";
+      panel.dataset.sequence = paused ? "inspect" : timeline ? "history" : "cruise";
       panel.dataset.frozen = String(paused || !motion.enabled);
     }
     function schedule() {
@@ -273,7 +284,7 @@
       resetFocus();
       paused = true;
       timeline = tick < race.end;
-      hold = finish = state.seam = 0;
+      state.entry = hold = finish = state.seam = 0;
       tick = clamp(tick, race.first, race.end);
       state.fraction = race.positions[tick];
       nextEvent = stops.findIndex(e => e.tick > tick);
@@ -287,13 +298,16 @@
     }
     function selectChapter() {
       const kinds = new Set(race.events.map(e => e.kind));
-      for (const button of chapters.children) {
-        const code = button.dataset.chapter;
-        button.hidden = !!code && !groups[code].some(kind => kinds.has(kind));
-        if (button.hidden && chapter === code) chapter = "";
+      let available = 0;
+      for (const option of chapters.options) {
+        const code = option.value;
+        option.hidden = !!code && !groups[code].some(kind => kinds.has(kind));
+        option.disabled = option.hidden;
+        if (option.hidden && chapter === code) chapter = "";
+        if (!option.hidden) ++available;
       }
-      for (const button of chapters.children) pressed(button, button.dataset.chapter === chapter);
-      chapters.hidden = chapters.querySelectorAll("button:not([hidden])").length < 2;
+      chapters.value = chapter;
+      chapters.hidden = available < 2;
       playlist = chapter ? race.events.filter(e => groups[chapter].includes(e.kind)) : race.events;
       panel.dataset.chapter = chapter || "all";
       showLog(false);
@@ -319,6 +333,7 @@
       finish = 0;
       hold = repeat ? .85 : .38;
       state.seam = repeat ? .6 : 0;
+      state.entry = timeline && !repeat && !chapter ? 1 : 0;
       if (!repeat) state.time = 0;
       showTick(chapter && stops.length ? stops[0].tick : timeline ? race.first : race.end);
       state.fraction = race.positions[state.tick];
@@ -335,6 +350,7 @@
       state.age += dt;
       if (!paused) {
         state.time += dt;
+        if (state.entry) state.entry = Math.max(0, state.entry - dt / 1.15);
         if (state.seam > 0) state.seam = Math.max(0, state.seam - dt);
         // Stay on the last dated field, then use a sweep to return to
         // January. Never infer a pass, rank or score across the seam.
@@ -353,17 +369,21 @@
           const event = stops[nextEvent];
           const stop = event ? race.positions[event.tick] : 1;
           state.fraction = Math.min(stop, state.fraction + dt / Math.min(11, 4 + race.count * .08));
-          let tick = state.tick;
-          while (tick < race.end && race.positions[tick + 1] <= state.fraction) tick++;
-          if (tick !== state.tick) showTick(tick);
-          if (state.fraction >= stop) {
+          // On a slow display, catch up one real observation per frame.
+          // A performance spike must not erase dates or skip a scene.
+          if (state.tick < race.end && race.positions[state.tick + 1] <= state.fraction) {
+            showTick(state.tick + 1);
+          }
+          if (state.fraction >= stop && state.tick === (event ? event.tick : race.end)) {
             if (event) {
               story(event);
               hold = 1.84;
               nextEvent++;
             } else {
               timeline = false;
-              finish = 2.8;
+              // The final field stays centred. During this stretch only the
+              // nebula and each pilot's idle animation continue to move.
+              finish = cycle() && mode === "race" ? 12 : 2.8;
               const watched = frame().find(e => race.following(e.row));
               if (state.event?.tick !== race.end) story({ kind: watched ? "focus" : "now", tick: race.end,
                 entry: watched || frame()[0] }, false);
@@ -605,22 +625,28 @@
       }
       if (url.href !== location.href) history.replaceState(null, "", url);
     }
-    function apply(remember = true, preserve = -1) {
-      clearTimeout(timer);
-      const filters = settings();
-      const activeCount = [filters.query, filters.series, filters.tier, filters.limit !== 20, filters.sota, filters.unique !== mixed && !filters.series && !filters.query].filter(Boolean).length;
+    function filterSummary(filters) {
+      const activeCount = [chapter, filters.query, filters.series, filters.tier, filters.limit !== 20,
+        filters.sota, filters.unique !== mixed && !filters.series && !filters.query].filter(Boolean).length;
       filter.lastElementChild.textContent = activeCount ? "筛选 " + activeCount : "筛选";
       byId("year-reset").hidden = !activeCount && !follow;
       byId("year-reset").textContent = follow ? "结束追踪" : "清除筛选";
       const tags = [filters.series, filters.tier, filters.unique && "每系一款", filters.sota && "SOTA",
-        filters.limit !== 20 && filters.limit + " 款", filters.query].filter(Boolean);
+        filters.limit !== 20 && filters.limit + " 款", filters.query,
+        chapter && chapters.selectedOptions[0]?.textContent].filter(Boolean);
       filter.title = tags.join(" · ") || "选择系列、版本和人数";
       filter.setAttribute("aria-label", activeCount ? "筛选 · " + filter.title : "筛选");
       byId("year-reset").title = follow ? "结束追踪 " + watchName() : activeCount ? "清除 " + filter.title : "";
+    }
+    function apply(remember = true, preserve = -1) {
+      clearTimeout(timer);
+      const filters = settings();
       for (const button of presets.children) {
         pressed(button, button.dataset.family === follow);
       }
       race = raceFor(stats, filters);
+      if (race) selectChapter();
+      filterSummary(filters);
       byId("year-stage").hidden = !race;
       byId("year-empty").hidden = !!race;
       log.replaceChildren();
@@ -640,7 +666,6 @@
       slider.min = first;
       slider.max = end;
       slider.disabled = first === end;
-      selectChapter();
       if (remember) save();
       const bestButton = byId("year-best");
       bestButton.replaceChildren(node("b", race.filtered ? "筛选最佳" : "年度最佳"), node("strong", best.name),
@@ -814,11 +839,11 @@
     });
     on(byId("event-prev"), "click", () => stepEvent(-1));
     on(byId("event-next"), "click", () => stepEvent(1));
-    on(chapters, "click", e => {
-      const button = e.target.closest("button");
-      if (!race || !button || button.hidden) return;
-      chapter = button.dataset.chapter;
+    on(chapters, "change", () => {
+      if (!race) return;
+      chapter = chapters.value;
       selectChapter();
+      filterSummary(settings());
       save();
       start();
     });

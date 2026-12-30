@@ -398,50 +398,6 @@
 #rank-year-events { flex-shrink: 0; color: var(--rank-ink); min-height: 38px; }
 #rank-year-events::after { content: "⌄"; margin-left: 6px; }
 #rank-year-events[aria-expanded=true]::after { content: "⌃"; }
-#rank-year-chapters {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 4px 10px;
-  background: #081424;
-  border-top: 1px solid #203450;
-}
-#rank-year-chapters button {
-  --accent: #62efdf;
-  color: #abc1d5;
-  font: var(--site-caption-font);
-  font-weight: 550;
-  padding: 4px 8px;
-  border-radius: 5px;
-  min-height: 34px;
-  flex: 1 1 auto;
-  white-space: nowrap;
-}
-#rank-year-chapters [data-chapter=duel] { --accent: #ffb266; }
-#rank-year-chapters [data-chapter=arrival] { --accent: #deb9ff; }
-#rank-year-chapters [data-chapter=power] { --accent: #a8ed9b; }
-#rank-year-chapters [data-chapter=feature] { --accent: #ffdb83; }
-#rank-year-chapters [data-chapter=sunset] { --accent: #ff99bb; }
-#rank-year-chapters [data-chapter=report] { --accent: #75bcff; }
-#rank-year-chapters button::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--accent);
-  transform: translateY(-2px) rotate(45deg);
-  margin-right: 8px;
-}
-#rank-year-chapters button[aria-pressed=true] {
-  background: linear-gradient(100deg, color-mix(in srgb,var(--accent) 15%, transparent), transparent);
-  color: var(--accent);
-  box-shadow: inset 0 -1px 0 var(--accent);
-}
-#rank-year-chapters button[aria-pressed=true]::before {
-  box-shadow: 0 0 10px 1px var(--accent);
-}
 #rank-event-log { padding: 4px 16px 10px; }
 #rank-event-log :is(select, input) {
   color: var(--pulse-text);
@@ -478,8 +434,6 @@
   #rank-year-stage { display: flex; flex-direction: column; }
   .year-field { order: -2; min-height: 0; height: clamp(269px, 83vw, 407px); }
   .year-transport { order: -1; }
-  #rank-year-chapters { order: -1; padding: 3px 5px; }
-  #rank-year-chapters button { font-size: 12px; padding-inline: 5px; }
   #rank-event-log input { font-size: 16px; flex: 1 1 150px; }
   .year-board { border-left: none; }
   #rank-year-event { min-height: 199px; grid-template-columns: min(17vw, 68px) minmax(0, 1fr); }
@@ -501,7 +455,7 @@
   #rank-year-reset { padding-inline: 4px; }
   .year-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   #rank-year-pick { grid-column: 1/-1; grid-row: 3; }
-  #rank-year-unique { grid-column: span 2; }
+  #rank-year-chapters[hidden] + #rank-year-unique { grid-column: span 2; }
   #rank-chart .year-tools :is(select, input[type=search], button) { font-size: 14px; min-height: 39px; padding-inline: 4px; }
   #rank-year-clear, #rank-year-range { display: none; }
   #rank-year-day { font-size: 14px; }
@@ -516,7 +470,6 @@
   #rank-event-note { min-height: 39px; }
 }
 @media (max-width: 415px) {
-  #rank-year-chapters button::before { display: none; }
   #rank-year-title { font-size: 12px; }
   #rank-event-kind { font-size: 14px; }
   #rank-event-date { margin-left: 5px; }
@@ -529,7 +482,6 @@
 @media (max-width: 355px) {
   #rank-year-event { min-height: 219px; grid-template-columns: 52px minmax(0,1fr); }
   .year-tabs button { font-size: 12px; }
-  #rank-year-chapters button { padding-inline: 3px; }
   #rank-year-unit, #rank-year-position { font-size: 11px; }
   .year-transport { gap: 1px; }
 }

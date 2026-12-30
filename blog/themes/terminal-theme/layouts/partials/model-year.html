@@ -48,6 +48,15 @@
         <option value="20" selected>20 款</option>
         <option value="50">50 款</option>
       </select>
+      <select id="rank-year-chapters" aria-label="回放内容">
+        <option value="">全程回放</option>
+        <option value="duel">追逐</option>
+        <option value="arrival">登场</option>
+        <option value="power">升级</option>
+        <option value="feature">功能</option>
+        <option value="sunset">谢幕</option>
+        <option value="report">报道</option>
+      </select>
       <button id="rank-year-unique" type="button" aria-pressed="false"
               title="每期同系列保留名次最高的一个型号，未识别的型号单列">每系一款</button>
       <button id="rank-year-record" title="仅看刷新本榜年内最佳分数的型号" aria-pressed="false" type="button">SOTA</button>
@@ -110,15 +119,6 @@
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg>
         </button>
         <span id="rank-year-range"></span>
-      </div>
-      <div id="rank-year-chapters" role="group" aria-label="切换回放篇章">
-        <button type="button" data-chapter="" aria-pressed="true">全场精选</button>
-        <button type="button" data-chapter="duel">追逐</button>
-        <button type="button" data-chapter="arrival">登场</button>
-        <button type="button" data-chapter="power">升级</button>
-        <button type="button" data-chapter="feature" aria-pressed="false">功能</button>
-        <button type="button" data-chapter="sunset">谢幕</button>
-        <button type="button" data-chapter="report">报道</button>
       </div>
       <div class="year-highlights">
         <button type="button" id="rank-year-best">年度最佳</button>

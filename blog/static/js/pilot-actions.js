@@ -372,6 +372,7 @@
     function feature(p, kind, t, width, height) {
       const s = p.size, f = pulse(t);
       const r = s * .87;
+      p.margin = kind === "guide" ? .55 : .96;
       p.y += f * (max(42 + r, min(height - 41 - r, p.y - r * .55)) - p.y);
       p.x += f * (max(r, min(width - r, p.x)) - p.x);
       const { x, y, color } = p;
@@ -428,6 +429,60 @@
           star(finger, y - s * .07, 3.2, "#ffd1e6");
         }
         if (t > .55) sparks(x, y, 1.65 * s, (t - .55) / .45, "#ffc0d9", 21);
+      }
+      c.restore();
+    }
+    // One impulse, two ways to fly. Keep the numeric charts stationary.
+    // Scale the path by the available space, and finish exactly on the
+    // measured point. The wake is analytic, so seeking needs no trail buffer.
+    function surge(p, t, width, flip) {
+      const { x, y, size: s, color } = p;
+      const phase = clamp((t - .14) / .6);
+      const turn = tau * phase * phase * (3 - 2 * phase);
+      const air = pulse((t - .12) / .84), tuck = pulse(phase);
+      const charge = pulse(t / .2), land = pulse((t - .9) * 10);
+      const rise = min(s * 1.48, max(0, y - 35 - s * .69));
+      const radius = max(0, min(s * .72, x - s * .67, width - x - s * .67));
+      p.y += s * (.23 * charge + .09 * land) - rise * air;
+      if (flip) {
+        // Lean back, tuck for one forward somersault, open before landing.
+        p.tilt += turn - .36 * charge + .18 * land;
+        p.size *= 1 - .13 * tuck;
+        p.x += radius * (.19 * air - .27 * charge);
+      } else {
+        // A corkscrew. Shrink on the far half of the coil and swing
+        // toward the camera on the near side before catching the pack.
+        p.x -= radius * sin(turn);
+        p.y += s * .2 * (cos(turn) - 1);
+        p.size *= 1 - .15 * sin(turn);
+        p.tilt += .53 * sin(turn - .54) * air;
+      }
+      if (!phase || phase === 1) return;
+      c.save();
+      c.globalAlpha = .86 * tuck;
+      const r = .83 * s;
+      for (let i = 0; i < 2; ++i) {
+        const a = turn + PI * i, tint = i ? ice : color;
+        if (flip) {
+          ring(p.x, p.y, r, tint, i ? 1.4 : 2.5, 1, 0, a - 2.35, a);
+          star(p.x + r * cos(a), p.y + r * sin(a), i ? 3 : 4.4, tint);
+        } else {
+          c.strokeStyle = tint;
+          c.lineWidth = i ? 1.3 : 2.3;
+          c.beginPath();
+          for (let j = 0; j <= 18; ++j) {
+            const u = j / 18, angle = a - u * 4.8;
+            const px = x - radius * sin(angle);
+            const py = p.y + u * r * 1.88 + s * .19 * cos(angle);
+            c.lineTo(px, py);
+          }
+          c.stroke();
+          for (let j = 1; j <= 3; ++j) {
+            const angle = a - j * 1.6;
+            star(x - radius * sin(angle), p.y + j * r * .63 + s * .19 * cos(angle),
+              3.1 - j * .55, i ? color : ice);
+          }
+        }
       }
       c.restore();
     }
@@ -524,11 +579,95 @@
       }
       c.restore();
     }
+    // Small, independently timed gestures. The real x position is fixed.
+    // Keep this quiet between announcements so a gesture cannot look
+    // like an overtake. No per-character timers or extra DOM nodes.
+    function idle(actors, time) {
+      for (const p of actors) {
+        if (p.dot || p.ghost) continue;
+        const { seed, effect } = racers.suit(p.row);
+        const phase = (time + (seed % 983) * .017) % (9.4 + seed % 5);
+        if (phase >= 1.62) continue;
+        const f = phase / 1.62, wave = pulse(f), beat = sin(tau * f);
+        const { x, y, color, size: s } = p;
+        c.save();
+        c.globalAlpha = p.alpha * min(1, 4 * wave);
+        p.pose = f > .2 && f < .8 ? "cast" : "";
+        if (effect === "wave") {
+          // The whale leans into a double paddle. Two wakes open behind her.
+          p.tilt = -.33 * wave + .19 * sin(tau * 2 * f);
+          for (let i = 0; i < 2; ++i) {
+            const u = (2 * f + i * .5) % 1;
+            ring(x - s * u * .65, y + .35 * s, s * (.3 + u), color, 1.3 - u,
+              .24, -.18, .1, 3.3);
+            star(x - s * (.55 + u), y - s * pulse(u) * .43, 1.8, ice);
+          }
+        } else if (effect === "blink" || effect === "ink" || effect === "bloom") {
+          // A page folds over, the reader peeks up at the little glyph.
+          p.pose = beat < 0 ? "react" : p.pose;
+          p.tilt = -.18 * beat;
+          const u = x + s * (.55 + .18 * beat), v = y - .32 * s;
+          for (const side of [-1, 1]) {
+            c.beginPath(); c.moveTo(u, v);
+            c.lineTo(u + side * s * .31, v - s * (.16 + .1 * beat));
+            c.lineTo(u + side * s * .31, v + s * .18);
+            c.lineTo(u, v + s * .28);
+            c.fillStyle = side === 1 ? color : ice; c.fill();
+          }
+          star(u, v - s * .35, 2 * wave, gold);
+        } else if (effect === "dragon") {
+          // Fold arms, pout and blow a little puff of dragon breath.
+          p.pose = f < .62 ? "react" : "win";
+          p.tilt = -.19 * beat;
+          for (let i = 0; i < 3; ++i) {
+            const q = clamp(1.7 * f - .21 * i);
+            c.beginPath(); c.arc(x - s * (.48 + .54 * q), y - s * q * .58,
+              s * .16 * pulse(q), 0, tau); c.fillStyle = ice; c.fill();
+          }
+        } else if (effect === "fan") {
+          p.tilt = .14 * beat;
+          const u = x + .37 * s, v = y + .12 * s;
+          const a = -.92 + .41 * sin(3 * tau * f);
+          for (let i = -3; i <= 3; i++) {
+            const angle = a + i * wave * .31;
+            c.strokeStyle = (i % 2) ? color : ice;
+            c.lineWidth = 1.2; c.beginPath(); c.moveTo(u, v);
+            c.lineTo(u + cos(angle) * .6 * s, v + sin(angle) * .6 * s); c.stroke();
+          }
+        } else if (effect === "waveHi") {
+          p.pose = "win";
+          p.tilt = .2 * sin(2 * tau * f);
+          ring(x + s * .5, y - s * .36, s * .36, "#ff697f", 1.8, 1, beat, -1.7, .5);
+          star(x + s * .77, y - s * .71, 3 * wave, gold);
+        } else {
+          p.tilt = beat * .18;
+          const a = tau * f;
+          if (effect === "moon" || effect === "ring") {
+            ring(x, y, s * .81, color, 1.6, .62, -.34, a, a + PI * 1.25);
+          } else if (effect === "bubble") {
+            for (let i = 0; i < 3; ++i) {
+              const v = (f + .32 * i) % 1;
+              ring(x + s * (.48 + .15 * sin(v * tau)), y - s * v, 2 * pulse(v), color, .85);
+            }
+          }
+          const n = effect === "twin" ? 2 : 1;
+          for (let i = 0; i < n; ++i) {
+            star(x + s * .81 * cos(a + i * PI), y + s * .62 * sin(a + i * PI),
+              2.7 * wave, i ? gold : ice);
+          }
+        }
+        c.restore();
+      }
+    }
+
     // A field has up to 50 pilots. Keep just three nearest squared
     // distances, avoiding an allocation and full sort for every pilot.
     const closest = Array(3), distances = new Float64Array(3);
-    return function stage(actors, event, age, width, height) {
-      if (!event || age < 0 || age > 1.6) return;
+    return function stage(actors, event, age, width, height, time) {
+      if (!event || age < 0 || age > 1.6) {
+        if (time > 1.2) idle(actors, time);
+        return;
+      }
       const { kind } = event;
       const p = actors.find(a => a.row === event.entry.row);
       if (!p) return;
@@ -616,9 +755,13 @@
           p.size *= .18 + .82 * min(1, 3.4 * t);
           c.globalAlpha = 1;
         }
-        p.y -= gap * jump;
-        if (effect === "blink") p.x += min(15, width - x - size) * pulse(t * 1.8);
-        if (effect === "bounce" || kind === "defend") {
+        const fast = p.stride !== undefined && ["pass", "rise", "boost", "relay"].includes(kind);
+        if (fast) {
+          const flip = kind === "rise" || (kind === "pass" && ["dragon", "wave", "bounce", "axe"].includes(effect));
+          surge(p, t, width, flip);
+        } else p.y -= gap * jump;
+        if (!fast && effect === "blink") p.x += min(15, width - x - size) * pulse(t * 1.8);
+        if (!fast && (effect === "bounce" || kind === "defend")) {
           p.y += gap * (jump - .85 * abs(sin(PI * t * (kind === "defend" ? 2 : 3))));
           p.tilt = .22 * sin(PI * 4 * t);
         }

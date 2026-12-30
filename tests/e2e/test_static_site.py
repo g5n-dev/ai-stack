@@ -968,7 +968,8 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
             if (image.racer && Math.abs(args[0] * 2 + args[2]) < .001) {
               const [sheet, role] = image.racer;
               const key = sheet === 1 || sheet >= 5 ? role : sheet * 20 + role;
-              const {e,f} = this.getTransform();
+              const {a,e,f} = this.getTransform();
+              if (key === 7 && a < -0.9) window.somersault = true;
               raceField.set(key, {pose:sheet, x:e, y:f, size:args[2]});
             }
           }
@@ -987,6 +988,16 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
     # Give both optional atlases time to decode before the measured pass.
     page.clock.run_for(2500)
     page.wait_for_load_state("networkidle")
+    page.evaluate("""() => {
+      window.somersault = false;
+      window.days = [];
+      window.highlights = [];
+      const day = document.querySelector('#rank-year-day');
+      const card = document.querySelector('#rank-year-event');
+      new MutationObserver(() => days.push(day.textContent)).observe(day, {childList:true});
+      new MutationObserver(() => highlights.push(card.dataset.kind))
+        .observe(card, {attributeFilter:['data-kind']});
+    }""")
     page.locator("#rank-replay").evaluate("e => e.click()")
 
     def lineup():
@@ -1005,6 +1016,7 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
     page.clock.run_for(730)
     _, gpt, gemini = lineup()
     assert gpt["x"] > gemini["x"]
+    assert page.evaluate("window.somersault")
     page.clock.run_for(1260)
     _, gpt, gemini = lineup()
     assert gpt["pose"] == 5 and gemini["pose"] == 6
@@ -1018,8 +1030,19 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
     # Re-arming the shared animation clock needs a native viewport signal.
     # Advancing virtual time alone need not deliver IntersectionObserver.
     expect(page.locator("#rank-curve")).to_be_in_viewport()
-    page.clock.run_for(26000)
+    page.clock.run_for(34500)
+    expect(panel).to_have_attribute("data-sequence", "cruise")
+    dates, kinds = page.evaluate("() => [days, highlights]")
+    count = int(page.locator("#rank-curve").get_attribute("aria-valuemax"))
+    assert len(dates) == count and dates == sorted(set(dates))
+    assert {"pass", "defend", "relay", "reset", "portrait", "guide", "voice"} <= set(kinds)
+    fixed = page.evaluate("() => Array.from(raceField.values(), e => e.x).sort()")
+    page.clock.run_for(4600)
+    assert fixed == page.evaluate("() => Array.from(raceField.values(), e => e.x).sort()")
+    expect(panel).to_have_attribute("data-sequence", "cruise")
+    page.clock.run_for(7200)
     expect(panel).to_have_attribute("data-lap", "2")
+    expect(panel).to_have_attribute("data-sequence", "history")
     expect(panel).to_have_attribute("data-phase", "drawing")
     page.emulate_media(reduced_motion="reduce")
     expect(panel).to_have_attribute("data-phase", "ready")
@@ -1061,7 +1084,15 @@ def test_annual_chapters_keep_the_field_and_link_the_exact_dates(page: Page, sit
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&chapter=power")
     chapters = page.locator("#rank-year-chapters")
-    expect(chapters.locator('[data-chapter=power]')).to_have_attribute("aria-pressed", "true")
+    expect(chapters).to_have_value("power")
+    expect(chapters).to_be_hidden()
+    expect(page.locator("button[data-chapter]")).to_have_count(0)
+
+    def choose(value: str) -> None:
+        page.locator("#rank-year-filters").click()
+        chapters.select_option(value)
+        page.locator("#rank-year-filters").click()
+
     expect(page.locator("#rank-cast")).to_have_text("选角色")
     names = page.locator("#rank-year-presets button").all_text_contents()
     assert names[:2] == ["GLM", "DeepSeek"]
@@ -1079,7 +1110,7 @@ def test_annual_chapters_keep_the_field_and_link_the_exact_dates(page: Page, sit
     page.locator("#rank-event-next").click()
     expect(page.locator("#rank-event-note")).to_contain_text("20%")
     assert "developers.openai.com" in page.locator("#rank-event-note a").get_attribute("href")
-    chapters.locator('[data-chapter=arrival]').click()
+    choose("arrival")
     assert parse_qs(urlparse(page.url).query)["chapter"] == ["arrival"]
     expect(log).to_be_hidden()
     page.locator("#rank-year-events").click()
@@ -1092,7 +1123,7 @@ def test_annual_chapters_keep_the_field_and_link_the_exact_dates(page: Page, sit
     expect(page.locator("#rank-event-title")).to_have_text("GLM-5")
     expect(page.locator("#rank-year-day")).not_to_have_text("2026-02-12")
     expect(page.locator("#rank-event-scene")).to_contain_text("榜单对照期")
-    chapters.locator('[data-chapter=report]').click()
+    choose("report")
     expect(page.locator("#rank-event-kind")).to_have_text("站内报道")
     link = page.locator("#rank-event-note a")
     assert (link.get_attribute("href") or "").startswith("/posts/")
@@ -1118,20 +1149,19 @@ def test_product_chapter_replays_without_changing_the_observed_day(
     expect(day).to_have_text("2026-12-15")
     page.locator("#rank-pilot-play").click()
     expect(day).to_have_text("2026-12-15")
-    for _ in range(2):
-        page.locator("#rank-year-events").click()
-        page.get_by_label("筛选事件类型").select_option("reset")
-        page.get_by_label("搜索回放事件").fill("2026-09-10")
-        page.locator("#rank-event-log [data-kind=reset]").click()
-        expect(page.locator("#rank-event-kind")).to_have_text("额度重置")
-        expect(page.locator("#rank-event-note a")).to_have_text("阅读原文 ↗")
-        assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-10.reset"]
-        page.reload()
-        expect(page.locator("#rank-event-date")).to_have_text("2026-09-10")
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("reset")
+    page.get_by_label("搜索回放事件").fill("2026-09-10")
+    page.locator("#rank-event-log [data-kind=reset]").click()
+    expect(page.locator("#rank-event-kind")).to_have_text("额度重置")
+    expect(page.locator("#rank-event-note a")).to_have_text("阅读原文 ↗")
+    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-10.reset"]
+    page.reload()
+    expect(page.locator("#rank-event-date")).to_have_text("2026-09-10")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#rank-year-presets [data-family=GLM]").click()
     assert "event" not in parse_qs(urlparse(page.url).query)
-    expect(page.locator("#rank-year-chapters [data-chapter=feature]")).to_be_hidden()
+    expect(page.locator("#rank-year-chapters option[value=feature]")).to_be_disabled()
 
 
 def test_model_github_hearts_are_opt_in_read_only_and_reversible(page: Page, site_url: str) -> None:

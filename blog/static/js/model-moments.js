@@ -318,7 +318,18 @@
     report: ["report"],
   };
   function scenes(race, track, lap) {
-    if (!track && lap === 1) return race.featured;
+    if (!track && lap === 1) {
+      // The opening plays the measured rivalry plus the first example of
+      // each product action. Do not require users to open a feature menu.
+      const clips = [...race.featured];
+      for (const kind of [...chapters.feature, "defend"]) {
+        if (clips.some(e => e.kind === kind)) continue;
+        const example = race.events.find(e => e.kind === kind && !clips.some(p => p.tick === e.tick) &&
+          (kind !== "defend" || !clips.length || e.tick > clips[0].tick));
+        if (example) clips.push(example);
+      }
+      return clips.sort((a, b) => a.tick - b.tick);
+    }
     const kinds = chapters[track] || ["launch", "boost", "transfer", "pass", "open", "defend",
       "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview", ...chapters.feature];
     // Rotate through real events on later laps. Prefer different kinds

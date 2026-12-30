@@ -63,6 +63,23 @@
     return { tile: c.canvas, lights };
   }
 
+  // Bake irregular, tinted dust into three small transparent tiles. Their
+  // changing depth and drift imply flight without moving the standings.
+  function vapour() {
+    const noise = randomStream();
+    return [["#08accc", "#74ffee"], ["#436cfb", "#bca5ff"], ["#8745d0", "#ffafd4"]].map(pair => {
+      const ink = layer(240, 128, 1);
+      ink.globalCompositeOperation = "lighter";
+      haze(ink, 120, 64, 116, 59, pair[0], .36);
+      for (let i = 0; i < 56; i++) {
+        const x = (noise() - .5) * 150, y = (noise() - .5) * 36 + sin(x * .05) * 12;
+        haze(ink, x + 120, 64 + y, 6 + 29 * noise(), 4 + 19 * noise(),
+          pair[i % 5 ? 0 : 1], .025 + noise() * .13, (noise() - .5) * .94);
+      }
+      return ink.canvas;
+    });
+  }
+
   root.AIStackRaceTrack = (canvas, racers) => {
     const c = canvas.getContext("2d", { alpha: false });
     const glows = new Map(), names = new Map(), fields = new WeakMap();
@@ -302,6 +319,46 @@
       }
       return g.canvas;
     }
+    let dust;
+    const wrap = x => x - Math.floor(x);
+    function drift(time) {
+      dust ||= vapour();
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      const tilt = -Math.atan2(h * .67, w);
+      // Two different speeds, with the seams beyond the visible edges.
+      for (let i = 0; i < 6; ++i) {
+        const f = 2.06 * wrap(.12 + .38197 * i - time * (i % 2 ? .034 : .051)) - .53;
+        const a = time * .55 + i * 2.4;
+        const size = w * (.55 + .095 * sin(a));
+        const thick = h * (.31 + .11 * cos(a * .7));
+        const y = .84 - .68 * f + (i % 2 ? .13 : -.12) + sin(a) * .09;
+        c.save();
+        c.translate(w * f, h * y);
+        c.rotate(tilt + .17 * cos(a));
+        c.globalAlpha = .39 + .11 * cos(a);
+        c.drawImage(dust[i % 3], -.5 * size, -.5 * thick, size, thick);
+        c.restore();
+      }
+      // Long nearby sparks over a slower carpet of distant dust.
+      const n = w < 540 ? 50 : 94;
+      for (let layer = 0; layer < 2; layer++) {
+        c.beginPath();
+        c.lineWidth = layer ? 1.38 : .9;
+        c.strokeStyle = layer ? "#aeedff88" : "#a6c4ff73";
+        for (let i = layer; i < n; i += 2) {
+          const speed = .055 + .015 * (i % 7) + .089 * layer;
+          const f = 1.18 * wrap(i * .618034 - time * speed) - .09;
+          const v = wrap(i * .37173 + .75 - .62 * f);
+          const length = layer ? .004 + .012 * (i % 11 === 1 ? 1.55 : .32) : .002;
+          c.moveTo(f * w, v * h);
+          c.lineTo((f + length) * w, (v - length * .62) * h);
+        }
+        c.stroke();
+      }
+      c.restore();
+    }
+
     function currents(time) {
       c.save();
       c.globalCompositeOperation = "lighter";
@@ -360,7 +417,10 @@
         (race.positions[tick + 1] - race.positions[tick])) : 0;
       const small = w < 525, busy = frame.length > 25;
       currents(time);
-      const start = .046 + fraction * .092, length = small ? .747 : .768;
+      const length = small ? .79 : .80;
+      // Once the formation arrives the camera tracks it. Only the real
+      // ordering moves pilots along the course. Depth is stable per pilot.
+      const start = (1 - length) / 2 - .22 * (state.entry || 0) ** 3;
       const last = race.frames[tick - 1];
       const encounter = event && age < 1.6 && tick === event.tick;
       const current = field(frame), after = joined && field(next);
@@ -381,11 +441,9 @@
         let place = current.get(row);
         if (!staged && after && after.has(row)) place += (after.get(row) - place) * progress;
         if (previous && previous.has(row)) place += (previous.get(row) - place) * (1 - easing);
-        const run = start + length * place;
+        const f = start + length * place;
         const stride = time * (7.8 + row.slot % 5 * .44) + row.slot;
-        const roll = sin(time * .84 + (seed % 613) * .041 - run * 5.1);
-        const f = run + min(.006, .09 / frame.length) * sin(time * 4 + row.slot * 5);
-        const z = .77 * sin(seed % 719) + .23 * roll;
+        const z = .91 * sin(seed % 719);
         const track = trackY(f);
         const x = w * f, y = track + z * spread * .77;
         const size = (small ? 13.7 : 18.2) * (1 + .072 * z) * (busy ? .79 : 1) *
@@ -559,7 +617,7 @@
           title = { short: prefix + short + score, width: length + (small ? 10 : 14), entry: p.entry };
           names.set(key, title);
         }
-        const side = p.size * .5 + 4, ww = title.width;
+        const side = p.size * (p.margin || .5) + 4, ww = title.width;
         const positions = [[-ww / 2, side], [-ww / 2, -side - line - 3],
           [side, -line / 2], [-side - ww, -line / 2]];
         if (duel && p.driver) [positions[0], positions[1]] = [positions[1], positions[0]];
@@ -597,6 +655,7 @@
       labels = [];
       c.globalAlpha = 1;
       c.drawImage(space.tile, 0, 0, w, h);
+      if (view === "race") drift(time);
       for (const [x, y, r, color] of space.lights) {
         c.globalAlpha = .42 + .36 * sin(2 * time + x);
         star(x, y, r * 1.38, color);
@@ -610,7 +669,7 @@
         actors.push({ row, entry: event.entry, x: w * .55, y: trackY(.55), z: 1, size: w < 510 ? 18 : 24,
           color: racers.color(row), alpha: 1, ghost: true });
       }
-      actions(actors, event, age, w, h);
+      actions(actors, event, age, w, h, view === "race" && state.playing ? time : 0);
       for (const p of actors) {
         if (p.row === selected) p.spotlight = true;
         if (p.spotlight) {
@@ -626,9 +685,11 @@
         // to January line. Shared star field and clock never rewind.
         const u = 1 - abs(state.seam) / .6;
         const v = state.seam < 0 ? u * .5 : 1 - .5 * u;
-        c.globalAlpha = .86 * u;
-        c.drawImage(space.tile, 0, 0, w, h);
-        c.globalAlpha = 1;
+        if (view !== "race") {
+          c.globalAlpha = .86 * u;
+          c.drawImage(space.tile, 0, 0, w, h);
+          c.globalAlpha = 1;
+        }
         glow(w * (1.5 * v - .25), h * (1 - v), h * .85, "#67cdff", .48 * u);
         for (let i = 0; i < 90; ++i) {
           const a = (i * 159.37 % 11) * .09;
