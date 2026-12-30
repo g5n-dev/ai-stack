@@ -189,7 +189,7 @@
       const role = racers.suit(row).role;
       avatar.dataset.role = role;
       avatar.lastElementChild.textContent = ability;
-      avatar.title = event.product ? "重演 " + event.model + " · " + kinds[event.kind] :
+      avatar.title = event.url ? "重演 " + event.model + " · " + kinds[event.kind] :
         "播放 " + row.name + (role ? " · " + role : "") + " 的动作「" + ability + "」";
       avatar.setAttribute("aria-label", avatar.title);
       portrait();
@@ -290,6 +290,7 @@
       canvas.classList.remove("is-target");
     }
     function visit(tick, event, animate = true) {
+      if (!event?.url && state.event?.url) pinEvent();
       resetFocus();
       paused = true;
       timeline = tick < race.end;
@@ -417,6 +418,7 @@
         point = current(row);
       }
       if (!point) return;
+      if (state.event?.url) pinEvent();
       if (point.tick !== state.tick) visit(point.tick, null, false);
       if (state.focus === row && !cheering) {
         visit(state.tick, null, false);
@@ -443,14 +445,30 @@
       if (pos >= 0) aim = events[(pos + events.length + dir) % events.length];
       else if (dir === 1) aim = events.find(e => e.tick > state.tick) || events[0];
       else aim = [...events].reverse().find(e => e.tick < state.tick) || events[events.length - 1];
-      if (aim) visit(aim.tick, aim);
+      if (aim) selectEvent(aim);
     }
     function eventKey(e) {
       const base = e.date + "." + e.kind;
-      // Two vendors can ship the same capability on the same day. Keep
-      // short legacy links where unique, disambiguate the others by name.
-      return playlist.some(p => p !== e && p.product && p.date === e.date && p.kind === e.kind) ?
-        base + "." + e.model : base;
+      // Keep short product links where unambiguous. A vendor may ship
+      // several versions on one day. Always include an exact model there.
+      if (e.product && !playlist.some(p => p !== e && p.product && p.date === e.date && p.kind === e.kind)) return base;
+      return base + "." + e.model;
+    }
+    function pinEvent(e) {
+      // Only explicit user actions update the address, never animation frames.
+      if (!e?.url && !location.search.includes("event=")) return;
+      const url = new URL(location.href);
+      if (e?.url) {
+        // The default year changes when the next season opens.
+        url.searchParams.set("year", date.value);
+        url.searchParams.set("event", eventKey(e));
+        url.hash = "rank-movement";
+      } else url.searchParams.delete("event");
+      if (url.href !== location.href) history.replaceState(null, "", url);
+    }
+    function selectEvent(e) {
+      pinEvent(e);
+      visit(e.tick, e);
     }
     function showLog(show) {
       expanded(openLog, show);
@@ -483,13 +501,7 @@
           item.append(node("time", dateOf(e, stats)), node("b", kinds[e.kind]),
             node("strong", e.model || e.entry.name), node("span", explain(e, format)));
           item.onclick = () => {
-            if (e.product || new URLSearchParams(location.search).has("event")) {
-              const url = new URL(location.href);
-              if (e.product) url.searchParams.set("event", eventKey(e));
-              else url.searchParams.delete("event");
-              history.replaceState(null, "", url);
-            }
-            visit(e.tick, e);
+            selectEvent(e);
             canvas.focus({ preventScroll: true });
             canvas.scrollIntoView({ block: "center" });
           };
@@ -711,8 +723,10 @@
       resetFocus();
       layout(false); // start and visit draw the selected frame immediately.
       const cue = !remember && params.get("event");
-      const moment = cue && playlist.find(e => e.product &&
-        (e.date + "." + e.kind === cue || e.date + "." + e.kind + "." + e.model === cue));
+      // Resolve against this filtered, sourced playlist only. A URL cannot
+      // supply a score, text, remote destination or a synthetic observation.
+      const moment = cue && playlist.find(e => e.url &&
+        ((e.product && e.date + "." + e.kind === cue) || e.date + "." + e.kind + "." + e.model === cue));
       if (moment) {
         markScenes();
         visit(moment.tick, moment);
@@ -845,14 +859,14 @@
     on(byId("key-all"), "click", () => { expandedKey = !expandedKey; standings(); });
     on(byId("release"), "click", () => visit(state.tick, null, false));
     on(byId("pilot-play"), "click", () => {
-      if (state.event?.product) { visit(state.event.tick, state.event); return; }
+      if (state.event?.url) { visit(state.event.tick, state.event); return; }
       const row = active();
       if (row) {
         state.focus = null;
         activate(row);
       }
     });
-    on(replay, "click", () => { if (race) start(); });
+    on(replay, "click", () => { if (race) { pinEvent(); start(); } });
     on(loop, "click", () => {
       looping = !looping;
       state.seam = 0;
@@ -860,6 +874,7 @@
       render();
     });
     on(play, "click", () => {
+      if (paused) pinEvent();
       if (paused && state.tick === race.end && !timeline && finish <= 0) { start(); return; }
       if (paused) {
         resetFocus();
@@ -941,7 +956,7 @@
       if (!race) return;
       if (!e.detail.enabled) {
         visit(race.end, { kind: "now", tick: race.end, entry: race.frames[race.end][0] }, false);
-      } else start();
+      } else { pinEvent(); start(); }
     });
     const observer = new ResizeObserver(() => {
       if (race && (width !== canvas.clientWidth || height !== canvas.clientHeight)) layout();

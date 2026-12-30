@@ -1255,7 +1255,9 @@ def test_annual_chapters_keep_the_field_and_link_the_exact_dates(page: Page, sit
     expect(page.locator("#rank-event-title")).to_have_text("GLM-5")
     expect(page.locator("#rank-year-day")).not_to_have_text("2026-02-12")
     expect(page.locator("#rank-event-scene")).to_contain_text("榜单对照期")
+    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-02-12.launch.GLM-5"]
     choose("report")
+    assert "event" not in parse_qs(urlparse(page.url).query)
     expect(page.locator("#rank-event-kind")).to_have_text("站内报道")
     link = page.locator("#rank-event-note a")
     assert (link.get_attribute("href") or "").startswith("/posts/")
@@ -1319,6 +1321,51 @@ def test_shared_event_keeps_the_right_family_when_another_vendor_ships_the_same_
     expect(page.locator("#rank-year-cheer")).to_have_attribute("data-name", "DeepSeek")
     expect(page.locator("#rank-year-day")).to_have_text("2026-12-15")
     expect(page.locator("#rank-chart-key button")).to_have_count(5)
+
+
+def test_model_replay_links_restore_the_source_and_not_just_the_chapter(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.emulate_media(reduced_motion="reduce")
+    base = f"{site_url}/models/?board=arena&period=year&year=2026"
+    page.goto(base + "&watch=MiMo")
+    page.locator("#rank-year-filters").click()
+    page.locator("#rank-year-chapters").select_option("arrival")
+    page.locator("#rank-year-filters").click()
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("launch")
+    page.get_by_label("搜索回放事件").fill("2026-09-22")
+    choices = page.locator("#rank-event-log [data-kind=launch]")
+    expect(choices).to_have_count(2)
+    choices.filter(has_text="mimo-v2.6-flash").click()
+    first = page.url
+    assert urlparse(first).fragment == "rank-movement"
+    assert parse_qs(urlparse(first).query)["year"] == ["2026"]
+    assert parse_qs(urlparse(first).query)["event"] == ["2026-09-22.launch.mimo-v2.6-flash"]
+    page.locator("#rank-event-next").click()
+    expect(page.locator("#rank-event-title")).to_have_text("mimo-v2.6-pro")
+    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-22.launch.mimo-v2.6-pro"]
+    page.reload()
+    expect(page.locator("#rank-event-title")).to_have_text("mimo-v2.6-pro")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-09-22")
+    expect(page.locator("#rank-year-day")).to_have_text("2026-09-25")
+    page.locator("#rank-pilot-play").click()
+    expect(page.locator("#rank-event-title")).to_have_text("mimo-v2.6-pro")
+    page.goto(first)
+    expect(page.locator("#rank-event-title")).to_have_text("mimo-v2.6-flash")
+    page.locator("#rank-curve").press("ArrowRight")
+    assert "event" not in parse_qs(urlparse(page.url).query)
+
+    # A report has a local source. Its headline can differ from its subject.
+    page.goto(base + "&watch=GLM&chapter=report&event=2026-02-11.report.GLM-5#rank-movement")
+    expect(page.locator("#rank-event-title")).to_have_text("GLM-5")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-02-11")
+    expect(page.locator("#rank-event-note a")).to_have_attribute(
+        "href", re.compile(r"^/posts/20260211-")
+    )
+    expect(page.locator("#rank-event-kind")).to_have_text("站内报道")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
 def test_model_github_hearts_are_opt_in_read_only_and_reversible(page: Page, site_url: str) -> None:

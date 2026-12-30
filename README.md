@@ -58,6 +58,8 @@
 
 同一天，两个团队也可能在做相似的事。翻到 12 月 14 日，对照 [DeepSeek 的电脑操作](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=DeepSeek&chapter=feature&event=2026-12-14.guide#rank-movement)和 [ChatGPT Skydive](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GPT&chapter=feature&event=2026-12-14.guide#rank-movement)。还可以看 [Kimi 智能体协作](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Kimi&chapter=feature&event=2026-02-09.swarm#rank-movement)、[豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement)和[千问实时语音](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=feature&event=2026-09-21.voice#rank-movement)。点「关键事件」搜产品名或日期，可以核对原公告。卡片上的发布日和榜单的观测日分开显示。
 
+**同日发布的两款型号，怎么把其中一款发给朋友？** 试试 9 月 22 日的 [MiMo V2.6 Flash](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=MiMo&chapter=arrival&event=2026-09-22.launch.mimo-v2.6-flash#rank-movement) 和 [MiMo V2.6 Pro](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=MiMo&chapter=arrival&event=2026-09-22.launch.mimo-v2.6-pro#rank-movement)。两条公告都在 9 月 25 日的榜单上回放。点「关键事件」选中一条，再复制地址栏链接，对方打开就能看到你选的那款。
+
 点「选角色」找到[鲸鱼娘](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=DeepSeek#rank-movement)。**打 call** 会触发她和附近角色的动作，按型号记在本机。想留下公开支持，可在 [GitHub 的系列条目](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️，每个账号在每个系列只计一次，可撤回，无需留言。
 
 [角色图鉴与事件来源](./docs/model-avatars.md) · [静帧](./docs/assets/readme/model-year-still.webp) · [名次曲线](https://ai-stack.site/models/?board=arena&period=year&year=2026&chart=rank#rank-movement) · [历史记录来源](./docs/benchmarks/model-history-20261230.json) · [界面与性能实测](./design-qa.md#模型榜单)

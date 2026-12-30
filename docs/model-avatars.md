@@ -34,6 +34,10 @@
 - 首轮自动回放会按日期走完全部可用观测期。2026 年 Arena 首轮把 2 月 17 日、19 日两次反超放在一起，另选取卫冕、接力、产品发布和新功能等片段。到达最新一期后，队形保持 12 秒，星云和角色小动作继续。下一轮轮换演出。页面不可见或移出视口时绘制暂停。
 - 点「打 call」可让角色起跳。附近至多三位角色依次闪避、格挡或回应。这些是舞台动作。次数按型号留在本机。登录 GitHub 给[系列条目](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️ 则按账号记录，可撤回。两种互动都不会改变排名。
 
+## 如何回到同一条记录
+
+在「关键事件」中点一条有出处的记录，复制地址就能分享当时的画面。[2 月 24 日开放的三款千问 3.5 权重](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=power&event=2026-02-24.open.Qwen3.5#rank-movement)链接到项目公告。[2 月 11 日关于 GLM-5 的报道](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM&chapter=report&event=2026-02-11.report.GLM-5#rank-movement)链接到站内文章。两者都可以点事件卡上的头像重演，原文入口会标明是哪种来源。
+
 ## 新功能怎样演
 
 公告日期、原文链接和适用范围保存在[采集记录](../data/model-events/feed.json)与[人工核验表](../data/model-events/2026.json)中。同一期可以关联多条不同来源的公告。没有同日成绩时，卡片保留公告日期，时间轴对准随后的一期。下面几条可以直接打开。
