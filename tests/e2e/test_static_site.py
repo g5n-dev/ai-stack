@@ -2553,6 +2553,64 @@ def test_chart_uses_separate_gradients_and_responds_to_legend_hover(
     )
 
 
+def test_keyword_trails_preserve_shared_values_and_obey_motion(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    words = ["zz-no-hit-76142", "zz-no-hit-87153"]
+    query = urlencode({"window": "30d", "word": words}, doseq=True)
+    page.goto(f"{site_url}/trends/?{query}")
+    plot = page.locator("[data-kw-plot]")
+    expect(plot.locator(".kw-ink")).to_have_count(2)
+    expect(plot.locator("canvas")).to_have_count(0)
+    if not data["discovery"]:
+        return
+
+    # Use a real term from this release. The other two terms tie at zero.
+    term = data["discovery"][0]["name"]
+    page.goto(f"{site_url}/trends/?{query}&{urlencode({'word': term})}")
+    canvas = plot.locator(".kw-sparks")
+    expect(canvas).to_have_count(1)
+    expect(canvas).to_have_attribute("aria-hidden", "true")
+    expect(page.locator("html")).to_have_attribute("data-motion", "off")
+    assert not _canvas_moves(page, ".kw-sparks")
+    paths = plot.locator(".kw-ink").evaluate_all(
+        "lines => lines.map(l => document.querySelector(l.getAttribute('href')).getAttribute('d'))"
+    )
+    toggle = page.locator("[data-motion-toggle]:visible").first
+    toggle.click()
+    plot.scroll_into_view_if_needed()
+    expect(canvas).to_be_in_viewport()
+    assert _canvas_moves(page, ".kw-sparks")
+    assert canvas.evaluate("el => getComputedStyle(el).pointerEvents") == "none"
+    peak = plot.locator(".kw-markers .kw-ring").first.bounding_box()
+    assert peak
+    page.mouse.move(peak["x"] + peak["width"] / 2, peak["y"] + peak["height"] / 2)
+    expect(page.locator(".kw-tip-line")).to_have_count(3)
+    expect(plot.locator(".kw-cursor .kw-ring")).to_have_count(2)
+    expect(plot.locator(".kw-cursor [stroke-dasharray][data-curve]")).to_have_count(2)
+    assert paths == plot.locator(".kw-ink").evaluate_all(
+        "lines => lines.map(l => document.querySelector(l.getAttribute('href')).getAttribute('d'))"
+    )
+    page.locator('[data-kw-metric="count"]').click()
+    page.set_viewport_size({"width": 390, "height": 844})
+    plot.scroll_into_view_if_needed()
+    page.wait_for_function(
+        """() => {
+          const c = document.querySelector('.kw-sparks');
+          return c && c.width === Math.round(c.parentElement.clientWidth * devicePixelRatio);
+        }"""
+    )
+    expect(canvas).to_have_count(1)
+    assert _canvas_moves(page, ".kw-sparks")
+    toggle.click()
+    plot.scroll_into_view_if_needed()
+    expect(page.locator("html")).to_have_attribute("data-motion", "off")
+    assert not _canvas_moves(page, ".kw-sparks")
+
+
 def test_phone_can_opt_into_the_matrix_and_inspect_topic_bars(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 320, "height": 840})
     page.goto(site_url + "/trends/", wait_until="networkidle")

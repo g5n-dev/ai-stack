@@ -104,6 +104,19 @@
 
 在[首页](https://ai-stack.site/)和[趋势页](https://ai-stack.site/trends/)，四颗行星围绕前进的太阳旋转。每圈的视角和速度都会变化，约每两三圈会有一次近距离掠过。页首可暂停动效，也会遵循系统的「减少动态效果」。光轨和粒子只作装饰。
 
+### 哪个词升温了
+
+<a href="https://ai-stack.site/trends/?window=30d&amp;word=Opus%205.6&amp;word=计算机视觉&amp;word=Claude">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/trends-flow-still.webp">
+    <img src="./docs/assets/readme/trends-flow.webp" width="100%" alt="Opus 5.6、计算机视觉和 Claude 在连续两期内的相对热度。光点沿曲线移动，圆环标出每个词的峰值，斜纹时段断开。">
+  </picture>
+</a>
+
+这张图截自 2026 年 12 月 30 日的[三词对比](https://ai-stack.site/trends/?window=30d&word=Opus%205.6&word=计算机视觉&word=Claude)。计算机视觉从 12 条升到 22 条，Claude 从 3 条升到 12 条。切到「事件数」可看每天命中几条。切回「热度」则按当天收录总量计算占比，再用两期所有选词的共同峰值换算成 0 到 100 的读数。
+
+悬停词名可单独突出一条线。用方向键移动游标，按回车查看当时的文章。分色圆环表示多个词的读数重合，斜纹表示该段没有收录。流光只帮助辨认走势，速度没有统计含义。[查看静帧](./docs/assets/readme/trends-flow-still.webp) · [计算方法](./docs/README.md#读懂一条曲线)
+
 ## 从图谱回到论文
 
 机器人换个环境，还会完成同一个动作吗？从图谱点开「机器人操作」，看哪些研究用了强化学习，再回到论文核对它们到底测了什么。
@@ -115,7 +128,7 @@
   </picture>
 </a>
 
-<p align="center"><sub>以下图谱、趋势与阅读示例取自 2026-12-29 的仓库快照 · 近 30 天收录 197 条去重事件 · 线上窗口会随采集移动</sub></p>
+<p align="center"><sub>图谱、趋势矩阵与阅读示例取自 2026-12-29 的仓库快照，近 30 天有 197 条去重事件。首页与关键词曲线取自 2026-12-30，近 30 天有 200 条。线上窗口会随采集移动。</sub></p>
 
 左侧光流示意五类来源的汇集过程，右侧直接取自本次构建的技术图谱。流光的速度不表示信息量。[查看静帧](./docs/assets/readme/hero-still.webp)
 
