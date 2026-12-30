@@ -102,24 +102,37 @@
     }
     const actions = root.AIStackPilotActions(c, racers, glow, star);
 
-    function layout(data, mode, formatter) {
+    function layout(data, mode, formatter, width, height) {
+      const ratio = min(2, devicePixelRatio || 1, Math.sqrt(1080000 / (width * height)));
+      const resize = w !== width || h !== height || scale !== ratio;
+      const backdrop = resize || (mode === "race") !== (view === "race");
+      const update = mode !== view || data !== race || format !== formatter;
+      if (update || resize) names.clear();
       race = data;
       view = mode;
       format = formatter;
-      w = max(1, canvas.clientWidth);
-      h = max(1, canvas.clientHeight);
-      scale = min(2, devicePixelRatio || 1, Math.sqrt(1080000 / (w * h)));
-      canvas.width = Math.floor(w * scale);
-      canvas.height = Math.floor(h * scale);
-      c.scale(scale, scale);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      space = cosmos(w, h, scale, view === "race");
-      spread = min(h * .116, w * .102);
-      names.clear();
+      if (resize) {
+        w = width;
+        h = height;
+        scale = ratio;
+        canvas.width = Math.floor(w * scale);
+        canvas.height = Math.floor(h * scale);
+        c.scale(scale, scale);
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        spread = min(h * .116, w * .102);
+      }
+      // Changing the followed family only affects the actors and captions.
+      // Keep one background per mounted race, regardless of filter count.
+      if (!backdrop && (mode === "race" || !update)) return;
       lines = paths = grid = null;
-      if (view === "race") lines = road();
-      else buildHill();
+      if (backdrop) space = cosmos(w, h, scale, mode === "race");
+      if (mode === "race") {
+        const sky = space.tile.getContext("2d");
+        sky.resetTransform();
+        sky.globalAlpha = 1;
+        sky.drawImage(road(), 0, 0);
+      } else buildHill();
     }
     function buildHill() {
       const g = layer(w, h, scale), art = layer(w, h, scale);
@@ -290,7 +303,6 @@
       return g.canvas;
     }
     function currents(time) {
-      c.drawImage(lines, 0, 0, w, h);
       c.save();
       c.globalCompositeOperation = "lighter";
       // A few luminous, interweaving currents belong to the course itself.
@@ -400,6 +412,7 @@
       // Avoid collisions perpendicular to the course. Do not slide a
       // lower-ranked pilot past a better one while placing their sprites.
       for (let pass = 0; pass < 4; pass++) {
+        let moved = false;
         for (let i = 0; i < actors.length; ++i) {
           const p = actors[i];
           for (let j = i - 1; j >= 0; j--) {
@@ -409,11 +422,16 @@
             const dy = p.y - q.y, wanted = Math.sqrt(reach * reach - dx * dx);
             if (abs(dy) >= wanted) continue;
             const offset = (dy >= 0 ? 1 : -1) * (wanted - abs(dy)) * .5;
+            if (abs(offset) < .01) continue;
+            moved = true;
             p.y += offset;
             q.y -= offset;
           }
-          p.y = max(42, min(h - 38, p.y));
+          const y = max(42, min(h - 38, p.y));
+          if (y !== p.y) moved = true;
+          p.y = y;
         }
+        if (!moved) break;
       }
       for (const p of actors) {
         const { x, y, size, stride, color } = p;

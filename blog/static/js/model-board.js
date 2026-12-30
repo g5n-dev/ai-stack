@@ -188,7 +188,15 @@
   const tasks = JSON.parse(panel.dataset.tasks);
   const controls = [...document.querySelectorAll("[data-rank-group]")];
   const options = byId("options"), detail = byId("detail");
-  let list = byId("rows");
+  let list = byId("rows"), parked;
+  function unpark() {
+    if (!parked) return;
+    parked.remove();
+    // The detached list may still be in the two-page cache.
+    parked.id = "rank-rows";
+    parked.hidden = false;
+    parked = null;
+  }
   const models = {};
   const sources = { arxiv: "arXiv", hacker_news: "Hacker News", blogs_podcasts: "博客与播客",
     juejin: "掘金", github_trending: "GitHub" };
@@ -418,7 +426,7 @@
     });
     return chartSheet;
   }
-  const yearParams = ["track", "year", "series", "tier", "top", "sota", "chart", "unique", "watch"];
+  const yearParams = ["track", "year", "series", "tier", "top", "sota", "chart", "unique", "watch", "chapter"];
   async function openChart(params) {
     const hash = reading?.years?.[task.key];
     const token = ++chartToken;
@@ -600,11 +608,15 @@
 
   let activeButton;
   function markSelected() {
-    activeButton?.setAttribute("aria-pressed", "false");
-    activeButton = selected ? list.querySelector('button[data-identity="' + CSS.escape(selected) + '"]') : null;
-    activeButton?.setAttribute("aria-pressed", "true");
+    const button = selected ? list.querySelector('button[data-identity="' + CSS.escape(selected) + '"]') : null;
+    if (button !== activeButton) {
+      activeButton?.setAttribute("aria-pressed", "false");
+      activeButton = button;
+      button?.setAttribute("aria-pressed", "true");
+    }
     for (const winner of winners) {
-      winner.setAttribute("aria-pressed", String(winner.dataset.identity === selected));
+      const pressed = String(winner.dataset.identity === selected);
+      if (winner.getAttribute("aria-pressed") !== pressed) winner.setAttribute("aria-pressed", pressed);
     }
   }
 
@@ -880,7 +892,7 @@
     movement = !byId("lanes").hidden && Object.hasOwn(groups, requestedMove) &&
       groups[requestedMove].length ? requestedMove : "";
     const filters = byId("filters"), lanes = byId("lanes");
-    let matched, priced, shown;
+    let matched, priced, shown, lastPage, lastCount, lastExpanded;
     // Reuse two bounded pages (e.g. rank and price). A filter change drops
     // both. An expanded list is never retained after collapse.
     const recent = new Map();
@@ -894,11 +906,14 @@
     }
     function paginate(move = false, entrance = false) {
       const count = shown.length, pages = Math.ceil(count / limit);
-      byId("pages").hidden = count <= limit;
-      byId("prev").disabled = expanded || page === 0;
-      byId("next").disabled = expanded || page >= pages - 1;
-      byId("all").textContent = expanded ? "分页显示" : "展开全部";
-      byId("page").textContent = expanded ? "共 " + count + " 条" : (page + 1) + " / " + pages;
+      if (page !== lastPage || count !== lastCount || expanded !== lastExpanded) {
+        byId("pages").hidden = count <= limit;
+        byId("prev").disabled = expanded || page === 0;
+        byId("next").disabled = expanded || page >= pages - 1;
+        byId("all").textContent = expanded ? "分页显示" : "展开全部";
+        byId("page").textContent = expanded ? "共 " + count + " 条" : (page + 1) + " / " + pages;
+        lastPage = page; lastCount = count; lastExpanded = expanded;
+      }
       const first = page * limit;
       const key = order + ":" + page;
       let next = expanded ? null : recent.get(key);
@@ -913,7 +928,24 @@
         if (recent.size > 2) recent.delete(recent.keys().next().value);
       }
       if (next !== list) {
-        list.replaceWith(next);
+        // Keep one inactive page only during a sort comparison. Switching
+        // visibility avoids detaching every descendant from the document.
+        if (next === parked) {
+          parked = list;
+          list.hidden = true;
+          list.removeAttribute("id");
+          next.id = "rank-rows";
+          next.hidden = false;
+        } else {
+          unpark();
+          const other = (order === "price" ? "score:" : "price:") + page;
+          if (!expanded && recent.get(other) === list) {
+            parked = list;
+            list.hidden = true;
+            list.removeAttribute("id");
+            list.after(next);
+          } else list.replaceWith(next);
+        }
         list = next;
       }
       markSelected();
@@ -931,6 +963,7 @@
       const term = compact(filter.value);
       const accepts = item => !size.value || directory.accepts(dimensions(item), size.value);
       const base = movement ? groups[movement] : indexed;
+      unpark();
       recent.clear();
       matched = term || size.value ? matchingRows(base, term, accepts) : base;
       priced = null;
@@ -1042,6 +1075,7 @@
   }
 
   function render(params) {
+    unpark();
     ++chartToken;
     ownChart?.destroy();
     ownChart = null;

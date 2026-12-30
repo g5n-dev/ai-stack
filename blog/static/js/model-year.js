@@ -85,18 +85,19 @@
     let mode = ["score", "rank"].includes(params.get("chart")) ? params.get("chart") : "race";
     const frame = () => race.frames[state.tick];
     const current = row => frame().find(e => e.row === row);
-    const render = () => { if (race) scene.draw(state); };
+    const render = () => { if (race && width && height) scene.draw(state); };
     const firstOfDay = tick => playlist.find(e => e.tick === tick);
     const active = () => state.event?.entry.row;
     const mobile = matchMedia("(max-width: 800px)");
     const unit = () => task.metric + (task.lower ? " · 越低越好" : " · 越高越好");
 
-    function layout() {
-      if (!race || !canvas.clientWidth) return;
+    function layout(paint = true) {
+      if (!race) return;
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      scene.layout(race, mode, format);
-      render();
+      if (!width || !height) return;
+      scene.layout(race, mode, format, width, height);
+      if (paint) render();
     }
     function portrait() {
       const art = byId("event-avatar"), ctx = art.getContext("2d");
@@ -638,7 +639,7 @@
       state.fraction = race.positions[first];
       state.event = null;
       resetFocus();
-      layout();
+      layout(false); // start and visit draw the selected frame immediately.
       if (preserve >= 0) {
         markScenes();
         visit(clamp(preserve, first, end), null, false);

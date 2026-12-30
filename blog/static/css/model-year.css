@@ -271,8 +271,9 @@
   grid-template-rows: auto auto 1fr auto auto;
   align-content: start;
   gap: 6px 11px;
-  min-height: 206px;
-  padding: 18px 14px 14px 10px;
+  /* Reserve space for the event note so the course stays still during playback. */
+  min-height: 226px;
+  padding: 12px 14px 9px 10px;
   background: radial-gradient(ellipse 61% 96% at 12% 38%, color-mix(in srgb, var(--pilot) 15%, transparent), transparent);
   border-bottom: 1px solid #263953;
 }
@@ -294,7 +295,6 @@
   border-radius: 13px;
 }
 #rank-year-support { margin: -7px 0 -7px 4px; }
-#rank-year-event { padding-top: 12px; padding-bottom: 9px; }
 #rank-pilot-play:disabled { cursor: default; }
 #rank-event-avatar { display: block; width: 100%; height: auto; }
 #rank-event-kind { color: var(--pilot); font: var(--site-item-font); white-space: nowrap; }
@@ -467,7 +467,7 @@
 @media (max-width: 980px) {
   .year-broadcast { grid-template-columns: minmax(0, 1fr) 292px; }
   .year-transport { gap: 6px; }
-  #rank-year-event { padding: 13px 10px; grid-template-columns: 79px minmax(0, 1fr); }
+  #rank-year-event { min-height: 240px; padding: 13px 10px; grid-template-columns: 79px minmax(0, 1fr); }
   .rank-chart-head { gap: 8px; }
   #rank-year-leader strong { max-width: 130px; }
   .year-tabs button { padding-inline: 9px; }
@@ -481,7 +481,7 @@
   #rank-year-chapters button { font-size: 12px; padding-inline: 5px; }
   #rank-event-log input { font-size: 16px; flex: 1 1 150px; }
   .year-board { border-left: none; }
-  #rank-year-event { min-height: 151px; grid-template-columns: min(17vw, 68px) minmax(0, 1fr); }
+  #rank-year-event { min-height: 199px; grid-template-columns: min(17vw, 68px) minmax(0, 1fr); }
   .rank-chart-key { grid-auto-rows: 39px; }
   .rank-chart-key:not(.is-open) button:nth-child(n+4) { display: none; }
   .rank-chart-head { display: grid; grid-template-columns: auto 1fr; }
@@ -526,7 +526,7 @@
   #rank-event-title { font-size: 15px; }
 }
 @media (max-width: 355px) {
-  #rank-year-event { grid-template-columns: 52px minmax(0,1fr); }
+  #rank-year-event { min-height: 219px; grid-template-columns: 52px minmax(0,1fr); }
   .year-tabs button { font-size: 12px; }
   #rank-year-unit, #rank-year-position { font-size: 11px; }
   .year-transport { gap: 1px; }

@@ -1250,6 +1250,32 @@ def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_
         expect(page.locator(".rank-outbound a").last).to_have_attribute("href", entries[0]["url"])
 
 
+def test_model_sort_cache_releases_expanded_rows_and_preserves_page_state(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=arena")
+    entries = page.locator("#rank-rows .rank-entry")
+    expect(entries).to_have_count(25)
+    page.locator('[data-sort="price"]').click()
+    page.locator("#rank-all").click()
+    assert entries.count() > 25
+    page.locator("#rank-all").click()
+    expect(entries).to_have_count(25)
+    expect(page.locator(".rank-rows .rank-entry")).to_have_count(25)
+    page.locator('[data-sort="score"]').click()
+    expect(entries.first).to_be_visible()
+    expect(entries.first).to_have_attribute("data-position", "1")
+    page.locator("#rank-next").click()
+    expect(entries.first).to_have_attribute("data-position", "26")
+    page.locator("#rank-prev").click()
+    expect(entries.first).to_have_attribute("data-position", "1")
+    page.locator('[data-sort="price"]').click()
+    page.locator("#rank-filter").fill("DeepSeek")
+    expect(page.locator(".rank-rows")).to_have_count(1)
+    expect(entries.first).to_be_visible()
+    expect(entries.first).to_have_attribute("data-model", re.compile("deepseek", re.IGNORECASE))
+
+
 def test_model_lookup_from_an_empty_board_opens_the_right_configuration(
     page: Page, site_url: str
 ) -> None:
