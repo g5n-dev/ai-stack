@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T12:00:14Z",
+  "generated_at": "2026-12-30T15:06:52Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -133,7 +133,7 @@
       "strength": 1,
       "target": "tag:AI 编程",
       "type": "cooccurrence",
-      "weight": 141
+      "weight": 142
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:AWS Fargate",
@@ -181,7 +181,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock",
       "type": "cooccurrence",
-      "weight": 40
+      "weight": 41
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Amazon Bedrock AgentCore",
@@ -189,7 +189,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock AgentCore",
       "type": "cooccurrence",
-      "weight": 79
+      "weight": 80
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Amazon Bedrock Agents",
@@ -885,7 +885,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 22
+      "weight": 23
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:知识图谱",
@@ -1189,7 +1189,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock",
       "type": "cooccurrence",
-      "weight": 6
+      "weight": 7
     },
     {
       "id": "edge:cooccurrence:tag:AI 编程->tag:Amazon Bedrock AgentCore",
@@ -1197,7 +1197,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock AgentCore",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:AI 编程->tag:Amazon ElastiCache",
@@ -1594,10 +1594,10 @@
     {
       "id": "edge:cooccurrence:tag:AI 编程->tag:生成式 AI",
       "source": "tag:AI 编程",
-      "strength": 0.5,
+      "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 1
+      "weight": 2
     },
     {
       "id": "edge:cooccurrence:tag:AI 编程->tag:知识图谱",
@@ -1925,7 +1925,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock AgentCore",
       "type": "cooccurrence",
-      "weight": 16
+      "weight": 17
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:Amazon Bedrock Agents",
@@ -2181,7 +2181,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 4
+      "weight": 5
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock->tag:自动驾驶",
@@ -2429,7 +2429,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock AgentCore->tag:自动驾驶",
@@ -8733,7 +8733,7 @@
       "strength": 1,
       "target": "tag:视觉语言模型",
       "type": "cooccurrence",
-      "weight": 9
+      "weight": 10
     },
     {
       "id": "edge:cooccurrence:tag:多模态->tag:视频生成",
@@ -9892,7 +9892,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1014,
+      "article_count": 1015,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9906,7 +9906,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1700.2
+      "weighted_degree": 1704.2
     },
     {
       "article_count": 34,
@@ -9926,7 +9926,7 @@
       "weighted_degree": 53.6
     },
     {
-      "article_count": 177,
+      "article_count": 178,
       "category": "场景",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9940,7 +9940,7 @@
       "name": "AI 编程",
       "rank": 4,
       "related_count": 58,
-      "weighted_degree": 392.6
+      "weighted_degree": 396.6
     },
     {
       "article_count": 6,
@@ -9994,7 +9994,7 @@
       "weighted_degree": 4
     },
     {
-      "article_count": 55,
+      "article_count": 56,
       "category": "平台",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10006,12 +10006,12 @@
       "legacy_id": "Amazon Bedrock",
       "level": 6,
       "name": "Amazon Bedrock",
-      "rank": 17,
+      "rank": 16,
       "related_count": 42,
-      "weighted_degree": 145
+      "weighted_degree": 149
     },
     {
-      "article_count": 80,
+      "article_count": 81,
       "category": "平台",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10025,7 +10025,7 @@
       "name": "Amazon Bedrock AgentCore",
       "rank": 11,
       "related_count": 36,
-      "weighted_degree": 181
+      "weighted_degree": 185
     },
     {
       "article_count": 1,
@@ -11910,7 +11910,7 @@
       "legacy_id": "Python",
       "level": 6,
       "name": "Python",
-      "rank": 16,
+      "rank": 17,
       "related_count": 43,
       "weighted_degree": 148.6
     },
@@ -12335,7 +12335,7 @@
       "legacy_id": "代码生成",
       "level": 6,
       "name": "代码生成",
-      "rank": 20,
+      "rank": 21,
       "related_count": 37,
       "weighted_degree": 117
     },
@@ -12408,7 +12408,7 @@
       "weighted_degree": 1
     },
     {
-      "article_count": 127,
+      "article_count": 128,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12422,7 +12422,7 @@
       "name": "多模态",
       "rank": 8,
       "related_count": 54,
-      "weighted_degree": 244
+      "weighted_degree": 245
     },
     {
       "article_count": 900,
@@ -12731,7 +12731,7 @@
       "weighted_degree": 64
     },
     {
-      "article_count": 76,
+      "article_count": 77,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12743,9 +12743,9 @@
       "legacy_id": "生成式 AI",
       "level": 6,
       "name": "生成式 AI",
-      "rank": 21,
+      "rank": 20,
       "related_count": 45,
-      "weighted_degree": 113
+      "weighted_degree": 117
     },
     {
       "article_count": 21,
@@ -12850,7 +12850,7 @@
       "weighted_degree": 34.2
     },
     {
-      "article_count": 51,
+      "article_count": 52,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12864,7 +12864,7 @@
       "name": "视觉语言模型",
       "rank": 25,
       "related_count": 22,
-      "weighted_degree": 82
+      "weighted_degree": 83
     },
     {
       "article_count": 32,
