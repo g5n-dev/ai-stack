@@ -198,10 +198,10 @@ def uses_input_prompts(evidence: str) -> bool:
     return bool(_PROMPT_INPUT.search(evidence) and not _PROMPT_RECOVERY.search(evidence))
 
 
-def assessment_tools(evidence: str) -> set[str]:
-    """Only collect named tools immediately following an assessment verb."""
+def _named_tools(pattern: re.Pattern[str], evidence: str) -> set[str]:
+    """Collect only proper names immediately following a stated role."""
     names = set()
-    for match in _ASSESSOR.finditer(evidence):
+    for match in pattern.finditer(evidence):
         start = match.end()
         while tool := _TOOL.match(evidence, start):
             names.add(tool[1].lower())
@@ -209,6 +209,29 @@ def assessment_tools(evidence: str) -> set[str]:
             if not more:
                 break
             start = more.end()
+    return names
+
+
+def assessment_tools(evidence: str) -> set[str]:
+    return _named_tools(_ASSESSOR, evidence)
+
+
+_GENERATOR = re.compile(
+    r"\b(?:generated|synthesized|produced|created)\s+(?:by|using|with|via)\s+|"
+    r"(?:生成|合成)(?:时)?(?:使用|采用)\s*",
+    re.I,
+)
+
+
+def generation_tools(evidence: str) -> set[str]:
+    """Allow a dual role only when the passage itself names a generator."""
+    names = _named_tools(_GENERATOR, evidence)
+    for tool in re.finditer(
+        r"(?<![a-zA-Z0-9_-])([a-zA-Z][a-zA-Z0-9_.-]{2,})\s*"
+        r"(?:\b(?:generates?|produces?|creates?|synthesizes?)\b|(?:负责|来)?(?:生成|合成))",
+        evidence,
+    ):
+        names.add(tool[1].lower())
     return names
 
 
