@@ -29,14 +29,64 @@ class _MessageClient(Protocol):
     def create_message(self, prompt: str, **kwargs: object) -> str: ...
 
 
-def _normalized_overlap_text(value: object) -> str:
+def _normalized_text(value: object) -> str:
     text = html.unescape(unicodedata.normalize("NFKC", str(value or "")))
-    text = "".join(character for character in text if unicodedata.category(character) != "Cf")
+    return "".join(character for character in text if unicodedata.category(character) != "Cf")
+
+
+def _normalized_overlap_text(value: object) -> str:
+    text = _normalized_text(value)
     # Preserve fenced-code contents: a source dump must not evade the
     # anti-republication gate merely by being wrapped in Markdown fences.
     text = re.sub(r"(?m)^\s*```[^\n]*$", " ", text)
     text = re.sub(r"[`*_>#\[\](){}|\-]", "", text)
     return re.sub(r"\s+", "", text).casefold()
+
+
+_RFC = re.compile(r"(?<![a-z0-9])rfc[ \t-]*([0-9]+)(?![a-z0-9])", re.I)
+_PACKET_COUNT = re.compile(
+    r"([0-9]+|[一二两三四五六七八九十百]+)[种类](?:报文|数据包|分组|操作码|消息类型)"
+)
+_SMALL_COUNTS = {n: str(i) for i, n in enumerate("一二三四五六七八九十", 1)}
+_SMALL_COUNTS["两"] = "2"
+_EXHAUSTIVE = re.compile(
+    r"(?<![非不没])(?<!不是)(?:只有|仅有|仅含|只包含|只定义|仅定义|仅支持|只支持|共有|总共|一共|共计)"
+)
+_BASE_SCOPE = re.compile(r"(?:基础|基本|原始)(?:版|协议|规范)|未启用扩展|不含扩展")
+
+
+def _packet_scopes(text: str, *, exhaustive_only: bool) -> set[tuple[str, str]]:
+    claims: set[tuple[str, str]] = set()
+    for sentence in re.split(r"[。！？；;\n]", text):
+        compact = re.sub(r"\s+", "", sentence)
+        for count in _PACKET_COUNT.finditer(compact):
+            if exhaustive_only and not _EXHAUSTIVE.search(compact, 0, count.start()):
+                continue
+            scopes = set(_RFC.findall(sentence))
+            if _BASE_SCOPE.search(compact):
+                scopes.add("base")
+            if exhaustive_only and not scopes:
+                raise ValueError("unscoped packet count alongside protocol extensions")
+            value = _SMALL_COUNTS.get(count[1], count[1])
+            claims.update((scope, value) for scope in scopes)
+    return claims
+
+
+def _check_protocol_scope(source: str, body: str) -> None:
+    """Keep a base specification's packet inventory separate from its extensions."""
+    evidence, prose = (re.sub(r"[`*_]", "", _normalized_text(s)) for s in (source, body))
+    if set(_RFC.findall(prose)) - set(_RFC.findall(evidence)):
+        raise ValueError("unsupported RFC reference")
+
+    # A reference elsewhere in the article (e.g. for option negotiation)
+    # does not delimit an exhaustive count in this sentence.
+    if not re.search(
+        r"扩展|协商|选项|\bextensions?|\bnegotiat|\boptions?\b", evidence + "\n" + prose, re.I
+    ):
+        return
+    totals = _packet_scopes(prose, exhaustive_only=True)
+    if totals and not totals.issubset(_packet_scopes(evidence, exhaustive_only=False)):
+        raise ValueError("unsupported packet count for this protocol scope")
 
 
 def _contains_verbatim_run(source: str, rewrite: str, *, window: int = _MAX_VERBATIM_RUN) -> bool:
@@ -99,6 +149,9 @@ class EvidenceBackedRewriter:
     长短句交替。类比必须点明是类比，不虚构人物经历、测试或引语。
 14. 中英文材料都要核对动作的执行者、否定词、单位和比较对象。
     候选句仅用于定位，不能把背景研究的数字写成本文成绩。
+15. 写协议或接口时分清基础版本、扩展和项目实现。保留每项能力的适用条件。
+    来源只列举常见项时不要断言总数。标准编号、总数和适用范围必须能在原文中一起找到。
+    若需求指定了协议，先确认备选方案支持它。不要把换协议写成换一个库。
 
 {source}
 
@@ -138,6 +191,7 @@ class EvidenceBackedRewriter:
                 + ",".join(sorted(reasons))
             )
         check_value_claims(source, text)
+        _check_protocol_scope(source, text)
         if _contains_verbatim_run(source, text):
             raise ValueError("evidence-backed rewrite has excessive verbatim overlap")
 
