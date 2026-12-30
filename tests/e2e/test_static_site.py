@@ -684,6 +684,76 @@ def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_
         expect(page.locator(".rank-outbound a").last).to_have_attribute("href", entries[0]["url"])
 
 
+def test_model_board_preserves_size_filter_rank_and_card_source(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 840})
+    page.goto(f"{site_url}/models/?board=arena&q=Qwen&size=35B")
+    size = page.locator("#rank-size")
+    buttons = page.locator("#rank-rows .rank-entry")
+    expect(size).to_have_value("size:35B")
+    expect(page.locator("#rank-filter")).to_have_value("Qwen")
+    scores = json.loads(page.locator("#rank-board").get_attribute("data-scores") or "{}")
+    rows = [r["name"] for r in scores["arena"]["rows"]]
+    assert page.locator(".rank-winner__name").all_text_contents() == rows[:3]
+    assert buttons.count() > 0
+    for button in buttons.all():
+        pos = int(button.get_attribute("data-position")) - 1
+        assert rows[pos] == button.get_attribute("data-model")
+        assert "qwen" in rows[pos].lower()
+        assert "35B" in button.locator(".rank-size").text_content()
+    page.locator("#rank-filter").fill("DeepSeek")
+    size.select_option("active:37B")
+    expect(buttons.first).to_be_visible()
+    expect(page.locator("#rank-summary")).to_contain_text("总量 671B · 激活 37B")
+    expect(page.locator("#rank-summary a", has_text="参数来源")).to_have_attribute(
+        "href",
+        re.compile(r"^https://huggingface.co/deepseek-ai/[^/]+/blob/[a-f0-9]{40}/README.md$"),
+    )
+    assert parse_qs(urlparse(page.url).query)["active"] == ["37B"]
+    page.reload()
+    expect(size).to_have_value("active:37B")
+    expect(page.locator("#rank-filter")).to_have_value("DeepSeek")
+    expect(page.locator("#rank-summary")).to_contain_text("激活 37B")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator(".rank-winner").first.click()
+    expect(page.locator("#rank-model")).to_have_text(rows[0])
+    page.reload()
+    expect(page.locator("#rank-model")).to_have_text(rows[0])
+    expect(size).to_have_value("")
+    page.locator('[data-rank-group="站内热度"]').click()
+    expect(size).to_be_hidden()
+    assert _basic_wcag_violations(page) == []
+
+
+def test_model_prices_keep_parameter_and_resolution_filters_separate(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=prices&kind=text&q=Qwen3.5&size=35B")
+    rows = page.locator("#price-rows li")
+    expect(rows.first).to_contain_text("qwen3.5-35b-a3b")
+    expect(rows.first).to_contain_text("总量 35B · 激活 3B")
+    expect(rows.first.locator("a", has_text="模型卡")).to_have_attribute(
+        "href", re.compile(r"/Qwen/Qwen3\.5-35B-A3B/blob/[a-f0-9]{40}/README\.md$")
+    )
+    expect(page.locator("#price-size")).to_be_hidden()
+    page.locator("#price-params").select_option("active:3B")
+    assert parse_qs(urlparse(page.url).query)["active"] == ["3B"]
+    page.locator("#price-query").fill("DeepSeek")
+    expect(rows).to_have_count(0)
+    target = page.locator("#price-legend a").get_attribute("href")
+    assert parse_qs(urlparse(target).query) == {
+        "board": ["catalog"],
+        "q": ["DeepSeek"],
+        "active": ["3B"],
+    }
+    page.locator('[data-price-kind="video"]').click()
+    expect(page.locator("#price-size")).to_be_visible()
+    expect(page.locator("#price-params")).to_be_hidden()
+    expect(rows.first).to_be_visible()
+    page.go_back()
+    expect(page.locator("#price-params")).to_have_value("active:3B")
+    expect(rows).to_have_count(0)
+
+
 def test_model_prices_have_sources_context_and_units(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 840})
     page.goto(f"{site_url}/models/?board=prices")

@@ -94,6 +94,9 @@
   const sources = { arxiv: "arXiv", hacker_news: "Hacker News", blogs_podcasts: "博客与播客",
     juejin: "掘金", github_trending: "GitHub" };
   const winners = [...byId("podium").querySelectorAll(".rank-winner")];
+  const directory = root.AIStackCatalog;
+  const filter = byId("filter"), size = byId("size");
+  const specs = new WeakMap();
   let catalog, selected, days, task, featured, generation = 0;
 
   function node(tag, style, text) {
@@ -169,11 +172,14 @@
     // A publisher can list several configurations with identical display names.
     return item.record || item.name;
   }
+  function dimensions(item) {
+    if (!specs.has(item)) {
+      specs.set(item, item.size_b ? { size: item.size_b + "B", board: true } : directory.resolve(item.name));
+    }
+    return specs.get(item);
+  }
   function sizeLabel(item) {
-    if (item.size_b) return "榜单规格 " + item.size_b + "B";
-    const spec = root.AIStackCatalog.specification(item.name.split("/").pop());
-    return [spec.size && "标称 " + spec.size, spec.active && "激活 " + spec.active,
-      spec.effective && "有效 " + spec.effective].filter(Boolean).join(" · ");
+    return directory.label(dimensions(item));
   }
   const costs = {
     task: ["次", "text", "对话长度、工具和推理设置"],
@@ -222,11 +228,17 @@
     outbound.append(link("官方榜单 ↗", task.url));
     if (item.url) outbound.append(link("模型资料 ↗", item.url));
     summary.append(outbound);
+    const spec = dimensions(item);
+    if (spec.revision) {
+      const card = link("参数来源 · 模型卡 ↗", directory.cardLink(spec));
+      card.className = "rank-specs";
+      summary.append(card);
+    }
     const query = modelQuery(item.name);
     if (boards[key].cost_unit) summary.append(costLink(item, true));
     const rate = root.AIStackPrices.miniature(item.name);
     if (rate) summary.append(rate);
-    const catalogLink = link("查找版本和参数量 ↗", subpage(location.pathname, { board: "catalog", q: query }));
+    const catalogLink = link("查找版本和参数量 ↗", subpage(location.pathname, { board: "catalog", q: spec.id || query }));
     catalogLink.className = "rank-specs";
     summary.append(catalogLink);
     docs([], "关联文章", "正在匹配站内标题…", query);
@@ -306,13 +318,16 @@
     return entry;
   }
 
-  function address() {
+  function address(replace = false) {
     const url = new URL(location.pathname, location.href);
     url.searchParams.set("board", task ? task.key : "heat");
     if (featured) url.searchParams.set("view", "featured");
     if (!task && days === 7) url.searchParams.set("days", "7");
+    if (task && filter.value) url.searchParams.set("q", filter.value);
+    if (task && size.value) url.searchParams.set(...size.value.split(":"));
+    if (task && byId("sort").querySelector('[data-sort="price"][aria-pressed="true"]')) url.searchParams.set("sort", "price");
     if (selected) url.searchParams.set("model", selected);
-    if (url.href !== location.href) history.pushState(null, "", url);
+    if (url.href !== location.href) history[replace ? "replaceState" : "pushState"](null, "", url);
   }
 
   function annotation(item) {
@@ -386,23 +401,29 @@
       button.setAttribute("aria-label", "第 " + place + " 名，" + item.name + "，" +
         displayScore(item) + "，" + note + "，查看资料和文章");
       button.onclick = () => {
-        select(item, true);
-        address();
-        if (!root.matchMedia("(max-width: 960px)").matches) {
-          byId("model").tabIndex = -1;
-          byId("model").focus({ preventScroll: true });
-          detail.scrollIntoView({ block: "start" });
+        if (task && ![...list.querySelectorAll("button")].some(b => b.dataset.identity === identity(item))) {
+          const params = new URLSearchParams({ board: task.key, model: identity(item) });
+          if (featured) params.set("view", "featured");
+          history.pushState(null, "", "?" + params);
+          render(params);
+        } else {
+          select(item, false);
+          address();
         }
+        byId("model").tabIndex = -1;
+        byId("model").focus({ preventScroll: true });
+        detail.scrollIntoView({ block: "start" });
       };
     });
   }
 
-  function filterBoard(rows, positions, max, hasCost, start) {
-    const filter = byId("filter"), sort = byId("sort");
+  function filterBoard(rows, positions, max, hasCost, params) {
+    const sort = byId("sort");
     const picks = byId("picks"), limit = 25;
-    filter.value = "";
+    filter.value = task ? (params.get("q") || "").slice(0, 80) : "";
+    directory.sizeOptions(size, task ? rows.map(dimensions) : [], params);
     sort.hidden = !hasCost;
-    let order = "score", page = Math.max(0, Math.floor(start / limit)), expanded = false;
+    let order = hasCost && params.get("sort") === "price" ? "price" : "score", page = 0, expanded = false;
     const normalize = text => normal(text).replace(/\s/g, "");
     const indexed = rows.map((item, i) => ({ item, position: positions[i], match: normalize(item.name) }));
     function paginate(move = false) {
@@ -420,15 +441,19 @@
         filter.scrollIntoView({ block: "start" });
       }
     }
-    function paint() {
+    function paint(initial = false) {
       const term = normalize(filter.value);
-      const shown = indexed.filter(r => !term || r.match.includes(term));
+      const shown = indexed.filter(r => (!term || r.match.includes(term)) &&
+        (!size.value || directory.accepts(dimensions(r.item), size.value)));
       if (order === "price") shown.sort((a, b) =>
         (a.item.p50_usd ?? Infinity) - (b.item.p50_usd ?? Infinity) || a.position - b.position);
-      byId("total").textContent = (term ? shown.length + " / " : "共 ") + rows.length + " 项";
+      byId("total").textContent = (term || size.value ? shown.length + " / " : "共 ") + rows.length + " 项";
       for (const b of picks.children) b.setAttribute("aria-pressed", String(normalize(b.textContent) === term));
       byId("unmatched").hidden = !!shown.length || !rows.length;
-      byId("catalog-link").href = subpage(location.pathname, { board: "catalog", q: filter.value });
+      const lookup = new URLSearchParams({ board: "catalog", q: filter.value });
+      if (size.value === "size:unknown") lookup.set("band", "unknown");
+      else if (size.value) lookup.set(...size.value.split(":"));
+      byId("catalog-link").href = "?" + lookup;
       byId("labels").hidden = !shown.length;
       for (const button of sort.children) button.setAttribute("aria-pressed", String(button.dataset.sort === order));
       list.replaceChildren(...shown.map(r => {
@@ -436,11 +461,25 @@
         entry.querySelector("button").setAttribute("aria-pressed", String(selected === identity(r.item)));
         return entry;
       }));
+      const requested = initial ? params.get("model") : selected;
+      const index = shown.findIndex(r => identity(r.item) === requested);
+      if (initial && index >= 0) page = Math.floor(index / limit);
       paginate();
+      const target = shown[index]?.item || shown[0]?.item;
+      if (target) {
+        if (initial || identity(target) !== selected) select(target, false);
+      } else {
+        selected = null;
+        generation++;
+        detail.hidden = true;
+        detail.removeAttribute("aria-labelledby");
+      }
+      if (!initial && task) address(true);
     }
     function resetPage() { page = 0; paint(); }
     filter.oninput = event => { if (!event.isComposing) resetPage(); };
     filter.oncompositionend = resetPage;
+    size.onchange = resetPage;
     for (const button of sort.children) button.onclick = () => { order = button.dataset.sort; resetPage(); };
     byId("prev").onclick = () => { page--; paginate(true); };
     byId("next").onclick = () => { page++; paginate(true); };
@@ -457,7 +496,7 @@
       };
       picks.append(b);
     }
-    paint();
+    paint(true);
   }
 
   function render(params) {
@@ -517,7 +556,8 @@
       byId("explainer").textContent = task.description;
       const costNote = board.cost_unit ? " 成本按 Arena 显示精度保留两位小数，最低显示 $0.01。计价样本不足 100 个、覆盖率不到一半或缺测时显示「—」。" : "";
       byId("note").textContent = extra + "收录 " + rows.length + " 条记录，" + order +
-        "条形从零起，长度表示数值。筛选和成本排序只影响下方列表，前三席保留原排名。" + costNote;
+        "条形从零起，长度表示数值。筛选和成本排序只影响下方列表，前三席保留原排名。" +
+        "参数优先使用原榜规格，其次取同名模型卡或型号标称值。激活量单独筛选。" + costNote;
       source.textContent = date + " · 最近核验 " + board.checked + " · ";
       source.append(link(task.title + " ↗", task.url));
     } else {
@@ -537,17 +577,8 @@
       return rank;
     });
     showPodium(rows, positions);
-    const index = rows.findIndex(item => identity(item) === params.get("model"));
-    filterBoard(rows, positions, max, !!board?.cost_unit, index);
+    filterBoard(rows, positions, max, !!board?.cost_unit, params);
     byId("empty").hidden = rows.length > 0;
-    const requestedRow = rows[index] || rows[0];
-    if (requestedRow) select(requestedRow, false);
-    else {
-      selected = null;
-      generation++;
-      detail.hidden = true;
-      detail.removeAttribute("aria-labelledby");
-    }
   }
   for (const control of controls) {
     control.addEventListener("click", event => {

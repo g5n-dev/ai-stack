@@ -11,14 +11,18 @@
     mistralai: "Mistral", "black-forest-labs": "Black Forest Labs",
   };
   function specification(name) {
-    // A version (3.5), quantization (Q4) or context length (128K) is not a size.
-    const hit = /(?:^|[-_ ])(\d+(?:\.\d+)?)([bmt])(?:[-_ ]?a(\d+(?:\.\d+)?)([bmt]))?(?=$|[-_ :])/i.exec(name);
-    const size = hit ? hit[1] + hit[2].toUpperCase() : "";
-    const activeOnly = /(?:^|[-_ ])a(\d+(?:\.\d+)?[bmt])(?=$|[-_ :])/i.exec(name);
-    const active = hit?.[3] ? hit[3] + hit[4].toUpperCase() : activeOnly?.[1].toUpperCase() || "";
     const effective = /gemma.*-e(\d+(?:\.\d+)?b)(?=$|[-_ :])/i.exec(name);
     if (effective) return { size: "", active: "", effective: effective[1].toUpperCase() };
-    return { size, active };
+    // Training token counts (FlexOlmo-7x7B-1T), data sets (3M),
+    // component sizes and expert counts cannot establish total parameters.
+    const unknown = { size: "", active: "" };
+    if (/\d+(?:x|×|b)\d+[bm](?=$|[-_ :])|[-_ ]\d+e(?=$|[-_ :])|(?:^|[-_ ])molmoe[-_ ]/i.test(name)) return unknown;
+    const sizes = [...name.matchAll(/(?:^|[-_ ])(\d+(?:\.\d+)?[bmt])(?:[-_ ]?a(\d+(?:\.\d+)?[bmt]))?(?=$|[-_ :])/ig)];
+    const weights = sizes.filter(m => /b$/i.test(m[1]) || m[2]);
+    if (weights.length > 1) return unknown;
+    const chosen = weights[0] || (sizes.length === 1 && /m$/i.test(sizes[0][1]) ? sizes[0] : null);
+    const activeOnly = /(?:^|[-_ ])a(\d+(?:\.\d+)?[bmt])(?=$|[-_ :])/i.exec(name);
+    return { size: chosen?.[1].toUpperCase() || "", active: (chosen?.[2] || activeOnly?.[1] || "").toUpperCase() };
   }
   const bands = [
     ["small", "低于 1B", 1], ["1", "1–7B", 7], ["7", "7–14B", 14],
@@ -40,6 +44,54 @@
   function normalize(text) {
     return text.normalize("NFKC").toLowerCase().replace(/[\s_/‑-]/g, "");
   }
+  function cardIndex(specs) {
+    // Match a complete, unique model name. Preserve revisions and namespace
+    // boundaries, so a benchmark of a dated release cannot inherit a base card.
+    const index = new Map();
+    const key = name => name.normalize("NFKC").toLowerCase().replace(/[\s_‑-]+/g, "-");
+    for (const [id, card] of Object.entries(specs)) {
+      for (const name of [id, id.split("/")[1]]) {
+        const k = key(name);
+        index.set(k, index.has(k) ? null : { ...card, id, card: card.source });
+      }
+    }
+    return name => index.get(key(name)) || specification(name.split("/").pop());
+  }
+  function cardLink(spec) {
+    return "https://huggingface.co/" + (spec.card || spec.id) + "/blob/" + spec.revision + "/README.md";
+  }
+  function label(spec) {
+    if (spec.board) return "榜单规格 " + spec.size;
+    if (spec.backbone) return "主干 " + spec.backbone + " · 预填充激活 " + spec.prefill + " · 解码激活 " + spec.decode;
+    if (spec.effective) return "有效 " + spec.effective;
+    const total = spec.revision ? (spec.approximate ? "总量约 " : "总量 ") : "标称 ";
+    const scope = spec.per_step ? "每步" : spec.language_decoder ? "语言解码器" : "";
+    return [spec.size && total + spec.size, spec.active && scope + "激活 " + spec.active].filter(Boolean).join(" · ");
+  }
+  // Both public results and API prices use the same units as the directory.
+  function sizeOptions(select, records, params) {
+    select.replaceChildren(new Option("全部参数规格", ""));
+    for (const key of ["size", "active"]) {
+      const values = new Set(records.map(spec => spec[key]).filter(Boolean));
+      if (!values.size) continue;
+      const group = document.createElement("optgroup");
+      group.label = key === "active" ? "激活参数" : "总量或榜单规格";
+      for (const value of [...values].sort((a, b) => billions(a) - billions(b))) {
+        const title = key === "active" ? "激活 " + value : value;
+        group.append(new Option(title, key + ":" + value, false, value === params.get(key)));
+      }
+      select.append(group);
+    }
+    select.hidden = select.options.length === 1;
+    if (!select.hidden && records.some(spec => !spec.size)) {
+      select.add(new Option("总量未标", "size:unknown", false, params.get("size") === "unknown"));
+    }
+  }
+  function accepts(spec, choice) {
+    if (!choice) return true;
+    const [key, value] = choice.split(":");
+    return value === "unknown" ? !spec.size : spec[key] === value;
+  }
   function flatten(data, specs = {}) {
     const records = [];
     for (const [vendor, sheet] of Object.entries(data)) {
@@ -50,7 +102,7 @@
         const [prefix, name] = id.split("/");
         const org = aliases[prefix.toLowerCase()] || prefix;
         const origin = channel ? "https://openrouter.ai/" : "https://huggingface.co/";
-        const spec = { ...specification(name), ...(!channel && specs[id]) };
+        const spec = !channel && specs[id] ? { ...specs[id] } : specification(name);
         if (spec.source) spec.card = spec.source;
         records.push({ id, name, org, ...spec, band: bandOf(spec.size), link: origin + id,
           source: channel ? "channel" : "publisher", offer: channel ? entry : null,
@@ -60,7 +112,7 @@
     return records;
   }
   if (typeof module === "object" && module.exports) {
-    module.exports = { specification, flatten, priceText, normalize, bandOf };
+    module.exports = { specification, flatten, priceText, normalize, bandOf, cardIndex, cardLink, label, accepts };
     return;
   }
   const room = document.getElementById("model-catalog");
@@ -89,7 +141,7 @@
     if (r.prefill) params.append(elem("small", "预填充激活 " + r.prefill), elem("small", "解码激活 " + r.decode));
     if (r.revision) {
       const card = elem("a", "模型卡 ↗");
-      card.href = "https://huggingface.co/" + (r.card || r.id) + "/blob/" + r.revision + "/README.md";
+      card.href = cardLink(r);
       card.title = r.id + " · 参数来源 · 核验 " + specs[r.id].checked;
       card.setAttribute("aria-label", card.title);
       params.append(card);
@@ -222,5 +274,5 @@
       get("status").scrollIntoView({ block: "start" });
     });
   }
-  root.AIStackCatalog = Object.freeze({ show, specification });
+  root.AIStackCatalog = Object.freeze({ show, resolve: cardIndex(specs), cardLink, label, sizeOptions, accepts });
 })(globalThis);

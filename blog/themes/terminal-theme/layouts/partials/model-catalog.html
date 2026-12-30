@@ -3,7 +3,7 @@
          data-file="{{ "data/model-catalog.json" | relURL }}?v={{ sha256 (readFile "static/data/model-catalog.json") }}"
          data-search="{{ "search/" | relURL }}">
   <h2 id="catalog-title" class="site-section-title">模型库</h2>
-  <p class="catalog-info">识别型号中标明的参数量，部分型号补充原始模型卡数据。M、B、T 分别表示百万、十亿、万亿。激活量和上下文长度单独列出。</p>
+  <p class="catalog-info">M、B、T 分别表示百万、十亿、万亿。优先显示模型卡的参数值，其余采用型号标称值。激活量和上下文长度单独列出。</p>
   <div class="catalog-tools">
     <label><span>名称或版本</span>
       <input id="catalog-q" type="search" placeholder="如 Qwen3.5-0.8B" maxlength="100" autocomplete="off">

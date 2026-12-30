@@ -251,6 +251,8 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标称值。对[已核查的型号](../blog/data/model_sizes.json)优先采用发布方模型卡并链接到指定版本。主干、有效、预填充激活、解码激活等单独标明。只有激活量时不会反推总参数。评测表有独立的 Size 字段时使用榜单口径。
 
+公开评测和语言模型报价也可以按规格筛选。试试 [Qwen 35B 的原榜名次](https://ai-stack.site/models/?board=arena&q=Qwen&size=35B)、[激活 37B 的 DeepSeek](https://ai-stack.site/models/?board=arena&q=DeepSeek&active=37B) 或 [Qwen3.5 35B 报价](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B)。限定型号后，前三席仍显示原榜。名称相近但版本不同的模型各自核对。模型卡有时比名称精确，例如 Qwen3-30B-A3B 的总参数为 30.5B，激活量为 3.3B。只有专家个数、训练数据规模或各模块尺寸时保留空值，避免把训练词元数计为总参数。
+
 | 数值 | 口径和来源 |
 | --- | --- |
 | 成本中位数 | 取各 Arena 榜单的 P50，每次、每张或每条以美元显示，跟随原榜的两位小数和最低显示值 $0.01。计价样本少于 100、占比不到一半或缺测时留空。 |

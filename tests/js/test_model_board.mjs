@@ -76,6 +76,15 @@ test("distinguishes model size, active weights, effective size, context, and qua
     ["DeepSeek-V4.1-Flash-1214", "", ""],
     ["OpenELM-270M", "270M", ""],
     ["Model-128K-Q4_K_M", "", ""],
+    ["Flex-code-2x7B-1T", "", ""],
+    ["Ling-mini-base-2.0-20T", "", ""],
+    ["Emo_1b14b_130B", "", ""],
+    ["OLMoE-1B-7B-0924", "", ""],
+    ["T5Gemma-9B-2B", "", ""],
+    ["Llama 4 Maverick 17B 128E Instruct", "", ""],
+    ["Infinity-Instruct-3M-0613-Llama3-70B", "70B", ""],
+    ["Qwen2.5-7B-Instruct-1M", "7B", ""],
+    ["bitnet-b1.58-2B-4T", "2B", ""],
     ["GPT-5.4", "", ""],
   ]) assert.deepEqual(directory.specification(name), { size, active });
   assert.deepEqual(directory.specification("gemma-3n-E2B-it"), { size: "", active: "", effective: "2B" });
@@ -86,6 +95,30 @@ test("distinguishes model size, active weights, effective size, context, and qua
   assert.equal(directory.bandOf("1T"), "1000");
   assert.equal(directory.bandOf("1550M"), "1");
   assert.notEqual(directory.normalize("Qwen3.5B"), directory.normalize("Qwen35B"));
+});
+
+test("model cards override rounded sizes and never leak to similarly named editions", () => {
+  const cards = require("../../blog/data/model_sizes.json");
+  const resolve = directory.cardIndex(cards);
+  const qwen = resolve("qwen3.5-35b-a3b");
+  assert.equal(directory.label(qwen), "总量 35B · 激活 3B");
+  assert.equal(directory.label(resolve("Qwen3-30B-A3B")), "总量 30.5B · 激活 3.3B");
+  assert.equal(directory.label(resolve("DeepSeek R1")), "总量 671B · 激活 37B");
+  assert.equal(directory.label(resolve("DeepSeek-R1 (0528)")), "");
+  assert.equal(directory.label(resolve("other/DeepSeek-R1")), "");
+  assert.equal(directory.label(resolve("DeepSeek-R1-Distill-Qwen-1.5B")), "标称 1.5B");
+  assert.equal(directory.label(resolve("Ling-mini-base-2.0-20T")), "总量 16B · 激活 1.4B");
+  assert.equal(directory.label(resolve("FlexOlmo-7x7B-1T")), "总量 33B");
+  assert.equal(directory.label(resolve("OLMoE-1B-7B-0125")), "总量 7B · 激活 1B");
+  assert.ok(directory.accepts(qwen, "size:35B"));
+  assert.ok(directory.accepts(qwen, "active:3B"));
+  assert.ok(!directory.accepts(qwen, "size:3B"));
+  assert.ok(directory.accepts(resolve("DeepSeek-V4.1-Flash"), "size:unknown"));
+  assert.match(directory.cardLink(qwen), /^https:\/\/huggingface.co\/Qwen\/Qwen3.5-35B-A3B\/blob\/[0-9a-f]{40}\/README\.md$/);
+  assert.ok(directory.cardLink(resolve("DeepSeek-V4-Pro-Base")).includes("/DeepSeek-V4-Pro/blob/"));
+  const shared = directory.cardIndex({ "org/A-2": {size: "3B"}, "other/A-2": {size: "5B"} });
+  assert.equal(shared("A-2").size, "");
+  assert.equal(shared("org/A-2").size, "3B");
 });
 
 test("different publisher and router IDs have separate rates and independent model card evidence", () => {

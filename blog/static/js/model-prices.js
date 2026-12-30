@@ -88,12 +88,14 @@
   }
   const room = document.getElementById("price-room");
   if (!room) return;
+  const catalog = root.AIStackCatalog;
   const all = Object.entries(JSON.parse(room.dataset.priceSheets)).flatMap(([vendor, data]) =>
-    data.rates.map(rate => ({ ...rate, vendor, source: data.source, checked: data.checked, retained: data.retained })));
+    data.rates.map(rate => ({ ...rate, vendor, spec: catalog.resolve(rate.name),
+      source: data.source, checked: data.checked, retained: data.retained })));
   const byId = name => document.getElementById("price-" + name);
   const count = byId("count"), output = byId("output");
   const controls = [...room.querySelectorAll("[data-price-kind]")];
-  const query = byId("query"), size = byId("size");
+  const query = byId("query"), size = byId("size"), parameters = byId("params");
   let kind;
   function elem(tag, text) {
     const el = document.createElement(tag);
@@ -146,6 +148,7 @@
     const term = matchName(query.value.trim());
     const prices = all.filter(item => types[item.basis] === kind &&
       (!size.value || item.resolution === size.value) &&
+      catalog.accepts(item.spec, parameters.value) &&
       (!term || matchName(item.name + " " + item.vendor).includes(term)) &&
       (!valid || covers(item, first))).map(item => ({
       ...item, total: valid ? estimate(item, first, second) : null,
@@ -154,9 +157,16 @@
     const max = Math.max(...prices.map(item => item.total || 0));
     const legend = valid ? prices.length + " 条费率，按本次估算费用升序排列。点击厂商名称查看原始价目表。" :
       "请输入 " + count.min + " 至 " + count.max + " 之间的整数" + (two ? "，输出为 0 至 " + output.max + " 的整数。" : "。");
-    byId("legend").textContent = valid && !prices.length ?
-      "没有匹配当前规格和输入量的直售报价。可清除筛选，或到模型库查看平台价格。" :
-      legend + (kind === "text" ? " Qwen 按输入档位计算，K 按 1,024，M 按 1,024K。" : "");
+    if (valid && !prices.length) {
+      const lookup = elem("a", "在模型库核对版本和平台价 ↗");
+      const params = new URLSearchParams({ board: "catalog", q: query.value });
+      if (parameters.value === "size:unknown") params.set("band", "unknown");
+      else if (parameters.value) params.set(...parameters.value.split(":"));
+      lookup.href = "?" + params;
+      byId("legend").replaceChildren("没有匹配当前规格和输入量的直售报价。", lookup);
+    } else {
+      byId("legend").textContent = legend + (kind === "text" ? " Qwen 按输入档位计算，K 按 1,024，M 按 1,024K。" : "");
+    }
     for (const b of byId("quick").children) {
       b.setAttribute("aria-pressed", String(b.textContent === query.value));
     }
@@ -171,9 +181,15 @@
       const model = elem("div"), unit = elem("div"), total = elem("div"), origin = elem("div");
       model.append(name);
       if (rate.resolution) model.append(elem("small", resolutionText(rate.resolution)));
-      if (kind === "text") {
-        const { size, active } = root.AIStackCatalog.specification(rate.name);
-        if (size) model.append(elem("small", "标称 " + size + (active ? " · 激活 " + active : "")));
+      if (kind === "text" && catalog.label(rate.spec)) {
+        const info = elem("small", catalog.label(rate.spec));
+        if (rate.spec.revision) {
+          const card = elem("a", "模型卡 ↗");
+          card.href = catalog.cardLink(rate.spec);
+          card.setAttribute("aria-label", rate.name + " 参数来源");
+          info.append(" ", card);
+        }
+        model.append(info);
       }
       unit.append(elem("span", rateDescription(rate)), elem("small", details(rate)));
       const bar = elem("i");
@@ -192,6 +208,8 @@
     const requested = params.get("kind");
     kind = Object.hasOwn(kinds, requested) ? requested : "video";
     query.value = (params.get("q") || "").slice(0, 80);
+    catalog.sizeOptions(parameters, all.filter(rate => kind === "text" && types[rate.basis] === kind)
+      .map(rate => rate.spec), params);
     const selections = [...new Set(all.filter(r => types[r.basis] === kind && r.resolution).map(r => r.resolution))];
     byId("size-label").hidden = !selections.length;
     size.replaceChildren(new Option("全部规格", ""));
@@ -236,13 +254,14 @@
     const params = new URLSearchParams({ board: "prices", kind });
     if (query.value) params.set("q", query.value);
     if (size.value) params.set("resolution", size.value);
+    if (parameters.value) params.set(...parameters.value.split(":"));
     if (count.value && count.validity.valid && count.valueAsNumber !== kinds[kind][2]) params.set("count", count.value);
     if (!byId("output-label").hidden && output.value && output.validity.valid && output.valueAsNumber !== (kind === "picture" ? 1 : 2000)) {
       params.set("output", output.value);
     }
     history.replaceState(null, "", "?" + params);
   }
-  for (const control of [count, output, size, query]) control.addEventListener("input", event => {
+  for (const control of [count, output, size, parameters, query]) control.addEventListener("input", event => {
     if (event.isComposing) return;
     update();
     save();

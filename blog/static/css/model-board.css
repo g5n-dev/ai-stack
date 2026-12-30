@@ -469,7 +469,7 @@
 #rank-sort, .price-filter > a { margin-left: auto; }
 #rank-total { color: var(--pulse-muted); font: var(--site-caption-font); }
 #rank-unmatched { margin-block: 24px; color: var(--pulse-copy); font: var(--site-control-font); }
-.model-page :is(#rank-filter, #price-room input, #price-room select, .catalog-tools input, .catalog-tools select) {
+.model-page :is(#rank-filter, #rank-size, #price-room input, #price-room select, .catalog-tools input, .catalog-tools select) {
   width: 100%;
   min-width: 0;
   min-height: 40px;
@@ -481,12 +481,26 @@
   color: var(--pulse-text);
   font-variant-numeric: tabular-nums;
 }
-.model-page :is(#rank-filter, #price-room input, #price-room select, .catalog-tools input, .catalog-tools select):focus {
+.model-page :is(#rank-filter, #rank-size, #price-room input, #price-room select, .catalog-tools input, .catalog-tools select):focus {
   border-color: var(--pulse-cyan);
   outline: none;
   box-shadow: 0 0 0 1px #4dfff091, 0 0 16px #00fff11a;
 }
 .model-page :is(#rank-filter, #price-room #price-query) { width: min(218px, 100%); }
+.model-page :is(#rank-size, #price-room #price-params) { width: min(156px, 100%); }
+.model-page :is(#rank-size, #price-room select, .catalog-tools select) {
+  appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #99b6c8 50%),
+    linear-gradient(135deg, #99b6c8 50%, transparent 50%);
+  background-position: right 16px center, right 11px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .model-page :is(#rank-size, #price-room select, .catalog-tools select) { appearance: auto; }
+}
 #price-room #price-size { width: 122px; }
 .rank-tools input::placeholder, #price-room input::placeholder, .catalog-tools input::placeholder { color: var(--pulse-muted); }
 :is(.catalog-tools, .catalog-quick, .catalog-pages, #price-quick, #rank-sort) button, .price-types a {
@@ -616,7 +630,7 @@
   color: var(--pulse-cyan);
   font: var(--site-control-font);
 }
-#price-room #price-rows li > div:first-child a, #model-catalog #catalog-list li > a {
+#price-room #price-rows li > div:first-child > a, #model-catalog #catalog-list li > a {
   font: var(--site-item-font);
   color: var(--pulse-text);
 }
@@ -624,6 +638,8 @@
 :is(#price-rows, #catalog-list) small { display: block; margin-top: 3px; color: var(--pulse-muted); font: var(--site-caption-font); }
 :is(#price-rows, #catalog-list, .rank-vendor) small.retained { color: #ffcc83; }
 #price-rows li > div:first-child small, #catalog-list li > :nth-child(2) { color: #a5ceff; font-variant-numeric: tabular-nums; }
+#model-catalog #catalog-list li > :nth-child(2) a { display: flex; width: fit-content; margin-top: 2px; }
+#price-room #price-rows small a { font: var(--site-caption-font); }
 #price-rows strong { display: block; color: #80f4df; font: var(--site-item-font); }
 #price-rows i {
   height: 4px;
@@ -673,9 +689,13 @@
   #rank-sort { flex-basis: 100%; }
   #price-fields { width: 100%; }
   #price-fields label { flex: 1; }
-  .model-page #price-room #price-query { width: 100%; }
+  .model-page #price-room #price-query { width: 100%; flex: 1 1 154px; }
+  .model-page #price-room #price-params { flex: 1 1 145px; }
   #price-room #price-size { width: 135px; }
-  #price-fields input, .catalog-tools :is(select, input), #price-room #price-query, .rank-tools #rank-filter { font-size: 16px; }
+  #price-fields input, .catalog-tools :is(select, input), #price-room #price-query, .rank-tools #rank-filter,
+  #price-room #price-params, .rank-tools #rank-size { font-size: 16px; }
+  .rank-tools #rank-filter { flex: 1 1 165px; }
+  .rank-tools #rank-size { flex: 1 1 144px; }
   #price-room #price-caption, #model-catalog .catalog-info { font: var(--site-caption-font); line-height: 1.65; }
   .catalog-tools, .price-estimator { padding: 11px; margin-block: 10px; }
   .catalog-tools label:first-child, .catalog-tools button { grid-column: 1 / -1; }
