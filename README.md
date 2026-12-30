@@ -2,17 +2,101 @@
 
 <h1>AI Stack · AI 史塔克</h1>
 
-<p><strong>从一条技术线索，找到值得细读的文章。</strong></p>
-<p>机器人换个环境，还会完成同一个动作吗？从图谱点开「机器人操作」，看哪些研究用了强化学习，再回到论文核对它们到底测了什么。</p>
+<p><strong>查模型、比评测，从技术热词读到原文。</strong></p>
+<p>AI Stack 把公开榜单、厂商报价、论文、开源项目和社区讨论放在一个可检索的静态站点里。点开指标可以查方法，点开文章可以核对来源。</p>
 
 <a href="https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml"><img alt="构建与部署" src="https://img.shields.io/github/actions/workflow/status/g5n-dev/ai-stack/deploy.yml?branch=main&amp;label=Deploy&amp;style=flat-square" /></a>
 <a href="https://github.com/g5n-dev/ai-stack/actions/workflows/monitoring.yml"><img alt="新鲜度监控" src="https://img.shields.io/github/actions/workflow/status/g5n-dev/ai-stack/monitoring.yml?branch=main&amp;label=Freshness&amp;style=flat-square" /></a>
 <img alt="Hugo Extended 0.153.4" src="https://img.shields.io/badge/Hugo_Extended-0.153.4-00A89B?style=flat-square" />
 
-<p><a href="https://ai-stack.site/"><strong>首页</strong></a> · <a href="https://ai-stack.site/scenarios/"><strong>技术图谱</strong></a> · <a href="https://ai-stack.site/trends/"><strong>关键词趋势</strong></a> · <a href="https://ai-stack.site/models/"><strong>模型榜单</strong></a> · <a href="https://ai-stack.site/tags/"><strong>技术词典</strong></a> · <a href="#-60-秒开始"><strong>本地启动</strong></a> · <a href="./docs/README.md"><strong>使用文档</strong></a></p>
+<p><a href="https://ai-stack.site/"><strong>首页</strong></a> · <a href="https://ai-stack.site/models/"><strong>模型榜单</strong></a> · <a href="https://ai-stack.site/models/?board=catalog"><strong>模型库</strong></a> · <a href="https://ai-stack.site/models/?board=prices"><strong>API 价格</strong></a> · <a href="https://ai-stack.site/search/"><strong>站内搜索</strong></a> · <a href="https://ai-stack.site/trends/"><strong>趋势</strong></a> · <a href="https://ai-stack.site/scenarios/"><strong>图谱</strong></a> · <a href="https://ai-stack.site/index.xml"><strong>RSS</strong></a></p>
+
+<p><a href="#-60-秒开始">本地启动</a> · <a href="./docs/README.md">使用文档</a> · <a href="#数据怎样来到页面">数据更新</a> · <a href="./DEPLOYMENT.md">部署与核验</a> · <a href="./CONTRIBUTING.md">贡献指南</a></p>
 </div>
 
-## 从信息洪流到可追溯洞察
+## 选模型，先选要完成的任务
+
+要把中文会议录音转成文字，先看[中文识别的字错率](https://ai-stack.site/models/?board=asr-zh)。想知道哪种声音读得更清楚，换到[中文合成](https://ai-stack.site/models/?board=tts-zh)。两项都看错误率，测试方向刚好相反。
+
+<a href="https://ai-stack.site/models/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/model-ranks-still.webp" />
+    <img src="./docs/assets/readme/model-ranks.webp" width="100%" alt="公开评测首页。对话、中文识别、图文推理和视频各有指标，金、银、铜三席显示当前任务的前三名与分数。" />
+  </picture>
+</a>
+
+<p align="center"><sub>模型榜、价格、搜索与首页截自 <a href="https://github.com/g5n-dev/ai-stack/pull/679">2026-12-30 的数据快照</a>。页面分别标出来源日期和沿用的核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
+
+[模型榜单](https://ai-stack.site/models/)默认展示公开评测。**19 个任务独立排名**。点前三名或列表中的型号，查看分数方向、原榜、评测方法和站内文章。仅有同系列资料时，页面会标明它与所选型号的关系。
+
+| 方向 | 打开对应评测 | 看什么 |
+| --- | --- | --- |
+| 语言与推理 | [对话](https://ai-stack.site/models/?board=arena) · [中文](https://ai-stack.site/models/?board=arena-zh) · [HELM Lite](https://ai-stack.site/models/?board=helm) · [ARC-AGI-2](https://ai-stack.site/models/?board=arc2) | Arena 反映用户偏好，HELM 看多任务平均胜率，ARC 看抽象推理得分。 |
+| 语音 | Open ASR [中文](https://ai-stack.site/models/?board=asr-zh) / [英文](https://ai-stack.site/models/?board=asr-en) · Open TTS [中文](https://ai-stack.site/models/?board=tts-zh) / [英文](https://ai-stack.site/models/?board=tts-en) | 字错率、词错率和合成转写错误率越低越好。音色与自然度需要另行试听。 |
+| 多模态 | [MMMU-Pro](https://ai-stack.site/models/?board=mmmu) · [看图问答](https://ai-stack.site/models/?board=vision) · [文生图](https://ai-stack.site/models/?board=image) · [图片编辑](https://ai-stack.site/models/?board=image-edit) | 图文推理看综合准确率，其余三项看用户对两份结果的偏好。 |
+| 视频 | [文生视频](https://ai-stack.site/models/?board=video) · [图生视频](https://ai-stack.site/models/?board=i2v) · [视频编辑](https://ai-stack.site/models/?board=video-edit) | 按输入方式分榜。比较时还要看版本、分辨率和每条视频的成本。 |
+| 编程与智能体 | [SWE-bench Verified](https://ai-stack.site/models/?board=swe) · [网页开发](https://ai-stack.site/models/?board=webdev) · [Agent Arena](https://ai-stack.site/models/?board=agent) · [ARC-AGI-3](https://ai-stack.site/models/?board=arc3) | 依次看问题解决率、用户偏好、智能体综合指数和标准环境交互得分。 |
+
+查找型号、筛选尺寸或按成本排序，都会保留原榜名次。前三席始终展示该任务的原榜前三名。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
+
+<details>
+<summary><strong>这份快照收录了多少数据？</strong></summary>
+
+| 项目 | 2026-12-30 的记录数 | 统计范围 |
+| --- | ---: | --- |
+| 评测成绩 | 2,155 | 19 项任务分开计数，同一模型可参加多项。9 项重新核验，10 项 Arena 评测沿用此前核验的成绩。 |
+| 厂商 API 费率 | 165 | 来自 8 家厂商。同一型号可能分地区、档位或时段计价。 |
+| 模型库 | 10,741 | 43 个发布方的 10,250 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
+| 有总参数规格 | 4,520 | 共 215 种规格，含型号标称值。 |
+| 有激活参数规格 | 428 | 共 52 种规格，同一记录可同时有总量和激活量。 |
+
+当前覆盖范围以各页的来源和核验日期为准。缺席某项评测或没有公开价格的型号，仍可在模型库中按版本查找。
+
+</details>
+
+### 35B 和 A3B 分别指什么
+
+[Qwen3.5-35B-A3B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=35B&active=3B) 有 **35B 总参数**，每个 token 激活 **3B**。筛选模型时先看清口径。M、B、T 分别表示百万、十亿、万亿。还要结合量化精度、上下文长度和运行框架判断显存需求。
+
+| 想查什么 | 可直接打开的例子 |
+| --- | --- |
+| 同系列有哪些尺寸 | Qwen3.5 的 [0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=0.8B) · [2B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=2B) · [4B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=4B) · [9B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=9B) · [27B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=27B) · [35B-A3B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=35B) · [122B-A10B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=122B) · [397B-A17B](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=397B) |
+| 激活量相同的型号 | [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B) 可以查到总量 671B 的 DeepSeek-R1。再看[这些型号的对话排名](https://ai-stack.site/models/?board=arena&q=DeepSeek&active=37B)。 |
+| 激活量随阶段变化 | [DeepSeek-V4.1-Flash](https://ai-stack.site/models/?board=catalog&org=DeepSeek&q=DeepSeek-V4.1-Flash) 分别标明主干 552B、预填充激活 8B 和解码激活 16B。 |
+
+[模型库](https://ai-stack.site/models/?board=catalog)可以按发布方、版本、总参数区间和激活量筛选。优先采用[固定版本的模型卡](./blog/data/model_sizes.json)，其余可识别的规格取型号标称值。组件、主干、有效参数分开列出。只有局部数据时，总量归入「总量未标」。同一模型可能有多个仓库、量化版本或服务渠道，目录条数不能用作独立模型数。
+
+### 算一次调用要多少钱
+
+打开 [Qwen3.5 35B 报价](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B)。按 2026-12-30 核对的[阿里云国际版新加坡价目表](https://www.alibabacloud.com/help/en/model-studio/model-pricing)，在输入不超过 256K 的档位，每百万未缓存输入 token 为 0.25 美元，每百万计费输出 token 为 2 美元。输入 10,000、输出 2,000，估算为 **0.0065 美元**。换到 [DeepSeek](https://ai-stack.site/models/?board=prices&kind=text&q=DeepSeek)，还需按[厂商说明](https://api-docs.deepseek.com/quick_start/pricing/)区分北京时间的峰时和谷时。
+
+| [按激活参数选 DeepSeek](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B) | [核对 Qwen 的报价与用量](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B) |
+| --- | --- |
+| [![模型库按激活 37B 筛选，分列总量、激活参数和模型卡](./docs/assets/readme/model-sizes.webp)](./docs/assets/readme/model-sizes.webp) | [![语言模型按输入和输出估算，列出厂商、地区、价格档位与核验日期](./docs/assets/readme/model-prices.webp)](./docs/assets/readme/model-prices.webp) |
+
+- **厂商直售价**按行链接到价目表。[视频](https://ai-stack.site/models/?board=prices&kind=video)按输出时长和分辨率试算，[语音](https://ai-stack.site/models/?board=prices&kind=audio)按时长，[合成](https://ai-stack.site/models/?board=prices&kind=tts)按字符，图像按[张数](https://ai-stack.site/models/?board=prices&kind=picture)或[图像 token](https://ai-stack.site/models/?board=prices&kind=image)。
+- **平台价**取 [OpenRouter 路由](https://ai-stack.site/models/?board=catalog&source=channel)的公开基础价。**Arena 成本中位数 P50** 来自原榜的任务样本。实际账单还受缓存、工具和附加输入等因素影响。
+- **缺少报价**时保留空值。模型库、评测和报价各自收录能核对的条目，同系列不同尺寸不共用价格。[查看各项计费口径](./docs/README.md#规格与费用)
+
+## 从一个热词找到文章
+
+[站内搜索](https://ai-stack.site/search/)可以直接输入标题或正文，也可以先选热词。试试 [AI Agent × 大语言模型](https://ai-stack.site/search/?hot=AI%20Agent&hot=大语言模型)，只看近 30 天同时提到两者的文档。再输入关键词，或展开「更多筛选」限定来源、日期、实体、标签与场景。点标题或摘句即可阅读。
+
+[![居中搜索框下的热词矩阵，右侧是带有原文或转写摘句的关联文档，品牌和模型热度单列。](./docs/assets/readme/search-matrix.webp)](https://ai-stack.site/search/)
+
+矩阵优先展示技术、产品和版本，Anthropic、OpenAI 等机构与品牌单列，仍可直接搜索或参与组合。「原文」摘自收录的来源材料，「转写」摘自本站整理的正文。只有标题时保留线索。
+
+| 读数 | 统计单位 |
+| --- | --- |
+| [站内模型热度](https://ai-stack.site/models/?board=heat) | 看近 [7 天](https://ai-stack.site/models/?board=heat&days=7) 或 30 天提到某系列的文章数，和上一等长周期比较。同一篇对同一系列计一次。只写厂商名不计入模型系列。 |
+| [热词矩阵](https://ai-stack.site/search/) | 计算命中所选热词的文档交集。颜色随篇数变化。 |
+| [Trending 趋势](https://ai-stack.site/trends/)与[技术关联](https://ai-stack.site/scenarios/) | 按去重事件计数。同一事件可能有多篇文章。公开评测排名独立于这些统计。 |
+
+在[首页](https://ai-stack.site/)和[趋势页](https://ai-stack.site/trends/)，四颗行星围绕前进的太阳旋转。每圈的视角和速度都会变化，约每两三圈会有一次近距离掠过。页首可暂停动效，也会遵循系统的「减少动态效果」。光轨和粒子只作装饰。
+
+## 从图谱回到论文
+
+机器人换个环境，还会完成同一个动作吗？从图谱点开「机器人操作」，看哪些研究用了强化学习，再回到论文核对它们到底测了什么。
 
 <a href="https://ai-stack.site/scenarios/?window=30d&amp;topic=tag%3AAI%20Agent&amp;peer=tag%3A机器人操作">
   <picture>
@@ -21,13 +105,13 @@
   </picture>
 </a>
 
-<p align="center"><sub>图文取自 2026-12-29 的仓库快照 · 近 30 天收录 197 条去重事件 · 线上窗口会随采集移动</sub></p>
+<p align="center"><sub>以下图谱、趋势与阅读示例取自 2026-12-29 的仓库快照 · 近 30 天收录 197 条去重事件 · 线上窗口会随采集移动</sub></p>
 
 左侧光流示意五类来源的汇集过程，右侧直接取自本次构建的技术图谱。流光的速度不表示信息量。[查看静帧](./docs/assets/readme/hero-still.webp)
 
 ### 顺着一条线，读懂两项技术的关系
 
-近 30 天有 **63 条**事件提到 AI Agent，其中 **5 条**也涉及机器人操作。点开这条线对应的「共同事件」，能看到前一期有 **2 条**。同一篇论文即使被重复收录，也要先核对事件身份，才参与统计。
+在这份快照的 30 天窗口中，有 **63 条**事件提到 AI Agent，其中 **5 条**也涉及机器人操作。点开这条线对应的「共同事件」，能看到前一期有 **2 条**。同一篇论文即使被重复收录，也要先核对事件身份，才参与统计。
 
 1. [看技术关联](https://ai-stack.site/scenarios/?window=30d&topic=tag%3AAI%20Agent&peer=tag%3A机器人操作)。外围的「同现 5 · 共 5 条」表示机器人操作的 5 条事件都提到 AI Agent。右侧的 8% 则以中心主题的 63 条为分母。
 2. [换成强化学习](https://ai-stack.site/scenarios/?window=30d&topic=tag%3AAI%20Agent&peer=tag%3A强化学习)。两期分别有 4 条共同事件。点开 [RUA-R1](https://ai-stack.site/posts/20261226-arxiv-rua-r1-scaling-reinforcement-learning-across-heter-1-7ac2c18afd/)，看作者怎样比较七种模拟器。更新次数相同，等待时间可能差很多。
@@ -62,7 +146,7 @@
 
 - **有摘要或节选**时，按原始证据选句。解读、编辑建议和来源原句分开展示。比较费用时保留基准、单位和适用条件。
 - **只有标题和元数据**时，给出待核实的问题和原始出处。例如，[95B 模型用掉的 23 GiB，指文件大小还是运行时峰值？](https://ai-stack.site/posts/20261223-hacker_news-show-hn-inferrax-rust-and-metal-41-llm-engine-runn-1-a56637d799/) 12 月 28 日整理的 66 条标题线索逐条写了核对思路，保留「待核实」标记。
-- **12 月 28 日的历史整理**覆盖 3,758 个文件。3,482 篇可检索，其中 2,264 篇选出完整原句或整理正文中的完整句子，23 篇没有合适摘句，1,195 篇只有元数据。另有 276 篇透明归档。142 篇有逐篇撰写的编辑导读，覆盖当时 127 条带摘要或正文的事件。12 月 29 日新增 5 篇，站内可检索文章达到 3,487 篇。[查看分来源统计和验收办法](./docs/HISTORICAL_CONTENT_QUALITY.md)
+- **12 月 28 日的历史整理**覆盖 3,758 个文件。3,482 篇可检索，其中 2,264 篇选出完整原句或整理正文中的完整句子，23 篇没有合适摘句，1,195 篇只有元数据。另有 276 篇透明归档。142 篇有逐篇撰写的编辑导读，覆盖当时 127 条带摘要或正文的事件。[查看分来源统计和验收办法](./docs/HISTORICAL_CONTENT_QUALITY.md)
 
 ### 让旧文章从文末长出来
 
@@ -94,11 +178,11 @@
 | [节点邻域](https://ai-stack.site/scenarios/?mode=focus&node=tag%3A强化学习&window=30d) | [机构与品牌](https://ai-stack.site/scenarios/?scope=brands) |
 | ![强化学习的全期邻域和当期证据](./docs/assets/readme/graph-focus.webp) | ![品牌视图将机构与技术主题分开](./docs/assets/readme/graph-brands.webp) |
 
-技术关联看选定时间窗口。分层、社区和邻域保留全期结构，节点详情另列当期证据。本期技术分层共有 **69 项分类，其中 30 项有文章**，层间与层内共 71 条关联。图上「上期 → 本期」按去重事件数比较，标着「全期关联」的数字按文章命中的标签计篇次。
+技术关联看选定时间窗口。分层、社区和邻域保留全期结构，节点详情另列当期证据。截图中的技术分层共有 **69 项分类，其中 30 项有文章**，层间与层内共 71 条关联。图上「上期 → 本期」按去重事件数比较，标着「全期关联」的数字按文章命中的标签计篇次。
 
 用方向键选中外围节点，按 Shift + Enter 查看共同事件。星云与粒子同色，光丝沿节点和连接缓慢移动。可用页首的暂停键停下动效。
 
-手机上收起榜单时，只画眼前的图。用 Chromium 模拟 80 毫秒延迟、5 Mbps 下行，9 次冷加载中位数显示，首页从 1.13 秒缩短到 0.51 秒，技术关联从 1.15 秒缩短到 0.62 秒。星云、粒子和光丝都已开启。连续切换 10 轮后，旧图实例均已释放。[查看各页对照、限制与复测步骤](./design-qa.md#冷加载复测)。
+手机上收起榜单时，只画眼前的图。12 月 29 日用 Chromium 模拟 80 毫秒延迟、5 Mbps 下行，9 次冷加载中位数显示，首页从 1.13 秒缩短到 0.51 秒，技术关联从 1.15 秒缩短到 0.62 秒。星云、粒子和光丝都已开启。连续切换 10 轮后，旧图实例均已释放。[查看各页对照、限制与复测步骤](./design-qa.md#冷加载复测)。
 
 ### 一天里只有几篇文章，也能沿着时间找线索
 
@@ -146,9 +230,14 @@
 
 ![每小时定时或手动刷新时采集整理，普通 main 推送沿用仓库快照。两条路径经过校验、保存、构建和发布。](./docs/assets/readme/pipeline.svg)
 
-每小时第 17 分钟由 GitHub Actions 调度采集。CI 从 arXiv、GitHub Trending、Hacker News、掘金和博客播客获取素材。写入时按来源证据决定能整理到哪一步。发布前重建事件谱系、趋势和图谱，再用 Hugo 与 Pagefind 生成静态站点。
+[Build and Deploy](./.github/workflows/deploy.yml) 有两种入口。每小时第 17 分钟的计划任务和勾选 `refresh_data` 的手动任务会采集新数据。普通 `main` 推送和关闭刷新选项的手动任务使用仓库快照。
 
-[模型榜单](https://ai-stack.site/models/)默认显示公开评测。先选任务，再看分数、方法和相关文章。[模型库](https://ai-stack.site/models/?board=catalog)支持按版本、总参数和激活参数查找型号。[API 价格](https://ai-stack.site/models/?board=prices)列出报价出处，按所选用量估算费用。[站内热度](https://ai-stack.site/models/?board=heat)按近 7 天或 30 天的提及篇数排序，另列与上期的差值。详见[指标与更新方式](./docs/README.md#模型榜单)。
+1. **采集文章。** 从 arXiv、GitHub Trending、Hacker News、掘金和博客播客收录材料，按证据范围整理新稿。
+2. **同步公开数据。** 刷新时，在无模型密钥的校验任务中分别读取[评测成绩](./scripts/model_benchmarks.py)、[厂商报价](./scripts/model_prices.py)和[模型目录](./scripts/model_catalog.py)。若某个来源超时、字段变化或数据不完整，页面标明「沿用」及上次核验日期。没有合格快照时停止发布。[离线校验与手动刷新](./docs/README.md#评测同步)
+3. **构建与核对。** 校验内容、事件谱系、趋势和图谱。若有数据变化，先通过受保护的 CI 再合并数据提交。按实际发布的提交构建 Hugo 和 Pagefind。发布后可对照[版本标记](https://ai-stack.site/ai_stack_release_v1.json)、[文章归档](https://ai-stack.site/posts/)、[RSS](https://ai-stack.site/index.xml)、[图谱](https://ai-stack.site/scenarios/)和[站点地图](https://ai-stack.site/sitemap.xml)。
+4. **可选的搜索引擎通知。** 线上验证通过后，按[部署配置](./DEPLOYMENT.md#3-github-actions-secrets-与-variables)向 Google Search Console 提交站点地图、向百度和 IndexNow 提交网址。未配置的服务会跳过。提交成功也无法保证收录。
+
+### 趋势窗口怎样移动
 
 每次成功刷新数据都会更新 [Trending 趋势看板](https://ai-stack.site/trends/)和图谱。24 小时、7 天和 30 天窗口以最近一次采集为终点。即使没有新文章，过期的事件也会移出窗口。「最近采集」和最新事件的时间分开显示。
 
@@ -156,36 +245,52 @@
 
 再次抓到的条目没有发布日期时，保留原有首次归档或观测时间的出处。只有标题的线索，如果来源和内容校验值都没变，切换到归档页重建索引时也沿用原来的修订编号。
 
-**先把原文读顺。** 多语言 GTE 挑出中英文证据、关联旧文。对新收录的来源快报，[整理程序](./processor/reading_article.py)找出问题、做法、对照、结果和限制，按原文顺序把完整句子排成段落。能从正文中找到两处配套线索时，篇首另列一句「编辑观点」。数字图解只引用正文里看得见的读数。原题、出处和历史文章保留。
+### 从原句整理成文
 
-**本地训练，CI 只做模型推理和复核。** 在有两种可行分段时，Qwen3.5-0.8B 可从中选一种。材料不足时保留来源和可核对的摘句。Qwen 自拟的导读和短文只用于离线评测和 CI 探针。原有全文转写仍使用独立的来源契约和 Messages 兼容端点。
+多语言 GTE 挑出中英文证据、关联旧文。对新收录的来源快报，[整理程序](./processor/reading_article.py)找出问题、做法、对照、结果和限制，按原文顺序把完整句子排成段落。能从正文中找到两处配套线索时，篇首另列一句「编辑观点」。数字图解只引用正文里看得见的读数。原题、出处和历史文章保留。
 
-[真实文章逐篇评分](./docs/READING_MODELS.md#真实材料逐篇评分)中，原文整理在开发集得 102/120，默认分段和模型分段同分。独立留出集 13 篇中有 10 篇成文，计入保留来源的 3 篇后得 84/130。自由写作试验得 0/120，事实错误整篇记零。
+[Qwen3.5-0.8B 的本地训练](./docs/READING_MODELS.md#本地训练与参数发布)在第二阶段用 96 份练习训练、20 份验证，完成 3 轮共 132 次参数更新。CI 中的 Qwen 只做推理和复核。遇到两种合格的分段方式时，它可以选择其中一种。材料不足时保留来源和可核对的摘句。Qwen 自拟的导读和短文只用于离线评测和 CI 探针。原有全文转写仍使用独立的来源契约和 Messages 兼容端点。
+
+[真实文章逐篇评分](./docs/READING_MODELS.md#真实材料逐篇评分)中，原文整理在开发集得 102/120，默认分段和模型分段同分。独立留出集 13 篇中有 10 篇成文，计入保留来源的 3 篇后得 84/130。自由写作试验得 0/120，事实错误整篇记零。仅保留来源、未成文的条目也计零，原因单列。
 
 完整刷新遇到首个需要推理的请求才启动写作服务。整批共用一个进程，预算 4 分钟，结束、超时或遇到异常就释放进程和临时权重。没有可用适配器时，长材料仍可按规则分段，证据不足时保留来源。静态构建和浏览器均无需模型。[查看模型实测、写作检查和复测命令](./docs/READING_MODELS.md)
 
 ## ⚡ 60 秒开始
 
-### 路径 A：只看站点、趋势与图谱
+### 预览站点和模型榜
 
-无需 Python、数据库、容器或模型密钥。仓库已包含 Markdown 内容、生成后的图谱数据与趋势快照。
+安装 Hugo Extended 0.153.4 即可预览。仓库包含 Markdown 文章、评测、报价、模型库、趋势和图谱快照。无需模型密钥。
 
 ```bash
-git clone https://github.com/g5n-dev/ai-stack.git
-cd ai-stack/blog
-hugo server -D
+git clone --filter=blob:none https://github.com/g5n-dev/ai-stack.git
+cd ai-stack
+hugo server --source blog -D
 ```
 
-打开 [http://localhost:1313](http://localhost:1313)，或直接访问 [ai-stack.site](https://ai-stack.site/)。要在本地使用全文搜索，请按[完整静态构建](./docs/README.md#完整静态构建)生成 Pagefind 索引并预览构建目录。
+打开[本地首页](http://localhost:1313/)或[本地模型榜](http://localhost:1313/models/)。完整的全文检索和按型号匹配站内文章还需要 Pagefind。
 
-### 路径 B：运行完整情报流水线
+### 生成搜索索引和关联文档
 
-需要 Python `3.11–3.13`、Hugo Extended 0.153.4，以及一个兼容 Anthropic Messages API 的模型端点。
+安装 Python `3.11–3.13`、Node.js 22 与 Hugo Extended 后，在仓库根目录运行。此过程读取已提交的数据，不调用付费模型。
 
 ```bash
-git clone https://github.com/g5n-dev/ai-stack.git
-cd ai-stack
+python3 -m venv venv
+source venv/bin/activate
+python3 -m pip install -r requirements.txt
+npm ci --ignore-scripts
+npm run build:css
+hugo --source blog --minify --cleanDestinationDir
+npm run build:search
+python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
+```
 
+打开[站内搜索](http://localhost:8080/search/)或[按激活量筛选的模型榜](http://localhost:8080/models/?board=arena&q=DeepSeek&active=37B)。[查看构建和浏览器测试步骤](./docs/README.md#完整静态构建)
+
+### 采集新内容
+
+在仓库根目录运行。需要 Python `3.11–3.13`、Hugo Extended 0.153.4 和一个兼容 Anthropic Messages API 的模型端点。采集会写入内容和派生数据。建议先在独立分支核对变更。
+
+```bash
 # 创建虚拟环境、安装依赖，并从 .env.example 生成 .env
 bash scripts/setup.sh
 
@@ -196,7 +301,7 @@ nano .env
 bash scripts/run_local.sh --serve
 ```
 
-用 `bash scripts/setup.sh` 初始化配置后，在本地 `.env` 填写 `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_MODEL`。避免提交密钥。可选的本地选句、离线历史重建、截图更新和性能对照见[操作指南](./docs/README.md#本地小模型与历史整理)。
+用 `bash scripts/setup.sh` 初始化配置后，在本地 `.env` 填写 `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_MODEL`。避免提交密钥。本地采集与公开评测同步是两组命令。参见[本地选句与历史整理](./docs/README.md#本地小模型与历史整理)、[模型数据同步](./docs/README.md#评测同步)和[截图复现](./design-qa.md#更新截图与动图)。
 
 浏览和本地展示无需付费接口。完整刷新可能产生模型调用费用，Actions、Pages 和自定义域名的费用取决于账户方案、用量和域名服务商。
 
@@ -204,6 +309,8 @@ bash scripts/run_local.sh --serve
 
 | 文档 | 内容 |
 | --- | --- |
+| [模型榜使用与维护](./docs/README.md#模型榜单) | 任务指标、模型尺寸、计费口径、数据来源与刷新 |
+| [文章整理与评分](./docs/READING_MODELS.md) | 原句、分段、训练、真实材料逐篇评分和复测 |
 | [详细使用文档](./docs/README.md) | 安装、配置、日常命令与故障排查 |
 | [界面与性能验收](./design-qa.md) | 冷加载口径、移动端、键盘操作和截图复现 |
 | [部署指南](./DEPLOYMENT.md) | GitHub Pages、自定义域名、Secrets 与部署验证 |
@@ -218,16 +325,17 @@ bash scripts/run_local.sh --serve
 
 ## 🤝 贡献
 
-欢迎围绕新数据源、内容质量、图谱交互、性能与可靠性提交改进。请让一次改动保持单一职责，并先运行与改动范围对应的测试。
+欢迎改进数据源、模型评测、文章质量、交互、性能与可靠性。完成上面的静态构建环境准备后，从最新的 `main` 新建分支。先运行对应测试，提交 PR 后再看完整 CI。新增评测请附原始榜单、指标方向和可核对的样例。
 
 ```bash
-git checkout -b feature/your-change
+git switch -c feature/your-change
 python3 -m pip install pytest==9.0.3
-python3 -m unittest tests.test_tag_graph_runtime tests.test_generate_content_guards
-python3 -m pytest -q tests/test_graph_deploy_contract.py tests/test_site_header_contract.py
+python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
+node --test tests/js/test_model_board.mjs
+npm test
 ```
 
-- 贡献约定与本地验证：[CONTRIBUTING.md](./CONTRIBUTING.md)
-- Bug 与功能建议：[GitHub Issues](https://github.com/g5n-dev/ai-stack/issues)
-- 方案讨论与经验分享：[GitHub Discussions](https://github.com/g5n-dev/ai-stack/discussions)
-- PR 检查规则：[`.github/workflows/ci.yml`](./.github/workflows/ci.yml)
+- [贡献约定与本地验证](./CONTRIBUTING.md)
+- [Bug 与功能建议](https://github.com/g5n-dev/ai-stack/issues)
+- [方案讨论与经验分享](https://github.com/g5n-dev/ai-stack/discussions)
+- [PR 检查规则](./.github/workflows/ci.yml)
