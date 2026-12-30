@@ -141,3 +141,198 @@ continuity:
     - '服务中断|故障转移|灾难恢复|\b(?:failovers?|service outages?|disaster recovery)\b'
     - '恢复时间|恢复用时|恢复耗时|\b(?:recovery times?|time to recover|time to restore)\b'
   line: 同样长的服务中断，落到每个人身上的代价并不一样。
+
+# Broader editorial questions only apply when no more specific entry fits.
+# Both cues must appear in the same sentence or adjacent visible sentences.
+proxy_measure:
+  scope: general
+  cues:
+    - '奖励函数|奖励模型|奖励信号|优化目标|\b(?:reward (?:models?|functions?|signals?)|optimization objectives?|proxy metrics?)\b'
+    - '强化学习|偏好|策略|目标行为|\b(?:polic(?:y|ies)|preferences?|reinforcement learning|behavio[u]?rs?)\b'
+  line: 我们奖励什么行为，往往比口头上期待什么更有约束力。
+expert_consent:
+  scope: general
+  cues:
+    - '专家|医生|临床人员|\b(?:experts?|clinicians?|physicians?|specialists?)\b'
+    - '标注|分歧|共识|判断|\b(?:annotations?|annotators?|consensus|disagreement|judg[e]?ments?)\b'
+  line: 分歧也能提供知识，尤其是专家们各有理由的时候。
+confidence:
+  scope: general
+  cues:
+    - '置信度|不确定性|概率估计|\b(?:confidence|uncertainty|uncertainties|probability estimates?)\b'
+    - '校准|正确率|准确率|预测错误|\b(?:calibrat\w*|accuracy|prediction errors?|wrong answers?)\b'
+  line: 判断能否信任一个答案，也要看答错时它有多自信。
+simplification:
+  scope: general
+  cues:
+    - '量化|剪枝|压缩|稀疏化|\b(?:quantization|quantized|pruning|compress\w*|sparsity|sparsification)\b'
+    - '保留|损失|精度|质量|性能|\b(?:retain\w*|preserv\w*|loss|accuracy|quality|performance)\b'
+  line: 每一次压缩，都在回答哪些差别值得保留。
+knowledge_transfer:
+  scope: general
+  cues:
+    - '蒸馏|模仿学习|\b(?:distillation|distill\w* from|imitation learning)\b'
+    - '教师|学生|示范|模仿|\b(?:teachers?|students?|demonstrations?|imitat\w*)\b'
+  line: 要看学生学会了什么，可以等老师没示范过的情形出现。
+language_access:
+  scope: general
+  cues:
+    - '多语言|多语种|低资源语言|\b(?:multilingual|low[- ]resource languages?|cross[- ]lingual)\b'
+    - '语料|训练数据|覆盖率|差距|评估|\b(?:corpora|corpus|training data|coverage|disparit\w*|evaluation)\b'
+  line: 一种语言在数据里越少见，使用它的人就越容易被平均数掩盖。
+traces:
+  scope: general
+  cues:
+    - '推理过程|思维链|推理步骤|\b(?:chain[- ]of[- ]thought|reasoning (?:traces?|chains?|steps?|paths?))\b'
+    - '解释|验证|正确|忠实|推断|\b(?:explanations?|verif\w*|correct\w*|faithful\w*|inference)\b'
+  line: 能复述一条推理路径，未必就能说明它为何成立。
+feedback_choices:
+  scope: general
+  cues:
+    - '人类反馈|人类偏好|人工偏好|\b(?:human feedback|human preferences?|human raters?)\b'
+    - '标注|对齐|训练|排名|评判|\b(?:labell?\w*|alignment|training|rank\w*|judg\w*)\b'
+  line: 把人的偏好写进模型之前，值得先问哪些人有机会表达偏好。
+counterexample:
+  scope: general
+  cues:
+    - '失败案例|失败模式|反例|错误分析|\b(?:failure (?:cases?|modes?)|counterexamples?|error analysis)\b'
+    - '模型|系统|方法|实验|\b(?:models?|systems?|methods?|experiments?)\b'
+  line: 一个解释得清的反例，有时比更多成功案例更能划出能力的边界。
+transfer:
+  scope: general
+  cues:
+    - '泛化|分布外|跨领域|迁移能力|\b(?:generali[sz]\w*|out[- ]of[- ]distribution|cross[- ]domain|unseen (?:tasks?|data|environments?))\b'
+    - '训练|数据集|基准|样本|\b(?:training|datasets?|benchmarks?|samples?|examples?)\b'
+  line: 换一批例子，才容易看清学到的是规律还是熟悉感。
+coordination:
+  scope: general
+  cues:
+    - '多智能体|多个智能体|\b(?:multi[- ]?agent|multiple agents?|teams? of agents?)\b'
+    - '合作|协作|协调|通信|交流|\b(?:cooperat\w*|collaborat\w*|coordination|coordinated|coordinating|communicat\w*)\b'
+  line: 协作的价值，也体现在成员能否及时指出彼此的错误。
+tool_boundaries:
+  scope: general
+  cues:
+    - '工具调用|外部工具|执行操作|\b(?:tool (?:calls?|use|calling)|external tools?|execut\w* actions?)\b'
+    - '智能体|助手|代理程序|\b(?:agents?|agentic|assistants?)\b'
+  line: 一个助手能替人做的事越多，委托的边界就越值得说清。
+text_window:
+  scope: general
+  cues:
+    - '长上下文|上下文窗口|长序列|\b(?:long[- ]context|context (?:window|length)s?|long sequences?)\b'
+    - '注意力|检索|相关性|信息|\b(?:attention|retriev\w*|relevan\w*|information)\b'
+  line: 能容纳更多信息，也就更需要判断此刻该关注什么。
+evidence_source:
+  scope: general
+  cues:
+    - '检索增强|知识库|检索文档|\b(?:retrieval[- ]augmented|knowledge bases?|retrieved (?:passages?|documents?))\b'
+    - '原文|来源|依据|回答|引用|问答|\b(?:sources?|evidence|answers?|citations?|question answering|grounding)\b'
+  line: 给出答案的同时保留追溯的路，读者才有机会形成自己的判断。
+contested_data:
+  scope: general
+  cues:
+    - '合成数据|生成的数据|自动标注|\b(?:synthetic (?:training )?data|generated datasets?|pseudo[- ]labels?)\b'
+    - '训练|微调|样本|\b(?:training|fine[- ]tuning|samples?|examples?)\b'
+  line: 用自己创造的例子学习，尤其需要留意例子之外的世界。
+reliability:
+  scope: general
+  cues:
+    - '鲁棒性|稳健性|噪声|扰动|\b(?:robustness|perturbations?|noisy|noise levels?)\b'
+    - '实验|基准|表现|准确率|\b(?:experiments?|benchmarks?|performance|accuracy)\b'
+  line: 判断一项能力是否可靠，要看条件变坏时它还能留下多少。
+measure_of_progress:
+  scope: general
+  cues:
+    - '基准测试|评测集|排行榜|\b(?:benchmarks?|leaderboards?|evaluation suites?)\b'
+    - '超过|领先|刷新纪录|最高分|\b(?:outperform\w*|state[- ]of[- ]the[- ]art|surpass\w*|best[- ]performing)\b'
+  line: 一次领先说明了赛场内的事，赛场之外的价值还要另找证据。
+cost_of_scale:
+  scope: general
+  cues:
+    - '计算开销|计算成本|算力|计算预算|计算资源|\b(?:computation(?:al)? (?:costs?|budget|resources?|overhead)|compute (?:costs?|budget|resources?)|flops)\b'
+    - '训练|推理|部署|\b(?:training|inference|deployment|serving)\b'
+  line: 一项能力要花多少算力才能获得，也关系到谁有条件使用它。
+choice_of_baseline:
+  scope: general
+  cues:
+    - '基线方法|基线模型|对照组|\b(?:baselines?|control groups?)\b'
+    - '提升|提高|改善|下降|差距|准确率|\b(?:improv\w*|gains?|reductions?|gap|accuracy)\b'
+  line: 所谓进步有多大，取决于我们把起点放在哪里。
+documentation:
+  scope: general
+  cues:
+    - '文档|注释|架构图|\b(?:documentation|code comments?|architecture diagrams?)\b'
+    - '更新|维护|同步|过时|新同事|\b(?:maintain\w*|updat\w*|outdated|onboarding)\b'
+  line: 写下设计时的理由，也是给后来想改变它的人留下选择。
+test_and_work:
+  scope: general
+  cues:
+    - '单元测试|自动测试|回归测试|测试用例|\b(?:unit tests?|regression tests?|test cases?)\b'
+    - '代码|函数|实现|缺陷|\b(?:code|functions?|implementations?|bugs?)\b'
+  line: 每条测试都记录了一种我们决定不再忽略的可能。
+design_decision:
+  scope: general
+  cues:
+    - '设计系统|交互设计|界面设计|用户界面|\b(?:design systems?|user interfaces?|interaction design)\b'
+    - '体验|习惯|用户|使用者|\b(?:experience|habits?|users?|people)\b'
+  line: 每一次替使用者做决定，设计者也在表达对他们的理解。
+division_of_work:
+  scope: general
+  cues:
+    - '自动化|人机协作|协同工作|智能体|\b(?:automation|automated workflows?|ai assistants?|agents?|human[- ]in[- ]the[- ]loop)\b'
+    - '人工|授权|交接|干预|代办|委托|\b(?:human intervention|delegation|handovers?|handoffs?|permissions?|human supervision)\b'
+  line: 分工的界线，也该让承担后果的人有机会划定。
+visibility:
+  scope: general
+  cues:
+    - '流程图|架构图|时序图|\b(?:flowcharts?|sequence diagrams?|architecture diagrams?)\b'
+    - '绘制|画图|表示|描述|梳理|\b(?:draw\w*|diagramming|visuali[sz]\w*|represent\w*)\b'
+  line: 一张图让关系变得清晰，也让没被画出的部分更容易被忘记。
+written_rules:
+  scope: general
+  cues:
+    - '设计决策|架构决策|技术方案|需求文档|行为规范|\b(?:design decisions?|architecture decisions?|formal specifications?)\b'
+    - '修改|变更|变化|记录|追溯|\b(?:revisions?|chang\w*|documented|records?)\b'
+  line: 记录当初为何这样选择，能让后来的人有理由重新选择。
+shared_tools:
+  scope: general
+  cues:
+    - '开源|社区|开发者|\b(?:open[- ]source|developer community|contributors?)\b'
+    - '分享|插件|扩展包|共享|可复用|\b(?:sharing|plugins?|extensions?|reusable|shared libraries)\b'
+  line: 分享工具也在分享做事的方法，使用者仍有权改掉其中的习惯。
+benchmark_choice:
+  scope: general
+  cues:
+    - '评测基准|基准测试|评测集|\b(?:benchmarks?|evaluation suites?)\b'
+    - '任务|考察能力|评估能力|数据集|\b(?:tasks?|abilities|capabilities|datasets?)\b'
+  line: 设计一场考试，也是选择让哪些能力被看见。
+training_choice:
+  scope: general
+  cues:
+    - '训练样本|训练语料|训练数据|\b(?:training data|training samples?|training examples?|training corpora)\b'
+    - '选择|筛选|混合|清洗|采样|分布|\b(?:filter\w*|mixing|mixtures?|sampling|select\w*|distribution)\b'
+  line: 选择让模型读什么，也在塑造它眼中的常态。
+reasons:
+  scope: general
+  cues:
+    - '数学推理|逻辑推理|形式证明|\b(?:mathematical reasoning|logical reasoning|theorem proving|formal proofs?)\b'
+    - '答案|求解|证明过程|解题|\b(?:answers?|solutions?|derivations?|solv\w*)\b'
+  line: 最终答案相同，两条解题路径能教给人的东西却可能不同。
+translation:
+  scope: general
+  cues:
+    - '翻译|译文|译者|\b(?:translat(?:ion|ing|ors?)|translated text)\b'
+    - '语境|上下文|文化|含义|语义|\b(?:contexts?|cultur\w*|meanings?|semantics?)\b'
+  line: 忠实于一句话，有时得先理解说这句话时的处境。
+test_conditions:
+  scope: general
+  cues:
+    - '推理速度|吞吐量|响应延迟|每秒处理|\b(?:inference speed|throughput|latency|tokens per second)\b'
+    - '批量|硬件|计算卡|处理器|负载|\b(?:batch sizes?|hardware|gpus?|cpus?|workloads?)\b'
+  line: 衡量速度时，先弄清是谁在什么条件下等候。
+open_practice:
+  scope: general
+  cues:
+    - '发布代码|代码开源|开放代码|源代码|\b(?:release (?:the |our )?(?:source )?code|source code|code is available)\b'
+    - '开放权重|复现|数据集|模型权重|\b(?:model weights|checkpoints?|reproduc\w*|datasets?)\b'
+  line: 一种方法能被他人重新检验，知识才有了超出作者的生命。

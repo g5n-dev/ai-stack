@@ -152,6 +152,15 @@ def test_no_orphan_claim_or_jump_across_missing_context():
         assert classify(Span(0, len(text), text)).kind != "result"
 
 
+def test_source_does_not_open_on_a_broken_clause_and_its_pronoun():
+    lead = (
+        "小节标题\n> ，也就是一系列相互连接的操作序列，前一步的输出会成为下一步的输入。"
+        "这部分内容也将为后文中另一个更完整的案例打下基础。"
+    )
+    m = source(lead + STORY)
+    assert "".join(paragraphs(m, article_plan(m).seal(m))) == STORY
+
+
 def test_capped_excerpt_rewinds_to_a_complete_topic_before_an_exception():
     passage = STORY + "".join(
         f"第{i}次评估使用相同的演示环境，并且由维护人员分别检查每份记录中的细节。"
@@ -214,6 +223,19 @@ def test_editorial_focus_uses_both_concepts_and_prefers_the_recurring_subject():
     assert view["rows"] == [1, 1]
     assert choose_perspective(["时间序列用于说明先后顺序。", "这里没有讨论其他因素。"]) is None
     assert choose_perspective(["讨论时间序列中的因果关系。"])["key"] == "causality"
+
+
+def test_broader_opinions_require_two_distinct_nearby_cues_and_never_displace_a_specific_one():
+    assert choose_perspective(["用户界面"]) is None
+    assert choose_perspective(["The user interface was redrawn."]) is None
+    assert choose_perspective(["The user interface was redrawn for new users."])["rows"] == [0, 0]
+    assert choose_perspective(["用户习惯的改变使团队修改了用户界面。"])["key"] == "design_decision"
+    assert choose_perspective(["用户界面", "另一件事", "操作习惯"]) is None
+    assert choose_perspective(["We show multi-agent coordinates."]) is None
+    assert choose_perspective(["模型压缩", "精度损失"])["key"] == "simplification"
+    assert choose_perspective(["模型压缩", "精度损失", "模型压缩", "代码评测"])["key"] == (
+        "work_and_measurement"
+    )
 
 
 def test_article_validation_replays_rules_even_after_rehashing():

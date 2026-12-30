@@ -112,10 +112,12 @@ _SKIP = re.compile(
     re.I,
 )
 _DEPENDENT = re.compile(
-    r"^(?:it\b(?![’']s)|they\b|these\b|those\b|this (?:also|is|allows|suggests|leads|enables)\b|"
+    r"^(?:[,，:：;；、）\]]|it\b(?![’']s)|they\b|these\b|those\b|"
+    r"this (?:also|is|allows|suggests|leads|enables)\b|"
     r"that (?:is|way)\b|and\b|but\b|however\b|moreover\b|therefore\b|which\b|"
     r"to (?:close|bridge|tackle|address|solve) (?:this|that|the) (?:gap|problem|challenge)\b|"
-    r"to do so\b|因此|为此|不过|由此|这也|该方法|而且|此外|然后|它们?|上述|但[是，])",
+    r"to do so\b|因此|为此|不过|由此|这也|这部分|这一点|前述|该方法|"
+    r"而且|此外|然后|它们?|上述|但[是，])",
     re.I,
 )
 _BOUNDARY = re.compile(
