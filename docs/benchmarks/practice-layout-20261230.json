@@ -1,0 +1,314 @@
+{
+  "evaluated_commit": "cc42cdced279faef61e88ec4dda378683fc6cc13",
+  "training_stage": "practice",
+  "archive_updates": 102,
+  "local_budget_s": 240,
+  "run": {
+    "writer": "qwen35-reader-1",
+    "weights_sha256": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "weights_bytes": 811843840,
+    "retry_limit": 1,
+    "runtime_sha256": "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9",
+    "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18",
+    "sample": {
+      "articles": 15,
+      "eligible": 12,
+      "skipped": 3,
+      "skip_reasons": {
+        "excluded_content": 1,
+        "insufficient_context": 2
+      },
+      "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+      "tasks": {
+        "article": 12
+      },
+      "article_outcomes": {
+        "feature": 0,
+        "guide": 0,
+        "source": 0,
+        "article": 12
+      },
+      "article_mode": "source-article-v1",
+      "layout_requests": 8,
+      "model_layouts": 8,
+      "perspectives": 12
+    },
+    "threads": 4,
+    "variant": "student",
+    "split": "dev",
+    "starts": 1,
+    "requests": 8,
+    "tokens": 16,
+    "startup_s": 4.1,
+    "elapsed_s": 34.81,
+    "stopped": true,
+    "request_timeout_s": 90,
+    "prompts_sha256": "12b3e0f734754aa043bca142b26a4963d4869b591d112077942a5d49063bd946",
+    "summary": {
+      "article": {
+        "articles": 12,
+        "first_pass": 12,
+        "retried": 0,
+        "accepted": 12,
+        "rejected": {},
+        "median_seconds": 3.38
+      }
+    }
+  },
+  "review": {
+    "rubric": "article-review-v1",
+    "split": "dev",
+    "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18",
+    "weights": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c",
+    "eligible_sha256": "9c4b88740ca0c22e7e6c396dcfabd0267ff46e4e93e4d56bb7916b09be272d40",
+    "eligible": 12,
+    "accepted": 12,
+    "source_only": 0,
+    "skipped": 3,
+    "fact_pass": 12,
+    "fact_zero": 0,
+    "dimensions": {
+      "facts": {
+        "assessed": 47,
+        "credited": 47,
+        "possible_accepted": 48,
+        "possible_eligible": 48
+      },
+      "explanation": {
+        "assessed": 24,
+        "credited": 24,
+        "possible_accepted": 24,
+        "possible_eligible": 24
+      },
+      "decision": {
+        "assessed": 14,
+        "credited": 14,
+        "possible_accepted": 24,
+        "possible_eligible": 24
+      },
+      "clarity": {
+        "assessed": 17,
+        "credited": 17,
+        "possible_accepted": 24,
+        "possible_eligible": 24
+      }
+    },
+    "points": 102,
+    "possible_accepted": 120,
+    "possible_eligible": 120,
+    "articles": {
+      "6068ad52efd4686ea076df0bb5ddbb7392a5797800de3d889e047d72a6694371": {
+        "article": "0cab77940850",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": false,
+        "editorial_perspective": true,
+        "credit": 7,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 0,
+          "clarity": 1
+        }
+      },
+      "fd639429bac82e3aac036d43cb445830a4152db0f90cc7f06cdabd06e7c39646": {
+        "article": "13b122b657c4",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 9,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 2
+        }
+      },
+      "dca0f578398ff332a7594e030bb1ca54ba1a70c1de8e8d729f1860e7ba83de32": {
+        "article": "16982f769b60",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 7,
+        "marks": {
+          "facts": 3,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "7c0fb66116965f74c71b167099016e3dcb48c313a62c864cf93389904fbf1f39": {
+        "article": "212a84168288",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": false,
+        "editorial_perspective": true,
+        "credit": 9,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 2
+        }
+      },
+      "37c6eabe6a4b27844f895f3cdc62919f037f2926a5768504a5dee26167111b16": {
+        "article": "247ee5511711",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 10,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 2,
+          "clarity": 2
+        }
+      },
+      "26ae37742e1750770333431fc931bc34714475402fe4496fe85a18792c454805": {
+        "article": "2559d174a98b",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 10,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 2,
+          "clarity": 2
+        }
+      },
+      "665b9ddae30022c614eb31507c9b42940be6544ae69165fa60c1a2409b872b6e": {
+        "article": "2716e41bff27",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 9,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 2,
+          "clarity": 1
+        }
+      },
+      "3f9fa72e2b2a90c2f801b4f36146041bfb70dc880882e783984a8bba8cabc518": {
+        "article": "2dcff81e6577",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 8,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "334dc7cf9ac78e5043265bf6c65cb0cf65ce7eea8d26ef2f46730dec6b2c3779": {
+        "article": "2e0d4027cd85",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 8,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "0eedf9c99f5c3909c4c59078ce504105ca7533aa71e6eb0a149ee9ea5a2aea13": {
+        "article": "3389583160c1",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": true,
+        "editorial_perspective": true,
+        "credit": 9,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 2
+        }
+      },
+      "a420c224177b8fcf6dc8b92f8acb19f822859950e5a120315a14d32f1af8800c": {
+        "article": "3493d1029933",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": false,
+        "editorial_perspective": true,
+        "credit": 8,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 1
+        }
+      },
+      "92e926bdf5a8f4e6d4deb404222aedc54ed66705345ac18a5bd9bb9d1ce52314": {
+        "article": "3578f9978895",
+        "outcome": "article",
+        "diagram": false,
+        "model_layout": false,
+        "editorial_perspective": true,
+        "credit": 8,
+        "marks": {
+          "facts": 4,
+          "explanation": 2,
+          "decision": 1,
+          "clarity": 1
+        }
+      }
+    },
+    "skip_reasons": {
+      "excluded_content": 1,
+      "insufficient_context": 2
+    }
+  },
+  "best_epoch": 3,
+  "practice_updates": 132,
+  "practice_fingerprint": "d29f80d4a1f53ea5f2c59b2f4738aff5d173f1a67b122c296d032ff01411f617",
+  "practice_history": [
+    {
+      "dev": {
+        "diagram": 2.51236,
+        "feature": 3.18333,
+        "guide": 2.99706
+      },
+      "epoch": 0
+    },
+    {
+      "dev": {
+        "diagram": 2.30315,
+        "feature": 2.9418,
+        "guide": 2.72881
+      },
+      "epoch": 1,
+      "train": 2.77932
+    },
+    {
+      "dev": {
+        "diagram": 2.28246,
+        "feature": 2.91722,
+        "guide": 2.6996
+      },
+      "epoch": 2,
+      "train": 2.44639
+    },
+    {
+      "dev": {
+        "diagram": 2.30164,
+        "feature": 2.91538,
+        "guide": 2.6887
+      },
+      "epoch": 3,
+      "train": 2.26281
+    }
+  ]
+}

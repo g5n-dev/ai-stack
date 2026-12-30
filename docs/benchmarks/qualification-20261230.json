@@ -1,0 +1,1231 @@
+{
+  "rubric": "article-review-v1",
+  "dimensions": {
+    "facts": 4,
+    "explanation": 2,
+    "decision": 2,
+    "clarity": 2
+  },
+  "notes": [
+    "原始材料、模型稿、正文和提示词均不随成绩发布。事实不足 3 分时整篇清零，退回来源计零。",
+    "两轮分别从三个来源各取 12 篇，另列 4 篇中文补样。修订后复测同一批材料，保留初次评分。",
+    "可用性只统计按规则能够整理的材料，没有生成、改写或发布历史文章。首稿事实核验按单项任务统计，不是整篇得分。"
+  ],
+  "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18",
+  "official": {
+    "source-layout": {
+      "points": 102,
+      "possible_accepted": 120,
+      "possible_eligible": 120,
+      "accepted": 12,
+      "eligible": 12,
+      "fact_zero": 0,
+      "source_only": 0,
+      "skipped": 3,
+      "requests": 0,
+      "starts": 0,
+      "elapsed_s": 2.07,
+      "stopped": true,
+      "editorial": 12
+    },
+    "archive-layout": {
+      "points": 102,
+      "possible_accepted": 120,
+      "possible_eligible": 120,
+      "accepted": 12,
+      "eligible": 12,
+      "fact_zero": 0,
+      "source_only": 0,
+      "skipped": 3,
+      "requests": 8,
+      "starts": 1,
+      "elapsed_s": 114.51,
+      "stopped": true,
+      "editorial": 12
+    },
+    "practice-layout": {
+      "points": 102,
+      "possible_accepted": 120,
+      "possible_eligible": 120,
+      "accepted": 12,
+      "eligible": 12,
+      "fact_zero": 0,
+      "source_only": 0,
+      "skipped": 3,
+      "requests": 8,
+      "starts": 1,
+      "elapsed_s": 34.81,
+      "stopped": true,
+      "editorial": 12
+    },
+    "practice-prose": {
+      "points": 0,
+      "possible_accepted": 80,
+      "possible_eligible": 120,
+      "accepted": 8,
+      "eligible": 12,
+      "fact_zero": 8,
+      "source_only": 4,
+      "skipped": 3,
+      "requests": 24,
+      "starts": 1,
+      "elapsed_s": 676.7,
+      "stopped": true,
+      "editorial": 0
+    },
+    "practice-holdout": {
+      "points": 84,
+      "possible_accepted": 100,
+      "possible_eligible": 130,
+      "accepted": 10,
+      "eligible": 13,
+      "fact_zero": 0,
+      "source_only": 3,
+      "skipped": 2,
+      "requests": 9,
+      "starts": 1,
+      "elapsed_s": 36.17,
+      "stopped": true,
+      "editorial": 0
+    }
+  },
+  "first_attempts": {
+    "plain": {
+      "accepted": 0,
+      "declined": 18,
+      "faithful": 0,
+      "factual_zero": 0
+    },
+    "harness": {
+      "accepted": 5,
+      "declined": 13,
+      "faithful": 2,
+      "factual_zero": 3
+    },
+    "archive": {
+      "accepted": 3,
+      "declined": 15,
+      "faithful": 0,
+      "factual_zero": 3
+    },
+    "Q8_0": {
+      "accepted": 7,
+      "declined": 11,
+      "faithful": 0,
+      "factual_zero": 7
+    },
+    "Q6_K": {
+      "accepted": 8,
+      "declined": 10,
+      "faithful": 0,
+      "factual_zero": 8
+    },
+    "Q4_K_M": {
+      "accepted": 11,
+      "declined": 7,
+      "faithful": 0,
+      "factual_zero": 11
+    }
+  },
+  "short": {
+    "practice": {
+      "cohort_sha256": "d4b00ab6fc00ce5e07330d1c58799659437fe78fc8df48f8bf7787ad19548177",
+      "scope": "supplemental-short-development",
+      "head": "94f3b1adf28cf3bb267b57b359e7cbc019bebc56",
+      "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18",
+      "starts": 1,
+      "requests": 17,
+      "layout_or_guide": 8,
+      "stopped": true,
+      "temporary_files": 0,
+      "elapsed_s": 240.74,
+      "eligible": 12,
+      "accepted": 8,
+      "fact_zero": 8,
+      "points": 0,
+      "possible_eligible": 120,
+      "possible_accepted": 80
+    },
+    "source": {
+      "cohort_sha256": "d4b00ab6fc00ce5e07330d1c58799659437fe78fc8df48f8bf7787ad19548177",
+      "scope": "supplemental-short-development",
+      "head": "cc42cdced279faef61e88ec4dda378683fc6cc13",
+      "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18",
+      "starts": 0,
+      "requests": 0,
+      "layout_or_guide": 1,
+      "stopped": true,
+      "temporary_files": 0,
+      "elapsed_s": 0.08,
+      "eligible": 12,
+      "accepted": 1,
+      "fact_zero": 0,
+      "points": 9,
+      "possible_eligible": 120,
+      "possible_accepted": 10
+    }
+  },
+  "rule_coverage": {
+    "head": "0c007f45ff38d8d074531370ff59fa4f6563b045",
+    "examined": 1604,
+    "eligible": 1402,
+    "complete": 676,
+    "with_perspective": 373
+  },
+  "regression": {
+    "editor": {
+      "head": "8f24ddab935e6dd9cf24bf1d4790bdd7f917f6c5",
+      "requests": 7,
+      "starts": 1,
+      "stopped": true,
+      "temporary_files": 0,
+      "elapsed_s": 31.81,
+      "fixed": {
+        "eligible": 36,
+        "accepted": 13,
+        "source_only": 23,
+        "fact_zero": 0,
+        "editorial": 7,
+        "model_layouts": 6,
+        "points": 111,
+        "possible_accepted": 130,
+        "possible_eligible": 360
+      },
+      "zh_supplement": {
+        "eligible": 4,
+        "accepted": 4,
+        "source_only": 0,
+        "fact_zero": 1,
+        "editorial": 2,
+        "model_layouts": 1,
+        "points": 20,
+        "possible_accepted": 40,
+        "possible_eligible": 40
+      }
+    },
+    "rechecked": {
+      "head": "f048e7b6620cd317093c2bc90cace64e333ab4e1",
+      "requests": 7,
+      "starts": 1,
+      "stopped": true,
+      "temporary_files": 0,
+      "elapsed_s": 31.48,
+      "fixed": {
+        "eligible": 36,
+        "accepted": 13,
+        "source_only": 23,
+        "fact_zero": 0,
+        "editorial": 4,
+        "model_layouts": 6,
+        "points": 111,
+        "possible_accepted": 130,
+        "possible_eligible": 360
+      },
+      "zh_supplement": {
+        "eligible": 4,
+        "accepted": 4,
+        "source_only": 0,
+        "fact_zero": 0,
+        "editorial": 2,
+        "model_layouts": 1,
+        "points": 29,
+        "possible_accepted": 40,
+        "possible_eligible": 40
+      }
+    },
+    "validation": {
+      "head": "f048e7b6620cd317093c2bc90cace64e333ab4e1",
+      "requests": 11,
+      "starts": 1,
+      "stopped": true,
+      "temporary_files": 0,
+      "elapsed_s": 47.99,
+      "fixed": {
+        "eligible": 36,
+        "accepted": 15,
+        "source_only": 21,
+        "fact_zero": 1,
+        "editorial": 8,
+        "model_layouts": 11,
+        "points": 116,
+        "possible_accepted": 150,
+        "possible_eligible": 360
+      }
+    },
+    "final76": {
+      "head": "0c007f45ff38d8d074531370ff59fa4f6563b045",
+      "requests": 19,
+      "starts": 1,
+      "stopped": true,
+      "temporary_files": 0,
+      "elapsed_s": 73.75,
+      "fixed": {
+        "eligible": 72,
+        "accepted": 28,
+        "source_only": 44,
+        "fact_zero": 0,
+        "editorial": 11,
+        "model_layouts": 18,
+        "points": 240,
+        "possible_accepted": 280,
+        "possible_eligible": 720
+      },
+      "zh_supplement": {
+        "eligible": 4,
+        "accepted": 4,
+        "source_only": 0,
+        "fact_zero": 0,
+        "editorial": 2,
+        "model_layouts": 1,
+        "points": 29,
+        "possible_accepted": 40,
+        "possible_eligible": 40
+      },
+      "first36": {
+        "eligible": 36,
+        "accepted": 13,
+        "source_only": 23,
+        "fact_zero": 0,
+        "editorial": 4,
+        "model_layouts": 6,
+        "points": 111,
+        "possible_accepted": 130,
+        "possible_eligible": 360
+      },
+      "second36": {
+        "eligible": 36,
+        "accepted": 15,
+        "source_only": 21,
+        "fact_zero": 0,
+        "editorial": 7,
+        "model_layouts": 12,
+        "points": 129,
+        "possible_accepted": 150,
+        "possible_eligible": 360
+      }
+    }
+  },
+  "articles": [
+    {
+      "article": "8018ddb2add7",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "transfer",
+      "layout": true,
+      "sample": "first36"
+    },
+    {
+      "article": "804ac9c2dbee",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        0,
+        1
+      ],
+      "credit": 7,
+      "perspective": "",
+      "layout": true,
+      "sample": "first36",
+      "initial": {
+        "marks": [
+          4,
+          2,
+          0,
+          1
+        ],
+        "credit": 7,
+        "perspective": "confidence",
+        "layout": true
+      }
+    },
+    {
+      "article": "8055245020dd",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "808183906178",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "80cc6f22ae2a",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "credit": 8,
+      "perspective": "prediction",
+      "layout": true,
+      "sample": "first36"
+    },
+    {
+      "article": "80de9a030f6f",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        0,
+        1
+      ],
+      "credit": 7,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36",
+      "initial": {
+        "marks": [
+          4,
+          2,
+          0,
+          1
+        ],
+        "credit": 7,
+        "perspective": "autonomy",
+        "layout": false
+      }
+    },
+    {
+      "article": "80f39158c40a",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "credit": 8,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8104bd1e35d9",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8111b49d424a",
+      "source": "arxiv",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8129292b577b",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8169a079c101",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8232bde1e97e",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "82ab0f35ddd8",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "credit": 9,
+      "perspective": "choice_of_baseline",
+      "layout": true,
+      "sample": "first36"
+    },
+    {
+      "article": "82ad2003f104",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "82ae4342da9c",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        0,
+        1
+      ],
+      "credit": 7,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36",
+      "initial": {
+        "marks": [
+          4,
+          2,
+          0,
+          1
+        ],
+        "credit": 7,
+        "perspective": "agency",
+        "layout": false
+      }
+    },
+    {
+      "article": "82f61eecaca2",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8318bbf85835",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "hidden_cost",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "832581b49c6c",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "835cc28c9d9d",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "836019658d68",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        1
+      ],
+      "credit": 9,
+      "perspective": "",
+      "layout": true,
+      "sample": "first36"
+    },
+    {
+      "article": "838c180b4edc",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "83add083f10f",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "83dec5a65b45",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "843083ea26b6",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8438eb481e7f",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "849883ee1abc",
+      "source": "blogs_podcasts",
+      "marks": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "credit": 6,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8519f31f4701",
+      "source": "blogs_podcasts",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "",
+      "layout": true,
+      "sample": "first36"
+    },
+    {
+      "article": "8540ee5ed4b5",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "857393888eb1",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "85d90c05d273",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "866aa2b2a287",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "86a9ac4e1d81",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "88583c99c652",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "889b1290237e",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "88a433bf4775",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "88dfa9e1611e",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "first36"
+    },
+    {
+      "article": "8408698527c3",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "credit": 9,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36",
+      "initial": {
+        "marks": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "credit": 0,
+        "perspective": "",
+        "layout": true
+      }
+    },
+    {
+      "article": "842438495399",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        1
+      ],
+      "credit": 9,
+      "perspective": "choice_of_baseline",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "84311ce09d85",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "transfer",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "8434ea12404f",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "credit": 8,
+      "perspective": "text_window",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "8483b675e7e7",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "849b376b1e69",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "text_window",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "84c07dc9f9da",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "credit": 10,
+      "perspective": "choice_of_baseline",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "85391baa2399",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "credit": 8,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "855ccd910d2f",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "credit": 9,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36",
+      "initial": {
+        "marks": [
+          4,
+          2,
+          0,
+          1
+        ],
+        "credit": 7,
+        "perspective": "agency",
+        "layout": false
+      }
+    },
+    {
+      "article": "8567e4afda13",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "credit": 9,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "858bca10af4f",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        1,
+        1
+      ],
+      "credit": 8,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "860a7fa89d8d",
+      "source": "arxiv",
+      "marks": [
+        4,
+        2,
+        2,
+        1
+      ],
+      "credit": 9,
+      "perspective": "knowledge_transfer",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "873bc2576add",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "87b43ebebfdc",
+      "source": "blogs_podcasts",
+      "marks": [
+        3,
+        2,
+        1,
+        1
+      ],
+      "credit": 7,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36"
+    },
+    {
+      "article": "88111f2ee801",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8847c300ff38",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8923a4f8068e",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "89d7bf33f272",
+      "source": "blogs_podcasts",
+      "marks": [
+        3,
+        2,
+        1,
+        1
+      ],
+      "credit": 7,
+      "perspective": "",
+      "layout": true,
+      "sample": "second36",
+      "initial": {
+        "marks": [
+          3,
+          1,
+          0,
+          1
+        ],
+        "credit": 5,
+        "perspective": "",
+        "layout": false
+      }
+    },
+    {
+      "article": "8a3e7ce0e77e",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8b05c4ed8791",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8b15c031cf05",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8b804d2db59c",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8bc3a8159377",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8d63c62eb361",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8e76996c8de9",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8ea8a40f3da8",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8eda77d20f66",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8eddb1575550",
+      "source": "blogs_podcasts",
+      "marks": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "credit": 6,
+      "perspective": "cost_of_scale",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8f698a7bc8da",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8fbca73c52c0",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "8fdecbe5ccb8",
+      "source": "blogs_podcasts",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "908316f7ffbf",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "908de99a776a",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "90900782dfd1",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "90930ec05d3f",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "90adbc5047df",
+      "source": "juejin",
+      "marks": null,
+      "credit": 0,
+      "perspective": "",
+      "layout": false,
+      "sample": "second36"
+    },
+    {
+      "article": "9eceb4656e5a",
+      "source": "juejin",
+      "marks": [
+        3,
+        2,
+        1,
+        1
+      ],
+      "credit": 7,
+      "perspective": "",
+      "layout": false,
+      "sample": "zh_supplement"
+    },
+    {
+      "article": "db67de7cf333",
+      "source": "juejin",
+      "marks": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "credit": 9,
+      "perspective": "evidence_source",
+      "layout": false,
+      "sample": "zh_supplement",
+      "initial": {
+        "marks": [
+          2,
+          2,
+          1,
+          1
+        ],
+        "credit": 0,
+        "perspective": "evidence_source",
+        "layout": false
+      }
+    },
+    {
+      "article": "dd6b74addbe9",
+      "source": "juejin",
+      "marks": [
+        3,
+        2,
+        1,
+        2
+      ],
+      "credit": 8,
+      "perspective": "tool_boundaries",
+      "layout": true,
+      "sample": "zh_supplement"
+    },
+    {
+      "article": "e96ffb8f1033",
+      "source": "juejin",
+      "marks": [
+        3,
+        1,
+        0,
+        1
+      ],
+      "credit": 5,
+      "perspective": "",
+      "layout": false,
+      "sample": "zh_supplement"
+    }
+  ]
+}
