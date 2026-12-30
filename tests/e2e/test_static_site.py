@@ -523,6 +523,9 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
         "/scenarios/",
         "/404.html",
         urlparse(article_url).path,
+        # The newest item can be a title-only lead. Also check the original
+        # headings under a folded record, even when the front page changes.
+        _story_with_tree(public_dir),
     )
     # Compare the actual cascade, including module-specific overrides and
     # utility classes. An intentional state color (e.g. selection) is separate.
