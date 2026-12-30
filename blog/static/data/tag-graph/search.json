@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-30T12:00:14Z",
+  "generated_at": "2026-12-30T15:06:52Z",
   "items": [
     {
-      "article_count": 1014,
+      "article_count": 1015,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,7 +25,7 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1700.2
+      "weighted_degree": 1704.2
     },
     {
       "article_count": 900,
@@ -54,7 +54,7 @@
       "weighted_degree": 411
     },
     {
-      "article_count": 177,
+      "article_count": 178,
       "category": "场景",
       "community_id": "community:tag:AI 编程",
       "degree": 59,
@@ -64,7 +64,7 @@
       "legacy_id": "AI 编程",
       "name": "AI 编程",
       "rank": 4,
-      "weighted_degree": 392.6
+      "weighted_degree": 396.6
     },
     {
       "article_count": 151,
@@ -106,7 +106,7 @@
       "weighted_degree": 255
     },
     {
-      "article_count": 127,
+      "article_count": 128,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 54,
@@ -116,7 +116,7 @@
       "legacy_id": "多模态",
       "name": "多模态",
       "rank": 8,
-      "weighted_degree": 244
+      "weighted_degree": 245
     },
     {
       "article_count": 89,
@@ -145,7 +145,7 @@
       "weighted_degree": 206
     },
     {
-      "article_count": 80,
+      "article_count": 81,
       "category": "平台",
       "community_id": "community:tag:AI 编程",
       "degree": 36,
@@ -155,7 +155,7 @@
       "legacy_id": "Amazon Bedrock AgentCore",
       "name": "Amazon Bedrock AgentCore",
       "rank": 11,
-      "weighted_degree": 181
+      "weighted_degree": 185
     },
     {
       "article_count": 65,
@@ -210,6 +210,19 @@
       "weighted_degree": 156.6
     },
     {
+      "article_count": 56,
+      "category": "平台",
+      "community_id": "community:tag:AI 编程",
+      "degree": 42,
+      "description": "AWS 的生成式 AI 平台，提供基础模型调用、知识库接入和智能体构建等能力。",
+      "id": "tag:Amazon Bedrock",
+      "layer": "tag",
+      "legacy_id": "Amazon Bedrock",
+      "name": "Amazon Bedrock",
+      "rank": 16,
+      "weighted_degree": 149
+    },
+    {
       "article_count": 63,
       "category": "语言",
       "community_id": "community:tag:AI 编程",
@@ -219,21 +232,8 @@
       "layer": "tag",
       "legacy_id": "Python",
       "name": "Python",
-      "rank": 16,
-      "weighted_degree": 148.6
-    },
-    {
-      "article_count": 55,
-      "category": "平台",
-      "community_id": "community:tag:AI 编程",
-      "degree": 42,
-      "description": "AWS 的生成式 AI 平台，提供基础模型调用、知识库接入和智能体构建等能力。",
-      "id": "tag:Amazon Bedrock",
-      "layer": "tag",
-      "legacy_id": "Amazon Bedrock",
-      "name": "Amazon Bedrock",
       "rank": 17,
-      "weighted_degree": 145
+      "weighted_degree": 148.6
     },
     {
       "article_count": 57,
@@ -262,6 +262,19 @@
       "weighted_degree": 122
     },
     {
+      "article_count": 77,
+      "category": "领域",
+      "community_id": "community:tag:AI 编程",
+      "degree": 45,
+      "description": "从训练数据中学习内容的分布，再按提示生成新的文字、图像、声音或代码。",
+      "id": "tag:生成式 AI",
+      "layer": "tag",
+      "legacy_id": "生成式 AI",
+      "name": "生成式 AI",
+      "rank": 20,
+      "weighted_degree": 117
+    },
+    {
       "article_count": 48,
       "category": "场景",
       "community_id": "community:tag:AI 编程",
@@ -271,21 +284,8 @@
       "layer": "tag",
       "legacy_id": "代码生成",
       "name": "代码生成",
-      "rank": 20,
-      "weighted_degree": 117
-    },
-    {
-      "article_count": 76,
-      "category": "领域",
-      "community_id": "community:tag:AI 编程",
-      "degree": 45,
-      "description": "从训练数据中学习内容的分布，再按提示生成新的文字、图像、声音或代码。",
-      "id": "tag:生成式 AI",
-      "layer": "tag",
-      "legacy_id": "生成式 AI",
-      "name": "生成式 AI",
       "rank": 21,
-      "weighted_degree": 113
+      "weighted_degree": 117
     },
     {
       "article_count": 104,
@@ -327,7 +327,7 @@
       "weighted_degree": 84
     },
     {
-      "article_count": 51,
+      "article_count": 52,
       "category": "模型",
       "community_id": "community:tag:AI 编程",
       "degree": 22,
@@ -337,7 +337,7 @@
       "legacy_id": "视觉语言模型",
       "name": "视觉语言模型",
       "rank": 25,
-      "weighted_degree": 82
+      "weighted_degree": 83
     },
     {
       "article_count": 40,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1065,
+      "article_count": 1066,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1640,7 +1640,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1014,
+      "article_count": 1015,
       "category": "ai",
       "community_id": null,
       "degree": 6,
