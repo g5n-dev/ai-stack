@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T02:43:20Z",
+  "generated_at": "2026-12-30T12:00:14Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -549,7 +549,7 @@
       "strength": 1,
       "target": "tag:MCP",
       "type": "cooccurrence",
-      "weight": 116
+      "weight": 117
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Mistral",
@@ -3869,7 +3869,7 @@
       "strength": 1,
       "target": "tag:Opus 5.6",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Claude->tag:世界模型",
@@ -3893,7 +3893,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 14
+      "weight": 15
     },
     {
       "id": "edge:cooccurrence:tag:Claude->tag:生成式 AI",
@@ -6925,7 +6925,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Production Engineering->tag:RAG",
@@ -8957,7 +8957,7 @@
       "strength": 1,
       "target": "tag:视觉语言模型",
       "type": "cooccurrence",
-      "weight": 15
+      "weight": 16
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:视频生成",
@@ -9870,7 +9870,7 @@
       "legacy_id": "ACP",
       "level": 6,
       "name": "ACP",
-      "rank": 111,
+      "rank": 112,
       "related_count": 6,
       "weighted_degree": 7
     },
@@ -9892,7 +9892,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1013,
+      "article_count": 1014,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9906,7 +9906,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1699.2
+      "weighted_degree": 1700.2
     },
     {
       "article_count": 34,
@@ -9972,7 +9972,7 @@
       "legacy_id": "Amazon API Gateway",
       "level": 6,
       "name": "Amazon API Gateway",
-      "rank": 116,
+      "rank": 117,
       "related_count": 6,
       "weighted_degree": 6.6
     },
@@ -10057,7 +10057,7 @@
       "legacy_id": "Amazon Bedrock Guardrails",
       "level": 6,
       "name": "Amazon Bedrock Guardrails",
-      "rank": 109,
+      "rank": 110,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10159,7 +10159,7 @@
       "legacy_id": "Amazon Elastic File System (EFS)",
       "level": 6,
       "name": "Amazon Elastic File System (EFS)",
-      "rank": 112,
+      "rank": 113,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10312,7 +10312,7 @@
       "legacy_id": "Amazon RDS",
       "level": 6,
       "name": "Amazon RDS",
-      "rank": 113,
+      "rank": 114,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10448,7 +10448,7 @@
       "legacy_id": "Amazon Simple Notification Service (SNS)",
       "level": 6,
       "name": "Amazon Simple Notification Service (SNS)",
-      "rank": 114,
+      "rank": 115,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10771,7 +10771,7 @@
       "legacy_id": "Brain and cognitive sciences",
       "level": 6,
       "name": "Brain and cognitive sciences",
-      "rank": 117,
+      "rank": 118,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -10844,7 +10844,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 79,
+      "article_count": 80,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10856,9 +10856,9 @@
       "legacy_id": "Claude",
       "level": 6,
       "name": "Claude",
-      "rank": 24,
+      "rank": 23,
       "related_count": 19,
-      "weighted_degree": 82
+      "weighted_degree": 84
     },
     {
       "article_count": 151,
@@ -10941,7 +10941,7 @@
       "legacy_id": "Computer modeling",
       "level": 6,
       "name": "Computer modeling",
-      "rank": 108,
+      "rank": 109,
       "related_count": 5,
       "weighted_degree": 7
     },
@@ -11111,7 +11111,7 @@
       "legacy_id": "Elastic Load Balancing",
       "level": 6,
       "name": "Elastic Load Balancing",
-      "rank": 119,
+      "rank": 120,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11349,7 +11349,7 @@
       "legacy_id": "Google Workspace",
       "level": 6,
       "name": "Google Workspace",
-      "rank": 107,
+      "rank": 108,
       "related_count": 6,
       "weighted_degree": 7
     },
@@ -11400,7 +11400,7 @@
       "legacy_id": "Harness",
       "level": 6,
       "name": "Harness",
-      "rank": 120,
+      "rank": 121,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11519,7 +11519,7 @@
       "legacy_id": "Kimi K3",
       "level": 6,
       "name": "Kimi K3",
-      "rank": 121,
+      "rank": 122,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11609,7 +11609,7 @@
       "weighted_degree": 1.6
     },
     {
-      "article_count": 159,
+      "article_count": 160,
       "category": "协议",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -11623,7 +11623,7 @@
       "name": "MCP",
       "rank": 3,
       "related_count": 58,
-      "weighted_degree": 410
+      "weighted_degree": 411
     },
     {
       "article_count": 1,
@@ -11655,7 +11655,7 @@
       "legacy_id": "Mental health",
       "level": 6,
       "name": "Mental health",
-      "rank": 110,
+      "rank": 111,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -11791,7 +11791,7 @@
       "legacy_id": "Open Interpreter",
       "level": 6,
       "name": "Open Interpreter",
-      "rank": 122,
+      "rank": 123,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11847,7 +11847,7 @@
       "weighted_degree": 76
     },
     {
-      "article_count": 3,
+      "article_count": 4,
       "category": "版本",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -11859,9 +11859,9 @@
       "legacy_id": "Opus 5.6",
       "level": 6,
       "name": "Opus 5.6",
-      "rank": 126,
+      "rank": 107,
       "related_count": 3,
-      "weighted_degree": 5
+      "weighted_degree": 7
     },
     {
       "article_count": 3,
@@ -11893,7 +11893,7 @@
       "legacy_id": "Prompt 工程",
       "level": 6,
       "name": "Prompt 工程",
-      "rank": 23,
+      "rank": 24,
       "related_count": 27,
       "weighted_degree": 84
     },
@@ -12182,7 +12182,7 @@
       "legacy_id": "Text-to-SQL",
       "level": 6,
       "name": "Text-to-SQL",
-      "rank": 118,
+      "rank": 119,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -12425,7 +12425,7 @@
       "weighted_degree": 244
     },
     {
-      "article_count": 898,
+      "article_count": 900,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12439,7 +12439,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1274.2
+      "weighted_degree": 1277.2
     },
     {
       "article_count": 53,
@@ -12850,7 +12850,7 @@
       "weighted_degree": 34.2
     },
     {
-      "article_count": 50,
+      "article_count": 51,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12864,7 +12864,7 @@
       "name": "视觉语言模型",
       "rank": 25,
       "related_count": 22,
-      "weighted_degree": 81
+      "weighted_degree": 82
     },
     {
       "article_count": 32,

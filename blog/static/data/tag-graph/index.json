@@ -83,7 +83,7 @@
       "focus-shards/060-64e3b3a224bf.json",
       "focus-shards/061-0d585b5b3ff9.json",
       "focus-shards/062-562eb24632e8.json",
-      "focus-shards/063-9f2b54fdc81e.json",
+      "focus-shards/063-89e5adf3c7b5.json",
       "focus-shards/064-d7d70387e29c.json",
       "focus-shards/065-ec8837379f8c.json",
       "focus-shards/066-9ada7b0a052b.json",
@@ -93,7 +93,7 @@
       "focus-shards/070-e4a831d65441.json",
       "focus-shards/071-da3ff754c598.json",
       "focus-shards/072-e58ea9c49ea0.json",
-      "focus-shards/073-066f93afb5af.json",
+      "focus-shards/073-ba533af9301e.json",
       "focus-shards/074-2f5ff3249a04.json",
       "focus-shards/075-c48e951c01b3.json",
       "focus-shards/076-588491ad1bc9.json",
@@ -104,7 +104,7 @@
       "focus-shards/081-b4fdf693b26e.json",
       "focus-shards/082-7af6e98f7777.json",
       "focus-shards/083-8be09ecda047.json",
-      "focus-shards/084-156c9d671fda.json",
+      "focus-shards/084-e5ef23775042.json",
       "focus-shards/085-6778924751f3.json",
       "focus-shards/086-644cc591900f.json",
       "focus-shards/087-cf30e9190d1e.json",
@@ -119,7 +119,7 @@
       "focus-shards/096-fea1e6b849ab.json",
       "focus-shards/097-ab7b7377afce.json",
       "focus-shards/098-c6835be33794.json",
-      "focus-shards/099-f16a882953f3.json",
+      "focus-shards/099-e0807540ae03.json",
       "focus-shards/100-dc435e687b51.json",
       "focus-shards/101-991c0f11f142.json",
       "focus-shards/102-6ee983bac409.json",
@@ -136,7 +136,7 @@
       "focus-shards/113-d5d9ea7a6f43.json",
       "focus-shards/114-41139f4ff699.json",
       "focus-shards/115-d0aaae5dddc9.json",
-      "focus-shards/116-12da06c3e57e.json",
+      "focus-shards/116-f5f043c11618.json",
       "focus-shards/117-4b20595c316e.json",
       "focus-shards/118-377a65195f2c.json",
       "focus-shards/119-b06bdc2e0617.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-30T02:43:20Z",
+  "generated_at": "2026-12-30T12:00:14Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.038925652004671,
+      "avg_tags_per_article": 2.0392690513219285,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1013,
+            "article_count": 1014,
             "category": "领域",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -230,7 +230,7 @@
         [
           "大语言模型",
           {
-            "article_count": 898,
+            "article_count": 900,
             "category": "领域",
             "description": "大语言模型（LLM）从大量文本中学习语言规律，可以根据上下文生成文本、回答问题或编写代码。",
             "id": "大语言模型",
@@ -254,7 +254,7 @@
         [
           "MCP",
           {
-            "article_count": 159,
+            "article_count": 160,
             "category": "协议",
             "description": "模型上下文协议（Model Context Protocol）规定了 AI 应用如何发现和调用外部工具、读取资源。",
             "id": "MCP",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2569,
+      "total_articles": 2572,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1188,
       "total_tags": 186
     },
-    "total_articles": 2569,
+    "total_articles": 2572,
     "total_communities": 12,
     "total_links": 1298,
     "total_nodes": 255
