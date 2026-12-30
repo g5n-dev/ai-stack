@@ -55,6 +55,18 @@ test("week view compares the last release of the previous Monday–Sunday week",
   assert.equal(previousWeek({ as_of: "2026-12-28", previous: past }), past);
 });
 
+test("a score-only release compares labels and never mistakes unmatched profiles for new arrivals", () => {
+  const snapshot = { as_of: "2026-12-23", source: "snapshot", rows: [["m-1", 900]] };
+  const board = { as_of: "2026-12-30", previous: snapshot, arena_export: { checked: "2026-12-30" } };
+  assert.equal(previousWeek(board), undefined);
+  assert.equal(previousWeek({ ...board, cost_unit: "task" }), snapshot);
+  const archive = { ...snapshot, source: "archive", rows: [["Two", 900], ["One", 700], ["Twin", 680]] };
+  assert.equal(previousWeek({ ...board, previous: archive }), archive);
+  const rows = ["One", "Two", "Twin", "Twin"].map((name, i) => ({ name, score: 1020 - i }));
+  assert.deepEqual(rankedRows(rows, "arena", archive).map(r => r.movement?.kind),
+    ["up", "down", undefined, undefined]);
+});
+
 test("annual builds prefer a verified release over a seed on the same day", () => {
   const seed = { names: ["B"], frames: [["2025-12-28", [0, 9]], ["2026-01-02", [0, 7]]] };
   const data = {

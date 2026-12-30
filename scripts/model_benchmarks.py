@@ -18,6 +18,24 @@ from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
+if __package__:
+    from . import arena_export
+else:
+    import arena_export
+
+SOURCE_ERRORS = (
+    ValueError,
+    RecursionError,
+    TypeError,
+    KeyError,
+    IndexError,
+    AttributeError,
+    StopIteration,
+    OverflowError,
+    TimeoutError,
+    requests.RequestException,
+)
+
 FILE = Path("blog/data/model_benchmarks.json")
 LIMIT = 15
 HELM = "https://storage.googleapis.com/crfm-helm-public/lite/benchmark_output/releases"
@@ -103,6 +121,12 @@ def approved_reference(key, name, url):
     return (key in LOWER or key == "mmmu") and url == DOCUMENTS.get(name)
 
 
+class SourceStatus(ValueError):
+    def __init__(self, status):
+        self.status = int(status)
+        super().__init__("unexpected response")
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -123,7 +147,8 @@ def read(url, *, payload=None, pagination=False):
             allow_redirects=False,
             headers={"User-Agent": "AI-Stack/1.0 public rankings (+https://ai-stack.site/models/)"},
         ) as response:
-            require(response.status_code == 200, "unexpected response")
+            if response.status_code != 200:
+                raise SourceStatus(response.status_code)
             body = bytearray()
             for chunk in response.iter_content(65536):
                 require(time.monotonic() - started < 32, "slow response")
@@ -499,16 +524,18 @@ def fetch_tts(key="tts-en", config=None):
     return speech_scores(frame, "Average ER ⬇️", key, release(config), datasets=len(datasets))
 
 
-def ranking_snapshot(key, board):
-    """Flat observation only. Arena profile ids distinguish same-name runs."""
+def ranking_snapshot(key, board, *, by_name=False):
+    """Flat observation. Prefer stable profile ids when both pages have them."""
+    use_ids = key in ARENAS and not (by_name or exported(board))
     return {
         "as_of": board["as_of"],
         "edition": board["edition"],
-        "source": "snapshot",
-        "rows": [
-            [r["url"].rsplit("/", 1)[1] if key in ARENAS else r["name"], r["score"]]
-            for r in board["rows"]
-        ],
+        "source": "archive" if key in ARENAS and not use_ids else "snapshot",
+        "rows": (
+            [[r["url"].rsplit("/", 1)[1], r["score"]] for r in board["rows"]]
+            if use_ids
+            else observation_names(board)
+        ),
     }
 
 
@@ -527,7 +554,7 @@ def previous_period(key, board, last):
             return None
     if last["as_of"] == board["as_of"]:
         return last.get("previous")
-    return ranking_snapshot(key, last)
+    return ranking_snapshot(key, last, by_name=exported(board))
 
 
 def archive_week(stamp):
@@ -612,6 +639,137 @@ def validate_previous(key, board, old=None):
     require(rows[0][1] != rows[-1][1], "flat comparison")
 
 
+def exported(board):
+    """The export contains only display names and scores, never web profiles or prices."""
+    return "arena_export" in board and "cost_unit" not in board
+
+
+def validate_export(key, board, today):
+    evidence = board["arena_export"]
+    require(key in arena_export.BOARDS and isinstance(evidence, dict), "unknown score export")
+    stamp, checked, url = evidence["as_of"], evidence["checked"], evidence["url"]
+    require(isinstance(url, str), "invalid export url")
+    path, _, _ = url.rpartition("/")
+    rev = path.rpartition("/")[2]
+    require(
+        date.fromisoformat(stamp).isoformat() == stamp
+        and date.fromisoformat(checked).isoformat() == checked
+        and board["as_of"] <= stamp <= checked <= today.isoformat(),
+        "invalid export dates",
+    )
+    require(
+        evidence == arena_export.publication(key, rev, stamp, checked),
+        "wrong export evidence",
+    )
+    if exported(board):
+        require(checked == board["checked"], "inconsistent release")
+        if "previous" in board:
+            require(board["previous"]["source"] == "archive", "unresolved profile comparison")
+
+
+def observation_names(board):
+    return [[row["name"], row["score"]] for row in board["rows"]]
+
+
+def archive_record(day, position):
+    # A link may distinguish duplicate display names within this publication.
+    # This is not a profile id, and must never link two versions across dates.
+    return f"export-{day}-{position}"
+
+
+def apply_export(key, board, rev, published, pairs, today):
+    """Reconcile an official publication, keeping votes and publication dates distinct."""
+    stamp = today.isoformat()
+    prior = board.get("arena_export", {}).get("as_of", board["as_of"])
+    require(prior <= published <= stamp, "stale export")
+    evidence = arena_export.publication(key, rev, published, stamp)
+    existing = observation_names(board)
+    if existing == pairs:
+        # E.g. video may be published a day after voting closes. This is
+        # still only one observation. Never renew the cost check from scores.
+        if exported(board):
+            return dict(board, arena_export=evidence, checked=stamp, retained=False)
+        return dict(board, arena_export=evidence)
+
+    require(published > prior, "same-day conflict")
+    require(len(pairs) * 2 >= len(existing), "unexpected export truncation")
+    old = Counter(name.casefold() for name, _ in existing)
+    names = Counter(name.casefold() for name, _ in pairs)
+    require((names & old).total() * 2 >= len(existing), "unrelated export")
+    rows = []
+    for pos, (name, score) in enumerate(pairs, 1):
+        row = {"name": name, "score": score}
+        if names[name.casefold()] > 1:
+            row["record"] = archive_record(published, pos)
+        rows.append(row)
+    result = {
+        "edition": board["edition"],
+        "as_of": published,
+        "checked": stamp,
+        "size": len(rows),
+        "rows": rows,
+        "retained": False,
+        "arena_export": evidence,
+    }
+    # The feed has no profile ids. Resolve the old observation by display
+    # name while we still have the page. Never match an ambiguous row.
+    baseline = ranking_snapshot(key, board, by_name=True)
+    result["previous"] = baseline
+    history = closed_weeks(board, result, baseline)
+    if history:
+        # Resolve a prior closed week only if every profile is known.
+        lookup = {r["url"].rsplit("/", 1)[1]: r["name"] for r in board["rows"] if "url" in r}
+        for i, point in enumerate(history):
+            if point["source"] == "snapshot" and all(k in lookup for k, _ in point["rows"]):
+                history[i] = dict(
+                    point, source="archive", rows=[[lookup[k], n] for k, n in point["rows"]]
+                )
+        result["past_weeks"] = history
+    return result
+
+
+def reconcile_exports(boards, today):
+    """Only live refresh calls this. Isolate failures, cap requests and share the revision."""
+    pending = [key for key in arena_export.BOARDS if boards[key]["retained"]]
+    if not pending:
+        return
+    deadline = time.monotonic() + 40
+    try:
+        rev = arena_export.revision(deadline)
+    except SOURCE_ERRORS as exc:
+        print(f"::warning::Arena export index unavailable ({type(exc).__name__})")
+        return
+
+    def reconcile(key):
+        current = boards[key]
+        previous = current.get("arena_export")
+        # Avoid redownloading the same verified release several times a day.
+        if previous and previous == arena_export.publication(
+            key, rev, previous["as_of"], today.isoformat()
+        ):
+            return dict(current, retained=not exported(current))
+        published, rows = arena_export.fetch(key, rev, deadline)
+        if published < current.get("arena_export", current)["as_of"]:
+            print(f"Arena export {key}: older publication, holding {current['as_of']}")
+            return current
+        result = apply_export(key, current, rev, published, rows, today)
+        validate_board(key, result, today)
+        return result
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs = {key: pool.submit(reconcile, key) for key in pending}
+        for key, job in jobs.items():
+            try:
+                result = job.result()
+            except SOURCE_ERRORS as exc:
+                print(f"::warning::Arena export {key} unavailable ({type(exc).__name__})")
+                continue
+            if result is not boards[key]:
+                boards[key] = result
+                mode = "scores only" if exported(result) else "matched"
+                print(f"Arena export {key}: {len(result['rows'])} {mode} at {rev[:10]}")
+
+
 def validate_board(key, board, today):
     fields = {"edition", "as_of", "checked", "rows", "retained"}
     if "previous" in board:
@@ -630,8 +788,13 @@ def validate_board(key, board, today):
             require(week < latest, "duplicate or unsorted week")
             latest = week
     if key in ARENAS:
-        fields.update(("cost_unit", "size"))
-        require(board["cost_unit"] == cost_unit(key), "wrong cost denominator")
+        fields.add("size")
+        if "arena_export" in board:
+            fields.add("arena_export")
+            validate_export(key, board, today)
+        if not exported(board):
+            fields.add("cost_unit")
+            require(board["cost_unit"] == cost_unit(key), "wrong cost denominator")
         require(type(board["size"]) is int and 3 <= board["size"] <= 3000, "bad list size")
     if key.startswith("tts-"):
         fields.add("datasets")
@@ -661,7 +824,7 @@ def validate_board(key, board, today):
     copies = Counter(row["name"].casefold() for row in rows)
     profiles = set()
     previous = None
-    for row in rows:
+    for position, row in enumerate(rows, 1):
         allowed = {"name", "score"}
         if "size_b" in row and (key in LOWER or key == "mmmu"):
             allowed.add("size_b")
@@ -672,7 +835,13 @@ def validate_board(key, board, today):
         if key == "swe":
             allowed.add("team_checked")
             require(type(row["team_checked"]) is bool, "missing verification flag")
-        if key in ARENAS:
+        if exported(board):
+            require("url" not in row, "unknown Arena profile")
+            if copies[row["name"].casefold()] > 1:
+                allowed.add("record")
+                expected_id = archive_record(board["as_of"], position)
+                require(row.get("record") == expected_id, "ambiguous export row")
+        elif key in ARENAS:
             allowed.add("p50_usd")
             if row["p50_usd"] is not None:
                 require(number(row["p50_usd"], 100000) > 0, "unpriced sample")
@@ -681,7 +850,7 @@ def validate_board(key, board, today):
             if copies[row["name"].casefold()] > 1:
                 allowed.add("record")
                 require(row["record"] == row["url"].rsplit("/", 1)[-1], "ambiguous model")
-        if key in ARENAS and "preliminary" in row:
+        if key in ARENAS and not exported(board) and "preliminary" in row:
             allowed.add("preliminary")
             require(row["preliminary"] is True, "invalid status")
         if "url" in row:
@@ -708,7 +877,7 @@ def validate_board(key, board, today):
             require((previous <= score if key in LOWER else previous >= score), "wrong sort order")
         previous = score
     require(rows[0]["score"] != rows[-1]["score"], "flat scoreboard")
-    if key in ARENAS:
+    if key in ARENAS and not exported(board):
         require(any(row["p50_usd"] is not None for row in rows), "blank cost column")
 
 
@@ -771,22 +940,13 @@ def refresh(previous, today, sources):
             print(
                 f"Model board {key}: {len(board['rows'])} rows {board['edition']} {board['as_of']}"
             )
-        except (
-            ValueError,
-            RecursionError,
-            TypeError,
-            KeyError,
-            IndexError,
-            AttributeError,
-            StopIteration,
-            OverflowError,
-            requests.RequestException,
-        ) as exc:
+        except SOURCE_ERRORS as exc:
             # No upstream text, cookies, headers or markup enter CI logs or output.
             if key not in previous:
                 raise ValueError(f"Missing initial trusted snapshot for {key}") from exc
             board = dict(previous[key], retained=True)
-            print(f"::warning::{key} retained from {board['checked']} ({type(exc).__name__})")
+            reason = f"HTTP {exc.status}" if isinstance(exc, SourceStatus) else type(exc).__name__
+            print(f"::warning::{key} retained from {board['checked']} ({reason})")
         result[key] = board
     verify(result, today)
     return result
@@ -807,6 +967,8 @@ def main():
         verify(boards, today)
     if args.refresh:
         result = refresh(boards, today, collect())
+        reconcile_exports(result, today)
+        verify(result, today)
         if result != boards:
             temp = FILE.with_suffix(".tmp")
             temp.write_text(

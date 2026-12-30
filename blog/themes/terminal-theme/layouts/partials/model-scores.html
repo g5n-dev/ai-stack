@@ -39,7 +39,7 @@
     {{ range $task := .Site.Data.model_tasks }}{{ with index $scores .key }}
       <section id="{{ $task.key }}">
         <h2 class="site-section-title"><a href="{{ $task.url }}">{{ $task.title }} · {{ $task.label }} ↗</a></h2>
-        <p>{{ $task.metric }} · {{ if $task.lower }}越低越好{{ else }}越高越好{{ end }} · {{ .as_of }}{{ if .retained }} · 沿用上次数据{{ end }}</p>
+        <p>{{ $task.metric }} · {{ if $task.lower }}越低越好{{ else }}越高越好{{ end }} · {{ .as_of }}{{ if .arena_export }} · <a href="{{ .arena_export.url }}">分数核验 {{ .arena_export.checked }} ↗</a>{{ end }}{{ if and .retained (or (not .arena_export) (not .cost_unit)) }} · 沿用上次数据{{ end }}</p>
         <ul>{{ range .rows }}<li>{{ .name }} · {{ .score }}{{ $task.unit }}{{ if .author }}（作者报分）{{ end }}</li>{{ end }}</ul>
       </section>
     {{ end }}{{ end }}
