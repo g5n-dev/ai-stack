@@ -136,3 +136,8 @@ trade:
     - '延迟|耗时|响应时间|\b(?:latency|response time|runtime)\b'
     - '代价|权衡|牺牲|\b(?:trade[- ]?offs?|at the cost of|sacrific\w*)\b'
   line: 评价一次提速，值得追问的是等待的代价最后落在了谁身上。
+continuity:
+  cues:
+    - '服务中断|故障转移|灾难恢复|\b(?:failovers?|service outages?|disaster recovery)\b'
+    - '恢复时间|恢复用时|恢复耗时|\b(?:recovery times?|time to recover|time to restore)\b'
+  line: 同样长的服务中断，落到每个人身上的代价并不一样。

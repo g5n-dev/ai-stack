@@ -21,6 +21,7 @@ from processor.writing import Material
 VERSION = "source-article-v1"
 MAX_SENTENCES = 12
 MAX_LENGTH = 2100
+MIN_SIZE = 460
 
 # These cues locate the reader within the text. They never supply a subject,
 # result or comparison that was not explicitly present in the sentence.
@@ -37,6 +38,7 @@ _CUES = (
         r"(?=[^.;]{0,75}(?:require|fail|struggle|however|limit))|"
         r"struggles? to|remains (?:unclear|open|difficult)|"
         r"the (?:problem|issue|challenge) is|we study (?:a |the )?(?:new )?problem|"
+        r"(?:is|remains|becomes) (?:a|an) (?:\w+ ){0,2}challenge|"
         r"out-of-memory error)\b|面临的.{0,8}问题|问题在于|困难在于|难以|瓶颈",
     ),
     (
@@ -73,6 +75,7 @@ _CUES = (
         "method",
         r"\b(?:(?:we|this (?:study|paper|work)) (?:further )?(?:propose|present|introduce|"
         r"design|apply|use|estimate|construct|build|develop|analy[sz]e|implement|show how)s?|"
+        r"we (?:built|developed|designed|introduced)|"
         r"uses|enables|combines|reconstructs|converts|"
         r"(?:we|this paper) (?:probe|test|train|adapt|initialize|fine-tune|fit)|"
         r"(?:the |this )?(?:api|service|interface|tool) (?:gives|provides|allows|offers)|"
@@ -111,7 +114,8 @@ _SKIP = re.compile(
 _DEPENDENT = re.compile(
     r"^(?:it\b(?![’']s)|they\b|these\b|those\b|this (?:also|is|allows|suggests|leads|enables)\b|"
     r"that (?:is|way)\b|and\b|but\b|however\b|moreover\b|therefore\b|which\b|"
-    r"因此|不过|由此|这也|该方法|而且|此外|然后|它们?|上述|但[是，])",
+    r"to (?:close|bridge|tackle|address|solve) (?:this|that|the) (?:gap|problem|challenge)\b|"
+    r"to do so\b|因此|为此|不过|由此|这也|该方法|而且|此外|然后|它们?|上述|但[是，])",
     re.I,
 )
 _BOUNDARY = re.compile(
@@ -198,16 +202,53 @@ def _runs(material: Material) -> list[list[Sentence]]:
     return groups
 
 
+def _opening(passage: str, group: list[Sentence], selected: set[tuple]) -> list[Sentence]:
+    """Keep a complete lead paragraph when the shorter prompt lost its context."""
+    lead = re.split(r"\r?\n[ \t>]*\r?\n", passage, maxsplit=1)[0]
+    rows = [row for row in group if row.span.start < len(lead)]
+    if not 3 <= len(rows) <= MAX_SENTENCES or sum(r.size for r in rows) < MIN_SIZE:
+        return []
+    if sum(r.span.length for r in rows) > MAX_LENGTH:
+        return []
+    if len(rows) < len(group):
+        following = group[len(rows)]
+        if following.kind == "limit" or _DEPENDENT.search(following.span.text):
+            return []
+    # Require the whole paragraph, including all qualifications. A skipped
+    # fragment, navigation link or unfinished last sentence disqualifies it.
+    end = 0
+    problem_anchor = None
+    anchored_pair = False
+    for row in rows:
+        span = row.span
+        if lead[end : span.start].strip(" \t\r\n>"):
+            return []
+        end = span.start + span.length
+        anchored = (span.start, span.length) in selected
+        if row.kind == "problem":
+            problem_anchor = anchored
+        elif (
+            row.kind == "method" and problem_anchor is not None and not _TENTATIVE.search(span.text)
+        ):
+            anchored_pair |= problem_anchor or anchored
+    if lead[end:].strip(" \t\r\n>") or _TEASER.search(rows[-1].span.text):
+        return []
+    return rows if anchored_pair else []
+
+
 def _select(material: Material) -> list[Sentence]:
     from processor.writer_prompt import supports_feature
     from processor.writer_review import eligible
 
-    if not eligible(material) or not supports_feature(material):
+    if not eligible(material):
         return []
     selected = {tuple(pair) for pair in material.spans}
+    groups = _runs(material)
+    if not supports_feature(material):
+        return _opening(material.passage, groups[0], selected) if groups else []
     best = []
     high = -1
-    for group in _runs(material):
+    for group in groups:
         for start, first in enumerate(group):
             if _DEPENDENT.search(first.span.text):
                 continue
@@ -227,7 +268,7 @@ def _select(material: Material) -> list[Sentence]:
                 rows.pop()
             if (
                 len(rows) < 3
-                or sum(r.size for r in rows) < 460
+                or sum(r.size for r in rows) < MIN_SIZE
                 or _TEASER.search(rows[-1].span.text)
             ):
                 continue

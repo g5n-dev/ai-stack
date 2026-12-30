@@ -29,6 +29,7 @@ from processor.reading_article import (
 from processor.reading_guide import Span, reading_hint
 from processor.reading_perspective import choose_perspective, editorial_line, perspectives
 from processor.writer_batch import BatchWriter, prepare_reading
+from processor.writer_prompt import supports_feature
 from processor.writer_review import exclusion_reason
 from processor.writer_service import _grammar
 from processor.writing import Material
@@ -163,6 +164,42 @@ def test_capped_excerpt_rewinds_to_a_complete_topic_before_an_exception():
     lines = [r.span.text for r in selected.rows]
     assert (claim in lines) == (exception in lines)
     assert lines[0].startswith("团队要评估") and len(lines) == 11
+
+
+def test_short_prompt_requires_a_whole_anchored_problem_and_response():
+    problem = "Coordinating failover across independent service teams is an operational challenge."
+    method = (
+        "We built a shared console that displays each individual service and its most recent check."
+    )
+    context = "Operators used to open the logs for separate systems before deciding how to proceed."
+    evidence = (
+        "Recovery times were recorded from the moment the dispatcher received an incident report "
+        "until the last service team confirmed a successful response."
+    )
+    scope = "The records cover only the small group of applications that took part in the exercise."
+    lead = " ".join([problem, context, method, evidence, scope])
+
+    def anchored(text, key=method):
+        m = Material("Disaster recovery", text, [[text.index(key), len(key)]], {})
+        assert not exclusion_reason(m) and not supports_feature(m)
+        return m
+
+    m = anchored(lead + "\n>\n> Another group of engineers worked on an unrelated project.")
+    data = prepare_reading(m, None, None)["article"]
+    assert " ".join(paragraphs(m, data)) == lead
+    assert [rel[1] for rel in data["relations"]] == ["problem", "method"]
+    assert data["perspective"]["key"] == "continuity"
+    assert not article_plan(anchored(lead, context))
+    proposal = "If the plan is approved, we use a console to display each service and its status."
+    assert not article_plan(anchored(lead.replace(method, proposal), proposal))
+    for text in (
+        lead.replace(context, "A gap. " + context),
+        lead.replace(context, "\n>\n> " + context),
+        lead.replace(problem, context),
+        lead + " Except when the network",
+        lead + "\n\nHowever, these measurements cannot be applied to most of the services.",
+    ):
+        assert article_plan(anchored(text)) is None
 
 
 def test_editorial_focus_uses_both_concepts_and_prefers_the_recurring_subject():
