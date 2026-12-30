@@ -10,7 +10,7 @@ import sys
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -500,7 +500,7 @@ def fetch_tts(key="tts-en", config=None):
 
 
 def ranking_snapshot(key, board):
-    """One previous period only. Arena profile ids distinguish same-name runs."""
+    """Flat observation only. Arena profile ids distinguish same-name runs."""
     return {
         "as_of": board["as_of"],
         "edition": board["edition"],
@@ -530,9 +530,32 @@ def previous_period(key, board, last):
     return ranking_snapshot(key, last)
 
 
-def validate_previous(key, board):
+def monday(stamp):
+    day = date.fromisoformat(stamp)
+    return day - timedelta(days=day.weekday())
+
+
+def closed_weeks(last, current, baseline):
+    """Retain the last published result per closed calendar week.
+
+    Keep the ongoing year and the preceding week at a year boundary.
+    The immediate comparison is already stored in previous, never duplicate it.
+    """
+    week = monday(current["as_of"])
+    floor = min(
+        date.fromisoformat(current["as_of"]).replace(month=1, day=1), week - timedelta(days=7)
+    )
+    latest = {}
+    for item in [*last.get("past_weeks", []), last.get("previous"), baseline]:
+        if item and floor <= date.fromisoformat(item["as_of"]) < week:
+            latest[monday(item["as_of"])] = item
+    return [v for v in latest.values() if v != baseline]
+
+
+def validate_previous(key, board, old=None):
     """Validate the bounded numeric history, never consume upstream HTML/links."""
-    old = board["previous"]
+    if old is None:
+        old = board["previous"]
     require(
         isinstance(old, dict) and set(old) == {"source", "edition", "as_of", "rows"},
         "invalid comparison",
@@ -592,6 +615,18 @@ def validate_board(key, board, today):
     if "previous" in board:
         fields.add("previous")
         validate_previous(key, board)
+    if "past_weeks" in board:
+        fields.add("past_weeks")
+        history = board["past_weeks"]
+        require(isinstance(history, list) and 1 <= len(history) <= 54, "invalid weekly history")
+        require("previous" in board, "missing recent comparison")
+        latest = monday(board["previous"]["as_of"])
+        for point in reversed(history):
+            require(isinstance(point, dict), "invalid weekly observation")
+            validate_previous(key, board, point)
+            week = monday(point["as_of"])
+            require(week < latest, "duplicate or unsorted week")
+            latest = week
     if key in ARENAS:
         fields.update(("cost_unit", "size"))
         require(board["cost_unit"] == cost_unit(key), "wrong cost denominator")
@@ -713,6 +748,7 @@ def refresh(previous, today, sources):
             board = dict(fetch(), checked=today.isoformat(), retained=False)
             # Only our last validated snapshot can supply a comparison.
             board.pop("previous", None)
+            board.pop("past_weeks", None)
             validate_board(key, board, today)
             if key in previous:
                 last = previous[key]
@@ -727,6 +763,9 @@ def refresh(previous, today, sources):
                 baseline = previous_period(key, board, last)
                 if baseline is not None:
                     board["previous"] = baseline
+                    history = closed_weeks(last, board, baseline)
+                    if history:
+                        board["past_weeks"] = history
             print(
                 f"Model board {key}: {len(board['rows'])} rows {board['edition']} {board['as_of']}"
             )

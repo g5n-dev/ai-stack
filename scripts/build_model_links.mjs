@@ -1,7 +1,7 @@
 // Resolve the exact same title/family/task matches as model-board.js once, at
 // build time. The browser needs four summaries, not the full search catalogue.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import board from "../blog/static/js/model-board.js";
@@ -44,12 +44,62 @@ export function compileReadings(boards, catalog) {
   return { index, pages };
 }
 
+// An annual file is fetched only when its chart is open. Keep every observed
+// position (including equal scores and ambiguous display names) in source order.
+export function timeline(data, seed = { names: [], frames: [] }) {
+  const names = [...seed.names];
+  const positions = new Map(names.map((name, i) => [name, i]));
+  const frames = new Map(seed.frames);
+  const profiles = new Map(data.rows.filter(r => "p50_usd" in r)
+    .map(r => [r.url.split("/").pop(), r.name]));
+  function frame(stamp, pairs, byProfile = false) {
+    const values = [];
+    for (const [model, score] of pairs) {
+      const name = byProfile ? profiles.get(model) || model : model;
+      if (!positions.has(name)) {
+        positions.set(name, names.length);
+        names.push(name);
+      }
+      values.push(positions.get(name), score);
+    }
+    frames.set(stamp, values);
+  }
+  for (const past of [...(data.past_weeks || []), data.previous]) {
+    if (past) frame(past.as_of, past.rows, past.source === "snapshot");
+  }
+  frame(data.as_of, data.rows.map(r => [r.name, r.score]));
+  const ordered = [...frames].sort(([a], [b]) => a.localeCompare(b));
+  if (ordered.at(-1)[0] !== data.as_of) throw Error("Historical date exceeds current board");
+  for (const [stamp, values] of ordered) {
+    if (new Date(stamp).toISOString().slice(0, 10) !== stamp || values.length % 2) {
+      throw Error("Invalid annual observation");
+    }
+    for (let i = 0; i < values.length; i += 2) {
+      const id = values[i];
+      if (!Number.isInteger(id) || !names[id] || !Number.isFinite(values[i + 1])) {
+        throw Error("Invalid annual model or score");
+      }
+    }
+  }
+  return { names, frames: ordered };
+}
+
 function main() {
   // File access to the output directory stays in the hardened Python builder.
   const source = readFileSync(new URL("../blog/data/model_benchmarks.json", import.meta.url), "utf8");
-  const { index, pages } = compileReadings(JSON.parse(source), JSON.parse(readFileSync(0, "utf8")));
+  const boards = JSON.parse(source);
+  const { index, pages } = compileReadings(boards, JSON.parse(readFileSync(0, "utf8")));
+  const years = {};
+  for (const [key, data] of Object.entries(boards)) {
+    const path = new URL("../data/model-history/2026/" + key + ".json", import.meta.url);
+    const record = timeline(data, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
+    if (record.frames.length < 2) continue;
+    const page = JSON.stringify(record);
+    years[key] = sha(page);
+    pages.set(years[key], page);
+  }
   const basis = sha(source);
-  process.stdout.write(JSON.stringify({ basis, index, pages: [...pages] }));
+  process.stdout.write(JSON.stringify({ basis, index, years, pages: [...pages] }));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

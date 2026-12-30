@@ -38,6 +38,7 @@ def test_snapshot_advances_without_nesting_or_trusting_a_remote_previous(boards)
     first = deepcopy(boards["arena"])
     first["as_of"] = (today - timedelta(days=3)).isoformat()
     first.pop("previous", None)
+    first.pop("past_weeks", None)
     seeded = dict(boards, arena=first)
 
     def crawl(source, candidate):
@@ -63,6 +64,35 @@ def test_snapshot_advances_without_nesting_or_trusting_a_remote_previous(boards)
     assert third["arena"]["previous"] == ranks.ranking_snapshot("arena", second)
     assert "previous" not in third["arena"]["previous"]
     assert not third["arena"]["retained"]
+
+
+def test_closed_weeks_keep_final_publication_not_checks_or_daily_duplicates(boards):
+    board = boards["arena"]
+    snapshot = ranks.ranking_snapshot("arena", board)
+
+    def day(stamp):
+        return dict(snapshot, as_of=stamp)
+
+    first = dict(previous=day("2026-12-23"), past_weeks=[day("2026-12-18")])
+    latest = day("2026-12-24")
+    current = day("2026-12-28")
+    assert ranks.closed_weeks(first, current, latest) == [day("2026-12-18")]
+    last = dict(first, previous=latest)
+    # Tuesday's comparison still has access to the previous week's Thursday.
+    assert ranks.closed_weeks(last, day("2026-12-29"), current) == [day("2026-12-18"), latest]
+    assert ranks.closed_weeks(last, day("2027-01-01"), current) == [latest]
+    assert ranks.closed_weeks(last, day("2027-01-04"), current) == []
+    history = dict(
+        board, as_of="2026-12-29", checked="2026-12-30", previous=current, past_weeks=[latest]
+    )
+    ranks.validate_board("arena", history, datetime.fromisoformat("2026-12-30").date())
+    for invalid in ([current], [latest, latest], [None]):
+        with pytest.raises(ValueError):
+            ranks.validate_board(
+                "arena",
+                dict(history, past_weeks=invalid),
+                datetime.fromisoformat("2026-12-30").date(),
+            )
 
 
 def test_comparison_resets_on_protocol_or_dataset_change():

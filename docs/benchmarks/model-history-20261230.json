@@ -128,7 +128,21 @@
       "current_count": 77,
       "previous_count": 76,
       "sha256": "6ec681693356b8c80e927930eed72d8446fdb6da8d31e5103fba9443d6c7da7d",
-      "method": "同一 MMMU-Pro 总分，两期均排除显式带工具、人工和随机作答。"
+      "method": "同一 MMMU-Pro 总分，两期均排除显式带工具、人工和随机作答。",
+      "earlier": [
+        {
+          "commit": "edcb6efb363773467048a6e771a03bf5b4f74634",
+          "sha256": "df3cd36a298924a8e7baa1da3b49d17c68a2f6ab8db80041b34fcde683af6b19"
+        },
+        {
+          "commit": "9092d1bda95bd2f957c323fc8957c89db6944c5a",
+          "sha256": "2ec354bc9eab734c1ba6a78f604d2ad7e5581a30257f50ead26523ab630978fb"
+        },
+        {
+          "commit": "729372caded30bd9c5f7a2b23996918334cb3cb7",
+          "sha256": "8a54a4ff66026e720fce779deb43a1c756900179f5aa8ccf44449cb521eb7a57"
+        }
+      ]
     },
     "swe": {
       "source": "https://github.com/SWE-bench/swe-bench.github.io/blob/2c622f5b646072a4fa24c57bb759ab9a11cb19ff/data/leaderboards.json",
@@ -149,7 +163,10 @@
       "previous_count": 41,
       "selector": "29-12-2026",
       "dataset_count": null,
-      "method": "使用 Open ASR 官方界面的 12 月 29 日版本，中文按 Chinese 重新排、英文沿用 Average WER。"
+      "method": "使用 Open ASR 官方界面的 12 月 29 日版本，中文按 Chinese 重新排、英文沿用 Average WER。",
+      "weekly_selector": "23-12-2026",
+      "weekly_edition": "v1.21.0",
+      "weekly_note": "仅对比语言单项，中文提取 Chinese 列，排除 21 条无值记录。英文提取原始 Average WER。未混入多语言总排名。"
     },
     "asr-en": {
       "source": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
@@ -160,7 +177,10 @@
       "previous_count": 91,
       "selector": "29-12-2026",
       "dataset_count": null,
-      "method": "使用 Open ASR 官方界面的 12 月 29 日版本，中文按 Chinese 重新排、英文沿用 Average WER。"
+      "method": "使用 Open ASR 官方界面的 12 月 29 日版本，中文按 Chinese 重新排、英文沿用 Average WER。",
+      "weekly_selector": "23-12-2026",
+      "weekly_edition": "v1.21.0",
+      "weekly_note": "仅对比语言单项，中文提取 Chinese 列，排除 21 条无值记录。英文提取原始 Average WER。未混入多语言总排名。"
     },
     "tts-en": {
       "source": "https://huggingface.co/spaces/hf-audio/open_tts_leaderboard",
@@ -190,5 +210,10 @@
     "arc3": "没有可验证的同口径历史榜。",
     "agent": "官方归档和网页分别有 82 和 83 项，覆盖范围不一致。",
     "helm": "上个版本和本期文件的更新时间在同一天，版本口径未核准。"
+  },
+  "annual": {
+    "year": 2026,
+    "method": "按公开榜单的原始发布日与顺序记录。MMMU-Pro 以每份历史表中最新参评日期为准。跨期对应要求显示名唯一且相同。改名、同名或缺榜均不插值。",
+    "weekly": "按各榜发布日期，以周一为一周起点。取上一个自然周最后一次可比发布，显示两端实际日期。不以复核日代替发布日。"
   }
 }
