@@ -19,6 +19,7 @@ from functools import cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
 from playwright.sync_api import Browser, sync_playwright
 from playwright.sync_api import TimeoutError as BrowserTimeout
@@ -48,6 +49,8 @@ class StaticFiles(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", self.guess_type(str(path)))
         self.send_header("Content-Length", str(len(body)))
+        if path.suffix in {".css", ".js", ".svg", ".webp", ".woff2"}:
+            self.send_header("Cache-Control", "public, max-age=600")
         if compressed:
             self.send_header("Content-Encoding", "gzip")
         self.end_headers()
@@ -159,15 +162,23 @@ MEASURE = r"""(() => {
           nodes: document.getElementsByTagName('*').length,
           ranking_svg_children: document.querySelectorAll('#signal-list svg *').length,
           svg_children: document.querySelectorAll('svg *').length,
+          // Resource Timing also reports encoded sizes for memory/disk hits.
+          // Count response bodies separately so a return visit doesn't pay twice.
+          network_body_bytes: entries.reduce((total, item) =>
+            total + (item.transferSize ? item.encodedBodySize : 0), 0),
+          cached: entries.filter(item => !item.transferSize && item.encodedBodySize).length,
           encoded_bytes: sum("encodedBodySize"), decoded_bytes: sum("decodedBodySize")};
         // Allow the paint and layout observers to deliver their final records.
         // The readiness timestamp and response sizes above stay fixed.
-        setTimeout(() => {
+        setTimeout(function finish() {
           const paint = performance.getEntriesByName("first-contentful-paint")[0];
+          // Paint delivery occasionally trails the observer grace period.
+          // Keep the original timestamps and the outer Playwright deadline.
+          if (!paint) return setTimeout(finish, 50);
           // A short article can lay out before Chromium presents its first
           // content to the screen. Never report readiness before that paint.
-          window.graphSample = {...sample, fcp_ms: paint?.startTime,
-            ready_ms: Math.max(ready, paint?.startTime || 0), cls, blocked_ms: blocked};
+          window.graphSample = {...sample, fcp_ms: paint.startTime,
+            ready_ms: Math.max(ready, paint.startTime), cls, blocked_ms: blocked};
         }, 200);
       });
     } else requestAnimationFrame(check);
@@ -177,7 +188,12 @@ MEASURE = r"""(() => {
 
 
 def sample(
-    browser: Browser, url: str, rtt: int, route: str = "graph", mobile: bool = False
+    browser: Browser,
+    url: str,
+    rtt: int,
+    route: str = "graph",
+    mobile: bool = False,
+    from_home: bool = False,
 ) -> dict[str, float]:
     context = browser.new_context(
         viewport={"width": 393, "height": 840} if mobile else {"width": 1440, "height": 900},
@@ -189,6 +205,14 @@ def sample(
     )
     errors = []
     try:
+        if from_home:
+            # Only seed the same-origin cache. Measure a new document with
+            # the same network profile as a direct cold navigation.
+            home = context.new_page()
+            response = home.goto(urljoin(url, "/"), wait_until="load")
+            if not response or not response.ok:
+                raise RuntimeError("Could not load the local home page")
+            home.close()
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
         # Window Resource Timing excludes fetches inside a dedicated worker.
@@ -322,6 +346,7 @@ def measure(
     route: str = "graph",
     mobile: bool = False,
     switches: bool = False,
+    from_home: bool = False,
 ) -> dict[str, Any]:
     if runs < 1 or rtt < 0:
         raise ValueError("runs must be positive and latency must be non-negative")
@@ -341,7 +366,7 @@ def measure(
             stack.callback(server.shutdown)
             urls.append(f"http://127.0.0.1:{server.server_port}" + ROUTES[route][0])
         if switches:
-            if route != "graph" or rtt:
+            if route != "graph" or rtt or from_home:
                 raise ValueError("--switches uses the default graph on an unrestricted loopback")
             return {
                 "chromium": version,
@@ -353,12 +378,12 @@ def measure(
                 ],
             }
         # Discard one warmup per server to remove initial compression time.
-        # Every load, even warmup, gets a fresh browser context and HTTP cache.
+        # Each sample gets a fresh context, optionally seeded by its own home page.
         indices = list(range(len(paths)))
         for cycle in range(runs + 1):
             for i in indices if cycle % 2 else reversed(indices):
                 try:
-                    result = sample(browser, urls[i], rtt, route, mobile)
+                    result = sample(browser, urls[i], rtt, route, mobile, from_home)
                 except RuntimeError as exc:
                     raise RuntimeError(f"{paths[i]} sample {cycle}: {exc}") from exc
                 if cycle:
@@ -369,6 +394,7 @@ def measure(
         "download_mbps": 5 if rtt else None,
         "route": ROUTES[route][0],
         "mobile": mobile,
+        "from_home": from_home,
         "runs": runs,
         "results": [
             {
@@ -395,6 +421,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--route", choices=list(ROUTES), default="graph")
     parser.add_argument(
+        "--from-home", action="store_true", help="visit the local home page before each sample"
+    )
+    parser.add_argument(
         "--mobile", action="store_true", help="393 × 840 viewport, 2× pixel ratio, touch"
     )
     parser.add_argument(
@@ -403,7 +432,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(
         json.dumps(
-            measure(args.paths, args.runs, args.rtt, args.route, args.mobile, args.switches),
+            measure(
+                args.paths,
+                args.runs,
+                args.rtt,
+                args.route,
+                args.mobile,
+                args.switches,
+                args.from_home,
+            ),
             indent=2,
             ensure_ascii=False,
         )

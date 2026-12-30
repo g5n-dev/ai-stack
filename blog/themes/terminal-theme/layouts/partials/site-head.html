@@ -73,6 +73,7 @@
 {{- with $page.Site.Params.twitter }}
 <meta name="twitter:site" content="{{ . }}" />
 {{- end }}
+{{- if not (index . "InlineModelStyles") -}}
 {{- /* Content-address the global styles so a rolling Pages deployment cannot pair
       new semantic typography classes with a cached pre-token stylesheet. */ -}}
 {{- $tailwindVersion := md5 (readFile "static/css/tailwind.css") -}}
@@ -82,11 +83,25 @@
 {{- range (index . "Styles" | default (slice)) }}
 <link rel="stylesheet" href="{{ . }}" />
 {{- end }}
+{{- end }}
 {{- if not (index . "BundledMotion") }}
 <script src="{{ printf "%s?v=%s" ("js/motion.js" | relURL) (md5 (readFile "static/js/motion.js")) }}" defer></script>
 {{- end }}
 {{- range (index . "Scripts" | default (slice)) }}
 <script src="{{ . }}"{{ if index $ "PrioritizeScripts" }} fetchpriority="high"{{ end }} defer></script>
+{{- end }}
+{{- if index . "InlineModelStyles" }}
+{{- /* Start the deferred bundle first. Deliver the same styles in cascade
+      order with the page, ahead of its larger score tables. Only local,
+      fixed build inputs belong here. Never interpolate page or feed data. */ -}}
+{{- range index . "InlineModelStyles" -}}
+  {{- $file := printf "static/css/%s" . -}}
+  {{- $css := readFile $file -}}
+  {{- if or (not $css) (in (lower $css) "</style") -}}
+    {{- errorf "Invalid model page stylesheet %s" $file -}}
+  {{- end -}}
+  <style>{{ $css | safeCSS }}</style>
+{{- end -}}
 {{- end }}
 {{- if index . "Tree" }}
 {{- $tree := partialCached "browser-bundle.html" (dict "Path" "js/history-lights.js" "Files" (slice "reading-tree.js")) "history-lights" -}}
