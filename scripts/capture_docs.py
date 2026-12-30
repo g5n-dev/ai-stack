@@ -34,6 +34,7 @@ RELATION = "/scenarios/?window=30d&topic=tag%3AAI%20Agent&peer=tag%3A机器人�
 TRENDS = "/trends/?window=30d&word=AI%20Agent&word=强化学习"
 MATRIX = TRENDS + "&view=matrix#trend-stage-title"
 RANKS = "/models/"
+LOOKUP = "/models/?board=arena&q=opus5.6#rank-filter"
 SIZES = "/models/?board=catalog&org=DeepSeek&active=37B"
 PRICES = "/models/?board=prices&kind=text&q=Qwen3.5&size=35B"
 SEARCH = "/search/"
@@ -51,8 +52,9 @@ class Shot:
 
 SHOTS = {
     "readme/home": Shot("/"),
-    "readme/model-ranks": Shot(RANKS, 1280, 696, motion=True),
-    "readme/model-ranks-still": Shot(RANKS, 1280, 696),
+    "readme/model-ranks": Shot(RANKS, 1280, 708, motion=True),
+    "readme/model-ranks-still": Shot(RANKS, 1280, 708),
+    "readme/model-lookup": Shot(LOOKUP, 1280, 932),
     "readme/model-sizes": Shot(SIZES, 1280, 876),
     "readme/model-prices": Shot(PRICES, 1280, 740),
     "readme/search-matrix": Shot(SEARCH, 1280, 1170),
@@ -113,6 +115,14 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
         expect(page.locator(".rank-winner__name")).to_have_count(3)
         expect(page.locator(".rank-entry").first).to_be_visible()
         expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    elif shot.route == LOOKUP:
+        expect(page.locator("#rank-filter")).to_have_value("opus5.6")
+        expect(page.locator("#rank-model")).to_contain_text("Opus 5.6")
+        expect(page.locator('.rank-group[data-key="webdev"]')).to_contain_text("Opus 5.6")
+        expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+        page.locator("#rank-filter").evaluate(
+            "el => el.scrollIntoView({block: 'start', behavior: 'instant'})"
+        )
     elif shot.route == SIZES:
         expect(page.locator("#catalog-active")).to_have_value("37B")
         expect(page.locator("#catalog-list")).to_contain_text("DeepSeek-R1")
