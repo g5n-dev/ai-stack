@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import re
 import shutil
 import subprocess
@@ -39,6 +40,44 @@ def test_rss_template_is_summary_only_and_has_no_html_bypass() -> None:
     assert "truncate" in template
     assert ".Content" not in template
     assert "safeHTML" not in template
+
+
+@pytest.mark.skipif(shutil.which("hugo") is None, reason="Hugo is not installed")
+@pytest.mark.parametrize("minify", [False, True])
+def test_rss_titles_round_trip_and_summaries_remain_text(tmp_path: Path, minify: bool) -> None:
+    layouts = tmp_path / "layouts"
+    layouts.mkdir()
+    shutil.copy(THEMES / "terminal-theme/layouts/home.rss.xml", layouts)
+    posts = tmp_path / "content/posts"
+    posts.mkdir(parents=True)
+    (tmp_path / "hugo.toml").write_text(
+        'baseURL = "https://fixture.example/"\n'
+        'title = "News & Research"\n'
+        '[params]\ndescription = "A < B & C"\n'
+        '[outputs]\nhome = ["RSS"]\n',
+        encoding="utf-8",
+    )
+    title = "作者's <em>标题</em> & literal &amp;"
+    snippet = "sample's <img src=x> & literal &amp;"
+    (posts / "demo.md").write_text(
+        f'+++\ndate = "2025-01-01"\ntitle = "{title}"\n+++\n\n`{snippet}`\n',
+        encoding="utf-8",
+    )
+    command = ["hugo", "--quiet"]
+    if minify:
+        command.append("--minify")
+    subprocess.run(command, cwd=tmp_path, check=True, timeout=60)
+    channel = ET.parse(tmp_path / "public/index.xml").find("channel")
+    assert channel is not None
+    assert channel.findtext("title") == "News & Research"
+    assert channel.findtext("description") == "A < B & C"
+    assert channel.findtext("item/title") == title
+    assert not channel.findall("item/title/*")
+    assert not channel.findall("item/description/*")
+    summary = channel.findtext("item/description") or ""
+    # RSS readers may render the description as HTML. A literal tag stays inert.
+    assert "<img" not in summary
+    assert html.unescape(summary).strip() == snippet
 
 
 def test_list_templates_exclude_duplicate_navigation_text_from_pagefind() -> None:

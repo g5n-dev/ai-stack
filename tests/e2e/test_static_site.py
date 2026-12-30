@@ -4,6 +4,7 @@ import json
 import os
 import re
 import threading
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Generator
@@ -1500,6 +1501,44 @@ def test_pagefind_index_contains_article_body_and_facets(public_dir: Path) -> No
     assert catalog["schema_version"] == "pagefind_result_catalog_v1"
     assert catalog["record_count"] == len(catalog["records"])
     assert manifest["catalog_gzip_bytes"] <= 1024 * 1024
+
+
+def test_rss_items_match_original_titles_in_pages_and_search(public_dir: Path) -> None:
+    """An editorial headline can differ. The source title must still match everywhere."""
+    channel = ET.parse(public_dir / "index.xml").find("channel")
+    assert channel is not None and channel.findall("item")
+    home = urlparse(channel.findtext("link") or "")
+    assert home.scheme in {"http", "https"} and home.netloc
+    catalog = json.loads((public_dir / "pagefind/catalog.json").read_text(encoding="utf-8"))
+    titles = {
+        unquote(urlparse(row["url"]).path): row["title"] for row in catalog["records"].values()
+    }
+    assert len(titles) == catalog["record_count"]
+    seen: set[str] = set()
+    for item in channel.findall("item"):
+        link = item.findtext("link") or ""
+        assert item.findtext("guid") == link
+        url = urlparse(link)
+        assert (url.scheme, url.netloc) == (home.scheme, home.netloc)
+        assert not (url.query or url.params or url.fragment)
+        path = unquote(url.path, errors="strict")
+        assert re.fullmatch(r"/posts/[^/]+/", path) and path not in seen
+        seen.add(path)
+        page = public_dir / path.strip("/") / "index.html"
+        assert page.resolve().is_relative_to((public_dir / "posts").resolve())
+        soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
+        original = soup.select_one("main [data-original-title]") or soup.select_one("main h1")
+        title = " ".join((item.findtext("title") or "").split())
+        assert title and original and " ".join(original.get_text().split()) == title, path
+        if soup.select_one('meta[name="robots"][content*="noindex"]'):
+            assert path not in titles
+            continue
+        meta = soup.select_one('[data-pagefind-meta="title[content]"]')
+        assert meta and " ".join(meta["content"].split()) == title, path
+        # Pagefind normalizes text and limits result titles to 300 characters.
+        normalized = unicodedata.normalize("NFKC", title)
+        visible = "".join(c for c in normalized if not unicodedata.category(c).startswith("C"))
+        assert titles[path] == " ".join(visible.split())[:300].rstrip(), path
 
 
 def test_keyword_chart_evidence_and_comparison_links(
