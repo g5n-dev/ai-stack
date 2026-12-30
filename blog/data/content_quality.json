@@ -1,5 +1,5 @@
 {
-  "active_count": 3493,
+  "active_count": 3497,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25553,17 +25553,44 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261230-arxiv-worv-0-native-robot-control-with-memory-and-reason-6-89f6ba5f3c.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261230-blogs_podcasts-reuse-layer-what-compounds-when-ai-engineers-leave-0-53b74e514f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261230-blogs_podcasts-the-future-of-computing-is-a-conversation-kwindla--0-ec7ba34467.md": {
       "reasons": [
         "interpreted_source_card"
       ],
       "status": "interpreted_brief"
     },
+    "posts/20261230-hacker_news-claude-opus-56-silently-sabotaged-project-over-its-11-c8c4d7fcfa.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261230-hacker_news-marlin-4b-26-gb-model-beating-mistral-24b-and-gemm-14-123a25d231.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261230-juejin-ai-出海用开源模型终于不用自己部署了-0-7b96153c17.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -25598,11 +25625,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2936,
-  "source_file_count": 3769,
-  "source_tree_sha256": "82c0018aac5538b5090bd1e3a6450c8b197bbf762e9a3eff6049e122be1560e1",
-  "verified_provenance_count": 3493,
+  "source_brief_count": 2940,
+  "source_file_count": 3773,
+  "source_tree_sha256": "64e292a66524731c10ea4e171aff61596d62ea9b3be8e5e3a8f2676c6ce0dbd4",
+  "verified_provenance_count": 3497,
   "warning_counts": {
-    "source_excerpt_truncated": 860
+    "source_excerpt_truncated": 861
   }
 }
