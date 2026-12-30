@@ -323,6 +323,112 @@ def test_search_is_keyboard_operable_filtered_and_same_origin(page: Page, site_u
     assert external_requests == []
 
 
+def test_search_heat_links_real_intersections_without_loading_pagefind(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    requests = []
+    page.on("request", lambda request: requests.append(urlparse(request.url).path))
+    page.goto(site_url + "/search/", wait_until="networkidle")
+    heat = page.locator("#search-heat")
+    if heat.count() == 0:
+        # A fixture without a usable trend window still supports full-text search.
+        expect(page.locator("#search-query")).to_be_visible()
+        return
+    expect(heat).to_be_visible()
+    entries = json.loads(heat.get_attribute("data-entries") or "[]")
+    by_url = {row["url"]: row for row in entries}
+    assert entries and len(by_url) == len(entries)
+    for url in by_url:
+        assert re.fullmatch(r"/posts/[^/?#]+/", url)
+        assert (public_dir / unquote(url).lstrip("/") / "index.html").is_file()
+    tiles = heat.locator(".heat-tile")
+    first = tiles.first
+    term = first.locator(".heat-tile__name").inner_text()
+    expected = {url for url, row in by_url.items() if term in row["terms"]}
+    expect(first.locator(".heat-tile__count")).to_have_text(f"{len(expected)} 篇")
+    first.focus()
+    page.keyboard.press("Enter")
+    expect(first).to_have_attribute("aria-pressed", "true")
+    second = tiles.and_(page.locator('[aria-pressed=false][aria-disabled=false]'))
+    if second.count():
+        word = second.first.locator(".heat-tile__name").inner_text()
+        second.first.click()
+        expected = {url for url in expected if word in by_url[url]["terms"]}
+        assert set(parse_qs(urlparse(page.url).query)["hot"]) == {term, word}
+        page.reload(wait_until="networkidle")
+    expect(heat.locator("#heat-count")).to_have_text(f"{len(expected)} 篇")
+    links = heat.locator("#heat-docs a")
+    actual = set()
+    while True:
+        for link in links.all():
+            href = link.get_attribute("href")
+            assert href in expected and href not in actual
+            actual.add(href)
+        if not heat.locator("#heat-next").is_enabled():
+            break
+        heat.locator("#heat-next").click()
+    assert actual == expected
+    assert not any(path.startswith("/pagefind/") for path in requests)
+    href = links.first.get_attribute("href")
+    links.first.click()
+    assert unquote(urlparse(page.url).path) == unquote(href)
+    expect(page.locator("h1")).to_be_visible()
+
+
+def test_search_heat_intersects_pagefind_before_limiting_the_page(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    page.goto(site_url + "/search/", wait_until="networkidle")
+    heat = page.locator("#search-heat")
+    if not heat.count():
+        return
+    entries = json.loads(heat.get_attribute("data-entries") or "[]")
+    tile = heat.locator(".heat-tile").first
+    term = tile.locator(".heat-tile__name").inner_text()
+    urls = {unquote(item["url"]) for item in entries if term in item["terms"]}
+    catalog = json.loads((public_dir / "pagefind/catalog.json").read_text(encoding="utf-8"))
+    lookup = {unquote(item["url"]): item["source"] for item in catalog["records"].values()}
+    source = Counter(lookup[url] for url in urls).most_common(1)[0][0]
+    subset = {url for url in urls if lookup[url] == source}
+    tile.click()
+    page.locator("#search-query").focus()
+    page.locator("#search-source-trigger").click()
+    page.locator(f'#search-source-listbox [role=option][data-value="{source}"]').click()
+    page.locator("#search-submit").click()
+    expect(page.locator("#search-status")).to_contain_text(f"找到 {len(subset)} 条", timeout=15000)
+    expect(page.locator("#search-scope")).to_contain_text(term)
+    links = page.locator("#search-results a")
+    expect(links).to_have_count(min(20, len(subset)))
+    assert all(unquote(link.get_attribute("href")) in subset for link in links.all())
+    page.locator("#search-scope button").click()
+    expect(page.locator("#search-scope")).to_be_hidden()
+    count = sum(s == source for s in lookup.values())
+    expect(page.locator("#search-status")).to_contain_text(f"找到 {count} 条")
+    page.locator('#search-form [type="reset"]').click()
+    expect(heat).to_be_visible()
+    expect(tile).to_have_attribute("aria-pressed", "false")
+
+
+def test_search_heat_mobile_jump_and_reset(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(site_url + "/search/", wait_until="networkidle")
+    if not page.locator("#search-heat").count():
+        return
+    tiles = page.locator(".heat-tile")
+    if tiles.count() > 8:
+        expect(tiles.nth(8)).to_be_hidden()
+        page.locator("#heat-more").click()
+        expect(tiles.nth(8)).to_be_visible()
+        page.locator("#heat-more").click()
+    tiles.first.click()
+    page.locator("#heat-jump").click()
+    expect(page.locator("#heat-docs a").first).to_be_in_viewport()
+    page.locator("#heat-clear").click()
+    expect(tiles.first).to_have_attribute("aria-pressed", "false")
+    assert "hot" not in parse_qs(urlparse(page.url).query)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def test_search_page_passes_basic_automated_wcag_checks(page: Page, site_url: str) -> None:
     response = page.goto(f"{site_url}/search/", wait_until="domcontentloaded")
     assert response is not None and response.ok
@@ -1730,6 +1836,33 @@ def test_motion_is_opt_in_for_reduced_motion_and_survives_navigation(
     page.goto(site_url + "/tags/", wait_until="networkidle")
     expect(page.locator(".particle-toggle")).to_have_accessible_name("开启动效（全站）")
     assert not _canvas_moves(page, "[data-particles]")
+
+
+def test_solar_banner_respects_mobile_snapshot_and_motion(page: Page, site_url: str) -> None:
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_viewport_size({"width": 390, "height": 840})
+    page.goto(site_url + "/trends/", wait_until="networkidle")
+    canvas = page.locator(".trend-hero [data-particles]")
+    expect(canvas).to_have_attribute("aria-hidden", "true")
+    status = page.locator(".trend-hero__status")
+    stamp = status.inner_text()
+    toggle = page.locator(".particle-toggle")
+    assert status.evaluate("el => el.getBoundingClientRect().right") < toggle.bounding_box()["x"]
+    assert canvas.evaluate(
+        """el => {
+            const c = el.getContext('2d');
+            const { data } = c.getImageData(0, 0, el.width, el.height);
+            return data.some((n, i) => i % 4 === 3 && n > 200);
+        }"""
+    )
+    assert not _canvas_moves(page, "[data-particles]")
+    toggle.click()
+    assert _canvas_moves(page, "[data-particles]")
+    toggle.click()
+    assert not _canvas_moves(page, "[data-particles]")
+    assert status.inner_text() == stamp
+    assert not errors
 
 
 def test_graph_particle_motion_preserves_picking_and_obeys_pause(page: Page, site_url: str) -> None:

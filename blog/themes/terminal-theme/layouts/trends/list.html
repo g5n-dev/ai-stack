@@ -2,7 +2,7 @@
 <html lang="{{ .Site.LanguageCode }}" class="dark trends-page">
 <head>
 {{- $trendJS := partial "browser-bundle.html" (dict "Path" "js/trend-board.js"
-  "Files" (slice "matrix-light.js" "keywords.js" "watchlist.js" "trends.js" "particles.js")) -}}
+  "Files" (slice "matrix-light.js" "keywords.js" "watchlist.js" "trends.js" "solar-flight.js")) -}}
 {{- $trendCSS := print (readFile "static/css/matrix.css") "\n" (readFile "static/css/trends.css") -}}
 {{- $trendSheet := resources.FromString "css/trend-browser.css" $trendCSS | minify | fingerprint -}}
 {{- $brief := partialCached "trend-highlights.html" .Site .Site.Language.Lang -}}

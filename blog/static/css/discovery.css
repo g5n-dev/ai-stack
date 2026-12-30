@@ -42,6 +42,19 @@
     radial-gradient(ellipse 27% 60% at 58% 60%, rgba(24, 202, 179, .105), transparent),
     radial-gradient(ellipse 34% 78% at 82% 50%, rgba(88, 105, 255, .125), transparent);
 }
+/* The moving foreground may cross the bottom rule into the empty gutter.
+   Keep the sky in the banner and leave all controls clickable. */
+@media (min-width: 761px) {
+  .trends-body .trend-hero { --flyby: 76px; }
+}
+@media (min-width: 1180px) {
+  .discovery-home .pulse-hero { --flyby: 64px; }
+}
+:is(.discovery-home, .trends-body) .particle-field {
+  height: calc(100% + var(--flyby, 0px));
+  background-size: 100% calc(100% - var(--flyby, 0px));
+  background-repeat: no-repeat;
+}
 .pulse-hero::before {
   content: "";
   position: absolute;
@@ -364,8 +377,12 @@
   .pulse-stamp { position: static; margin-top: 14px; }
   .pulse-hero { flex-direction: column; justify-content: center; align-items: start; padding-block: 18px; }
   .particle-field { mask-image: linear-gradient(90deg, transparent 8%, #0003 32%, #000 75%, #000b); }
+  :is(.discovery-home, .trends-body) .particle-field {
+    mask-image: linear-gradient(90deg, transparent 12%, #0003 40%, #000 58%, #000 95%, transparent);
+  }
 }
 @media (max-width: 580px) {
+  .trends-body .trend-hero__status { display: grid; padding: 7px 10px; row-gap: 2px; }
   .kw-highlights { flex-wrap: wrap; gap: 0 12px; }
   .kw-highlight { min-height: 28px; gap: 7px; }
   .kw-highlight + .kw-highlight::before { content: none; }
@@ -408,8 +425,6 @@
   .pulse-facts strong { font-size: 14px; }
 }
 @media (max-width: 360px) {
-  .trends-body .trend-hero__status { padding: 8px; gap: 5px; flex-wrap: wrap; }
-  .trends-body .trend-hero__status time { flex-basis: 100%; }
   .kw-periods button { padding: 0 7px; }
   .kw-switch button { padding: 0 6px; }
   .kw-gap { margin-left: 0; }

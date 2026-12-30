@@ -290,6 +290,177 @@
     list.replaceChildren(...items);
   }
 
+  // The HTML holds only live local articles in the verified trend window.
+  // Count documents, including when a source repeats a word within a row.
+  function heatIndex(entries, end) {
+    const seen = new Set(), words = new Map(), rows = [];
+    const start = end - 30 * 86400;
+    for (const entry of entries) {
+      const url = safeResultUrl(entry.url);
+      if (!/^\/(?:[^/?#]+\/)*posts\/[^/?#]+\/$/u.test(url) || seen.has(url)
+        || !Number.isFinite(entry.at) || entry.at < start || entry.at > end) continue;
+      const terms = new Set(entry.terms.filter(word => typeof word === "string" && word.trim()));
+      if (!terms.size) continue;
+      seen.add(url);
+      const day = Math.min(29, Math.floor((entry.at - start) / 86400));
+      rows.push({ ...entry, terms, url, day });
+      for (const term of terms) words.set(term, (words.get(term) || 0) + 1);
+    }
+    rows.sort((a, b) => b.at - a.at);
+    const top = [...words].sort(([a, left], [b, right]) => right - left || a.localeCompare(b, "zh-CN"))
+      .slice(0, 16).map(([term]) => term);
+    const matches = selected => rows.filter(row => selected.every(word => row.terms.has(word)));
+    const pairs = [];
+    for (const [i, a] of top.entries()) {
+      for (const b of top.slice(i + 1)) {
+        const terms = [a, b];
+        const count = matches(terms).length;
+        if (count) pairs.push({ terms, count });
+      }
+    }
+    // Prefer distinct combinations when one common word dominates the ranking.
+    pairs.sort((a, b) => b.count - a.count);
+    const choices = [];
+    for (const pair of pairs) {
+      if (!choices.some(item => item.terms.some(word => pair.terms.includes(word)))) choices.push(pair);
+      if (choices.length === 3) break;
+    }
+    function activity(list, term) {
+      const days = Array(30).fill(0);
+      let count = 0;
+      for (const row of list) {
+        if (!row.terms.has(term)) continue;
+        days[row.day]++;
+        count++;
+      }
+      return { count, days };
+    }
+    return { top, matches, activity, pairs: choices };
+  }
+
+  function mountHeat(document, listen) {
+    const get = id => document.getElementById("heat-" + id);
+    const panel = document.getElementById("search-heat");
+    if (!panel) return null;
+    const location = document.defaultView.location, history = document.defaultView.history;
+    let model;
+    try {
+      model = heatIndex(JSON.parse(panel.dataset.entries), Number(panel.dataset.end));
+    } catch {
+      return null; // A damaged optional snapshot must not break full-text search.
+    }
+    if (!model.top.length) return null;
+    const tiles = get("tiles"), docs = get("docs"), pairs = get("pairs");
+    const field = document.getElementById("search-query");
+    const placeholder = field.placeholder;
+    const scope = document.getElementById("search-scope");
+    const pageSize = 5;
+    let selected = [], page = 0;
+    const tileButtons = model.top.map(term => {
+      const button = appendTextElement(document, tiles, "button", "heat-tile", "");
+      button.type = "button";
+      button.setAttribute("aria-controls", "heat-docs");
+      appendTextElement(document, button, "span", "heat-tile__name", term);
+      const value = appendTextElement(document, button, "span", "heat-tile__count", "");
+      appendTextElement(document, button, "span", "heat-tile__embers", "").setAttribute("aria-hidden", "true");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("viewBox", "0 0 120 30");
+      svg.setAttribute("preserveAspectRatio", "none");
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      svg.append(path);
+      button.append(svg);
+      listen(button, "click", () => {
+        if (button.getAttribute("aria-disabled") === "true") return;
+        choose(selected.includes(term) ? selected.filter(t => t !== term) : [...selected, term]);
+      });
+      return { button, term, value, path };
+    });
+    if (model.pairs.length) appendTextElement(document, pairs, "span", "", "常见组合");
+    for (const { terms, count } of model.pairs) {
+      const button = appendTextElement(document, pairs, "button", "", terms.join(" × "));
+      button.type = "button";
+      appendTextElement(document, button, "span", "", count + " 篇");
+      listen(button, "click", () => choose(terms));
+    }
+
+    function render() {
+      const list = model.matches(selected);
+      const stats = tileButtons.map(tile => model.activity(list, tile.term));
+      const max = Math.max(1, ...stats.map(stat => stat.count));
+      tileButtons.forEach(({ button, term, value, path }, index) => {
+        const { count, days } = stats[index];
+        const peak = Math.max(1, ...days);
+        const level = count / max;
+        button.dataset.heat = level >= .85 ? 5 : level >= .5 ? 4 : level >= .25 ? 3 : level >= .12 ? 2 : 1;
+        button.setAttribute("aria-pressed", String(selected.includes(term)));
+        button.setAttribute("aria-disabled", String(!count));
+        button.tabIndex = count ? 0 : -1;
+        value.textContent = count + " 篇";
+        path.setAttribute("d", days.map((n, i) => n ? `M${4 * i + 2} 30v-${Math.ceil(28 * n / peak)}` : "").join(""));
+      });
+      get("choice").textContent = selected.length ? selected.join(" × ") : "点选一个或多个热词，查看同时提到它们的文章。";
+      get("jump").textContent = "查看 " + list.length + " 篇 ↓";
+      field.placeholder = selected.length ? `在这 ${list.length} 篇中搜索` : placeholder;
+      scope.hidden = !selected.length;
+      scope.querySelector("span").textContent = "热词范围 · " + selected.join(" × ");
+      get("clear").hidden = !selected.length;
+      get("count").textContent = list.length + " 篇";
+      docs.replaceChildren();
+      for (const entry of list.slice(page * pageSize, (page + 1) * pageSize)) {
+        const item = appendTextElement(document, docs, "li", "", "");
+        const link = appendTextElement(document, item, "a", "heat-doc", "");
+        link.setAttribute("href", entry.url);
+        appendTextElement(document, link, "span", "heat-doc__title", entry.title);
+        appendTextElement(document, link, "span", "heat-doc__meta",
+          [entry.source, entry.level, entry.date].filter(Boolean).join(" · "));
+      }
+      const pages = Math.ceil(list.length / pageSize);
+      get("pager").hidden = pages < 2;
+      get("prev").disabled = page === 0;
+      get("next").disabled = page + 1 >= pages;
+      get("page").textContent = `${page + 1} / ${pages}`;
+    }
+    function choose(terms) {
+      selected = terms;
+      if (terms.some(term => model.top.indexOf(term) >= 8)) expand(true);
+      page = 0;
+      const address = new URL(location.href);
+      address.searchParams.delete("hot");
+      for (const term of selected) address.searchParams.append("hot", term);
+      if (address.href !== location.href) history.replaceState(history.state, "", address);
+      render();
+    }
+    const more = get("more");
+    more.hidden = model.top.length <= 8;
+    function expand(show) {
+      tiles.classList.toggle("is-expanded", show);
+      more.setAttribute("aria-expanded", String(show));
+      more.textContent = show ? "收起热词 ↑" : "展开全部 " + model.top.length + " 个热词 ↓";
+    }
+    listen(more, "click", () => expand(more.getAttribute("aria-expanded") !== "true"));
+    listen(get("clear"), "click", () => {
+      choose([]);
+      tileButtons[0].button.focus();
+    });
+    listen(get("prev"), "click", () => { page--; render(); });
+    listen(get("next"), "click", () => { page++; render(); });
+    const initial = new Set(new URLSearchParams(location.search).getAll("hot"));
+    const valid = model.top.filter(term => initial.has(term));
+    expand(false);
+    choose(model.matches(valid).length ? valid : []);
+    return {
+      show(visible) {
+        panel.hidden = !visible;
+        document.getElementById("search-panel").hidden = visible;
+      },
+      urls() {
+        return selected.length ? new Set(model.matches(selected).map(entry => entry.url)) : null;
+      },
+      reset() { choose([]); },
+    };
+  }
+
   async function executeSearch(pagefind, rawQuery, rawFilters) {
     const query = typeof rawQuery === "string" ? rawQuery.normalize("NFKC").trim() : "";
     const filters = normalizeFilters(rawFilters);
@@ -738,6 +909,15 @@
       listenerCleanups.push(() => target.removeEventListener(type, handler, options));
     }
 
+    const heat = mountHeat(document, listen);
+    if (heat) {
+      listen(document.getElementById("search-scope").querySelector("button"), "click", () => {
+        heat.reset();
+        query.focus();
+        runSearch();
+      });
+    }
+
     async function getPagefind() {
       if (!pagefindPromise) {
         pagefindPromise = Promise.resolve(loadPagefind()).then(async (pagefind) => {
@@ -816,6 +996,7 @@
 
     async function runSearch() {
       const sequence = ++searchSequence;
+      heat?.show(false);
       status.textContent = "正在检索静态索引…";
       form.setAttribute("aria-busy", "true");
       submit.disabled = true;
@@ -826,20 +1007,26 @@
           return;
         }
         if (search.idle) {
+          heat?.show(true);
           results.replaceChildren();
           status.textContent = "输入关键词或至少选择一个过滤条件。";
           return;
         }
-        const visibleResults = search.results.length > 0
-          ? await mapCatalogResults(search.results.slice(0, MAX_RESULTS))
-          : [];
+        // Intersect before limiting the rendered page. A matching document
+        // may be well beyond Pagefind's first twenty unfiltered results.
+        const scope = heat?.urls();
+        const candidates = scope ? search.results : search.results.slice(0, MAX_RESULTS);
+        const mapped = candidates.length ? await mapCatalogResults(candidates) : [];
+        const matches = scope ? mapped.filter(result => scope.has(result.url)) : mapped;
+        const total = scope ? matches.length : search.results.length;
+        const visibleResults = matches.slice(0, MAX_RESULTS);
         if (sequence !== searchSequence) {
           return;
         }
         renderResults(document, results, visibleResults);
-        status.textContent = search.results.length === 0
+        status.textContent = total === 0
           ? "没有匹配条目。"
-          : `找到 ${search.results.length} 条，当前显示 ${visibleResults.length} 条。`;
+          : `找到 ${total} 条，当前显示 ${visibleResults.length} 条。`;
       } catch (error) {
         if (sequence === searchSequence) {
           results.replaceChildren();
@@ -894,6 +1081,10 @@
     });
     listen(form, "reset", () => {
       searchSequence += 1;
+      form.removeAttribute("aria-busy");
+      submit.disabled = false;
+      heat?.reset();
+      heat?.show(true);
       if (windowObject.history?.replaceState && windowObject.location?.href) {
         const address = new URL(windowObject.location.href);
         if (address.searchParams.has("tag") || address.searchParams.has("q")) {
@@ -922,6 +1113,7 @@
     }
     if (params.has("q")) query.value = params.get("q").slice(0, MAX_FILTER_VALUE_LENGTH);
     if (query.value || tagInput?.value) runSearch();
+    else heat?.show(true);
     showFilters(false);
     return Object.freeze({
       getCatalog,
@@ -946,6 +1138,7 @@
     createSearchAutocomplete,
     createSearchSelect,
     executeSearch,
+    heatIndex,
     initializeSearchPage,
     normalizeFilters,
     rankFilterValues,

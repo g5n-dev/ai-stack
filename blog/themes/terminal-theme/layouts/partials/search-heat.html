@@ -1,0 +1,50 @@
+{{- /* Reuse the verified current period. Bind each occurrence to an actual
+      local article and use the page's own permalink, never an upstream URL. */ -}}
+{{- $site := .Site -}}
+{{- $quality := dict -}}
+{{- with $site.Data.content_quality -}}{{- $quality = .pages | default dict -}}{{- end -}}
+{{- $history := partialCached "topic-history.html" $site $site.Language.Lang -}}
+{{- $entries := slice -}}
+{{- range $row := sort ($history.recent | default slice) "at" "desc" -}}
+  {{- if not (and $row.terms (findRE "^/posts/[^/?#]+/$" $row.url 1)) -}}{{- continue -}}{{- end -}}
+  {{- with $site.GetPage (urls.Parse $row.url).Path -}}
+    {{- $status := (index $quality .File.Path | default dict).status | default "" -}}
+    {{- if or (ne .Title $row.title) .Params.archived .Params.lineage_noindex (in (slice "archived" "quarantined") $status) -}}{{- continue -}}{{- end -}}
+    {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+    {{- $entries = $entries | append (dict "url" .RelPermalink "title" .Title "source" $info.source "level" $info.level "date" (.Date.Format "01/02") "at" (time.AsTime $row.at).Unix "terms" $row.terms) -}}
+  {{- end -}}
+{{- end -}}
+{{- if $entries -}}
+<section id="search-heat" class="heat" aria-labelledby="heat-title" hidden
+  data-end="{{ $history.end }}" data-entries="{{ $entries | jsonify }}">
+  <div class="heat__map">
+    <header class="heat__header">
+      <h2 id="heat-title" class="site-section-title">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11.6 1.3c.1 4.7-6.8 7.2-5.6 12.2-1.6-1-2.4-2.4-2.5-4.4C-.3 16.2 5.1 22.7 12 22.7c7.4 0 11.2-6 8-12.9-.4 1.9-1.4 2.8-2.2 3.1.9-4.9-1.5-8.6-6.2-11.6Zm.7 10.1c4 4.8 4.4 8-.1 9.6-4.6-1.4-4-4.7.1-9.6Z"/></svg>
+        热词矩阵
+      </h2>
+      <span>近 30 天</span>
+      <a class="heat__jump" id="heat-jump" href="#heat-readings">查看文档 ↓</a>
+      <span class="sr-only">颜色越暖，收录篇数越多。</span><div class="heat__key" aria-hidden="true">少<i></i><i></i><i></i><i></i><i></i>多</div>
+    </header>
+    <div id="heat-tiles" class="heat__tiles" role="group" aria-label="选择热词，可多选查看交集"></div>
+    <button id="heat-more" class="heat__more" type="button" aria-controls="heat-tiles" aria-expanded="false">展开热词</button>
+    <div id="heat-pairs" class="heat__pairs" role="group" aria-label="热词组合"></div>
+  </div>
+  <section id="heat-readings" class="heat__readings" aria-labelledby="heat-docs-title">
+    <header class="heat__header">
+      <h2 class="site-section-title" id="heat-docs-title">关联文档</h2>
+      <span id="heat-count" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button type="button" id="heat-clear" hidden>清除组合</button>
+    </header>
+    <div id="heat-choice" class="heat__choice"></div>
+    <ol id="heat-docs" aria-label="相关文章" class="heat__docs"></ol>
+    <div id="heat-pager" class="heat__pager">
+      <button type="button" id="heat-prev" aria-label="上一页文档">上一页</button>
+      <span id="heat-page"></span>
+      <button type="button" id="heat-next" aria-label="下一页文档">下一页</button>
+    </div>
+    <a class="heat__jump" href="#search-heat">返回热词矩阵 ↑</a>
+  </section>
+</section>
+{{- end -}}

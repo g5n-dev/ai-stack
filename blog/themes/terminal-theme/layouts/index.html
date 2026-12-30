@@ -3,7 +3,7 @@
 <head>
     {{- $homeJS := partial "browser-bundle.html" (dict
       "Path" "js/home-board.js"
-      "Files" (slice "keywords.js" "trends.js" "discovery.js" "particles.js")
+      "Files" (slice "keywords.js" "trends.js" "discovery.js" "solar-flight.js")
       "Defines" (dict "AI_STACK_HOME_ONLY" "true")
     ) -}}
     {{ partial "site-head.html" (dict "Page" . "Title" (printf "%s · AI 技术趋势与情报追踪" .Site.Title)
