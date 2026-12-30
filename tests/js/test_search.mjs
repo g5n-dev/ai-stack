@@ -852,3 +852,44 @@ test("direct interaction with a filter preloads facets before keyword focus", as
   assert.equal(document.ids["search-tags"].children[0].value, "智能体");
   controller.destroy();
 });
+
+test("heat terms count distinct local documents inside the same thirty days", () => {
+  const end = 1800000000;
+  const start = end - 30 * 86400;
+  const rows = [
+    { at: start, url: "/posts/a/", terms: ["模型", "模型", "AI Agent"] },
+    { at: start, url: "/posts/a/", terms: ["重复"] },
+    { at: end, url: "/posts/b/", terms: ["模型", "图像"] },
+    { at: end + 1, url: "/posts/c/", terms: ["未来"] },
+    { at: start - 1, url: "/posts/d/", terms: ["旧稿"] },
+    { at: end, url: "https://example.org/posts/f/", terms: ["外部"] },
+    { at: end, url: "/tags/agent/", terms: ["标签页"] },
+    { at: end, url: "/posts/empty/", terms: [] },
+  ];
+  const index = Search.heatIndex(rows, end);
+  const all = index.matches([]);
+  assert.deepEqual(all.map(row => row.url), ["/posts/b/", "/posts/a/"]);
+  assert.deepEqual(new Set(index.top), new Set(["模型", "AI Agent", "图像"]));
+  assert.equal(index.top[0], "模型");
+  const { count, days } = index.activity(all, "模型");
+  assert.equal(count, 2);
+  assert.equal(days.length, 30);
+  assert.equal(days[0], 1);
+  assert.equal(days.at(-1), 1);
+  assert.equal(days.reduce((sum, day) => sum + day), count);
+  assert.deepEqual(index.matches(["AI Agent", "模型"]).map(row => row.url), ["/posts/a/"]);
+  assert.equal(index.activity(index.matches(["图像"]), "AI Agent").count, 0);
+  assert.deepEqual(index.matches(["AI Agent", "图像"]), []);
+});
+
+test("heat pair counts are intersections, including sparse and empty periods", () => {
+  const end = 1840000000;
+  const index = Search.heatIndex([
+    { at: end, url: "/posts/a/", terms: ["LLM", "Agent"] },
+    { at: end, url: "/posts/b/", terms: ["LLM", "Agent", "Code"] },
+    { at: end, url: "/posts/c/", terms: ["Code", "Test"] },
+  ], end);
+  assert.equal(index.pairs[0].count, 2);
+  for (const { terms, count } of index.pairs) assert.equal(index.matches(terms).length, count);
+  assert.deepEqual(Search.heatIndex([], end).pairs, []);
+});
