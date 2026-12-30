@@ -825,7 +825,11 @@ def test_model_year_draws_real_points_can_be_scrubbed_replayed_and_paused(
     canvas.hover(position={"x": 37, "y": 82})
     page.locator("#rank-year-leader").click()
     expect(dates).to_have_text("2026-01-09")
-    assert parse_qs(urlparse(page.url).query)["track"] == ["gemini-3-pro"]
+    assert "track" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-event-title")).to_have_text("gemini-3-pro")
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
+    expect(page.locator("#rank-chart-key button").first).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#rank-year-count")).to_contain_text("每系一款")
     canvas.press("ArrowRight")
     expect(canvas).to_have_attribute("aria-valuenow", "2")
     canvas.press("Escape")
@@ -838,6 +842,7 @@ def test_model_year_draws_real_points_can_be_scrubbed_replayed_and_paused(
     expect(button).to_have_attribute("aria-pressed", "true")
     button.click()
     expect(button).to_have_attribute("aria-pressed", "false")
+    page.locator("#rank-year-filters").click()
     picker = page.locator("#rank-year-pick")
     picker.fill("opus4.6")
     picker.press("Enter")
@@ -864,13 +869,265 @@ def test_model_year_draws_real_points_can_be_scrubbed_replayed_and_paused(
     assert errors == []
 
 
+def test_annual_relay_uses_published_ranks_and_allows_cast_selection(
+    page: Page, site_url: str
+) -> None:
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&track=GLM-5")
+    panel = page.locator("#rank-chart")
+    expect(panel).to_have_attribute("data-view", "race")
+    expect(page.locator("#rank-curve")).to_be_in_viewport()
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("relay")
+    events = page.locator("#rank-event-log button[data-kind=relay]")
+    expect(events.nth(0)).to_contain_text("2026-04-07")
+    expect(events.nth(1)).to_contain_text("2026-06-16")
+    expect(events.nth(2)).to_contain_text("2026-08-19")
+    events.first.click()
+    expect(page.locator("#rank-event-note")).to_contain_text(
+        "接棒 glm-5，首次记录为 1,467 · 第 14 名"
+    )
+    expect(page.locator("#rank-event-title")).to_have_text("glm-5.1")
+    for mode in ("score", "rank", "race"):
+        page.locator(f"#rank-year-view [data-view={mode}]").click()
+        expect(panel).to_have_attribute("data-view", mode)
+        expect(page.locator("#rank-year-day")).to_have_text("2026-04-07")
+        assert parse_qs(urlparse(page.url).query).get("chart", ["race"]) == [mode]
+    page.locator("#rank-cast").click()
+    gallery = page.locator("#rank-cast-modal")
+    expect(gallery).to_be_visible()
+    whale = gallery.locator("button", has_text="DeepSeek").first
+    expect(whale.locator("canvas")).to_have_attribute("data-ready", "true")
+    whale.click()
+    expect(gallery).to_be_hidden()
+    expect(page.locator("#rank-year-series")).to_have_value("")
+    expect(page.locator("#rank-pilot-play")).to_contain_text("鲸跃")
+    expect(page.locator("#rank-pilot-play")).to_have_attribute("data-role", "鲸鱼娘")
+    assert parse_qs(urlparse(page.url).query)["watch"] == ["DeepSeek"]
+    assert "track" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-year-day")).to_have_text("2026-04-07")
+    expect(page.locator("#rank-year-count")).to_have_text("追踪 DeepSeek · 20 款")
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
+    page.locator("#rank-key-all").click()
+    expect(page.locator("#rank-chart-key button")).to_have_count(20)
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("gpt", re.IGNORECASE))
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("gemini", re.IGNORECASE))
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("deepseek", re.IGNORECASE))
+    page.locator('#rank-year-presets [data-family="GLM"]').click()
+    expect(page.locator("#rank-year-count")).to_have_text("追踪 GLM · 20 款")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("relay")
+    events = page.locator("#rank-event-log button[data-kind=relay]")
+    events.filter(has_text="2026-06-16").click()
+    expect(page.locator("#rank-event-title")).to_have_text(re.compile("glm-5.2", re.IGNORECASE))
+    expect(page.locator("#rank-chart-key")).to_contain_text("glm-5.1")
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("gpt", re.IGNORECASE))
+    page.locator("#rank-year-reset").click()
+    expect(page.locator("#rank-year-count")).to_contain_text("每系一款")
+    page.locator("#rank-year-filters").click()
+    page.locator("#rank-year-unique").click()
+    expect(page.locator("#rank-year-count")).to_have_text("同场 20 款")
+    assert parse_qs(urlparse(page.url).query)["unique"] == ["0"]
+    page.locator("#rank-year-record").click()
+    assert parse_qs(urlparse(page.url).query)["sota"] == ["1"]
+    page.locator("#rank-year-pick").fill("certainly-no-such-model")
+    page.locator("#rank-year-pick").press("Enter")
+    expect(page.locator("#rank-year-empty")).to_be_visible()
+    page.locator("#rank-year-reset").click()
+    expect(page.locator("#rank-year-stage")).to_be_visible()
+    page.locator("#rank-all-groups").click()
+    page.locator('[data-rank-group="视频"]').click()
+    expect(page.locator("#rank-movement")).to_have_attribute("data-cadence", "year")
+    expect(page.locator("#rank-controls [aria-current]")).to_have_text("视频")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert _basic_wcag_violations(page) == []
+    assert not errors
+
+
+def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_url: str) -> None:
+    """Sample actual sprite draws, including the two different response frames."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""
+        const draw = CanvasRenderingContext2D.prototype.drawImage;
+        window.raceField = new Map();
+        CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+          if (image.src?.includes('/pilots/') && args.length === 8) {
+            const sheet = Number(image.src.split('squad-')[1][0]);
+            this.canvas.racer = [sheet, Math.round(args[0] / args[2]) +
+                Math.round(args[1] / args[3]) * (sheet === 5 ? 5 : 3)];
+          }
+          if (this.canvas.id === 'rank-curve' && args.length === 4) {
+            if (args[2] === this.canvas.clientWidth) raceField.clear();
+            if (image.racer && Math.abs(args[0] * 2 + args[2]) < .001) {
+              const [sheet, role] = image.racer;
+              const key = sheet === 1 || sheet >= 5 ? role : sheet * 20 + role;
+              const {e,f} = this.getTransform();
+              raceField.set(key, {pose:sheet, x:e, y:f, size:args[2]});
+            }
+          }
+          return draw.apply(this,[image,...args]);
+        };
+    """)
+    page.clock.install()
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026", wait_until="networkidle")
+    panel = page.locator("#rank-chart")
+    expect(panel).to_have_attribute("data-phase", "drawing")
+    expect(page.locator("#rank-year-loop")).to_have_attribute("aria-pressed", "true")
+    page.locator("#rank-movement").evaluate("el => el.scrollIntoView({block:'start'})")
+    expect(page.locator("#rank-curve")).to_be_in_viewport()
+    page.clock.pause_at(datetime.fromtimestamp(page.evaluate("Date.now()") / 1000 + 0.5))
+    page.locator("#rank-replay").evaluate("e => e.click()")
+    # Give both optional atlases time to decode before the measured pass.
+    page.clock.run_for(2500)
+    page.wait_for_load_state("networkidle")
+    page.locator("#rank-replay").evaluate("e => e.click()")
+
+    def lineup():
+        return page.evaluate("() => [raceField.size, raceField.get(7), raceField.get(2)]")
+
+    page.clock.run_for(1680)
+    count, gpt, gemini = lineup()
+    assert count > 10 and gpt["x"] < gemini["x"], page.evaluate(
+        "()=>[Array.from(raceField),document.querySelector('#rank-chart').dataset.phase,"
+        " document.querySelector('#rank-year-day').textContent]"
+    )
+    page.clock.run_for(650)
+    _, gpt, gemini = lineup()
+    assert gpt["pose"] == 6 and gemini["pose"] == 5
+    assert abs(gpt["y"] - gemini["y"]) > (gpt["size"] + gemini["size"]) / 2
+    page.clock.run_for(730)
+    _, gpt, gemini = lineup()
+    assert gpt["x"] > gemini["x"]
+    page.clock.run_for(1260)
+    _, gpt, gemini = lineup()
+    assert gpt["pose"] == 5 and gemini["pose"] == 6
+    assert gpt["x"] < gemini["x"]
+    expect(page.locator("#rank-event-scene")).to_contain_text("银龙抱臂")
+    page.locator("#rank-year-play").evaluate("e => e.click()")
+    stopped = lineup()
+    page.clock.run_for(1600)
+    assert lineup() == stopped
+    page.locator("#rank-year-play").evaluate("e => e.click()")
+    # Re-arming the shared animation clock needs a native viewport signal.
+    # Advancing virtual time alone need not deliver IntersectionObserver.
+    expect(page.locator("#rank-curve")).to_be_in_viewport()
+    page.clock.run_for(26000)
+    expect(panel).to_have_attribute("data-lap", "2")
+    expect(panel).to_have_attribute("data-phase", "drawing")
+    page.emulate_media(reduced_motion="reduce")
+    expect(panel).to_have_attribute("data-phase", "ready")
+    expect(page.locator("#rank-year-loop")).to_be_hidden()
+
+
+def test_model_cheers_persist_per_model_without_changing_scores_or_sending_votes(
+    page: Page, site_url: str
+) -> None:
+    calls: list[Request] = []
+    page.on("request", lambda request: calls.append(request))
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026")
+    vote = page.locator("#rank-year-cheer")
+    expect(vote.locator("output")).to_have_text("本机 0")
+    chosen = vote.get_attribute("data-name")
+    standings = page.locator("#rank-chart-key")
+    original = standings.text_content()
+    vote.click()
+    vote.click()
+    expect(vote.locator("output")).to_have_text("本机 2")
+    assert original == standings.text_content()
+    standings.locator("button").nth(1).click()
+    expect(vote.locator("output")).to_have_text("本机 0")
+    page.reload()
+    expect(vote.locator("output")).to_have_text("本机 2")
+    if chosen == page.locator("#rank-model").text_content():
+        expect(page.locator("#rank-summary .model-cheer output")).to_have_text("本机 2")
+    assert all(r.method == "GET" and r.url.startswith(site_url + "/") for r in calls)
+    page.add_init_script(
+        "Object.defineProperty(window,'localStorage',{get(){throw new Error('disabled')}})"
+    )
+    page.reload()
+    expect(vote.locator("output")).to_have_text("本页 0")
+    vote.click()
+    expect(vote.locator("output")).to_have_text("本页 1")
+
+
+def test_model_github_hearts_are_opt_in_read_only_and_reversible(page: Page, site_url: str) -> None:
+    base = "https://api.github.com/repos/g5n-dev/ai-stack/issues/"
+    pinned = json.loads((ROOT / "blog/data/model_cheers.json").read_bytes())
+    calls = []
+    replies = [
+        {"reactions": {"heart": 37}, "body": "stranger text", "total_count": 81},
+        {"reactions": {"heart": 990}, "user": {"id": 999}},
+        {"reactions": {"heart": 0}},
+    ]
+
+    def github(route: Route):
+        req = route.request
+        calls.append(req)
+        route.fulfill(
+            json={"id": int(req.url.split("/")[-1]), "issue_url": base + "684",
+                  "user": {"id": 25024102}, **replies.pop(0)},
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    page.route("https://api.github.com/**", github)
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&watch=GLM")
+    support = page.locator("#rank-year-support")
+    link, refresh = support.locator("a"), support.locator("button")
+    expect(link).to_be_visible()
+    family = support.get_attribute("data-family")
+    assert family in pinned["comments"]
+    comment = str(pinned["comments"][family])
+    expect(link).to_have_attribute(
+        "href", "https://github.com/g5n-dev/ai-stack/issues/684#issuecomment-" + comment
+    )
+    assert not calls
+    refresh.click()
+    expect(link).to_have_text("GitHub ♥ 37 人 ↗")
+    assert "stranger text" not in page.locator("body").inner_text()
+    page.reload()
+    expect(link).to_have_text("GitHub ♥ 37 人 ↗")
+    assert len(calls) == 1
+    refresh.click()
+    expect(refresh).to_have_text("重试")
+    expect(link).to_have_text("GitHub ♥ 37 人 ↗")
+    refresh.click()
+    expect(link).to_have_text("GitHub ♥ 0 人 ↗")
+    assert len(calls) == 3
+    for call in calls:
+        assert call.method == "GET" and call.url == base + "comments/" + comment
+        assert not set(call.all_headers()).intersection({"authorization", "cookie", "referer"})
+    expect(page.locator("#rank-year-cheer output")).to_have_text("本机 0")
+
+
+def test_model_service_exit_is_scoped_to_provider_and_historical_scores_remain(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&track=chatgpt-4o-latest")
+    page.locator("#rank-year-events").click()
+    menu = page.get_by_label("筛选事件类型")
+    for kind, day, host in (
+        ("retire", "2026-02-13", "help.openai.com"),
+        ("shutdown", "2026-02-17", "developers.openai.com"),
+    ):
+        menu.select_option(kind)
+        page.locator(f"#rank-event-log [data-kind={kind}]").first.click()
+        expect(page.locator("#rank-event-date")).to_have_text(day)
+        link = page.locator("#rank-event-note a")
+        assert urlparse(link.get_attribute("href") or "").hostname == host
+    page.locator("#rank-curve").press("End")
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("4o", re.IGNORECASE))
+
+
 def test_model_first_load_and_reading_continuation(page: Page, site_url: str) -> None:
     requests: list[str] = []
     page.on("request", lambda request: requests.append(urlparse(request.url).path))
     page.goto(f"{site_url}/models/")
     expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
     assert not any(p.startswith(("/models/reading/", "/pagefind/")) for p in requests)
-    assert not any("annual-chart" in path for path in requests)
+    assert not any("annual-chart" in path or "/pilots/" in path for path in requests)
     assert "/js/search.js" not in requests
     seed = page.locator("#rank-reading").evaluate("e=>JSON.parse(e.content.textContent)")
     assert len(seed["index"]) == 19

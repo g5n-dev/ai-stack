@@ -2,13 +2,34 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { candidates } from "../../scripts/find_cheer_series.mjs";
 import { compileReadings, timeline } from "../../scripts/build_model_links.mjs";
 
 const require = createRequire(import.meta.url);
-const { seriesFor, chartYears } = require("../../blog/static/js/model-year.js");
+const { seriesFor, chartYears, raceFor, modelInfo } = require("../../blog/static/js/model-moments.js");
 const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
+
+test("cheer series are stable across versions and reject user content", () => {
+  const registry = require("../../blog/static/js/model-family.js");
+  for (const [name, expected] of [
+    ["openai/GPT-7.1", "GPT"], ["ChatGPT-4o-latest", "GPT"], ["chatglm3", "GLM"],
+    ["豆包-1.5", "Seed"], ["Doubao Seed 3.0", "Seed"], ["Dreamina Seedance 2.8", "Seedance"],
+    ["Qwen/Qwen3-ASR-0.6B", "Qwen"], ["Mistralxyz", ""],
+  ]) assert.equal(registry.familyOf(name), expected);
+  const names = ["vendor/Polaris-4.7", "POLARIS-5", "灵犀2.3", "GPT-7", "@user", "Unknown",
+    "https://example.org/", "my model", "Spam [x](y)", "Chat", "Old-5", "Test-5", "a/b/c/NotSafe-5"];
+  const rows = names.map(name => ({ name }));
+  const next = candidates({ arena: { rows }, image: { rows } }, ["old"]);
+  const additions = next.filter(name => !registry.families.includes(name));
+  assert.deepEqual(additions, ["Polaris", "灵犀"]);
+  registry.register(additions);
+  registry.register(["POLARIS", "GPT"]);
+  assert.equal(modelInfo("polaris-6 (Pro)").family, "Polaris");
+  assert.equal(modelInfo("灵犀-4").family, "灵犀");
+  assert.equal(registry.families.filter(n => n.toLowerCase() === "polaris").length, 1);
+});
 
 test("week view compares the last release of the previous Monday–Sunday week", () => {
   const past = { as_of: "2026-12-27" };
@@ -55,15 +76,144 @@ test("annual rankings retain gaps, skip ambiguous names and follow each source's
       ["2026-05-02", [3, 9, 1, 8, 0, 7]],
     ],
   };
-  const { dates, all, picks, leaders } = seriesFor(record, "2026", true);
+  const stats = seriesFor(record, "2026", true);
+  const { dates, all, leaders } = stats;
   assert.equal(dates.length, 3);
-  assert.equal(new Set(picks).size, 3);
+  assert.equal(raceFor(stats).paths.size, 3);
   assert.deepEqual(leaders.map(r => r?.name), ["A", undefined, "C"]);
   const points = name => all.find(r => r.name === name).points.map(p => [p.tick, p.rank]);
   assert.deepEqual(points("A"), [[0, 1], [2, 3]]);
   assert.deepEqual(points("B"), [[0, 1], [2, 2]]);
   assert.deepEqual(points("C"), [[0, 3], [1, 3], [2, 1]]);
   assert.equal(seriesFor(record, "2026", false).all.find(r => r.name === "B").points[0].rank, 2);
+});
+
+test("pilot identity keeps families, variants and actual numbered lines separate", () => {
+  assert.equal(modelInfo("Qwen/Qwen3-ASR-1.7B-hf").family, "Qwen");
+  assert.equal(modelInfo("ChatGPT-4o Latest").family, "GPT");
+  assert.equal(modelInfo("Dola Seed 2.0 Pro").family, "Seed");
+  assert.equal(modelInfo("豆包 2.0").family, "Seed");
+  assert.equal(modelInfo("Seedance 2").family, "Seedance");
+  assert.equal(modelInfo("文心一言 5.1").family, "ERNIE");
+  assert.equal(modelInfo("Dreamina Seedance 2.6").family, "Seedance");
+  assert.equal(modelInfo("claude-opus-4-6-thinking").version, 406);
+  assert.equal(modelInfo("GLM-5.3 (Max)").version, 503);
+  assert.equal(modelInfo("glm-5v-turbo").version, null);
+  assert.deepEqual(modelInfo("Gemini 3.5 Flash-Lite").tiers, ["Flash", "Lite"]);
+  assert.deepEqual(modelInfo("Gemini 4 Neon (xHigh)").tiers, ["xHigh"]);
+  assert.deepEqual(modelInfo("imaginary-minimum").tiers, []);
+  assert.equal(modelInfo("glmfoo-4.2").family, "");
+  assert.equal(modelInfo("unrecognised/long-name-2").line, "");
+});
+
+test("a release can take the baton with a lower score and retain its original rank", () => {
+  const stats = seriesFor({
+    names: ["DeepSeek V4", "glm-5", "glm-5.1", "glm-5.3-max", "GLM-5.3 (Max)", "glm-5.3-flash"],
+    frames: [
+      ["2026-01-01", [0, 12, 1, 9]],
+      ["2026-02-01", [0, 12, 1, 9, 2, 8]],
+      ["2026-02-03", [0, 14, 3, 11, 1, 9, 2, 8]],
+      ["2026-02-09", [0, 14, 4, 11, 5, 10, 2, 8, 1, 7]],
+    ],
+  }, "2026", false);
+  const race = raceFor(stats, { query: "ＧＬＭ-5" });
+  assert.equal(race.best.rank, 2);
+  assert.equal(race.lowest, 5);
+  const changes = race.events.filter(e => e.kind === "relay");
+  assert.deepEqual(changes.map(e => [e.donor.name, e.entry.name, e.entry.rank]), [
+    ["glm-5", "glm-5.1", 3], ["glm-5.1", "glm-5.3-max", 2],
+  ]);
+  assert.equal(race.events.some(e => e.kind === "debut" && e.entry.name === "GLM-5.3 (Max)"), false);
+  assert.equal(raceFor(stats, { query: "5.1,5.3", tier: "Flash" }).best.rank, 3);
+  assert.equal(raceFor(stats, { series: "GLM", tier: "Pro" }), null);
+  assert.equal(raceFor(stats, { series: "GLM", sota: true }), null);
+  assert.equal(raceFor(stats, { sota: true }).best.name, "DeepSeek V4");
+  assert.equal(raceFor(stats, { unique: true }).frames[3].length, 2);
+  assert.equal(raceFor(stats, { limit: 2 }).events.some(e => e.entry.name === "glm-5.1"), false);
+  assert.equal(raceFor(stats, { query: "GLM 5.3 flash" }).positions[3], .5);
+  assert.equal(raceFor(stats, { query: "glm5.1，DeepSeek" }).paths.size, 2);
+  assert.equal(race.positions[1], 31 / 39);
+});
+
+test("passes, defence and new records require evidence and respect lower-is-better scores", () => {
+  const stats = seriesFor({
+    names: ["A", "B", "C", "D", "E"],
+    frames: [
+      ["2026-01-01", [0, 3, 1, 4, 2, 7, 3, 9]],
+      ["2026-01-03", [1, 2, 0, 3, 2, 6, 3, 7]],
+      ["2026-01-05", [1, 2, 3, 3, 2, 6, 0, 7]],
+      ["2026-01-07", [0, 1, 2, 6, 3, 7, 1, 12]],
+      ["2026-05-07", [1, 2, 4, 4, 0, 5]],
+    ],
+  }, "2026", true, true);
+  const race = raceFor(stats);
+  assert.equal(race.best.score, 1);
+  assert.equal(race.worst.score, 12);
+  assert.deepEqual(race.events.filter(e => e.kind === "pass").map(e => [e.entry.name, e.donor.name]),
+    [["B", "A"], ["D", "A"], ["A", "B"]]);
+  assert.deepEqual(race.events.filter(e => e.kind === "record").map(e => e.previous), [3, 2]);
+  assert.equal(race.events.filter(e => e.kind === "defend").length, 1);
+  assert.equal(race.events.find(e => e.kind === "fall").entry.name, "B");
+  assert.equal(race.events.find(e => e.kind === "rise").entry.name, "A");
+  assert.equal(race.events.find(e => e.kind === "debut").entry.name, "E");
+  assert.equal(race.events.some(e => e.kind === "pass" && e.tick === 4), false);
+  assert.ok(race.featured.length <= 8);
+  assert.equal(new Set(race.featured.map(e => e.tick)).size, race.featured.length);
+});
+
+test("watching a role preserves the field and real ranks, including a slower hand-off", () => {
+  const stats = seriesFor({
+    names: ["Claude Opus 4", "Qwen 3", "GPT 4", "GLM-5", "GLM-5.1", "GLM-5.3", "Gemini 3"],
+    frames: [
+      ["2026-01-01", [0, 40, 1, 30, 2, 20, 6, 16, 3, 10]],
+      ["2026-01-02", [0, 40, 1, 30, 2, 20, 6, 16, 3, 10, 4, 9]],
+      ["2026-01-03", [0, 40, 2, 32, 1, 30, 6, 16, 5, 13, 3, 10, 4, 9]],
+      ["2026-01-04", [0, 40, 1, 36, 2, 32, 6, 16]],
+    ],
+  }, "2026", false);
+  const watched = raceFor(stats, { unique: true, limit: 4, follow: "GLM" });
+  assert.deepEqual(watched.frames.map(f => f.map(e => e.rank)), [
+    [1, 2, 3, 5], [1, 2, 5, 6], [1, 2, 5, 7], [1, 2, 3, 4],
+  ]);
+  assert.deepEqual(watched.events.filter(e => e.kind === "relay").map(e => e.entry.name),
+    ["GLM-5.1", "GLM-5.3"]);
+  assert.equal(watched.events.every(e => e.entry.row.family === "GLM" || e.donor?.family === "GLM"), true);
+  assert.equal(watched.frames[3].some(p => watched.following(p.row)), false);
+  assert.equal(watched.frames[1][1], stats.frames[1][1]);
+  const ordinary = raceFor(stats, { unique: true });
+  assert.deepEqual(ordinary.featured.filter(e => e.kind === "pass").map(e => e.entry.row.family), ["GPT", "Qwen"]);
+  assert.equal(ordinary.frames[1].length, 5);
+  assert.equal(raceFor(stats, { series: "GLM" }).frames[1].length, 2);
+});
+
+test("tied observations, missing opponents and separated releases never imply an overtake", () => {
+  const stats = seriesFor({
+    names: ["A", "B", "C"],
+    frames: [
+      ["2026-01-01", [0, 30, 1, 30, 2, 28]],
+      ["2026-01-02", [1, 32, 0, 30, 2, 30]],
+      ["2026-01-03", [2, 32, 1, 32]],
+      ["2026-05-03", [1, 50, 0, 31, 2, 30]],
+    ],
+  }, "2026", true);
+  assert.equal(raceFor(stats).events.some(e => e.kind === "pass"), false);
+});
+
+test("going missing is not retirement; a provider's different product and API dates survive", () => {
+  const stats = seriesFor({
+    names: ["chatgpt-4o-latest-20250326", "gpt-4o", "Claude Opus 4.1", "new"],
+    frames: [
+      ["2026-02-09", [0, 8, 1, 7, 2, 6]],
+      ["2026-02-16", [1, 7, 2, 6, 3, 5]],
+      ["2026-02-20", [1, 8, 0, 7]],
+      ["2026-08-07", [1, 9]],
+    ],
+  }, "2026", false);
+  const events = raceFor(stats).events.filter(e => e.url);
+  assert.deepEqual(events.map(({ date, kind, tick }) => [date, kind, tick]),
+    [["2026-02-13", "retire", 1], ["2026-02-17", "shutdown", 2]]);
+  assert.ok(events.every(e => e.entry.name.startsWith("chatgpt-4o-latest")));
+  assert.equal(raceFor(stats, { query: "Claude" }).events.filter(e => e.url).length, 0);
 });
 
 test("model lookup keeps source order, original positions and the exact configuration", () => {

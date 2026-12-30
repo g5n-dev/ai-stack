@@ -1,0 +1,398 @@
+/* Physical beats for the miniature actors. These offsets exist only in the
+   current paint pass. The race data, hit scores and traces never change. */
+(function (root) {
+  "use strict";
+  const { PI, sin, cos, abs, min, max } = Math;
+  const tau = PI * 2;
+  const clamp = t => min(1, max(0, t));
+  const pulse = t => sin(PI * clamp(t));
+  const gold = "#ffe398", ice = "#e1fbff";
+
+  root.AIStackPilotActions = function (c, racers, glow, star) {
+    function ring(x, y, r, color, width, ratio = 1, tilt = 0, from = 0, to = tau) {
+      c.beginPath();
+      c.ellipse(x, y, r, r * ratio, tilt, from, to);
+      c.lineWidth = width;
+      c.strokeStyle = color;
+      c.stroke();
+    }
+    function sparks(x, y, radius, t, color, n = 14) {
+      c.save();
+      c.globalAlpha *= 1 - t * t;
+      c.strokeStyle = color;
+      c.lineWidth = 1.4;
+      for (let i = 0; i < n; ++i) {
+        const a = i * 2.4, d = radius * (1 - (1 - t) ** 3) * (.63 + .43 * sin(i * 23));
+        const dx = cos(a) * d, dy = sin(a) * d;
+        const u = x + dx, v = y + dy + radius * t * t * .25;
+        if (i % 3 === 0) star(u, v, 1 + 3 * pulse(t), i % 2 ? ice : color);
+        else {
+          c.beginPath();
+          c.moveTo(u - dx * .16, v - dy * .16);
+          c.lineTo(u, v);
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+    function aura(p, t, effect) {
+      const { x, y, size, color } = p, r = size * (.55 + .55 * t);
+      c.save();
+      c.globalAlpha *= min(1, 3 * pulse(t));
+      glow(x, y, r * 2.2, color, .53);
+      c.strokeStyle = color;
+      c.fillStyle = color;
+      c.lineCap = "round";
+      switch (effect) {
+        case "wave":
+        case "dragon":
+          // A crest breaks below the whale. The dragon exhales in a cone.
+          for (let i = 0; i < 3; i++) {
+            c.beginPath();
+            for (let k = 0; k <= 32; k++) {
+              const u = k / 32, d = (u - .5) * r * 3;
+              const crest = sin(u * 10 - t * 6 + i * .6) * (.5 - abs(u - .5));
+              const px = effect === "wave" ? x + d : x + r * 2.6 * u;
+              const py = effect === "wave" ? y + r * (.41 + i * .11 + crest) :
+                y + r * (.8 * crest + (i - 1) * u * .55);
+              if (!k) c.moveTo(px, py);
+              else c.lineTo(px, py);
+              if (k % 4 === 0) star(px, py - r * ((k + i) % 3) * t, 2.3, ice);
+            }
+            c.lineWidth = 3.3 - i;
+            c.strokeStyle = i === 2 ? ice : color;
+            c.stroke();
+          }
+          break;
+        case "blink": {
+          const tile = racers.get(p.row);
+          for (let i = 1; i <= 3; ++i) {
+            c.globalAlpha *= .56;
+            if (tile) c.drawImage(tile, x - size * (.5 + i * .48), y - size * (.5 - i * .12), size, size);
+            c.fillRect(x - i * r, y + r * (.3 - i * .16), r, 2);
+          }
+          break;
+        }
+        case "fan":
+          c.translate(x, y + size * .32);
+          for (let i = -6; i <= 6; ++i) {
+            const a = i * min(1, 4 * t) * .23;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(sin(a) * r * 1.55, -cos(a) * r * 1.55);
+            c.lineWidth = i % 2 ? 1.4 : 2.6;
+            c.strokeStyle = i % 2 ? ice : color;
+            c.stroke();
+            star(sin(a) * r * 1.55, -cos(a) * r * 1.55, i % 3 ? 1.8 : 4.2, gold);
+          }
+          ring(0, 0, r * 1.42, color, 4, 1, 0, -PI / 2 - 1.4 * min(1, 4 * t), -PI / 2 + 1.4 * min(1, 4 * t));
+          break;
+        case "moon":
+        case "ring":
+        case "twin":
+          for (let i = 0; i < 2; ++i) {
+            const a = PI * i + t * tau;
+            const dx = cos(a) * r, dy = sin(a) * r * .85;
+            ring(x, y, r * (1 - .15 * i), i ? color : gold, i ? 1.2 : 2.3,
+              effect === "ring" ? .36 : 1, i ? t : -t, a - 2.8, a);
+            if (effect === "moon") {
+              ring(x + dx, y + dy, r * .21, gold, 4, 1, 0, a - 2, a + 2);
+            } else star(x + dx, y + dy, 7, ice);
+          }
+          break;
+        case "axe":
+          // Grok's two flashes cross, then break apart.
+          for (let i = -1; i <= 1; i += 2) {
+            const tip = (2 * clamp(t * 2.6 - (i + 1) * .19) - 1) * r;
+            c.beginPath();
+            c.moveTo(x - r, y - i * r);
+            c.quadraticCurveTo(x + .16 * r, y, x + tip, y + i * tip);
+            c.lineWidth = 4;
+            c.strokeStyle = "#ff879b";
+            c.stroke();
+            c.lineWidth = 1.6;
+            c.strokeStyle = gold;
+            c.stroke();
+            star(x + tip, y + i * tip, 5, ice);
+          }
+          break;
+        case "ink":
+          // Ink dots follow the stroke of Wenxin's brush.
+          for (let i = 0; i < 29; ++i) {
+            const a = t * 7 - .17 * i;
+            c.fillStyle = i % 3 ? "#7799f5" : ice;
+            c.beginPath();
+            c.arc(x + r * cos(a), y + r * sin(a) * .76, .55 + 3.8 * (1 - i / 29), 0, tau);
+            c.fill();
+          }
+          break;
+        case "waveHi":
+          // A high five sends a little scarlet scarf behind the runners.
+          for (let i = 0; i < 2; i++) {
+            c.lineWidth = i ? 1.9 : 4;
+            c.strokeStyle = i ? "#ffd4ba" : "#ff4c52";
+            c.beginPath();
+            for (let j = 0; j <= 28; j++) {
+              const a = j / 28;
+              c.lineTo(x - r * a * 1.8, y + r * a * (.1 + .29 * sin(a * 8 - t * 10 + i)));
+            }
+            c.stroke();
+          }
+          star(x + .65 * r, y - .31 * r, 8 * pulse(t), gold);
+          break;
+        case "bounce":
+          for (let i = 0; i < 3; ++i) {
+            const a = clamp(3 * t - i);
+            ring(x + (i - 1) * r, y + r * .5, r * .5 * a, ice, 3 * (1 - a) + .1, .25);
+          }
+          break;
+        default:
+          for (let i = 0; i < 10; ++i) {
+            const a = i * PI / 5 + t * 2, u = x + r * cos(a), v = y + r * sin(a);
+            if (effect === "bubble") {
+              ring(u, v, 3 + 4 * (i % 3), i % 2 ? ice : color, 1.3);
+              star(u - 3, v - 3, 2, ice);
+            } else if (effect === "music") {
+              c.font = "bold " + (12 + 6 * (i % 2)) + "px serif";
+              c.fillText(i % 2 ? "♪" : "♫", u - 4, v);
+            } else if (p.row.family === "Claude") {
+              c.save();
+              c.translate(u, v);
+              c.rotate(a + t * 4);
+              c.fillStyle = i % 2 ? "#ffedcd" : "#fda472";
+              c.fillRect(-r * .09, -r * .15, .18 * r, .25 * r);
+              c.restore();
+            } else {
+              c.beginPath();
+              c.ellipse(u, v + t * r * .3, r * .08, r * .2, a + t, 0, tau);
+              c.fillStyle = i % 2 ? ice : color;
+              c.fill();
+            }
+          }
+      }
+      c.restore();
+    }
+    function relay(a, b, t, clash) {
+      const pos = u => [a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u - 39 * pulse(u)];
+      c.save();
+      c.lineCap = "round";
+      c.globalAlpha *= min(1, 5 * pulse(t));
+      for (let i = 0; i < (clash ? 2 : 1); i++) {
+        const start = i ? 1 : 0;
+        const end = clash ? .5 + (i ? 1 : -1) * .5 * (1 - min(1, t * 2.1)) : min(1, t * 1.6);
+        const color = i ? b.color : a.color;
+        c.beginPath();
+        c.moveTo(...pos(start));
+        for (let j = 1; j <= 16; j++) c.lineTo(...pos(start + (end - start) * j / 16));
+        c.lineWidth = 5;
+        c.strokeStyle = color + "80";
+        c.stroke();
+        c.lineWidth = 1.5;
+        c.strokeStyle = ice;
+        c.stroke();
+        const [x, y] = pos(end);
+        glow(x, y, 23, color, .96);
+        star(x, y, 7, gold);
+      }
+      if (clash && t > .46) {
+        const [x, y] = pos(.5);
+        sparks(x, y, 60, (t - .46) / .54, gold, 20);
+      }
+      c.restore();
+    }
+    function reaction(p, other, t, mode) {
+      const side = Math.tanh((p.x - other.x) / max(8, p.size * .45));
+      const f = pulse(t), r = p.size * .62;
+      c.save();
+      c.globalAlpha *= f;
+      if (mode === 0) {
+        p.x += side * f * 12;
+        p.y += 5 * f;
+        p.tilt = .25 * f * side;
+        ring(p.x, p.y, r, p.color, 3.2, 1, side > 0 ? PI : 0, -1.4, 1.4);
+        ring(p.x, p.y, r + 3, ice, 1, 1, side > 0 ? PI : 0, -.9, .9);
+      } else if (mode === 1) {
+        p.y -= 13 * f;
+        const x = p.x, y = p.y - r;
+        c.fillStyle = "#ff9abd";
+        c.beginPath();
+        c.moveTo(x, y);
+        c.bezierCurveTo(x - 13, y - 8, x - 3, y - 13, x, y - 8);
+        c.bezierCurveTo(x + 3, y - 13, x + 13, y - 8, x, y);
+        c.fill();
+      } else {
+        p.x -= side * 7 * f;
+        p.y -= 9 * abs(sin(2 * PI * t));
+        star(p.x + r * .7, p.y - r, 5, gold);
+        star(p.x + r, p.y - r * .7, 3, ice);
+      }
+      c.restore();
+    }
+    // The reaction follows the defender's personality, not their random
+    // layout seed. Cap an interaction to two featured figures; bystanders
+    // keep their original size and rank.
+    function respond(p, other, t, large) {
+      const effect = racers.suit(p.row).effect;
+      const f = pulse(t);
+      const guard = ["fan", "ink", "blink", "axe"].includes(effect);
+      if (t > .08 && t < .93) p.pose = "react";
+      if (large) {
+        p.size *= 1 + .86 * f;
+        p.y += p.size * .38 * f;
+        p.spotlight = true;
+      }
+      reaction(p, other, t, guard || effect === "dragon" ? 0 : 2);
+      if (!large) return;
+      const s = p.size;
+      c.save();
+      c.globalAlpha = f;
+      if (effect === "dragon") {
+        // Puffed cheeks and an indignation mark on the silver dragon.
+        const x = p.x + s * .36, y = p.y - s * .36;
+        for (let i = 0; i < 4; ++i) {
+          const a = i * PI / 2, r = 5 + 3 * f;
+          ring(x + r * cos(a), y + r * sin(a), r * .72, "#ff7c8f", 2, 1, a, PI - .89, PI + .89);
+        }
+      } else if (effect === "wave") {
+        for (let i = 0; i < 7; ++i) {
+          const x = p.x - s * (.14 + .09 * i);
+          const y = p.y - s * (.24 + .6 * f * sin(i * 1.5));
+          glow(x, y, 5, p.color);
+          star(x, y, 2, ice);
+        }
+      } else if (effect === "waveHi") {
+        star(p.x - s * .45, p.y, 4, "#ff7764");
+      } else if (effect === "moon") {
+        ring(p.x, p.y, s * .61, gold, 2, 1, t * 4, .4, PI);
+      } else if (effect === "twin" || effect === "bloom") {
+        sparks(p.x, p.y, s * 1.2, t, p.color, 12);
+      }
+      c.restore();
+    }
+    return function stage(actors, event, age, width, height) {
+      if (!event || age < 0 || age > 1.6) return;
+      const { kind } = event;
+      const p = actors.find(a => a.row === event.entry.row);
+      if (!p) return;
+      p.spotlight = true;
+      const { effect } = racers.suit(p.row), t = age / 1.6, u = pulse(t);
+      const other = actors.find(a => a.row === event.donor);
+      if (other && kind === "pass" && !p.dot && !other.dot) {
+        // A short run-up and two different jump heights leave both
+        // silhouettes readable, even at the instant their x values cross.
+        const open = clamp(t * 4.1) * clamp((1 - t) * 5);
+        const space = min(width < 525 ? 27 : 36, height * .098);
+        const center = min(height - 2.8 * space, max(3.6 * space, (p.y + other.y) / 2));
+        p.y += open * (center - .22 * space - p.y);
+        other.y += open * (center + .52 * space - other.y);
+        p.x -= space * .87 * pulse(3.1 * t);
+        other.x += space * .38 * pulse(3.1 * t);
+      }
+      const { x, y, color } = p;
+      const zoom = Math.min(1, .5 - .5 * cos(PI * clamp(t / .32)), .5 - .5 * cos(PI * clamp((1 - t) / .26)));
+      const size = p.size += (min(width < 525 ? 30 : 43, 2.25 * p.size) - p.size) * zoom;
+      p.x = min(width - size / 2 - 3, max(size / 2 + 3, p.x));
+      if (t > .13 && t < .84) {
+        if (kind === "fall") p.pose = "react";
+        else if (["defend", "lead", "record", "cheer"].includes(kind)) p.pose = "win";
+        else if (!["retire", "shutdown"].includes(kind)) p.pose = "cast";
+      }
+      if (other) other.spotlight = true;
+      const gap = min(34, height * .105, max(6, y - size - 33));
+      const jump = 4 * t * (1 - t);
+      c.save();
+      c.lineCap = "round";
+      if (kind === "shutdown") {
+        // A named API stops answering. The actual historical point is
+        // unchanged; the model will be visible again on the next sample.
+        const decay = clamp((t - .3) / .64);
+        p.alpha *= 1 - decay;
+        p.size *= 1 - decay ** 2;
+        p.y += gap * .34 * decay;
+        c.globalAlpha = 1 - decay ** 2;
+        glow(x, y, size * (1.75 - decay), ice, min(1, t * 4));
+        star(x, y, size * pulse(t * 1.7), ice);
+        ring(x, y, size * (.88 - decay * .75), color, 1.6);
+        if (t > .3) sparks(x, y, size * 2.7, decay, color, 49);
+      } else if (kind === "retire") {
+        const f = clamp((t - .2) / .78);
+        p.x += (width * 1.08 - x) * f ** 2;
+        p.y -= gap * jump;
+        p.tilt = .14 * sin(8 * PI * t);
+        p.alpha *= 1 - f * f;
+        c.globalAlpha = u;
+        ring(x, y, size * .75, color, 2, .48, -.8);
+        c.strokeStyle = ice;
+        c.beginPath();
+        for (let i = 0; i <= 30; ++i) {
+          const a = tau * i / 30, r = size * (.57 + .1 * sin(i * 97 + t * 30));
+          c.lineTo(p.x + r * cos(a), p.y + r * sin(a));
+        }
+        c.stroke();
+        for (let i = 1; i < 10; i++) star(p.x - i * 7, p.y + 9 * sin(i + t * 8), 4 - i * .3, gold);
+      } else if (kind === "fall") {
+        p.y += min(gap, height - y - size) * jump * .7;
+        p.tilt = -.21 * u;
+        c.globalAlpha = u;
+        for (let i = 0; i < 3; i++) {
+          const dx = (i - 1) * size * .42;
+          c.beginPath();
+          c.moveTo(x + dx, y - size * .78);
+          c.lineTo(x + dx, y + size * .2);
+          c.lineWidth = 2;
+          c.strokeStyle = "#ff8fac";
+          c.stroke();
+          star(x + dx, y - size * .73, 3, ice);
+        }
+      } else {
+        const birth = kind === "debut" || kind === "relay";
+        if (birth) {
+          c.globalAlpha = u;
+          ring(x, y, size * (.6 + t), color, 4 - 3 * t, .34, -.19);
+          ring(x, y, size * (.43 + t), ice, 1, .36, -.19);
+          glow(x, y, size * 1.7, color, .66);
+          p.alpha *= min(1, 6 * t);
+          p.size *= .18 + .82 * min(1, 3.4 * t);
+          c.globalAlpha = 1;
+        }
+        p.y -= gap * jump;
+        if (effect === "blink") p.x += min(15, width - x - size) * pulse(t * 1.8);
+        if (effect === "bounce" || kind === "defend") {
+          p.y += gap * (jump - .85 * abs(sin(PI * t * (kind === "defend" ? 2 : 3))));
+          p.tilt = .22 * sin(PI * 4 * t);
+        }
+        if (kind === "pass" && other) {
+          other.spotlight = true;
+          respond(other, p, clamp((t - .21) / .77), true);
+        }
+        if (other && kind !== "pass") {
+          other.size *= 1 + .76 * pulse(t * 1.6);
+          other.y += 9 * pulse(t * 1.6);
+          if (t > .05 && t < .55) other.pose = "cast";
+        }
+        if (other) relay(other, p, t, kind === "pass");
+        aura(p, t, effect);
+        if (kind === "defend" || kind === "record") {
+          for (let i = -1; i <= 1; i += 2) sparks(p.x + size * i, p.y - 9, size * 1.5, t, gold, 17);
+        } else sparks(p.x, p.y, size * 1.7, t, color);
+      }
+      c.restore();
+      // React in order of arrival. Only the nearest three neighbours move.
+      const nearest = actors.filter(a => a !== p && a !== other)
+        .map(a => ({ a, d: Math.hypot(a.x - x, a.y - y) }))
+        .sort((a, b) => a.d - b.d).slice(0, 3);
+      nearest.forEach(({ a, d }, i) => {
+        const arrive = (t - .1 - .27 * min(1, d / (width * .5))) / .59;
+        if (arrive <= 0 || arrive >= 1) return;
+        if (["retire", "shutdown", "defend", "record", "fall"].includes(kind)) {
+          reaction(a, p, arrive, 1 + i % 2);
+        } else if (i || other) {
+          reaction(a, p, arrive, i === 1 ? 2 : 0);
+        } else {
+          respond(a, p, arrive, !a.dot && ["cheer", "focus"].includes(kind));
+        }
+        a.x = min(width - a.size / 2, max(a.size / 2, a.x));
+      });
+    };
+  };
+})(globalThis);

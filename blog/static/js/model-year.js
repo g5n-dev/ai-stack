@@ -1,459 +1,827 @@
-/* Loaded on demand. Dates are snapshots, never synthetic monthly ranks. */
+/* One visibility-aware clock coordinates the real-dated race, commentary
+   and manual inspection. A click never writes to a benchmark snapshot. */
 (function (root) {
   "use strict";
-
-  const day = 86400000;
-  const colors = ["#56f5d2", "#ffc05c", "#b99aff", "#68bcff"];
-  function chartYears(source) {
-    const counts = new Map();
-    for (const [stamp] of source.frames) {
-      const year = stamp.slice(0, 4);
-      counts.set(year, (counts.get(year) || 0) + 1);
+  const { chartYears, seriesFor, raceFor } = root.AIStackMoments;
+  const kinds = {
+    start: "首期领跑", debut: "年内初登场", relay: "版本接力", pass: "反超",
+    lead: "登顶", defend: "卫冕", record: "刷新纪录", rise: "上升", fall: "回落",
+    retire: "产品退场", shutdown: "接口关闭", transfer: "服务交接",
+    focus: "正在追踪", now: "当期成绩", cheer: "打 call",
+  };
+  // Captions describe the animation. The score and source text above
+  // them remain independent of the cast and any local applause.
+  const reactions = {
+    GPT: "银龙抱臂鼓脸", DeepSeek: "鲸鱼娘甩尾", GLM: "黑狐躲到书后", Qwen: "千问掩扇一笑",
+    Gemini: "星猫伸手接星", Claude: "书页被吹散了", Kimi: "Kimi 抱紧月亮",
+    Grok: "魔女拄斧眨眼", Seed: "豆包躲进围脖", ERNIE: "文心展开画卷",
+  };
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const dateOf = (event, stats) => event.date || stats.dates[event.tick];
+  function explain(event, format) {
+    if (event.note) return event.note + " 历史分数保留。";
+    const { kind, entry, previous, donor } = event;
+    const score = format(entry.score), rank = "第 " + entry.rank + " 名";
+    switch (kind) {
+      case "relay": return "接棒 " + donor.name + "，首次记录为 " + score + " · " + rank + "。";
+      case "debut": return "本年首次出现在这张榜上，拿到 " + score + "，排在" + rank + "。";
+      case "pass": return "从第 " + previous.rank + " 名追到" + rank + "，以 " + score + " 反超 " + donor.name + "。";
+      case "defend": return "连续 " + previous + " 期守住榜首，本期 " + score + "。";
+      case "record": return "年内最佳从 " + format(previous) + " 刷新到 " + score + "，登上本榜第一。";
+      case "lead": return "以 " + score + " 拿下这期第一。";
+      case "rise": case "fall":
+        return "第 " + previous.rank + " 名 → " + rank + "，" + format(previous.score) + " → " + score + "。";
+      default: return rank + " · " + score;
     }
-    return [...counts.keys()].filter(year => counts.get(year) > 1).sort().reverse();
-  }
-  function seriesFor(source, year, ties) {
-    const dates = [], leaders = [], models = new Map();
-    for (const [date, frame] of source.frames) {
-      if (!date.startsWith(year + "-")) continue;
-      const tick = dates.length;
-      dates.push(date);
-      const seen = new Map();
-      let rank = 0;
-      for (let i = 0; i < frame.length; i += 2) {
-        const name = source.names[frame[i]], score = frame[i + 1];
-        if (!i || !ties || score !== frame[i - 1]) rank = i / 2 + 1;
-        const id = name.toLowerCase();
-        // A duplicated name has no stable identity in a public export.
-        seen.set(id, seen.has(id) ? null : { name, tick, rank, score });
-      }
-      let leader;
-      for (const [id, point] of seen) {
-        if (!point) continue;
-        if (!models.has(id)) models.set(id, { name: point.name, points: [], firsts: 0, value: 0 });
-        const row = models.get(id);
-        row.points.push(point);
-        if (point.rank === 1) {
-          leader ||= row;
-          row.firsts++;
-        }
-        row.value += 1 / point.rank;
-      }
-      leaders.push(leader);
-    }
-    const all = [...models.values()].sort((a, b) => b.value - a.value);
-    const start = leaders[0], last = leaders.at(-1);
-    const winners = [...all].sort((a, b) => b.firsts - a.firsts);
-    const often = winners.find(r => r !== start && r !== last && r.firsts);
-    const late = winners.find(r => r !== start && r !== last && r !== often &&
-      r.points.at(-1).tick === dates.length - 1);
-    const picks = [...new Set([start, often, late, last, ...all].filter(Boolean))].slice(0, 4);
-    return { dates, all, picks, leaders };
-  }
-  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
-    module.exports = { seriesFor, chartYears };
-    return;
   }
 
-  function mount({ source, byId, params, ties, format }) {
-    const canvas = byId("curve"), ctx = canvas.getContext("2d");
-    const date = byId("year-day"), title = byId("year-title"), leader = byId("year-leader");
-    const year = byId("year-date"), picker = byId("year-pick"), hints = byId("year-hints");
-    const key = byId("chart-key"), motion = root.AIStackMotion;
-    const panel = byId("chart"), controller = new AbortController();
+  function mount({ source, byId, params, ties, task, format }) {
+    const flash = byId("year-flash"), sceneNote = byId("event-scene");
+    const panel = byId("chart"), canvas = byId("curve"), card = byId("year-event");
+    const picker = byId("year-pick"), leader = byId("year-leader"), slider = byId("year-slider");
+    const date = byId("year-date"), series = byId("year-series"), tier = byId("year-tier");
+    const amount = byId("year-limit"), sota = byId("year-record"), presets = byId("year-presets");
+    const key = byId("chart-key"), log = byId("event-log"), play = byId("year-play");
+    const loop = byId("year-loop"), replay = byId("replay"), openLog = byId("year-events"), filter = byId("year-filters");
+    const motion = root.AIStackMotion;
+    const unique = byId("year-unique"), cast = byId("cast-modal"), gallery = byId("cast-grid");
+    const controller = new AbortController();
     const on = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal });
+    const node = (tag, text) => {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (tag === "button") el.type = "button";
+      return el;
+    };
+    const pressed = (el, yes) => el.setAttribute("aria-pressed", String(yes));
+    const expanded = (el, yes) => el.setAttribute("aria-expanded", String(yes));
+    const setChoices = (el, values, all, current) => {
+      el.replaceChildren();
+      if (all) el.add(new Option(all, ""));
+      for (const label of values) el.add(new Option(label, label));
+      el.value = values.includes(current) ? current : el.options[0]?.value || "";
+      el.hidden = el.options.length < 2;
+    };
+    const state = { time: 0, age: Infinity, tick: 0, fraction: 0, focus: null, hover: null, event: null };
+    const racers = root.AIStackRacers(JSON.parse(byId("board").dataset.pilots || "[]"), task.key, () => {
+      if (controller.signal.aborted) return;
+      if (cast.open) paintGallery();
+      if (!race) return;
+      portrait();
+      render();
+    });
+    const scene = root.AIStackRaceTrack(canvas, racers);
     const years = chartYears(source);
-    year.replaceChildren(...years.map(y => new Option(y + " 年", y)));
-    year.hidden = years.length < 2;
-    if (years.includes(params.get("year"))) year.value = params.get("year");
-    let stats, series, positions, layers, grid, ink, width, height, ratio, left, right;
-    let progress = 1, current = -1, focus = -1, tracked = null, cursor = false, clock = 0;
-    const dots = colors.map(color => {
-      const img = document.createElement("canvas");
-      img.width = img.height = 64;
-      const g = img.getContext("2d"), glow = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      for (const [s, c] of [[0, "#fff"], [.09, "#fff"], [.19, color], [.36, color + "78"], [1, color + "00"]]) glow.addColorStop(s, c);
-      g.fillStyle = glow;
-      g.fillRect(0, 0, 64, 64);
-      return img;
-    });
-    // Render the mist and its dust once per colour. The frame loop scales the
-    // same small sprite with the pulse, without per-particle DOM or blur.
-    const mist = colors.map((color, i) => {
-      const img = document.createElement("canvas");
-      img.width = 176;
-      img.height = 88;
-      const g = img.getContext("2d");
-      g.save();
-      g.scale(2, 1);
-      const halo = g.createRadialGradient(44, 44, 0, 44, 44, 44);
-      halo.addColorStop(0, color + "62");
-      halo.addColorStop(.45, color + "24");
-      halo.addColorStop(1, color + "00");
-      g.fillStyle = halo;
-      g.fillRect(0, 0, 88, 88);
-      g.restore();
-      for (let j = 0; j < 52; j++) {
-        const t = (j * .618033 + .13 * i) % 1;
-        const x = 100 - Math.sin(j * 74.83) * t * 78;
-        const y = 44 + Math.cos(j * 17.1 + i) * t * 33;
-        const r = j % 9 === 0 ? 6 : 2 + (j % 5) * .5;
-        g.globalAlpha = 1 - t * .84;
-        g.drawImage(dots[i], x - r, y - r, 2 * r, 2 * r);
-      }
-      return img;
-    });
+    let stats, race, timeline = false, paused = false, expandedKey = false;
+    let follow = "", mixed = false, looping = true, lap = 1, finish = 0;
+    const cycle = () => looping && race.first !== race.end;
+    const watchName = () => stats.families.includes(follow) ? follow : stats.all.find(row => row.id === follow)?.name;
+    let stops = [], hold = 0, timer, offClock, nextEvent = 0, dragging, width, height;
+    let mode = ["score", "rank"].includes(params.get("chart")) ? params.get("chart") : "race";
+    const frame = () => race.frames[state.tick];
+    const current = row => frame().find(e => e.row === row);
+    const render = () => { if (race) scene.draw(state); };
+    const firstOfDay = tick => race.events.find(e => e.tick === tick);
+    const active = () => state.event?.entry.row;
+    const mobile = matchMedia("(max-width: 800px)");
+    const unit = () => task.metric + (task.lower ? " · 越低越好" : " · 越高越好");
 
-    function surface(paint) {
-      const image = document.createElement("canvas");
-      image.width = canvas.width;
-      image.height = canvas.height;
-      const g = image.getContext("2d");
-      g.scale(ratio, ratio);
-      paint(g);
-      return image;
-    }
-    // Rasterize once on resize or legend changes. Playback only reveals a
-    // slice of this one bitmap and draws the moving light over it.
-    function combine() {
-      ink = surface(g => {
-        for (const [i, layer] of layers.entries()) {
-          layer.paint(g, focus < 0 || focus === i ? 1 : .14);
-        }
-      });
-    }
     function layout() {
+      if (!race || !canvas.clientWidth) return;
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      if (!width || !height) return;
-      ratio = Math.min(2, root.devicePixelRatio || 1);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      left = width < 500 ? 38 : 48;
-      right = width - 27;
-      const top = 27, bottom = height - 33, dates = stats.dates;
-      const times = dates.map(d => Date.parse(d) / day);
-      const span = times.at(-1) - times[0];
-      positions = times.map(d => span ? left + (right - left) * (d - times[0]) / span : (left + right) / 2);
-      const worst = Math.max(5, ...series.flatMap(r => r.points.map(p => p.rank)));
-      const step = Math.ceil((worst - 1) / 4);
-      const y = rank => top + (rank - 1) * (bottom - top) / (step * 4);
-      grid = surface(g => {
-        g.font = "11px ui-monospace, monospace";
-        g.textBaseline = "middle";
-        for (let i = 0; i <= 4; i++) {
-          const value = step * i + 1;
-          g.fillStyle = "#9cb1c9";
-          g.fillText("#" + value, 3, y(value));
-          g.fillStyle = "#91c9ff20";
-          g.fillRect(left, y(value), right - left, 1);
+      scene.layout(race, mode, format);
+      render();
+    }
+    function portrait() {
+      const art = byId("event-avatar"), ctx = art.getContext("2d");
+      ctx.clearRect(0, 0, art.width, art.height);
+      const kind = state.event?.kind;
+      const pose = kind === "fall" ? "react" : ["defend", "lead", "record", "cheer"].includes(kind) ?
+        "win" : ["pass", "debut", "rise", "relay"].includes(kind) ? "cast" : "";
+      const tile = active() && racers.get(active(), art.width, pose);
+      if (tile) ctx.drawImage(tile, 0, 0, art.width, art.height);
+    }
+    function headline(event, color, ability) {
+      const { kind, entry, previous, donor } = event;
+      const compact = row => row.family || row.name;
+      const description = kind === "pass" && reactions[donor.family];
+      if (description) {
+        sceneNote.textContent = "✦ " + ability + " · " + description;
+        sceneNote.hidden = false;
+      }
+      if (["now", "start", "focus"].includes(kind)) return;
+      let text = compact(entry.row) + " · " + format(entry.score);
+      let title = kinds[kind];
+      if (["pass", "rise", "fall"].includes(kind)) {
+        title += "  #" + previous.rank + " → #" + entry.rank;
+        if (kind === "pass") text = compact(entry.row) + "  ›  " + compact(donor);
+      } else if (event.url) text = event.model;
+      else if (kind === "defend") title += " · " + previous + " 期";
+      else if (kind === "relay" && donor.version && entry.row.version) {
+        const version = row => Math.floor(row.version / 100) + (row.version % 100 ? "." + row.version % 100 : "");
+        text = compact(entry.row) + " " + version(donor) + " → " + version(entry.row);
+      } else if (kind === "cheer") text = compact(entry.row) + " · " + ability;
+      flash.firstElementChild.textContent = title;
+      flash.lastElementChild.textContent = text;
+      flash.style.setProperty("--pilot", color);
+      flash.hidden = false;
+      if (state.age === 0 && flash.animate) {
+        flash.animate([{ transform: "translateX(-14px)", opacity: 0 },
+          { transform: "translateX(0)", opacity: 1 }], { duration: 240, easing: "ease-out" });
+      }
+    }
+    function story(event, animate = true) {
+      state.event = event;
+      flash.hidden = sceneNote.hidden = true;
+      state.age = animate && event && motion.enabled ? 0 : Infinity;
+      byId("release").hidden = !state.focus;
+      card.dataset.kind = event?.kind || "empty";
+      card.getAnimations?.().forEach(a => a.cancel());
+      byId("event-title").textContent = event ? event.model || event.entry.name : "本期无匹配型号";
+      byId("event-kind").textContent = event ? kinds[event.kind] : "暂无记录";
+      byId("event-date").textContent = event ? dateOf(event, stats) : stats.dates[state.tick];
+      const note = byId("event-note");
+      note.textContent = event ? explain(event, format) : "可拖动时间轴查看相邻日期。";
+      const avatar = byId("pilot-play");
+      const cheer = byId("year-cheer");
+      avatar.hidden = cheer.hidden = !event;
+      const support = byId("year-support");
+      support.hidden = true;
+      if (!event) return;
+      if (event.url) {
+        const link = node("a", "官方公告 ↗");
+        link.href = event.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        note.append(" ", link);
+      }
+      const row = active(), { color, ability } = racers.suit(row);
+      card.style.setProperty("--pilot", color);
+      headline(event, color, ability);
+      const role = racers.suit(row).role;
+      avatar.dataset.role = role;
+      avatar.lastElementChild.textContent = ability;
+      avatar.title = "播放 " + row.name + (role ? " · " + role : "") + " 的动作「" + ability + "」";
+      avatar.setAttribute("aria-label", avatar.title);
+      portrait();
+      root.AIStackCheers.bind(cheer, row.name, () => activate(row, true));
+      root.AIStackCheers.support(support, row.name);
+      if (state.age === 0 && card.animate) {
+        card.animate([{ transform: "translateY(4px)", opacity: .75 }, { transform: "translateY(-2px)", opacity: 1 },
+          { transform: "translateY(0)" }], { duration: 390, easing: "ease-out" });
+      }
+    }
+    function markKey() {
+      for (const button of key.children) pressed(button, button.pilot === state.focus);
+    }
+    function standings() {
+      const data = frame(), count = expandedKey ? data.length : Math.min(data.length, 5);
+      byId("key-all").hidden = data.length <= (mobile.matches ? 3 : 5);
+      byId("key-all").textContent = expandedKey ? "收起" : "全部 " + data.length;
+      expanded(byId("key-all"), expandedKey);
+      key.classList.toggle("is-open", expandedKey);
+      const last = race.times[state.tick] - race.times[state.tick - 1] <= 45 ?
+        race.frames[state.tick - 1] || [] : [];
+      for (let i = 0; i < count; i++) {
+        const entry = data[i];
+        let button = key.children[i];
+        if (!button) {
+          button = node("button");
+          button.append(node("b"), node("strong"), node("i"), node("span"));
+          key.append(button);
         }
-        g.textAlign = "center";
-        let prev = -100;
-        for (let i = 0; i < dates.length; i++) {
-          const x = positions[i];
-          if (i !== dates.length - 1 && (x - prev < Math.max(66, width / 10) || right - x < 62)) continue;
-          g.fillStyle = "#9cb1c9";
-          g.fillText(dates[i].slice(5), x, height - 11);
-          g.fillStyle = "#91c9ff13";
-          g.fillRect(x, top, 1, bottom - top);
-          prev = x;
+        button.pilot = entry.row;
+        button.style.setProperty("--pilot", racers.color(entry.row));
+        const old = last.find(e => e.row === entry.row);
+        const move = old ? old.rank - entry.rank : 0;
+        const [rank, title, change, score] = button.children;
+        rank.textContent = entry.rank;
+        title.textContent = entry.name;
+        change.textContent = move ? (move > 0 ? "↑ " : "↓ ") + Math.abs(move) :
+          entry.row.firstSeen === state.tick && state.tick > 0 ? "新" : "";
+        change.className = move === 0 ? "" : move > 0 ? "up" : "down";
+        score.textContent = format(entry.score);
+        button.title = "追踪 " + entry.name + " · 第 " + entry.rank + " 名 · " + score.textContent;
+      }
+      while (key.children.length > count) key.lastElementChild.remove();
+      markKey();
+    }
+    function showTick(tick) {
+      state.tick = tick;
+      if (state.event?.tick !== tick) flash.hidden = true;
+      const stamp = stats.dates[tick], data = frame(), top = data[0];
+      byId("year-day").textContent = stamp;
+      const tag = follow ? "追踪 " + watchName() : unique.getAttribute("aria-pressed") === "true" ? "每系一款" :
+        series.value || (sota.getAttribute("aria-pressed") === "true" ? "SOTA" : tier.value);
+      byId("year-count").textContent = (tag ? tag + " · " : "同场 ") + data.length + " 款";
+      byId("year-position").textContent = (lap > 1 ? "第 " + lap + " 轮 · " : "") +
+        (tick - race.first + 1) + " / " + (race.end - race.first + 1) + " 期";
+      slider.value = tick;
+      slider.setAttribute("aria-valuetext", stamp);
+      canvas.setAttribute("aria-valuenow", tick - race.first + 1);
+      canvas.setAttribute("aria-valuetext", stamp + (top ? " · " + top.name + " " + format(top.score) : ""));
+      leader.hidden = !top;
+      if (top) {
+        leader.querySelector("span").textContent = top.rank === 1 ? "当期榜首" : "筛选领先";
+        leader.querySelector("strong").textContent = top.name;
+        leader.title = "追踪 " + top.name + " · " + format(top.score);
+      }
+      standings();
+      const ratio = (tick - race.first) / (race.end - race.first || 1);
+      slider.parentElement.style.setProperty("--progress", (100 * ratio).toFixed(2) + "%");
+    }
+
+    function controls() {
+      play.textContent = paused ? "继续" : "暂停";
+      play.setAttribute("aria-label", (paused ? "继续" : "暂停") + "年度回放");
+      play.hidden = !motion.enabled || race.first === race.end;
+      loop.hidden = play.hidden;
+      pressed(loop, looping);
+      loop.title = looping ? "循环回放已开启，点击改为单次播放" : "单次播放，点击开启循环";
+      panel.dataset.lap = lap;
+      replay.hidden = !motion.enabled || !race;
+      panel.dataset.phase = timeline && !paused ? "drawing" : "ready";
+      panel.dataset.frozen = String(paused || !motion.enabled);
+    }
+    function schedule() {
+      const needed = !!race && !cast.open && motion.enabled && (!paused || state.age < 1.6);
+      if (needed && !offClock) offClock = motion.watch(canvas, advance);
+      else if (!needed && offClock) { offClock(); offClock = null; }
+    }
+    function resetFocus() {
+      state.focus = state.hover = null;
+      byId("release").hidden = true;
+      canvas.classList.remove("is-target");
+    }
+    function visit(tick, event, animate = true) {
+      resetFocus();
+      paused = true;
+      timeline = tick < race.end;
+      hold = finish = state.seam = 0;
+      tick = clamp(tick, race.first, race.end);
+      state.fraction = race.positions[tick];
+      nextEvent = stops.findIndex(e => e.tick > tick);
+      if (nextEvent < 0) nextEvent = stops.length;
+      showTick(tick);
+      const entry = frame()[0];
+      story(event || firstOfDay(tick) || (entry && { kind: "now", tick, entry }), animate);
+      controls();
+      render();
+      schedule();
+    }
+    function start(repeat = false) {
+      resetFocus();
+      paused = !motion.enabled;
+      timeline = !paused && race.first !== race.end;
+      nextEvent = 0;
+      lap = repeat ? lap + 1 : 1;
+      finish = 0;
+      hold = repeat ? .85 : .38;
+      state.seam = repeat ? .6 : 0;
+      if (!repeat) state.time = 0;
+      showTick(timeline ? race.first : race.end);
+      state.fraction = race.positions[state.tick];
+      const event = timeline && stops[0]?.tick === state.tick ? stops[0] : null;
+      if (event) { nextEvent++; hold = 1.8; }
+      const watched = frame().find(e => race.following(e.row));
+      story(event || { kind: watched ? "focus" : timeline ? "start" : "now", tick: state.tick,
+        entry: watched || frame()[0] }, !!event);
+      controls();
+      render();
+      schedule();
+    }
+    function advance(dt) {
+      state.age += dt;
+      if (!paused) {
+        state.time += dt;
+        if (state.seam > 0) state.seam = Math.max(0, state.seam - dt);
+        // Stay on the last dated field, then use a sweep to return to
+        // January. Never infer a pass, rank or score across the seam.
+        if (finish > 0) {
+          finish -= dt;
+          if (finish <= 0) {
+            if (cycle()) { start(true); return; }
+            paused = true;
+            controls();
+          } else if (finish < .6 && cycle()) state.seam = finish - .6;
         }
-      });
-      layers = series.map((row, i) => {
-        const color = colors[i], points = row.points.map(p => ({
-          ...p, x: positions[p.tick], y: y(p.rank),
-        }));
-        const path = new Path2D(), samples = [];
-        for (let j = 0; j < points.length; j++) {
-          const a = points[j - 1], b = points[j];
-          if (a && a.tick + 1 === b.tick && times[b.tick] - times[a.tick] <= 45) {
-            const mid = (a.x + b.x) / 2;
-            path.bezierCurveTo(mid, a.y, mid, b.y, b.x, b.y);
-            // Sample the same cubic for moving light only. Text is read
-            // exclusively from the two observed endpoints in row.points.
-            for (let s = 1; s < 12; s++) {
-              const t = s / 12, u = 1 - t;
-              samples.push({ x: u ** 3 * a.x + 3 * t * u * mid + t ** 3 * b.x,
-                y: a.y + (b.y - a.y) * t * t * (3 - 2 * t) });
+      }
+      if (timeline && !paused) {
+        hold -= dt;
+        if (hold <= 0) {
+          const event = stops[nextEvent];
+          const stop = event ? race.positions[event.tick] : 1;
+          state.fraction = Math.min(stop, state.fraction + dt / Math.min(11, 4 + race.count * .08));
+          let tick = state.tick;
+          while (tick < race.end && race.positions[tick + 1] <= state.fraction) tick++;
+          if (tick !== state.tick) showTick(tick);
+          if (state.fraction >= stop) {
+            if (event) {
+              story(event);
+              hold = 1.84;
+              nextEvent++;
+            } else {
+              timeline = false;
+              finish = 2.8;
+              const watched = frame().find(e => race.following(e.row));
+              if (state.event?.tick !== race.end) story({ kind: watched ? "focus" : "now", tick: race.end,
+                entry: watched || frame()[0] }, false);
+              controls();
             }
-          } else path.moveTo(b.x, b.y);
-          samples.push(b);
-        }
-        function paint(g, weight) {
-          g.strokeStyle = color;
-          g.lineCap = "round";
-          g.lineJoin = "round";
-          for (const [size, alpha] of [[13, .036], [6, .12], [1.8, .95]]) {
-            g.lineWidth = size;
-            g.globalAlpha = alpha * weight;
-            g.stroke(path);
-          }
-          for (const [index, p] of points.entries()) {
-            const first = p.rank === 1 && points[index - 1]?.rank !== 1;
-            const size = first ? 17 : width < 600 ? 6 : 9;
-            g.globalAlpha = (first ? .87 : .57) * weight;
-            g.drawImage(dots[i], p.x - size / 2, p.y - size / 2, size, size);
           }
         }
-        return { paint, samples, points: new Map(points.map(p => [p.tick, p])) };
-      });
-      combine();
-      draw();
-    }
-    function closest(x) {
-      let lo = 0, hi = positions.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if ((positions[mid] + positions[mid + 1]) / 2 < x) lo = mid + 1;
-        else hi = mid;
       }
-      return lo;
+      render();
+      if (paused && state.age >= 1.6) schedule();
     }
-    function read(index) {
-      if (index === current) return;
-      current = index;
-      const stamp = stats.dates[index];
-      date.textContent = stamp;
-      const winner = stats.leaders[index];
-      const name = winner?.name || "同名配置无法区分";
-      if (leader.lastElementChild.textContent !== name) {
-        leader.lastElementChild.textContent = name;
-        leader.disabled = !winner;
-        leader.title = winner ? "追踪 " + name : name;
+    function activate(row, cheering = false) {
+      if (!row) return;
+      let point = current(row) || race.paths.get(row)?.find(p => p.tick === state.event?.entry.tick);
+      if (!point && state.event?.entry.row === row && state.event.url) {
+        // A product notice may concern a model outside the current field.
+        // Bring it back at its last real observation to replay its skill.
+        const tick = state.event.entry.tick;
+        reset();
+        follow = row.id;
+        apply(true, tick);
+        point = current(row);
       }
-      leader.setAttribute("aria-pressed", String(!!winner && winner === tracked));
-      const labels = [];
-      for (const [i, layer] of layers.entries()) {
-        const value = layer.points.get(index);
-        const first = series[i].points[0], last = series[i].points.at(-1);
-        const text = value ? "第 " + value.rank + " 名 · " + format(value.score) :
-          index < first.tick ? stats.dates[first.tick].slice(5) + " 首次记录" :
-          index > last.tick ? stats.dates[last.tick].slice(5) + " 末次 · 第" + last.rank + "名" :
-          "当期无可比记录";
-        const label = key.children[i].lastElementChild;
-        if (label.textContent !== text) label.textContent = text;
-        labels.push(series[i].name + " " + text);
-      }
-      canvas.setAttribute("aria-valuenow", String(index + 1));
-      canvas.setAttribute("aria-valuetext", stamp + "，当期榜首 " + name + "，" + labels.join("，"));
-    }
-    function draw(dt = 0) {
-      if (!grid || !width || !height) return;
-      clock += dt;
-      if (!motion.enabled) progress = 1;
-      else progress = Math.min(1, progress + dt / 5.4);
-      const cut = left + (right - left) * progress;
-      const done = progress === 1;
-      if (!cursor) {
-        let index = done ? positions.length - 1 : closest(cut);
-        if (index && positions[index] > cut) index--;
-        read(index);
-      }
-      const state = done ? "ready" : "drawing";
-      if (panel.dataset.phase !== state) panel.dataset.phase = state;
-      ctx.clearRect(0, 0, width, height);
-      ctx.drawImage(grid, 0, 0, width, height);
-      ctx.save();
-      if (!done) {
-        ctx.beginPath();
-        ctx.rect(0, 0, cut + 2, height);
-        ctx.clip();
-      }
-      ctx.drawImage(ink, 0, 0, width, height);
-      ctx.restore();
-      const pointer = cursor ? positions[current] : cut;
-      if (cursor || !done) {
-        ctx.fillStyle = "#bbfaff56";
-        ctx.fillRect(pointer, 13, 1, height - 41);
-      }
-      ctx.globalCompositeOperation = "lighter";
-      for (const [i, layer] of layers.entries()) {
-        if (focus >= 0 && focus !== i) continue;
-        const { samples } = layer;
-        if (samples[0].x > cut) continue;
-        let last = samples.length - 1, lo = 0;
-        if (samples[last].x > cut) {
-          while (lo < last) {
-            const mid = (lo + last + 1) >> 1;
-            if (samples[mid].x > cut) last = mid - 1;
-            else lo = mid;
-          }
-        }
-        const dot = dots[i];
-        const head = cursor ? layer.points.get(current) : samples[last];
-        if (head && (done || cut - head.x < 12)) {
-          const live = cursor || cut - head.x < 12;
-          const pulse = Math.sin(clock * 2.6 + i) * 1.8;
-          const radius = live ? (width < 600 ? 12 : 17) + pulse : 9;
-          if (live) {
-            const w = (width < 600 ? 74 : 122) + pulse * 4;
-            ctx.globalAlpha = done && !cursor ? .44 : .8;
-            ctx.drawImage(mist[i], head.x - w * .57, head.y - w * .25, w, w * .5);
-          }
-          ctx.globalAlpha = live ? .8 : .53;
-          ctx.drawImage(dot, head.x - radius, head.y - radius, radius * 2, radius * 2);
-          ctx.drawImage(dot, head.x - radius * 1.35, head.y - 1.7, radius * 2.7, 3.4);
-        }
-        const total = Math.min(28, Math.ceil(last / 7));
-        for (let s = 0; s < total; s++) {
-          const t = (s * .618 + clock * .066 * (1 + i * .12)) % 1;
-          const pos = samples[Math.floor(t * last)], star = s % 7 === 0;
-          const size = star ? 15 : 5;
-          const y = pos.y + (star ? 0 : Math.sin(s * 41 + clock * 1.8) * (3 + s % 8));
-          ctx.globalAlpha = (star ? .8 : .68) * Math.sin(Math.PI * t);
-          if (s === 0 && width > 500) ctx.drawImage(mist[i], pos.x - 50, y - 22, 88, 44);
-          ctx.drawImage(dot, pos.x - size / 2, y - size / 2, size, size);
-          if (star) ctx.drawImage(dot, pos.x - 15, y - 1.4, 30, 2.8);
-        }
-      }
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
-    function replay() {
-      cursor = false;
-      progress = motion.enabled ? 0 : 1;
-      current = -1;
-      draw();
-    }
-    function publish() {
-      const url = new URL(location.href);
-      if (years.length > 1) url.searchParams.set("year", year.value);
-      if (tracked) url.searchParams.set("track", tracked.name);
-      else url.searchParams.delete("track");
-      history.replaceState(null, "", url);
-    }
-    function legends() {
-      series = tracked ? [tracked, ...stats.picks.filter(r => r !== tracked)].slice(0, 4) : stats.picks;
-      focus = -1;
-      key.replaceChildren();
-      for (const [i, row] of series.entries()) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.style.setProperty("--line", colors[i]);
-        button.setAttribute("aria-pressed", "false");
-        const name = document.createElement("strong");
-        name.textContent = row.name;
-        button.title = row.name + " · " + row.points.length + " 期有记录";
-        button.append(name, document.createElement("span"));
-        button.onclick = () => {
-          focus = focus === i ? -1 : i;
-          for (const [pos, node] of [...key.children].entries()) {
-            node.setAttribute("aria-pressed", String(focus === pos));
-          }
-          combine();
-          draw();
-        };
-        key.append(button);
-      }
-      current = -1;
-      progress = motion.enabled ? 0 : 1;
-      cursor = false;
-      layout();
-    }
-    const normal = name => name.toLowerCase().normalize("NFKC").replace(/[- _()]/g, "");
-    function matches() {
-      const q = normal(picker.value);
-      const found = [];
-      for (const row of stats.all) {
-        if (!q || normal(row.name).includes(q)) found.push(row);
-        if (found.length === 12) break;
-      }
-      hints.replaceChildren(...found.map(row => new Option(row.name, row.name)));
-      return found;
-    }
-    function choose(next) {
-      if (tracked === next) return;
-      tracked = next;
-      picker.value = next?.name || "";
-      picker.setCustomValidity("");
-      publish();
-      legends();
-    }
-    function season(target) {
-      stats = seriesFor(source, year.value, ties);
-      tracked = stats.all.find(r => r.name === target);
-      picker.value = tracked?.name || "";
-      title.textContent = year.value + " · " + stats.dates.length + " 期";
-      canvas.setAttribute("aria-valuemax", String(stats.dates.length));
-      matches();
-      legends();
-    }
-    on(year, "change", () => { season(); publish(); });
-    on(picker, "input", event => {
-      if (event.isComposing) return;
-      picker.setCustomValidity("");
-      matches();
-      if (!picker.value) choose(null);
-      else {
-        const selected = stats.all.find(r => r.name === picker.value);
-        if (selected) choose(selected);
-      }
-    });
-    on(picker, "keydown", event => {
-      if (event.key !== "Enter" || event.isComposing) return;
-      event.preventDefault();
-      const found = matches();
-      const exact = stats.all.find(r => normal(r.name) === normal(picker.value));
-      if (found.length || exact) choose(exact || found[0]);
-      else {
-        picker.setCustomValidity("当年未找到该型号，请更换关键词。");
-        picker.reportValidity();
-      }
-    });
-    function inspect(index) {
-      if (cursor && index === current) return;
-      progress = 1;
-      cursor = true;
-      read(Math.min(positions.length - 1, Math.max(0, index)));
-      draw();
-    }
-    function point(event) {
-      const rect = canvas.getBoundingClientRect();
-      inspect(closest((event.clientX - rect.left) * width / rect.width));
-    }
-    on(leader, "click", () => {
-      const at = current, winner = stats.leaders[at];
-      if (!winner) return;
-      choose(tracked === winner ? null : winner);
-      inspect(at);
-    });
-    on(canvas, "pointerdown", point);
-    on(canvas, "pointermove", event => {
-      if (event.buttons || (event.pointerType === "mouse" && progress === 1)) point(event);
-    });
-    // Retain the inspected date when crossing from the plot to the leader
-    // button. Otherwise that click would always track the latest champion.
-    on(canvas, "keydown", event => {
-      if (event.key === "Escape") {
-        cursor = false;
-        progress = 1;
-        draw();
+      if (!point) return;
+      if (point.tick !== state.tick) visit(point.tick, null, false);
+      if (state.focus === row && !cheering) {
+        visit(state.tick, null, false);
         return;
       }
-      const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: positions.length - 1 };
-      if (Object.hasOwn(target, event.key)) {
-        event.preventDefault();
-        inspect(target[event.key]);
+      paused = true;
+      hold = finish = state.seam = 0;
+      state.focus = row;
+      state.hover = null;
+      state.fraction = race.positions[state.tick];
+      story({ kind: cheering ? "cheer" : "focus", tick: point.tick, entry: point });
+      byId("year-announcement").textContent = (cheering ? "已为 " : "已选中 ") + point.name +
+        (cheering ? " 打 call" : "，第 " + point.rank + " 名，" + format(point.score));
+      markKey();
+      controls();
+      render();
+      schedule();
+    }
+
+    function stepEvent(dir) {
+      const events = race.events;
+      const pos = events.indexOf(state.event);
+      let aim;
+      if (pos >= 0) aim = events[(pos + events.length + dir) % events.length];
+      else if (dir === 1) aim = events.find(e => e.tick > state.tick) || events[0];
+      else aim = [...events].reverse().find(e => e.tick < state.tick) || events[events.length - 1];
+      if (aim) visit(aim.tick, aim);
+    }
+    function showLog(show) {
+      expanded(openLog, show);
+      log.hidden = !show;
+      openLog.textContent = (show ? "收起事件" : "关键事件") + " · " + race.events.length;
+      if (!show) return;
+      const choices = [...new Set(race.events.map(event => event.kind))];
+      const tools = node("div"), list = node("div"), more = node("button", "加载更多事件");
+      const select = node("select");
+      select.setAttribute("aria-label", "筛选事件类型");
+      select.add(new Option("全部事件", ""));
+      for (const kind of choices) select.add(new Option(kinds[kind], kind));
+      tools.append(select, node("span", "点选事件，回到当时"));
+      log.replaceChildren(tools, list, more);
+      let page = 0;
+      function append() {
+        const matches = race.events.filter(e => !select.value || e.kind === select.value);
+        for (const e of matches.slice(page * 9, page * 9 + 9)) {
+          const item = node("button");
+          item.dataset.kind = e.kind;
+          item.style.setProperty("--pilot", racers.color(e.entry.row));
+          item.append(node("time", dateOf(e, stats)), node("b", kinds[e.kind]),
+            node("strong", e.model || e.entry.name), node("span", explain(e, format)));
+          item.onclick = () => {
+            visit(e.tick, e);
+            canvas.focus({ preventScroll: true });
+            canvas.scrollIntoView({ block: "center" });
+          };
+          list.append(item);
+        }
+        more.hidden = ++page * 9 >= matches.length;
+      }
+      select.onchange = () => { list.replaceChildren(); page = 0; append(); };
+      more.onclick = append;
+      append();
+    }
+    function paintGallery() {
+      for (const button of gallery.children) {
+        const art = button.firstElementChild, image = racers.get(button.pilot);
+        if (image && !art.dataset.ready) {
+          art.getContext("2d").drawImage(image, 0, 0, art.width, art.height);
+          art.dataset.ready = "true";
+        }
+      }
+    }
+    function watch(subject, inspect = false) {
+      const tick = state.tick;
+      reset();
+      follow = subject;
+      showTools(false);
+      apply(true, inspect ? tick : -1);
+      if (!race || !subject) return;
+      if (inspect) {
+        // Stay on the selected day if possible. Otherwise use the
+        // nearest published observation, never a guessed score.
+        let point = frame().find(e => race.following(e.row));
+        if (!point) {
+          for (const entries of race.frames) {
+            const first = entries.find(e => race.following(e.row));
+            if (first && (!point || Math.abs(race.times[first.tick] - race.times[tick]) <
+                Math.abs(race.times[point.tick] - race.times[tick]))) point = first;
+          }
+        }
+        if (point) {
+          if (state.tick !== point.tick) visit(point.tick, null, false);
+          activate(point.row);
+        }
+        canvas.focus({ preventScroll: true });
+        byId("year-stage").scrollIntoView({ block: "start" });
+      }
+    }
+    function openCast() {
+      const entries = new Map();
+      for (const row of stats.all) {
+        const key = row.family || racers.suit(row).slot;
+        if (!entries.has(key)) entries.set(key, { example: row, names: 0 });
+        entries.get(key).names++;
+      }
+      gallery.replaceChildren();
+      // Named families lead; show at most one unknown guest per unused
+      // portrait. Choosing it always names the actual displayed row.
+      const used = new Set();
+      const order = e => !e.example.family ? 100 : e.example.family === "Seed" ? 8.5 : racers.suit(e.example).slot;
+      for (const { example, names } of [...entries.values()].sort((a, b) => order(a) - order(b))) {
+        const slot = racers.suit(example).slot;
+        if (!example.family && used.has(slot)) continue;
+        used.add(slot);
+        const { color, ability, role } = racers.suit(example);
+        const art = node("canvas");
+        art.width = art.height = 152;
+        art.setAttribute("aria-hidden", "true");
+        const button = node("button");
+        button.pilot = example;
+        button.style.setProperty("--pilot", color);
+        const title = example.family || example.name;
+        button.dataset.role = example.family ? role : "";
+        const name = role && example.family ? title + " · " + role : title;
+        button.title = example.family ? name + " · " + names + " 款" : title;
+        button.append(art, node("strong", title),
+          node("small", example.family && role ? role + " · " + ability : ability + (example.family ? " · " + names + " 款" : "")));
+        button.setAttribute("aria-label", button.title + " · " + ability);
+        function showPose(pose) {
+          const tile = racers.get(example, art.width, pose);
+          if (!tile) return;
+          const ctx = art.getContext("2d");
+          ctx.clearRect(0, 0, art.width, art.height);
+          ctx.drawImage(tile, 0, 0, art.width, art.height);
+        }
+        button.onpointerenter = e => { if (e.pointerType === "mouse" && motion.enabled) showPose("win"); };
+        button.onpointerleave = () => showPose();
+        button.onclick = () => {
+          cast.close();
+          watch(example.family || example.id, true);
+        };
+        gallery.append(button);
+      }
+      byId("cast-note").textContent = date.value + " 年 · " + task.label +
+        "。选一位在同场标亮，其他对手仍在。若当期缺席，会跳到最近一次上榜。点立绘播放动作。";
+      cast.showModal();
+      paintGallery();
+      if (offClock) { offClock(); offClock = null; }
+    }
+    function view() {
+      panel.dataset.view = mode;
+      for (const button of byId("year-view").children) pressed(button, mode === button.dataset.view);
+      byId("year-unit").textContent = mode === "race" ? task.metric + " · 右上领先" :
+        mode === "rank" ? "名次 · 越高越好" : unit();
+      const hint = mode === "race" ? "沿同一赛道向右上方看，越靠前名次越高。间距不代表分差。" :
+        (mode === "score" ? "沿斜网格读分数，同一斜线代表同分。" : "按原榜名次排列。") +
+        " 相邻两期相隔超过 45 天时断开。";
+      const detail = (follow ? " 追踪 " + watchName() + "，接力时同场展示有成绩的两代型号。" : "") + (sota.getAttribute("aria-pressed") === "true" ?
+        " SOTA 只看刷新过本榜年内纪录的型号。" : "") +
+        (!follow && unique.getAttribute("aria-pressed") === "true" ? " 各系列取当期最高名次，未识别型号单列。" : "");
+      byId("year-help").textContent = hint + detail +
+        " 点型号锁定，拖动时间轴或按 ← → 逐期查看。首次收录和版本接力均按本榜年内记录。本机可连击。点 GitHub 应援，在系列评论点 ❤️，每账号计一次。";
+    }
+    function showTools(show) {
+      byId("year-tools").hidden = !show;
+      expanded(filter, show);
+    }
+    function settings() {
+      return {
+        follow, series: series.value, tier: tier.value, limit: Number(amount.value),
+        unique: unique.getAttribute("aria-pressed") === "true",
+        query: picker.value.trim(), sota: sota.getAttribute("aria-pressed") === "true",
+      };
+    }
+    function save() {
+      const url = new URL(location.href);
+      const opt = settings();
+      const values = { series: opt.series, tier: opt.tier, top: opt.limit === 20 ? "" : opt.limit,
+        unique: opt.unique ? "1" : mixed ? "0" : "", watch: opt.follow,
+        track: opt.query, chart: mode === "race" ? "" : mode, sota: opt.sota ? 1 : "",
+        year: date.value === years[0] ? "" : date.value };
+      for (const [key, val] of Object.entries(values)) {
+        if (val) url.searchParams.set(key, val);
+        else url.searchParams.delete(key);
+      }
+      if (url.href !== location.href) history.replaceState(null, "", url);
+    }
+    function apply(remember = true, preserve = -1) {
+      clearTimeout(timer);
+      if (remember) save();
+      const filters = settings();
+      const activeCount = [filters.query, filters.series, filters.tier, filters.limit !== 20, filters.sota, filters.unique !== mixed && !filters.series && !filters.query].filter(Boolean).length;
+      filter.lastElementChild.textContent = activeCount ? "筛选 " + activeCount : "筛选";
+      byId("year-reset").hidden = !activeCount && !follow;
+      byId("year-reset").textContent = follow ? "结束追踪" : "清除筛选";
+      const tags = [filters.series, filters.tier, filters.unique && "每系一款", filters.sota && "SOTA",
+        filters.limit !== 20 && filters.limit + " 款", filters.query].filter(Boolean);
+      filter.title = tags.join(" · ") || "选择系列、版本和人数";
+      filter.setAttribute("aria-label", activeCount ? "筛选 · " + filter.title : "筛选");
+      byId("year-reset").title = follow ? "结束追踪 " + watchName() : activeCount ? "清除 " + filter.title : "";
+      for (const button of presets.children) {
+        pressed(button, button.dataset.family === follow);
+      }
+      race = raceFor(stats, filters);
+      byId("year-stage").hidden = !race;
+      byId("year-empty").hidden = !!race;
+      log.replaceChildren();
+      if (!race) {
+        panel.dataset.phase = "empty";
+        replay.hidden = true;
+        showTools(true);
+        schedule();
+        return;
+      }
+      const { first, end, positions, best, count } = race;
+      lap = 1;
+      byId("year-title").textContent = date.value + " · " + count + " 期";
+      byId("year-range").textContent = stats.dates[first].slice(5) + " — " + stats.dates[end].slice(5);
+      canvas.setAttribute("aria-valuemax", end - first + 1);
+      slider.min = first;
+      slider.max = end;
+      slider.disabled = first === end;
+      stops = race.featured;
+      const marks = byId("year-stops");
+      marks.replaceChildren(...stops.map(e => {
+        const point = node("i");
+        point.style.left = (e.tick - first) * 100 / (end - first || 1) + "%";
+        point.style.backgroundColor = racers.color(e.entry.row);
+        return point;
+      }));
+      const bestButton = byId("year-best");
+      bestButton.replaceChildren(node("b", race.filtered ? "筛选最佳" : "年度最佳"), node("strong", best.name),
+        node("span", format(best.score) + " · " + stats.dates[best.tick].slice(5)));
+      bestButton.title = best.name + " · " + stats.dates[best.tick] + " · " + format(best.score);
+      showLog(false);
+      view();
+      state.tick = first;
+      state.fraction = positions[first];
+      state.event = null;
+      resetFocus();
+      layout();
+      if (preserve >= 0) visit(clamp(preserve, first, end), null, false);
+      else start();
+    }
+
+    function reset() {
+      clearTimeout(timer);
+      follow = picker.value = series.value = tier.value = "";
+      amount.value = "20";
+      pressed(sota, false);
+      pressed(unique, mixed);
+      hints();
+    }
+    function hints() {
+      const last = picker.value.split(/[,，、]/).pop().toLowerCase().replace(/[\s\-_()]/g, "");
+      const matches = [];
+      for (const row of stats.all) {
+        if (!row.search.includes(last)) continue;
+        const option = node("option");
+        option.value = row.name;
+        matches.push(option);
+        if (matches.length >= 12) break;
+      }
+      byId("year-hints").replaceChildren(...matches);
+    }
+    function chooseYear(initial) {
+      stats = seriesFor(source, date.value, ties, !!task.lower);
+      mixed = stats.families.length >= 6;
+      follow = "";
+      setChoices(series, stats.families, "全部系列", initial && params.get("series"));
+      setChoices(tier, stats.tiers, "全部版本", initial && params.get("tier"));
+      if (initial) {
+        const n = params.get("top");
+        amount.value = ["10", "20", "50"].includes(n) ? n : "20";
+        picker.value = (params.get("track") || "").slice(0, 180);
+        pressed(sota, params.get("sota") === "1");
+        const specific = series.value || picker.value || tier.value || params.get("sota") === "1";
+        pressed(unique, params.has("unique") ? params.get("unique") === "1" : mixed && !specific);
+        const wanted = params.get("watch");
+        if (!specific && wanted && (stats.families.includes(wanted) || stats.all.some(r => r.id === wanted))) follow = wanted;
+      } else reset();
+      presets.replaceChildren();
+      if (stats.all.some(r => r.family === "GLM" && r.line === "GLM" && r.version >= 500 && r.version < 600)) {
+        const glm = node("button", "GLM 5 接力");
+        glm.dataset.family = "GLM";
+        glm.title = "同场追踪 GLM 5 的各次接力";
+        presets.append(glm);
+      }
+      const families = new Set(["DeepSeek", "Gemini", "Claude", "GPT", "Qwen", "Kimi", ...stats.families]);
+      for (const family of families) {
+        if (!stats.families.includes(family) || family === "GLM" && presets.firstChild?.dataset.family === "GLM") continue;
+        const button = node("button", family);
+        button.dataset.family = family;
+        button.title = "同场追踪 " + family;
+        presets.append(button);
+        if (presets.childElementCount >= 6) break;
+      }
+      hints();
+      showTools(false);
+      apply(!initial);
+    }
+
+    on(mobile, "change", () => { if (race) standings(); });
+    on(date, "change", () => chooseYear(false));
+    on(filter, "click", () => { showTools(byId("year-tools").hidden); layout(); });
+    on(presets, "click", e => {
+      const button = e.target.closest("button");
+      if (!button) return;
+      watch(button.dataset.family === follow ? "" : button.dataset.family);
+    });
+    on(byId("year-view"), "click", e => {
+      const button = e.target.closest("button");
+      if (!button || button.dataset.view === mode) return;
+      mode = button.dataset.view;
+      save();
+      view();
+      layout();
+    });
+    on(picker, "input", () => {
+      clearTimeout(timer);
+      follow = "";
+      pressed(unique, mixed && !picker.value && !series.value && !tier.value);
+      hints();
+      timer = setTimeout(() => apply(), 270);
+    });
+    on(picker, "keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); follow = ""; apply(); }
+    });
+    on(amount, "change", () => apply());
+    for (const select of [series, tier]) on(select, "change", () => {
+      follow = "";
+      pressed(unique, mixed && !series.value && !tier.value && !picker.value);
+      apply();
+    });
+    for (const button of [sota, unique]) on(button, "click", () => {
+      follow = "";
+      pressed(button, button.getAttribute("aria-pressed") !== "true");
+      apply();
+    });
+    on(byId("cast"), "click", openCast);
+    on(byId("cast-close"), "click", () => cast.close());
+    on(cast, "close", () => { gallery.replaceChildren(); schedule(); });
+    on(cast, "click", e => {
+      if (e.target !== cast) return;
+      const r = cast.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cast.close();
+    });
+    for (const id of ["year-clear", "year-reset"]) on(byId(id), "click", () => { reset(); apply(); });
+    on(leader, "click", () => activate(frame()[0]?.row));
+    on(key, "click", e => activate(e.target.closest("button")?.pilot));
+    on(key, "pointerover", e => {
+      if (e.pointerType !== "mouse") return;
+      state.hover = e.target.closest("button")?.pilot;
+      render();
+    });
+    on(key, "pointerleave", () => { state.hover = null; render(); });
+    on(byId("year-support"), "click", () => {
+      if (race && !paused) {
+        paused = true;
+        controls();
+        schedule();
       }
     });
-    on(byId("replay"), "click", replay);
-    on(root, "ai-stack:motion", () => draw());
-    season(params.get("track"));
-    const size = new ResizeObserver(() => {
-      if (canvas.clientWidth !== width || canvas.clientHeight !== height ||
-          ratio !== Math.min(2, root.devicePixelRatio || 1)) layout();
+    on(byId("key-all"), "click", () => { expandedKey = !expandedKey; standings(); });
+    on(byId("release"), "click", () => visit(state.tick, null, false));
+    on(byId("pilot-play"), "click", () => {
+      const row = active();
+      if (row) {
+        state.focus = null;
+        activate(row);
+      }
     });
-    size.observe(canvas);
-    const detach = motion.watch(canvas, draw);
+    on(replay, "click", () => { if (race) start(); });
+    on(loop, "click", () => {
+      looping = !looping;
+      state.seam = 0;
+      controls();
+      render();
+    });
+    on(play, "click", () => {
+      if (paused && state.tick === race.end && !timeline && finish <= 0) { start(); return; }
+      if (paused) {
+        resetFocus();
+        if (state.event?.kind === "focus" || state.event?.kind === "cheer") {
+          story(frame()[0] && { kind: "now", tick: state.tick, entry: frame()[0] }, false);
+        }
+        markKey();
+      } else {
+        state.age = Infinity;
+        state.seam = 0;
+      }
+      paused = !paused;
+      controls();
+      render();
+      schedule();
+    });
+    on(byId("event-prev"), "click", () => stepEvent(-1));
+    on(byId("event-next"), "click", () => stepEvent(1));
+    on(openLog, "click", () => showLog(log.hidden));
+    on(byId("year-best"), "click", () => {
+      const best = race.best;
+      visit(best.tick, { kind: "focus", tick: best.tick, entry: best });
+      state.focus = best.row;
+      markKey();
+      byId("release").hidden = false;
+      render();
+    });
+    on(slider, "input", () => visit(Number(slider.value), null, false));
+    on(slider, "change", () => visit(Number(slider.value)));
+    on(canvas, "keydown", e => {
+      const positions = { Home: race.first, End: race.end, ArrowLeft: state.tick - 1,
+        ArrowRight: state.tick + 1, ArrowUp: state.tick + 1, ArrowDown: state.tick - 1, Escape: race.end };
+      if (Object.hasOwn(positions, e.key)) {
+        e.preventDefault();
+        visit(positions[e.key]);
+      }
+    });
+    function scrub(x) {
+      const fraction = scene.fraction(x);
+      let tick = race.first;
+      while (tick < race.end && (race.positions[tick] + race.positions[tick + 1]) / 2 < fraction) tick++;
+      if (tick !== state.tick || !paused || state.focus) visit(tick, null, false);
+    }
+    on(canvas, "pointerdown", e => {
+      if (e.button || !e.isPrimary) return;
+      dragging = { x: e.offsetX, y: e.offsetY, row: scene.pick(e.offsetX, e.offsetY), moved: false };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    on(canvas, "pointermove", e => {
+      if (dragging) {
+        if (Math.abs(e.offsetX - dragging.x) > 6) dragging.moved = true;
+        if (dragging.moved) scrub(e.offsetX);
+      } else if (e.pointerType === "mouse") {
+        const row = scene.pick(e.offsetX, e.offsetY);
+        if (state.hover === row) return;
+        state.hover = row;
+        canvas.classList.toggle("is-target", !!row);
+        canvas.title = row ? row.name + " · " + racers.suit(row).ability : "";
+        render();
+      }
+    });
+    on(canvas, "pointerup", e => {
+      if (!dragging) return;
+      if (dragging.moved || !dragging.row) scrub(e.offsetX);
+      else activate(dragging.row);
+      dragging = null;
+    });
+    on(canvas, "lostpointercapture", () => { dragging = null; });
+    on(canvas, "pointerleave", () => { state.hover = null; render(); });
+    on(root, "ai-stack:motion", e => {
+      if (!race) return;
+      if (!e.detail.enabled) {
+        visit(race.end, { kind: "now", tick: race.end, entry: race.frames[race.end][0] }, false);
+      } else start();
+    });
+    const observer = new ResizeObserver(() => {
+      if (race && (width !== canvas.clientWidth || height !== canvas.clientHeight)) layout();
+    });
+    observer.observe(canvas);
+    setChoices(date, years, "", params.get("year"));
+    chooseYear(true);
     return {
       destroy() {
-        detach();
+        clearTimeout(timer);
         controller.abort();
-        size.disconnect();
+        observer.disconnect();
+        cast.close();
+        gallery.replaceChildren();
+        if (offClock) offClock();
+        racers.destroy();
         key.replaceChildren();
-        hints.replaceChildren();
+        log.replaceChildren();
+        byId("year-cheer").onclick = null;
+        canvas.width = canvas.height = 1;
       },
     };
   }

@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import board from "../blog/static/js/model-board.js";
-import annual from "../blog/static/js/model-year.js";
+import annual from "../blog/static/js/model-moments.js";
 import search from "../blog/static/js/search.js";
 
 const sha = data => createHash("sha256").update(data).digest("hex");

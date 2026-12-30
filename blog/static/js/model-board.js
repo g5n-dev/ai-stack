@@ -402,7 +402,23 @@
     summary.append(box);
   }
 
-  let ownChart, chartToken = 0;
+  let ownChart, chartSheet, chartToken = 0;
+  function loadChartStyles() {
+    chartSheet ||= new Promise((resolve, reject) => {
+      const sheet = document.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.href = panel.dataset.yearSheet;
+      sheet.onload = resolve;
+      sheet.onerror = () => {
+        chartSheet = null;
+        sheet.remove();
+        reject(Error("Annual styles unavailable"));
+      };
+      document.head.append(sheet);
+    });
+    return chartSheet;
+  }
+  const yearParams = ["track", "year", "series", "tier", "top", "sota", "chart", "unique", "watch"];
   async function openChart(params) {
     const hash = reading?.years?.[task.key];
     const token = ++chartToken;
@@ -419,12 +435,12 @@
       return;
     }
     try {
-      const [source] = await Promise.all([readingPage(hash), import(panel.dataset.yearRuntime)]);
+      const [source] = await Promise.all([readingPage(hash), import(panel.dataset.yearRuntime), loadChartStyles()]);
       if (token !== chartToken) return;
       status.hidden = true;
       byId("chart").hidden = false;
       ownChart = root.AIStackYear.mount({
-        source, byId, params, ties: sharedRanks(task.key),
+        source, byId, params, ties: sharedRanks(task.key), task,
         format: score => displayScore({ score }, task),
       });
     } catch {
@@ -440,12 +456,14 @@
   function choosePeriod(mode) {
     const url = new URL(location.href);
     url.searchParams.set("period", mode);
-    for (const key of ["move", "track", "year"]) url.searchParams.delete(key);
+    for (const key of ["move", ...yearParams]) url.searchParams.delete(key);
     if (url.href !== location.href) history.pushState(null, "", url);
     render(url.searchParams);
     const selected = byId("periods").querySelector('[aria-pressed="true"]');
     selected?.focus({ preventScroll: true });
-    if (mode === "year") byId("movement").scrollIntoView({ block: "start" });
+    if (mode === "year" || byId("movement").getBoundingClientRect().bottom > innerHeight) {
+      byId("movement").scrollIntoView({ block: "start" });
+    }
   }
   for (const b of byId("periods").children) b.onclick = () => choosePeriod(b.dataset.period);
 
@@ -522,6 +540,9 @@
       node("h2", "site-section-title", item.name), score);
     summary.querySelector("h2").id = "rank-model";
     movementDetail(summary, currentRows.get(item));
+    const support = node("div", "model-support");
+    summary.append(root.AIStackCheers.bind(node("button"), item.name, null, task ? "model" : "series"), support);
+    root.AIStackCheers.support(support, item.name);
     if (!task) {
       score.append(node("span", "", "前 " + days + " 天 " + item.previous + " 篇"));
       docs(item.docs, "提及文章", "", item.name);
@@ -654,7 +675,7 @@
     if (task) {
       const current = new URLSearchParams(location.search);
       if (current.has("period")) url.searchParams.set("period", cadence);
-      if (cadence === "year") for (const k of ["track", "year"]) {
+      if (cadence === "year") for (const k of yearParams) {
         if (current.has(k)) url.searchParams.set(k, current.get(k));
       }
     }
@@ -674,6 +695,22 @@
     return "";
   }
 
+  // Scroll only within the tab strip. scrollIntoView() here would also
+  // move the document on a direct URL and interfere with browser history.
+  function revealActive(strip, active) {
+    if (!active || strip.scrollWidth <= strip.clientWidth) return;
+    const pos = active.getBoundingClientRect(), area = strip.getBoundingClientRect();
+    if (pos.left < area.left || pos.right > area.right) {
+      strip.scrollLeft += pos.left + pos.width / 2 - area.left - area.width / 2;
+    }
+  }
+  function carryPeriod(next) {
+    const here = new URLSearchParams(location.search);
+    if (!panel.hidden && task && here.has("period")) {
+      next.set("period", cadence);
+      if (cadence === "year" && here.has("chart")) next.set("chart", here.get("chart"));
+    }
+  }
   function renderChoices(group) {
     const choices = task ? tasks.filter(t => featured ? t.feature : t.group === group) :
       [7, 30].map(n => ({ key: n, label: n + " 天" }));
@@ -688,13 +725,18 @@
         if (active) return;
         const next = new URLSearchParams({ board: task ? choice.key : "heat" });
         if (featured) next.set("view", "featured");
-        if (task && new URLSearchParams(location.search).has("period")) next.set("period", cadence);
+        if (task) carryPeriod(next);
         if (!task) {
           next.set("days", String(choice.key));
           if (selected) next.set("model", selected);
         }
-        render(next);
-        address();
+        if (task) {
+          history.pushState(null, "", location.pathname + "?" + next);
+          render(next);
+        } else {
+          render(next);
+          address();
+        }
         options.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
       });
       if (!task) {
@@ -705,6 +747,7 @@
       frame.dataset.active = String(active);
       frame.dataset.group = choice.group;
       frame.dataset.key = choice.key;
+      button.title = choice.hint;
       const metric = choice.metric + (choice.lower ? " ↓" : " ↑");
       button.append(node("span", "rank-unit", metric));
       frame.append(button, node("p", "", choice.hint), link(choice.title + " ↗", choice.url));
@@ -1017,6 +1060,9 @@
       if (control.dataset.rankGroup === group) control.setAttribute("aria-current", "page");
       else control.removeAttribute("aria-current");
     }
+    document.body.dataset.cadence = view ? requested : isHeat ? "heat" : params.get("period") === "year" ? "year" : "compare";
+    const nav = byId("controls");
+    revealActive(nav, nav.querySelector("[aria-current]"));
     if (view) {
       generation++;
       if (requested === "prices") root.AIStackPrices.show(params);
@@ -1038,6 +1084,7 @@
     byId("title").textContent = task ? task.title + " · " + task.label : "模型系列热度";
     const caption = byId("caption"), source = byId("source");
     renderChoices(group);
+    revealActive(options, options.querySelector("[data-active=true]"));
     const labels = byId("labels");
     const names = task ? ["名次", "模型", task.lower ? "错误率 ↓" : "分值 ↑", task.metric] :
       ["名次", "模型系列", "每日提及", "篇数", "较上期"];
@@ -1105,12 +1152,29 @@
     (target || filter).focus({ preventScroll: true });
     target?.scrollIntoView({ block: "nearest" });
   });
+  const allGroups = byId("all-groups");
+  function expandGroups(show) {
+    allGroups.setAttribute("aria-expanded", String(show));
+    allGroups.setAttribute("aria-label", (show ? "收起" : "展开") + "所有榜单分类");
+  }
+  allGroups.hidden = false;
+  allGroups.onclick = () => {
+    const show = allGroups.getAttribute("aria-expanded") !== "true";
+    expandGroups(show);
+    const nav = byId("controls");
+    if (!show) revealActive(nav, nav.querySelector("[aria-current]"));
+  };
   for (const control of controls) {
     control.addEventListener("click", event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (location.href !== control.href) history.pushState(null, "", control.href);
-      render(new URL(control.href).searchParams);
+      expandGroups(false);
+      const target = new URL(control.href);
+      if (!["API 价格", "模型库", "站内热度"].includes(control.dataset.rankGroup)) carryPeriod(target.searchParams);
+      if (location.href !== target.href) history.pushState(null, "", target);
+      render(target.searchParams);
+      const nav = byId("controls");
+      if (nav.getBoundingClientRect().top < 0 || innerHeight < 800) nav.scrollIntoView({ block: "start" });
     });
   }
   root.addEventListener("popstate", () => render(new URLSearchParams(location.search)));
