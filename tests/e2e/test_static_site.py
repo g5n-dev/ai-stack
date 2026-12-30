@@ -740,9 +740,9 @@ def test_graph_and_trends_share_a_window_and_rendering(
     by_id = {row[0]: row for row in rows}
     assert ranking("#signal-list [data-topic-id]", "small") == [by_id[key] for key in technical]
     total = data.get("basis", {}).get("current", {}).get("total")
-    if window == "24h" and not expected and total is not None:
+    if window == "24h" and not technical and total is not None:
         kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
-        brands = sum(kinds.get(item["name"]) in {"机构", "品牌"} for item in data["discovery"])
+        brands = len(expected) or sum(kinds.get(item["name"]) in {"机构", "品牌"} for item in data["discovery"])
         expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(brands))
         expect(page.locator("#signal-message")).to_be_hidden()
         expect(page.locator("#trend-matrix")).to_be_hidden()
@@ -752,6 +752,13 @@ def test_graph_and_trends_share_a_window_and_rendering(
         else:
             expect(page.locator(".orbit-summary")).to_be_visible()
             expect(page.locator(".orbit-times button, .orbit-preview[href]")).to_have_count(0)
+        if expected:
+            page.locator("[data-signal-filter=brands]").click()
+            expect(page.locator("[data-event-orbit]")).to_be_hidden()
+            expect(page.locator("#trend-matrix")).to_be_visible()
+            page.locator("[data-signal-filter=all]").click()
+            expect(page.locator(".orbit-total strong")).to_have_text(str(total))
+            expect(page.locator(".orbit-preview")).to_be_visible()
         return
     expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(len(rows) - len(technical)))
     if not technical:

@@ -326,12 +326,19 @@
       }
     }
 
+    function clockTopics(data) {
+      if (data?.window !== "24h" || model.state.brands) return data?.trends;
+      // While history loads, the verified counts arrive before the relations.
+      return data === model.windowData ? model.relations.subjects
+        : data.trends.filter(item => !R.isBrand(item.topic, kinds));
+    }
+
     function render() {
       const data = model.windowData;
       if (data) {
         const facets = T.reconcileFacetState(model.state, data.facets);
         model.state = facets.state;
-        const clearStatus = T.isSparseDay(data) && model.state.signal !== "all";
+        const clearStatus = T.isSparseDay(data, clockTopics(data)) && model.state.signal !== "all";
         if (clearStatus) model.state.signal = "all";
         if ((facets.changed || clearStatus) && active) persist();
       }
@@ -368,9 +375,10 @@
       refresh();
       if (!active) return;
       root.classList.toggle("is-ready", phase === "ready");
-      const day = T.dayEvents(data, model.wordRows, state, kinds);
       const windowData = data || pendingHistory?.data;
-      const notice = orbit?.show(model, day, windowData);
+      const topics = clockTopics(windowData);
+      const day = T.dayEvents(data, model.wordRows, state, kinds, topics);
+      const notice = orbit?.show(model, day, windowData, topics);
       const clock = Boolean(day || notice);
       root.classList.toggle("is-event-day", clock);
       if (toggle.getAttribute("aria-expanded") !== "true") toggle.textContent = clock ? "线索" : "榜单";
@@ -389,7 +397,7 @@
       for (const button of filters) {
         const signal = button.dataset.signalFilter;
         const brand = signal === "brands";
-        const count = clock ? (signal === "all" || brand
+        const count = clock && !(brand && brands.length) ? (signal === "all" || brand
           ? windowData.discovery.filter(d => R.isBrand(d.name, kinds) === brand).length : 0)
           : T.filterTrends(brand ? brands : subjects, { ...state, signal: brand ? "all" : signal }).length;
         const pressed = state.brands ? brand : state.signal === signal;
@@ -505,7 +513,7 @@
         if (index.history && data.basis) {
           pendingHistory = { data, history };
           if (active) {
-            if (T.isSparseDay(data)) render();
+            if (T.isSparseDay(data, clockTopics(data))) render();
             return showHistory();
           }
           model.windowData = data;

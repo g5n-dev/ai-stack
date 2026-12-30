@@ -2723,12 +2723,14 @@
 
   // A sparse day can be shown without granting ranks to one-off subjects.
   // Keep events without tags. Verify totals before any scope or query filter.
-  function isSparseDay(data) {
-    return data?.window === "24h" && Number.isInteger(data.basis?.current.total) && !data.trends.length;
+  // The graph ranks technical topics and brands separately. Use the whole
+  // scope before search or status filters, so a failed search stays empty.
+  function isSparseDay(data, ranked = data?.trends) {
+    return data?.window === "24h" && Number.isInteger(data.basis?.current.total) && !ranked.length;
   }
 
-  function dayEvents(data, rows, state = {}, kinds = new Map()) {
-    if (!isSparseDay(data) || !rows?.length) return null;
+  function dayEvents(data, rows, state = {}, kinds = new Map(), ranked) {
+    if (!isSparseDay(data, ranked) || !rows?.length) return null;
     const { start, end } = windowRange(data);
     const events = rows.filter(row => {
       const at = Date.parse(row.at);
@@ -2831,11 +2833,11 @@
       painted = 0;
       active = entries = last = buckets = model = null;
     }
-    function show(next, rows, data = next.windowData) {
+    function show(next, rows, data = next.windowData, ranked) {
       // The verified window has both counts. Never infer a time, title or
       // article URL until the entire event history agrees with those counts.
       // An empty *filtered* array is a search result, not a zero-event day.
-      if (isSparseDay(data) && rows == null) {
+      if (isSparseDay(data, ranked) && rows == null) {
         const { current, previous } = data.basis;
         const notice = current.total
           ? "本期事件明细尚未就绪，先显示两个时段的收录数。"

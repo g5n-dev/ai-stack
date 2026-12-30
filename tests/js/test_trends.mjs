@@ -38,6 +38,26 @@ test("a sparse day preserves untagged events, both boundaries, filters and proof
   assert.equal(Trends.isSparseDay({ ...data, basis: null }), false);
 });
 
+test("a brand-only day keeps the technical clock, brand matrix and history checks separate", () => {
+  const brand = { topic: "Anthropic", id: "tag:Anthropic" };
+  const data = { window: "24h", trends: [brand], basis: {
+    as_of: "2026-12-21T21:30:00Z", current: { total: 3 },
+  } };
+  const kinds = new Map([["Anthropic", "机构"]]);
+  const { subjects, brands } = require("../../blog/static/js/graph-relations.js")
+    .buildIndex(data.trends, null, kinds);
+  const rows = [21, 20, 19].map(hour => ({
+    at: "2026-12-21T" + hour + ":00:00Z", terms: ["Anthropic"], url: "/posts/" + hour + "/",
+  }));
+  assert.equal(Trends.isSparseDay(data), false);
+  assert.equal(Trends.isSparseDay(data, subjects), true);
+  assert.deepEqual(Trends.dayEvents(data, rows, {}, kinds, subjects), rows);
+  assert.equal(Trends.dayEvents(data, rows, { brands: true }, kinds, brands), null);
+  assert.equal(Trends.dayEvents(data, rows.slice(1), {}, kinds, subjects), null);
+  assert.equal(Trends.dayEvents({ ...data, window: "7d" }, rows, {}, kinds, subjects), null);
+  assert.equal(Trends.dayEvents(data, rows, { query: "absent" }, kinds, [brand]), null);
+});
+
 test("the heat matrix keeps technical ranks, explicit brands and graph projections intact", () => {
   const company = { topic: "OpenAI", id: "tag:OpenAI" };
   const brand = { topic: "Mistral", id: "tag:Mistral" };
