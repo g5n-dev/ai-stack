@@ -1373,6 +1373,35 @@ def _record_from_prepared(
     }
 
 
+def _keep_matching_evidence(previous: Mapping[str, Any], record: dict[str, Any]) -> None:
+    """Carry over provenance only for the same time or the same verified metadata."""
+    # An undated feed item knows nothing about an earlier Git/collector sighting.
+    # Keep the label with the instant it describes, never with a new date.
+    if (
+        record["timestamp_confidence"] == "unknown"
+        and previous.get("timestamp_confidence") in {"git", "observed"}
+        and not record["source_published_at"]
+        and not previous.get("source_published_at")
+        and record["first_seen_at"]
+        and record["first_seen_at"] == previous.get("first_seen_at")
+    ):
+        record["timestamp_confidence"] = previous["timestamp_confidence"]
+
+    # A title-only Post has no excerpt, whereas its feed can expose a title
+    # or a repository description. Alternating these representations is not
+    # a revision. Never reuse a fingerprint for a full article or an unbound URL.
+    payload = record["source_payload_sha256"]
+    if (
+        record["capture_mode"] == previous.get("capture_mode") == "metadata_only"
+        and record["source"] == previous.get("source")
+        and isinstance(payload, str)
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", payload)
+        and payload == previous.get("source_payload_sha256")
+    ):
+        record["fingerprint"] = previous["fingerprint"]
+        record["revision_id"] = previous["revision_id"]
+
+
 class LineageRegistry:
     """Mutable in-memory registry with deterministic, secret-free persistence."""
 
@@ -1568,6 +1597,7 @@ class LineageRegistry:
                     for field in ("first_seen_at", "last_seen_at"):
                         if previous.get(field):
                             baseline[field] = previous[field]
+                    _keep_matching_evidence(previous, baseline)
             self._records.update(baseline_records)
         else:
             prepared_new = {
@@ -1604,9 +1634,16 @@ class LineageRegistry:
                     raise LineageValidationError(
                         "existing registry relationship is invalid"
                     ) from exc
-                revision_id = make_lineage_revision_id(
-                    identifier, current.fingerprint.normalized_digest
+                event_created_at, aliases = _event_state_from_record(existing_record)
+                refreshed = _record_from_prepared(
+                    current,
+                    event_id=event_id,
+                    relation=existing_relation,
+                    parent_observation_id=parent_id,
+                    event_created_at=event_created_at,
+                    event_aliases=aliases,
                 )
+                _keep_matching_evidence(existing_record, refreshed)
                 unchanged_url_decision = RelationshipDecision(
                     relation=existing_relation,
                     confidence=1.0,
@@ -1622,7 +1659,7 @@ class LineageRegistry:
                 provisional[identifier] = (
                     ResolutionItem(
                         observation_id=identifier,
-                        revision_id=revision_id,
+                        revision_id=refreshed["revision_id"],
                         event_id=event_id,
                         relation=existing_relation,
                         parent_observation_id=parent_id,
@@ -1631,14 +1668,7 @@ class LineageRegistry:
                     ),
                     unchanged_url_decision,
                 )
-                self._records[identifier] = _record_from_prepared(
-                    current,
-                    event_id=event_id,
-                    relation=existing_relation,
-                    parent_observation_id=parent_id,
-                    event_created_at=_event_state_from_record(existing_record)[0],
-                    event_aliases=_event_state_from_record(existing_record)[1],
-                )
+                self._records[identifier] = refreshed
                 lookup[identifier] = current
                 continue
             candidates: set[str] = set()
