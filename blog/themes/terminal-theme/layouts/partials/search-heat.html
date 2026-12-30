@@ -4,6 +4,10 @@
 {{- $quality := dict -}}
 {{- with $site.Data.content_quality -}}{{- $quality = .pages | default dict -}}{{- end -}}
 {{- $history := partialCached "topic-history.html" $site $site.Language.Lang -}}
+{{- $brands := slice -}}
+{{- range $term, $entry := $site.Data.topic_glossary -}}
+  {{- if in (slice "机构" "品牌") $entry.kind }}{{ $brands = $brands | append $term }}{{ end -}}
+{{- end -}}
 {{- $entries := slice -}}
 {{- range $row := sort ($history.recent | default slice) "at" "desc" -}}
   {{- if not (and $row.terms (findRE "^/posts/[^/?#]+/$" $row.url 1)) -}}{{- continue -}}{{- end -}}
@@ -11,12 +15,16 @@
     {{- $status := (index $quality .File.Path | default dict).status | default "" -}}
     {{- if or (ne .Title $row.title) .Params.archived .Params.lineage_noindex (in (slice "archived" "quarantined") $status) -}}{{- continue -}}{{- end -}}
     {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
-    {{- $entries = $entries | append (dict "url" .RelPermalink "title" .Title "source" $info.source "level" $info.level "date" (.Date.Format "01/02") "at" (time.AsTime $row.at).Unix "terms" $row.terms) -}}
+    {{- $excerpt := partial "search-excerpt.html" . -}}
+    {{- $entries = $entries | append (dict "url" .RelPermalink "title" .Title
+      "source" $info.source "level" $info.level "date" (.Date.Format "01/02")
+      "at" (time.AsTime $row.at).Unix "terms" $row.terms
+      "excerpt" $excerpt "rewrite" (eq .Params.content_mode "evidence_backed_rewrite")) -}}
   {{- end -}}
 {{- end -}}
 {{- if $entries -}}
 <section id="search-heat" class="heat" aria-labelledby="heat-title" hidden
-  data-end="{{ $history.end }}" data-entries="{{ $entries | jsonify }}">
+  data-end="{{ $history.end }}" data-entries="{{ $entries | jsonify }}" data-brands="{{ $brands | jsonify }}">
   <div class="heat__map">
     <header class="heat__header">
       <h2 id="heat-title" class="site-section-title">
@@ -30,10 +38,16 @@
     <div id="heat-tiles" class="heat__tiles" role="group" aria-label="选择热词，可多选查看交集"></div>
     <button id="heat-more" class="heat__more" type="button" aria-controls="heat-tiles" aria-expanded="false">展开热词</button>
     <div id="heat-pairs" class="heat__pairs" role="group" aria-label="热词组合"></div>
+    <div id="heat-brands" class="heat__pairs heat__brands" role="group" aria-label="机构与品牌，可与热词组合" hidden>
+      <span>机构与品牌</span>
+    </div>
   </div>
   <section id="heat-readings" class="heat__readings" aria-labelledby="heat-docs-title">
     <header class="heat__header">
-      <h2 class="site-section-title" id="heat-docs-title">关联文档</h2>
+      <h2 class="site-section-title" id="heat-docs-title">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/></svg>
+        关联文档
+      </h2>
       <span id="heat-count" role="status" aria-live="polite" aria-atomic="true"></span>
       <button type="button" id="heat-clear" hidden>清除组合</button>
     </header>

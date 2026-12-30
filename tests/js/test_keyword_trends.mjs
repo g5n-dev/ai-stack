@@ -44,6 +44,23 @@ test("new and rising share board ranks, independent of heat, titles and search f
   assert.equal(Trends.matrixBadgeCopy({ state: "new", novelty: "emerging" }).status, "✦ 档案首见");
 });
 
+test("default trends and co-terms put brands last while preserving raw heat and direct selection", () => {
+  const kinds = new Map([["OpenAI", "机构"], ["Mistral", "品牌"], ["评测", "方法"]]);
+  const trends = [...kinds.keys()].map(topic => ({ topic, id: "tag:" + topic }));
+  const data = { trends, discovery: trends.map(({ topic }) => ({ name: topic, current: 1 })) };
+  const rank = state => Trends.matrixRanking(data, { signal: "all", ...state }, Words, kinds);
+  const board = rank({});
+  assert.deepEqual(board.trends, [trends[2], trends[0], trends[1]]);
+  assert.equal(board.ranks.get("tag:评测"), 3);
+  assert.equal(board.center, trends[2]);
+  assert.equal(rank({ topic: "tag:OpenAI" }).center, trends[0]);
+  assert.equal(rank({ words: ["Mistral"] }).center, trends[1]);
+  assert.deepEqual(rank({ query: "OpenAI" }).trends, [trends[0]]);
+  const records = [{ terms: ["OpenAI", "评测"] }, { terms: ["OpenAI", "Mistral"] }];
+  assert.deepEqual(Words.relatedWords(records, "推理", data.discovery, kinds).map(t => t.name),
+    ["评测", "OpenAI", "Mistral"]);
+});
+
 test("specific co-terms count only joint events, once each, within the selected window", () => {
   const data = {
     window: "7d", basis: { as_of: "2026-05-09T00:00:00Z" },

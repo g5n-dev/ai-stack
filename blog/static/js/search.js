@@ -214,11 +214,11 @@
     return filters;
   }
 
-  function rankFilterValues(values, limit = MAX_SUGGESTIONS) {
+  function rankFilterValues(values, limit = MAX_SUGGESTIONS, brands) {
     if (!values || typeof values !== "object" || Array.isArray(values)) {
       return [];
     }
-    return Object.entries(values)
+    const labels = Object.entries(values)
       .filter(([label, count]) => (
         typeof label === "string"
         && label.length > 0
@@ -230,6 +230,8 @@
       ))
       .slice(0, Math.max(0, limit))
       .map(([label]) => label);
+    // Keep the same completion vocabulary for explicit searches.
+    return brands ? labels.sort((a, b) => Number(brands.has(a)) - Number(brands.has(b))) : labels;
   }
 
   function safeResultUrl(value) {
@@ -255,7 +257,7 @@
     return element;
   }
 
-  function renderResults(document, list, results) {
+  function renderResults(document, list, results, passages) {
     const items = [];
     for (const result of results) {
       const item = document.createElement("li");
@@ -278,12 +280,16 @@
         "search-result__meta text-xs",
         metadata,
       );
+      const record = passages?.get(result?.url);
+      const excerpt = record?.excerpt
+        ? (record.rewrite ? "转写摘句 · " : "原文摘句 · ") + record.excerpt
+        : result?.plain_excerpt;
       appendTextElement(
         document,
         item,
         "p",
         "search-result__excerpt text-sm",
-        typeof result?.plain_excerpt === "string" ? result.plain_excerpt.slice(0, 600) : "",
+        typeof excerpt === "string" ? excerpt.slice(0, 600) : "",
       );
       items.push(item);
     }
@@ -292,7 +298,8 @@
 
   // The HTML holds only live local articles in the verified trend window.
   // Count documents, including when a source repeats a word within a row.
-  function heatIndex(entries, end) {
+  function heatIndex(entries, end, brandNames = []) {
+    const brands = new Set(brandNames);
     const seen = new Set(), words = new Map(), rows = [];
     const start = end - 30 * 86400;
     for (const entry of entries) {
@@ -303,12 +310,20 @@
       if (!terms.size) continue;
       seen.add(url);
       const day = Math.min(29, Math.floor((entry.at - start) / 86400));
-      rows.push({ ...entry, terms, url, day });
+      const brandOnly = [...terms].every(term => brands.has(term));
+      const excerpt = typeof entry.excerpt === "string" ? entry.excerpt.trim() : "";
+      rows.push({ ...entry, terms, url, day, brandOnly, excerpt });
       for (const term of terms) words.set(term, (words.get(term) || 0) + 1);
     }
-    rows.sort((a, b) => b.at - a.at);
-    const top = [...words].sort(([a, left], [b, right]) => right - left || a.localeCompare(b, "zh-CN"))
-      .slice(0, 16).map(([term]) => term);
+    // Prefer a concrete topic and a readable passage. Never discount the
+    // actual number of documents or remove a match from a brand query.
+    rows.sort((a, b) => Number(a.brandOnly) - Number(b.brandOnly)
+      || Number(!a.excerpt) - Number(!b.excerpt) || b.at - a.at);
+    const ordered = [...words].sort(([a, left], [b, right]) => right - left || a.localeCompare(b, "zh-CN"))
+      .map(([term]) => term);
+    const subjects = ordered.filter(term => !brands.has(term));
+    const top = (subjects.length ? subjects : ordered).slice(0, 16);
+    const secondary = ordered.filter(term => brands.has(term) && !top.includes(term));
     const matches = selected => rows.filter(row => selected.every(word => row.terms.has(word)));
     const pairs = [];
     for (const [i, a] of top.entries()) {
@@ -335,7 +350,7 @@
       }
       return { count, days };
     }
-    return { top, matches, activity, pairs: choices };
+    return { top, secondary, brands, matches, activity, pairs: choices };
   }
 
   function mountHeat(document, listen) {
@@ -345,7 +360,8 @@
     const location = document.defaultView.location, history = document.defaultView.history;
     let model;
     try {
-      model = heatIndex(JSON.parse(panel.dataset.entries), Number(panel.dataset.end));
+      model = heatIndex(JSON.parse(panel.dataset.entries), Number(panel.dataset.end),
+        JSON.parse(panel.dataset.brands || "[]"));
     } catch {
       return null; // A damaged optional snapshot must not break full-text search.
     }
@@ -354,12 +370,27 @@
     const field = document.getElementById("search-query");
     const placeholder = field.placeholder;
     const scope = document.getElementById("search-scope");
-    const pageSize = 5;
+    const pageSize = 4;
     let selected = [], page = 0;
-    const tileButtons = model.top.map(term => {
-      const button = appendTextElement(document, tiles, "button", "heat-tile", "");
+    const brands = get("brands");
+    brands.hidden = !model.secondary.length;
+    const options = [...model.top, ...model.secondary];
+    const tileButtons = options.map((term, index) => {
+      const secondary = index >= model.top.length;
+      const button = secondary
+        ? appendTextElement(document, brands, "button", "heat-brand", term)
+        : appendTextElement(document, tiles, "button", "heat-tile", "");
+      button.dataset.term = term;
       button.type = "button";
       button.setAttribute("aria-controls", "heat-docs");
+      listen(button, "click", () => {
+        if (button.getAttribute("aria-disabled") === "true") return;
+        choose(selected.includes(term) ? selected.filter(t => t !== term) : [...selected, term]);
+      });
+      if (secondary) {
+        const value = appendTextElement(document, button, "span", "heat-brand__count", "");
+        return { button, term, value };
+      }
       appendTextElement(document, button, "span", "heat-tile__name", term);
       const value = appendTextElement(document, button, "span", "heat-tile__count", "");
       appendTextElement(document, button, "span", "heat-tile__embers", "").setAttribute("aria-hidden", "true");
@@ -370,10 +401,6 @@
       const path = document.createElementNS(svg.namespaceURI, "path");
       svg.append(path);
       button.append(svg);
-      listen(button, "click", () => {
-        if (button.getAttribute("aria-disabled") === "true") return;
-        choose(selected.includes(term) ? selected.filter(t => t !== term) : [...selected, term]);
-      });
       return { button, term, value, path };
     });
     if (model.pairs.length) appendTextElement(document, pairs, "span", "", "常见组合");
@@ -387,19 +414,20 @@
     function render() {
       const list = model.matches(selected);
       const stats = tileButtons.map(tile => model.activity(list, tile.term));
-      const max = Math.max(1, ...stats.map(stat => stat.count));
+      const max = Math.max(1, ...stats.slice(0, model.top.length).map(stat => stat.count));
       tileButtons.forEach(({ button, term, value, path }, index) => {
         const { count, days } = stats[index];
-        const peak = Math.max(1, ...days);
-        const level = count / max;
-        button.dataset.heat = level >= .85 ? 5 : level >= .5 ? 4 : level >= .25 ? 3 : level >= .12 ? 2 : 1;
         button.setAttribute("aria-pressed", String(selected.includes(term)));
         button.setAttribute("aria-disabled", String(!count));
         button.tabIndex = count ? 0 : -1;
         value.textContent = count + " 篇";
+        if (!path) return;
+        const peak = Math.max(1, ...days);
+        const level = count / max;
+        button.dataset.heat = level >= .85 ? 5 : level >= .5 ? 4 : level >= .25 ? 3 : level >= .12 ? 2 : 1;
         path.setAttribute("d", days.map((n, i) => n ? `M${4 * i + 2} 30v-${Math.ceil(28 * n / peak)}` : "").join(""));
       });
-      get("choice").textContent = selected.length ? selected.join(" × ") : "点选一个或多个热词，查看同时提到它们的文章。";
+      get("choice").textContent = selected.length ? selected.join(" × ") : "选择多个热词，查看同时提到它们的文章。";
       get("jump").textContent = "查看 " + list.length + " 篇 ↓";
       field.placeholder = selected.length ? `在这 ${list.length} 篇中搜索` : placeholder;
       scope.hidden = !selected.length;
@@ -412,6 +440,11 @@
         const link = appendTextElement(document, item, "a", "heat-doc", "");
         link.setAttribute("href", entry.url);
         appendTextElement(document, link, "span", "heat-doc__title", entry.title);
+        if (entry.excerpt) {
+          const line = appendTextElement(document, link, "span", "heat-doc__excerpt", "");
+          appendTextElement(document, line, "span", "heat-doc__label", entry.rewrite ? "转写" : "原文");
+          appendTextElement(document, line, "span", "heat-doc__quote", entry.excerpt);
+        }
         appendTextElement(document, link, "span", "heat-doc__meta",
           [entry.source, entry.level, entry.date].filter(Boolean).join(" · "));
       }
@@ -446,10 +479,12 @@
     listen(get("prev"), "click", () => { page--; render(); });
     listen(get("next"), "click", () => { page++; render(); });
     const initial = new Set(new URLSearchParams(location.search).getAll("hot"));
-    const valid = model.top.filter(term => initial.has(term));
+    const valid = options.filter(term => initial.has(term));
     expand(false);
     choose(model.matches(valid).length ? valid : []);
     return {
+      brands: model.brands,
+      passages: new Map(model.matches([]).map(row => [row.url, row])),
       show(visible) {
         panel.hidden = !visible;
         document.getElementById("search-panel").hidden = visible;
@@ -481,8 +516,8 @@
     select.replaceChildren(...(placeholder ? [placeholder, ...options] : options));
   }
 
-  function populateDataList(document, dataList, values) {
-    const options = rankFilterValues(values).map((value) => {
+  function populateDataList(document, dataList, values, brands) {
+    const options = rankFilterValues(values, MAX_SUGGESTIONS, brands).map((value) => {
       const option = document.createElement("option");
       option.value = value;
       return option;
@@ -975,7 +1010,7 @@
           }
           for (const [key, dataList] of Object.entries(suggestionLists)) {
             if (dataList) {
-              populateDataList(document, dataList, filters[key]);
+              populateDataList(document, dataList, filters[key], key === "tag" ? heat?.brands : null);
             }
           }
           autocompleteMenus.forEach((menu) => menu.refresh());
@@ -1023,7 +1058,7 @@
         if (sequence !== searchSequence) {
           return;
         }
-        renderResults(document, results, visibleResults);
+        renderResults(document, results, visibleResults, heat?.passages);
         status.textContent = total === 0
           ? "没有匹配条目。"
           : `找到 ${total} 条，当前显示 ${visibleResults.length} 条。`;
@@ -1059,21 +1094,27 @@
     });
     const disclosure = document.getElementById("search-filter-toggle");
     const extra = document.getElementById("search-additional");
-    const mobile = windowObject.matchMedia?.("(max-width: 760px)");
+    const summary = document.getElementById("search-active-filters");
     function showFilters(expanded) {
-      if (!disclosure || !extra || !mobile) return;
-      const visible = expanded || !mobile.matches;
-      disclosure.hidden = !mobile.matches;
-      disclosure.setAttribute("aria-expanded", String(visible));
-      extra.hidden = !visible;
+      if (!disclosure || !extra || !summary) return;
+      disclosure.hidden = false;
+      disclosure.setAttribute("aria-expanded", String(expanded));
+      if (!expanded && extra.contains(document.activeElement)) disclosure.focus();
+      extra.hidden = !expanded;
       const labels = { source: "来源", date: "日期", entity: "实体", tag: "标签", scenario: "场景" };
       const active = Object.entries(getFormValues(form))
         .filter(([, value]) => value)
         .map(([key, value]) => labels[key] + " " + (key === "source" ? SOURCE_LABELS.get(value) || value : value));
-      disclosure.textContent = visible ? "收起筛选" : active.join(" · ") || "更多筛选";
+      const label = expanded ? "收起筛选" : "更多筛选";
+      disclosure.querySelector("span").textContent = label;
+      disclosure.title = label;
+      summary.textContent = active.join(" · ");
+      summary.hidden = expanded || !active.length;
     }
-    listen(mobile, "change", () => showFilters(false));
-    listen(disclosure, "click", () => showFilters(extra.hidden));
+    listen(disclosure, "click", () => {
+      if (extra.hidden) preloadFilters();
+      showFilters(extra.hidden);
+    });
     listen(form, "submit", (event) => {
       event.preventDefault();
       showFilters(false);
