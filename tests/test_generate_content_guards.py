@@ -1303,6 +1303,44 @@ class GenerateContentGuardsTest(unittest.TestCase):
             frontmatter["parent_observation_id"], item["parent_observation_id"]
         )
 
+    def test_recapture_keeps_first_evidence_even_when_a_stronger_snapshot_wins(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            generator = self.module.SuperEnhancedContentGenerator.__new__(
+                self.module.SuperEnhancedContentGenerator
+            )
+            generator.posts_dir = Path(temp_dir) / "posts"
+            generator.posts_dir.mkdir()
+            generator.lineage_registry_dir = Path(temp_dir) / "lineage-registry"
+
+            def capture(when, words):
+                return self._contract({
+                    "title": "Evidence collected in stages",
+                    "source": "blogs_podcasts",
+                    "url": "https://publisher.example/stages",
+                    "feed_url": "https://publisher.example/feed.xml",
+                    "description": " ".join(f"evidence{i}" for i in range(words)),
+                    "crawled_at": when,
+                })
+
+            early = capture("2026-07-15T23:30:00Z", 30)
+            full = capture("2026-07-16T09:00:00+08:00", 180)
+            generator._apply_lineage_policy(
+                {"blogs_podcasts": [full]}, observations=[full, early]
+            )
+            for item in (early, full):
+                self.assertEqual(item["first_seen_at"], "2026-07-15T23:30:00Z")
+                self.assertEqual(item["last_seen_at"], "2026-07-16T00:00:00Z")
+                self.assertEqual(item["revision_id"], full["revision_id"])
+
+            again = capture("2026-07-18T03:10:00+08:00", 200)
+            generator._apply_lineage_policy(
+                {"blogs_podcasts": [again]}, observations=[again]
+            )
+            self.assertEqual(again["event_id"], full["event_id"])
+            self.assertNotEqual(again["revision_id"], full["revision_id"])
+            self.assertEqual(again["first_seen_at"], "2026-07-15T23:30:00Z")
+            self.assertEqual(again["last_seen_at"], "2026-07-17T00:00:00Z")
+
     def test_lineage_policy_suppresses_cross_url_exact_copy_before_processing(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             generator = self.module.SuperEnhancedContentGenerator.__new__(

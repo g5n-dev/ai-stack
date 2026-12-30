@@ -254,6 +254,23 @@ class ObservationInput:
     def fingerprint(self) -> Fingerprint:
         return fingerprint_text(self.source_text)
 
+    def with_seen_history(
+        self, first_seen_at: str | None, last_seen_at: str | None
+    ) -> ObservationInput:
+        """Combine sightings of this URL without changing the selected source evidence."""
+        # A whole second ending in Z sorts *after* its fractional seconds as text.
+        first = min(
+            filter(None, (self.first_seen_at, first_seen_at)),
+            key=_parsed_timestamp, default=None,
+        )
+        last = max(
+            filter(None, (self.last_seen_at, last_seen_at)),
+            key=_parsed_timestamp, default=None,
+        )
+        if (first, last) == (self.first_seen_at, self.last_seen_at):
+            return self
+        return replace(self, first_seen_at=first, last_seen_at=last)
+
 
 @dataclass(frozen=True)
 class RelationshipDecision:
@@ -286,6 +303,8 @@ class ResolutionItem:
     parent_observation_id: str | None
     suppress: bool
     confidence: float
+    first_seen_at: str | None = None
+    last_seen_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -787,11 +806,14 @@ def _frontmatter_string(metadata: Mapping[str, Any], *names: str) -> str | None:
     return None
 
 
-def _day_timestamp(value: str) -> str:
-    parsed = _parsed_timestamp(_canonical_timestamp(value))
-    assert parsed is not None
-    return (
-        parsed.replace(hour=0, minute=0, second=0, microsecond=0).isoformat().replace("+00:00", "Z")
+def observation_from_capture(item: Mapping[str, Any]) -> ObservationInput:
+    """Keep the verified instant and the UTC day bucket independent of article metadata."""
+    captured = _frontmatter_string(item, "captured_at")
+    if not captured:
+        raise LineageValidationError("source capture has no timestamp")
+    instant = _canonical_timestamp(captured)
+    return observation_from_contract(
+        item, first_seen_at=instant, last_seen_at=instant[:10] + "T00:00:00Z"
     )
 
 
@@ -1493,6 +1515,14 @@ class LineageRegistry:
         if len(set(new_ids)) != len(new_ids):
             raise LineageValidationError("resolve_batch received duplicate canonical URLs")
 
+        # A new revision can replace the evidence but cannot move the start of
+        # the observation window forward. Merge before sorting undated items.
+        observations = [
+            item.with_seen_history(record.get("first_seen_at"), record.get("last_seen_at"))
+            if (record := self._records.get(identifier)) else item
+            for identifier, item in zip(new_ids, observations, strict=True)
+        ]
+
         baseline_prepared_by_id: dict[str, _Prepared] = {}
         prepared_new: dict[str, _Prepared]
         if historical_baseline:
@@ -1530,6 +1560,14 @@ class LineageRegistry:
                 existing_events,
                 _existing_event_states(self._records),
             )
+            # Re-reading a saved Post reconstructs shingles, not a fresh capture.
+            # Its date fallback must not replace either recorded bound.
+            for identifier, baseline in baseline_records.items():
+                previous = self._records.get(identifier)
+                if previous:
+                    for field in ("first_seen_at", "last_seen_at"):
+                        if previous.get(field):
+                            baseline[field] = previous[field]
             self._records.update(baseline_records)
         else:
             prepared_new = {
@@ -1693,6 +1731,8 @@ class LineageRegistry:
             item = replace(
                 provisional_item,
                 suppress=effective_decision.suppression_eligible,
+                first_seen_at=self._records[identifier]["first_seen_at"],
+                last_seen_at=self._records[identifier]["last_seen_at"],
             )
             items.append(item)
         counts = Counter(item.relation.value for item in items)

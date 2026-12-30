@@ -616,6 +616,9 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
     page.set_viewport_size({"width": width, "height": 900})
     home = BeautifulSoup((public_dir / "index.html").read_text(encoding="utf-8"), "html.parser")
     article_url = home.select_one("[data-entry-link]")["href"]
+    # The most recent article may have no expandable source. Keep a real
+    # folded article in the sample irrespective of the current feed order.
+    folded_article = _story_with_tree(public_dir)
     routes = (
         "/",
         "/posts/",
@@ -629,6 +632,7 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
         "/scenarios/",
         "/404.html",
         urlparse(article_url).path,
+        folded_article,
     )
     # Compare the actual cascade, including module-specific overrides and
     # utility classes. An intentional state color (e.g. selection) is separate.
@@ -644,10 +648,13 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
         "command": ".terminal-input",
     }
     samples: dict[str, dict[str, str]] = {}
-    for route in routes:
+    for route in dict.fromkeys(routes):
         response = page.goto(f"{site_url}{route}", wait_until="domcontentloaded")
         assert response is not None and response.ok, route
         expect(page.locator(roles["title"])).to_be_visible()
+        if route == folded_article:
+            page.locator("#source-record > summary").click()
+            expect(page.locator("#source-record .site-reading-body h2").first).to_be_visible()
         styles = page.evaluate(
             """
             roles => Object.fromEntries(Object.entries(roles).map(([role, selector]) => {
