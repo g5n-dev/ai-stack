@@ -27,6 +27,10 @@ python3 scripts/build_content_quality_manifest.py \
   --fail-on-structural-warning \
   --fail-on-unverified-provenance
 
+# Audit the public offsets and source bindings offline, including newly
+# generated Posts. A release never downloads or runs the optional model.
+python3 scripts/build_reading_guides.py --check
+
 python3 scripts/build_stack_trends.py \
   --content-root blog/content \
   --quality-manifest blog/data/content_quality.json \

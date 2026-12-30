@@ -16,10 +16,13 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-
 INDEX_SCHEMA = "stack_trends_index_v1"
 WINDOW_SCHEMA = "stack_trends_window_v1"
 TOPIC_SCHEMA = "stack_trends_topic_v1"
+INDEX_SCHEMA_V2 = "stack_trends_index_v2"
+WINDOW_SCHEMA_V2 = "stack_trends_window_v2"
+TOPIC_SCHEMA_V2 = "stack_trends_topic_v2"
+HISTORY_SCHEMA = "stack_keyword_history_v1"
 EXPECTED_WINDOWS = frozenset({"24h", "7d", "30d"})
 INDEX_LIMIT_BYTES = 64 * 1024
 ASSET_LIMIT_BYTES = 128 * 1024
@@ -165,6 +168,12 @@ def _validated_refs(index: dict[str, object]) -> list[dict[str, object]]:
         if not isinstance(reference, dict):
             raise TrendMonitoringError("topic reference must be an object")
         refs.append({**reference, "kind": "topic", "identity": identity})
+    if "history" in index:
+        if index.get("schema_version") != INDEX_SCHEMA_V2:
+            raise TrendMonitoringError("keyword history requires a v2 index")
+        for position, raw in enumerate(_array(index["history"], field="history")):
+            reference = _mapping(raw, field="keyword history reference")
+            refs.append({**reference, "kind": "history", "identity": position})
     if not refs:
         raise TrendMonitoringError("index contains no asset references")
     if len(refs) > MAX_ASSET_COUNT:
@@ -176,7 +185,7 @@ def _validated_refs(index: dict[str, object]) -> list[dict[str, object]]:
     for ref in refs:
         path = _safe_ref_path(ref.get("path"))
         kind = ref.get("kind")
-        expected_prefix = "windows/" if kind == "window" else "topics/"
+        expected_prefix = "topics/" if kind == "topic" else "windows/"
         if not path.startswith(expected_prefix):
             raise TrendMonitoringError("asset path does not match reference kind")
         digest = ref.get("sha256")
@@ -222,6 +231,9 @@ def _verify_release_semantics(
     assets: dict[str, dict[str, object]],
 ) -> None:
     data_as_of = index.get("data_as_of")
+    v2 = index.get("schema_version") == INDEX_SCHEMA_V2
+    topic_schema = TOPIC_SCHEMA_V2 if v2 else TOPIC_SCHEMA
+    window_schema = WINDOW_SCHEMA_V2 if v2 else WINDOW_SCHEMA
     windows = _mapping(index.get("windows"), field="index windows")
     topics = _mapping(index.get("topics"), field="index topics")
     if index.get("default_window") not in windows:
@@ -238,20 +250,47 @@ def _verify_release_semantics(
         reference = _mapping(raw_reference, field="topic reference")
         path = _safe_ref_path(reference.get("path"))
         payload = assets.get(path)
-        if payload is None or payload.get("schema_version") != TOPIC_SCHEMA:
+        if payload is None or payload.get("schema_version") != topic_schema:
             raise TrendMonitoringError(f"topic schema mismatch: {path}")
         _topic_identity(payload, expected_id=topic_id, location=path)
         if payload.get("data_as_of") != data_as_of:
             raise TrendMonitoringError(f"topic data_as_of mismatch: {path}")
         topic_paths[topic_id] = path
 
+    cutoff = None
+    if "refresh_as_of" in index:
+        if not v2 or index.get("lineage_mode") != "lineage_index_v1" or "history" not in index:
+            raise TrendMonitoringError("invalid trend refresh clock")
+        cutoff = _timestamp(index["refresh_as_of"], field="refresh_as_of")
+    previous_date = None
+    for raw in _array(index.get("history", []), field="history"):
+        path = _safe_ref_path(_mapping(raw, field="history reference").get("path"))
+        chunk = assets.get(path)
+        if chunk is None or chunk.get("schema_version") != HISTORY_SCHEMA:
+            raise TrendMonitoringError(f"history schema mismatch: {path}")
+        as_of = _timestamp(chunk.get("as_of"), field="history cutoff")
+        if cutoff is not None and cutoff != as_of:
+            raise TrendMonitoringError(f"history cutoff mismatch: {path}")
+        cutoff = as_of
+        for row in _array(chunk.get("rows"), field="history rows"):
+            date = _timestamp(_mapping(row, field="history row").get("at"), field="history.at")
+            if date > cutoff or (previous_date is not None and date < previous_date):
+                raise TrendMonitoringError(f"history date mismatch: {path}")
+            previous_date = date
+
     topics_seen: set[str] = set()
     for window_name, raw_reference in sorted(windows.items()):
         reference = _mapping(raw_reference, field="window reference")
         path = _safe_ref_path(reference.get("path"))
         payload = assets.get(path)
-        if payload is None or payload.get("schema_version") != WINDOW_SCHEMA:
+        if payload is None or payload.get("schema_version") != window_schema:
             raise TrendMonitoringError(f"window schema mismatch: {path}")
+        if "history" in index:
+            basis = _mapping(payload.get("basis"), field="comparison basis")
+            end = _timestamp(basis.get("as_of"), field="window cutoff")
+            if cutoff is not None and end != cutoff:
+                raise TrendMonitoringError(f"window history cutoff mismatch: {path}")
+            cutoff = end
         if payload.get("window") != window_name:
             raise TrendMonitoringError(f"window identity mismatch: {path}")
         if payload.get("data_as_of") != data_as_of:
@@ -318,11 +357,15 @@ def verify_live_release(
     checked_max_age = _positive_hours(max_age_hours)
     index_raw = loader(index_url, INDEX_LIMIT_BYTES)
     index = _decode_json(index_raw, source="live index")
-    if index.get("schema_version") != INDEX_SCHEMA:
-        raise TrendMonitoringError(f"live index schema must be {INDEX_SCHEMA}")
+    if index.get("schema_version") not in (INDEX_SCHEMA, INDEX_SCHEMA_V2):
+        raise TrendMonitoringError(f"live index schema must be {INDEX_SCHEMA} or {INDEX_SCHEMA_V2}")
 
     generated_at = _timestamp(index.get("generated_at"), field="generated_at")
     data_as_of = _timestamp(index.get("data_as_of"), field="data_as_of")
+    if "refresh_as_of" in index:
+        refreshed = _timestamp(index["refresh_as_of"], field="refresh_as_of")
+        if refreshed > checked_now or refreshed < data_as_of:
+            raise TrendMonitoringError("invalid trend refresh clock")
     for field, timestamp in (
         ("generated_at", generated_at),
         ("data_as_of", data_as_of),
@@ -355,16 +398,17 @@ def verify_live_release(
             raise TrendMonitoringError(f"asset hash mismatch: {path}")
         decoded_assets[path] = _decode_json(raw, source=f"live asset {path}")
         verified_bytes += len(raw)
-        manifest.update(f"{path}\0{expected_size}\0{expected_hash}\n".encode("utf-8"))
+        manifest.update(f"{path}\0{expected_size}\0{expected_hash}\n".encode())
 
     _verify_release_semantics(index, assets=decoded_assets)
 
     data_age = (checked_now - data_as_of).total_seconds() / 3600
     return {
         "status": "ok",
-        "schema_version": INDEX_SCHEMA,
+        "schema_version": index["schema_version"],
         "generated_at": index["generated_at"],
         "data_as_of": index["data_as_of"],
+        "refresh_as_of": index.get("refresh_as_of"),
         "age_hours": round(data_age, 6),
         "asset_count": len(refs),
         "verified_bytes": verified_bytes,

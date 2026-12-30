@@ -1,0 +1,3 @@
+{{- $home := dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" .Site.Home.Permalink -}}
+{{- $section := dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice $home $section) }}</script>

@@ -376,13 +376,21 @@ async function bootstrap(id, payload) {
     state.hotGraph = null;
     state.fullGraph = null;
 
-    const index = await fetchJson(state.indexUrl, id, "bootstrap");
+    // Hugo may package the two first-screen JSON files with this
+    // fingerprinted worker. A client requesting any other generation
+    // or base path must still follow its own manifest over the network.
+    const seed = typeof AI_STACK_GRAPH_SEED === "string" && !state.baseUrl
+        ? JSON.parse(AI_STACK_GRAPH_SEED) : null;
+    const bundled = Boolean(seed?.url === state.indexUrl && seed.index && seed.core);
+    const index = bundled ? seed.index : await fetchJson(state.indexUrl, id, "bootstrap");
     if (epoch !== state.epoch) throw new CancelledRequestError();
     state.index = index || {};
     state.version = Math.max(1, asNumber(index?.version ?? index?.schema_version, 1));
     state.files = index?.files || {};
 
-    const core = await loadGraphFile("core", id, "bootstrap");
+    const core = bundled && fileFor("core") === "core.json"
+        ? normalizeGraph(seed.core)
+        : await loadGraphFile("core", id, "bootstrap");
     if (epoch !== state.epoch) throw new CancelledRequestError();
     state.core = core;
 
@@ -549,7 +557,20 @@ async function community(id, payload) {
 
     if (state.version >= 2 && fileFor("community")) {
         await ensureCommunityGraph(id, "community");
-        return { graph: trimGraph(visibleCommunityGraph(), limit, FOCUS_EDGE_LIMIT) };
+        const graph = trimGraph(visibleCommunityGraph(), limit, FOCUS_EDGE_LIMIT);
+        if (typeof payload.subjectId === "string" && payload.subjectId.startsWith("tag:") && fileFor("search")) {
+            try {
+                await ensureSearchItems(id);
+                const group = state.searchById?.get(payload.subjectId)?.community_id;
+                if (group && graph.nodes.some((entry) => entry.id === group)) {
+                    return { graph, subjectCommunity: group };
+                }
+            } catch (error) {
+                assertActive(id);
+                // The bounded summary is useful even if its optional index is offline.
+            }
+        }
+        return { graph };
     }
 
     const hot = await ensureHotGraph(id, "community");

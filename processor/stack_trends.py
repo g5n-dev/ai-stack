@@ -25,14 +25,23 @@ import yaml
 
 from ai_stack.content_quality import analyze_post, markdown_frontmatter
 from ai_stack.identity import canonicalize_url
-from ai_stack.tag_taxonomy import normalize_tags
+from ai_stack.topic_groups import (
+    post_subjects,
+    topic_categories,
+    topic_intro,
+    topic_kind,
+    topic_scenarios,
+)
 from processor.intelligence import TREND_FORMULA, WINDOWS, calculate_trends
+from processor.keyword_trends import chart_rows, discover, keyword_events, keyword_summary
+from processor.trend_comparison import compare_topic, comparison_basis, public_basis
 
 INDEX_SCHEMA_VERSION_V1 = "stack_trends_index_v1"
 WINDOW_SCHEMA_VERSION_V1 = "stack_trends_window_v1"
 TOPIC_SCHEMA_VERSION_V1 = "stack_trends_topic_v1"
 INDEX_SCHEMA_VERSION_V2 = "stack_trends_index_v2"
 WINDOW_SCHEMA_VERSION_V2 = "stack_trends_window_v2"
+HISTORY_SCHEMA = "stack_keyword_history_v1"
 TOPIC_SCHEMA_VERSION_V2 = "stack_trends_topic_v2"
 
 # New builds emit v2; readers and verifiers retain a bounded v1 rollout fallback.
@@ -47,7 +56,8 @@ DEFAULT_LINEAGE_ROOT = (
 
 DEFAULT_WINDOW = "30d"
 MINIMUM_UNIQUE_EVENTS = 3
-WINDOW_TREND_LIMIT = 24
+TECHNICAL_TREND_LIMIT = 27
+BRAND_TREND_LIMIT = 4
 TOPIC_EVIDENCE_LIMIT = 30
 RELATED_TOPIC_LIMIT = 12
 SPARKLINE_BUCKETS = 12
@@ -69,6 +79,14 @@ _ACTIVE_QUALITY_STATUSES = {
     "interpreted_brief",
     "legacy_analysis",
     "source_brief",
+}
+_EVIDENCE_KINDS = {
+    "title": "只有标题和来源记录，未收录正文。",
+    "abstract": "收录论文摘要，可在文章内核对原文。",
+    "excerpt": "收录原文节选，可在文章内核对引文。",
+    "analysis": "要点解读",
+    "rewrite": "原文整理",
+    "article": "正文",
 }
 _DENIED_PUBLIC_KEYS = {"body", "content", "external_url", "frontmatter", "local_path"}
 _ASSET_PATH_RE = re.compile(r"^(?:windows|topics)/[a-z0-9][a-z0-9._/-]{0,220}\.json$")
@@ -383,7 +401,7 @@ def _lineage_reference(root: Path, value: Any, *, prefix: str) -> dict[str, Any]
 
 def _load_lineage_observations(
     root: str | Path | None,
-) -> tuple[dict[str, dict[str, Any]], str]:
+) -> tuple[dict[str, dict[str, Any]], str, str | None]:
     """Load verified public lineage metadata without retaining source text.
 
     Missing lineage assets are an intentional rolling-deploy fallback.  Once an
@@ -391,11 +409,11 @@ def _load_lineage_observations(
     """
 
     if root is None:
-        return {}, "url_fallback"
+        return {}, "url_fallback", None
     lineage_root = Path(root)
     index_path = lineage_root / "index.json"
     if not index_path.is_file():
-        return {}, "url_fallback"
+        return {}, "url_fallback", None
     try:
         index = json.loads(index_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -505,7 +523,10 @@ def _load_lineage_observations(
             raise StackTrendsValidationError(
                 f"lineage parent is missing: {observation_id}"
             )
-    return observations, "lineage_index_v1"
+    refreshed = _verified_release_timestamp(
+        index.get("generated_at"), field="lineage.generated_at"
+    )
+    return observations, "lineage_index_v1", refreshed
 
 
 def _source_tree_digest(content_root: Path) -> tuple[str, int, set[str]]:
@@ -703,12 +724,11 @@ def _candidate_from_post(
 
     topics = [
         topic
-        for topic in normalize_tags(metadata.get("tags"), limit=8)
+        for topic in post_subjects(metadata, document)
         if topic not in config.excluded_tags
     ]
     topics = sorted(set(topics), key=lambda item: (item.casefold(), item))
-    if not topics:
-        return None
+    # Untagged observations still contribute to the exposure denominator.
 
     source = str(metadata.get("source") or "unknown").strip() or "unknown"
     observation_id = metadata.get("observation_id")
@@ -719,6 +739,19 @@ def _candidate_from_post(
             observation_id, field=f"{path.name}.observation_id"
         )
     event_id = _event_identity(canonical_url)
+    mode = str(metadata.get("content_mode") or "")
+    evidence_kind = {
+        "source_brief": {"abstract": "abstract", "excerpt": "excerpt"}.get(
+            str(metadata.get("source_capture_mode") or ""), "title"
+        ),
+        "interpreted_brief": "analysis",
+        "evidence_backed_rewrite": "rewrite",
+    }.get(mode, "article")
+    summary = _string(
+        metadata.get("description"), field=f"{path.name}.description", maximum=240
+    )
+    if mode == "source_brief":
+        summary = _EVIDENCE_KINDS[evidence_kind]
     event = {
         "event_id": event_id,
         "canonical_event_id": event_id,
@@ -739,14 +772,17 @@ def _candidate_from_post(
         "source_weight": config.source_weight,
         "topics": topics,
         "title": _string(metadata.get("title"), field=f"{path.name}.title", maximum=300),
-        "summary": _string(
-            metadata.get("description"),
-            field=f"{path.name}.description",
-            maximum=240,
-        ),
+        "summary": summary,
+        "evidence_kind": evidence_kind,
         "internal_url": _safe_internal_url(path, metadata),
-        "scenarios": _facet_values(metadata.get("scenarios")),
-        "categories": _facet_values(metadata.get("categories")),
+        # Historical automation wrote generic categories (e.g. AI/ML项目)
+        # here. Project the same concrete tasks as new evidence-bound posts.
+        "scenarios": (
+            topic_scenarios(topics)
+            if mode in {"source_brief", "interpreted_brief", "evidence_backed_rewrite"}
+            else _facet_values(metadata.get("scenarios"))
+        ),
+        "categories": topic_categories(topics) or _facet_values(metadata.get("categories")),
     }
     return canonical_url, event
 
@@ -770,10 +806,10 @@ def _apply_lineage_to_events(
     lineage_same_event_pairs: dict[
         tuple[str, str, str], tuple[Mapping[str, Any], Mapping[str, Any]]
     ] = {}
-    for observation_id, record in lineage.items():
-        if record.get("relation") != "same_event":
+    for observation_id, relation_record in lineage.items():
+        if relation_record.get("relation") != "same_event":
             continue
-        parent_observation_id = record.get("parent_observation_id")
+        parent_observation_id = relation_record.get("parent_observation_id")
         if not isinstance(parent_observation_id, str):
             continue
         parent = lineage.get(parent_observation_id)
@@ -781,7 +817,7 @@ def _apply_lineage_to_events(
             continue
         lineage_same_event_pairs[
             (str(parent["event_id"]), observation_id, parent_observation_id)
-        ] = (record, parent)
+        ] = (relation_record, parent)
     for key in promotion_pairs:
         pair = lineage_same_event_pairs.get(key)
         if pair is None:
@@ -962,8 +998,12 @@ def adapt_posts_to_events(
         raise StackTrendsValidationError(f"content root does not exist: {root}")
     manifest = _load_quality_manifest(Path(quality_manifest_path), content_root=root)
     config = load_stack_trends_config(config_path)
-    cutoff = _parse_timestamp(as_of, field="as_of") if as_of is not None else None
-    lineage, lineage_mode = _load_lineage_observations(lineage_root)
+    lineage, lineage_mode, collected_at = _load_lineage_observations(lineage_root)
+    # The verified collection, not a wall clock or the newest author's date,
+    # advances all rolling windows. An explicit replay is not a live refresh.
+    refreshed = collected_at if as_of is None else None
+    end = as_of if as_of is not None else refreshed
+    cutoff = _parse_timestamp(end, field="as_of") if end is not None else None
 
     by_canonical_url: defaultdict[str, list[dict[str, Any]]] = defaultdict(list)
     for path in sorted(root.rglob("*.md"), key=lambda item: item.as_posix()):
@@ -1017,7 +1057,7 @@ def adapt_posts_to_events(
             _parse_timestamp(event["occurred_at"], field="occurred_at")
             for event in events
         )
-    elif cutoff is not None:
+    elif as_of is not None and cutoff is not None:
         latest = cutoff
     else:
         latest = datetime(1970, 1, 1, tzinfo=UTC)
@@ -1025,6 +1065,7 @@ def adapt_posts_to_events(
     return {
         "events": events,
         "as_of": _isoformat(effective_cutoff),
+        "refresh_as_of": refreshed,
         "data_as_of": _isoformat(latest),
         "quality_manifest_sha256": hashlib.sha256(
             Path(quality_manifest_path).read_bytes()
@@ -1353,7 +1394,7 @@ def _topic_payload(
         "topic": topic,
         "graph_node_id": topic_id,
         "data_as_of": data_as_of,
-        "description": f"本站近 30 天收录的 {topic} 相关证据与变化。",
+        "description": topic_intro(topic) or f"本站近 30 天收录的 {topic} 相关证据与变化。",
         "windows": windows,
         "related_topics": _related_topics(
             topic=topic,
@@ -1420,6 +1461,53 @@ def _write_atomic(path: Path, body: bytes) -> None:
             os.unlink(temporary_name)
 
 
+def _history_shards(
+    events: list[dict[str, Any]], cutoff: datetime, assets: dict[str, bytes]
+) -> list[dict[str, Any]]:
+    """Bound chart downloads independently of the topic and ranking shards."""
+    refs: list[dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
+    size = 0
+
+    def flush() -> None:
+        body = _stable_json_bytes({
+            "schema_version": HISTORY_SCHEMA, "as_of": _isoformat(cutoff), "rows": rows,
+        })
+        path = f"windows/keywords-{len(refs)}-{hashlib.sha256(body).hexdigest()[:12]}.json"
+        assets[path] = body
+        refs.append(_reference(path, body))
+
+    for row in chart_rows(events, cutoff):
+        _scan_public_value(row)
+        length = len(_stable_json_bytes(row))
+        if rows and size + length > WINDOW_MAX_BYTES - 256:
+            flush()
+            rows = []
+            size = 0
+        rows.append(row)
+        size += length
+    if rows:
+        flush()
+    return refs
+
+
+def _window_candidates(trends: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Separate quotas keep company mentions from displacing technical subjects.
+
+    Preserve the original order for the heat board and its validation. Evidence
+    and projections must use exactly the same set. The total is bounded even
+    when three windows contain entirely different topics.
+    """
+    slots = {True: BRAND_TREND_LIMIT, False: TECHNICAL_TREND_LIMIT}
+    selected = []
+    for trend in trends:
+        brand = topic_kind(trend["topic"]) in {"品牌", "机构"}
+        if slots[brand]:
+            selected.append(trend)
+            slots[brand] -= 1
+    return selected
+
+
 def build_stack_trends(
     *,
     content_root: str | Path,
@@ -1447,10 +1535,14 @@ def build_stack_trends(
     )
     durations = _duration_by_name()
 
+    candidates = {
+        name: _window_candidates(calculated["windows"][name]["trends"])
+        for name, _ in WINDOWS
+    }
     projected_by_window: dict[str, dict[str, dict[str, Any]]] = {}
     ordered_by_window: dict[str, list[dict[str, Any]]] = {}
     for window_name, _ in WINDOWS:
-        trends = calculated["windows"][window_name]["trends"][:WINDOW_TREND_LIMIT]
+        trends = candidates[window_name]
         projected = [
             _trend_projection(
                 trend,
@@ -1472,6 +1564,8 @@ def build_stack_trends(
         key=lambda item: (item.casefold(), item),
     )
     assets: dict[str, bytes] = {}
+    keyword_pool = keyword_events(events, cutoff=cutoff)
+    history = _history_shards(keyword_pool, cutoff, assets)
     topic_refs: dict[str, dict[str, Any]] = {}
     for topic in topic_labels:
         payload = _topic_payload(
@@ -1492,18 +1586,20 @@ def build_stack_trends(
 
     window_refs: dict[str, dict[str, Any]] = {}
     window_stats: dict[str, dict[str, int]] = {}
-    for window_name, _ in WINDOWS:
+    for window_name, duration in WINDOWS:
+        basis = comparison_basis(events, cutoff=cutoff, duration=duration)
         projected = []
         for trend in ordered_by_window[window_name]:
             projected.append(
                 {
                     **trend,
                     "detail_path": topic_refs[trend["id"]]["path"],
+                    "comparison": compare_topic(trend["topic"], basis),
                 }
             )
         evidence_ids = {
             event_id
-            for trend in calculated["windows"][window_name]["trends"][:WINDOW_TREND_LIMIT]
+            for trend in candidates[window_name]
             for event_id in trend["event_ids"]
         }
         evidence = [
@@ -1522,6 +1618,8 @@ def build_stack_trends(
             "minimum_unique_events": MINIMUM_UNIQUE_EVENTS,
             "formula": TREND_FORMULA,
             "sample_notice": sample_notice,
+            "basis": public_basis(basis, dataset["as_of"]),
+            "discovery": discover(keyword_pool, cutoff=cutoff, duration=duration),
             "facets": facets,
             "trends": projected,
         }
@@ -1573,9 +1671,12 @@ def build_stack_trends(
             "source_count": len({event["source"] for event in events}),
             "windows": window_stats,
         },
+        "history": history,
         "windows": window_refs,
         "topics": topic_refs,
     }
+    if dataset["refresh_as_of"] is not None:
+        index["refresh_as_of"] = dataset["refresh_as_of"]
     _scan_public_value(index)
     index_body = _stable_json_bytes(index)
     assets["index.json"] = index_body
@@ -1616,6 +1717,7 @@ def build_stack_trends(
     return {
         "index_path": "index.json",
         "data_as_of": dataset["data_as_of"],
+        "refresh_as_of": dataset["refresh_as_of"],
         "file_count": verification["file_count"],
         "total_bytes": verification["total_bytes"],
     }
@@ -1718,6 +1820,82 @@ def _verify_asset_reference(
     return relative, payload, len(body)
 
 
+def _history_record(row: Any, cutoff: str) -> dict[str, Any]:
+    record = _verified_mapping(row, field="history row")
+    if set(record) != {"url", "title", "at", "source", "terms", "kind"}:
+        raise StackTrendsValidationError("invalid history fields")
+    stamp = _verified_release_timestamp(record["at"], field="history.at")
+    earliest = _parse_timestamp(cutoff, field="history.as_of") - timedelta(days=60)
+    if not _isoformat(earliest) <= stamp <= cutoff:
+        raise StackTrendsValidationError("history timestamp outside chart range")
+    for key, maximum in (("title", 300), ("source", 160)):
+        if _string(record[key], field=key, maximum=maximum) != record[key]:
+            raise StackTrendsValidationError(f"invalid history {key}")
+    terms = _verified_list(record["terms"], field="history.terms")
+    if (
+        len(terms) > 20
+        or any(not isinstance(t, str) or not t.strip() or len(t) > 200 for t in terms)
+        or len(set(terms)) != len(terms)
+    ):
+        raise StackTrendsValidationError("invalid history terms")
+    if not isinstance(record["kind"], str) or record["kind"] not in _EVIDENCE_KINDS:
+        raise StackTrendsValidationError("invalid history evidence kind")
+    url = record["url"]
+    if not isinstance(url, str) or _safe_internal_url(Path("chart"), {"url": url}) != url:
+        raise StackTrendsValidationError("invalid history route")
+    return {
+        "event_id": url,
+        "canonical_event_id": url,
+        "occurred_at": stamp,
+        "topics": terms,
+        "source": record["source"],
+    }
+
+
+def _verify_history_window(
+    payload: Mapping[str, Any],
+    history: list[dict[str, Any]],
+    first_visible: Mapping[str, str],
+    history_cutoff: str | None,
+    duration: timedelta,
+) -> None:
+    """Recompute denominators, term counts and standardized changes from chart data."""
+    basis = _verified_mapping(payload.get("basis"), field="comparison basis")
+    end = _verified_release_timestamp(basis.get("as_of"), field="basis.as_of")
+    if history_cutoff and end != history_cutoff:
+        raise StackTrendsValidationError("window history cutoff mismatch")
+    cutoff = _parse_timestamp(end, field="as_of")
+    expected = comparison_basis(history, cutoff=cutoff, duration=duration)
+    if basis != public_basis(expected, end):
+        raise StackTrendsValidationError("window history count or coverage mismatch")
+    names: set[str] = set()
+    discovery = _verified_list(payload.get("discovery"), field="discovery")
+    if len(discovery) > 100:
+        raise StackTrendsValidationError("too many keyword results")
+    for entry in discovery:
+        row = _verified_mapping(entry, field="keyword")
+        name = row.get("name")
+        if not isinstance(name, str) or name in names or name not in expected["current"]["topics"]:
+            raise StackTrendsValidationError("invalid or duplicate keyword")
+        names.add(name)
+        first = _verified_release_timestamp(row.get("first"), field="keyword.first")
+        if first >= _isoformat(cutoff - timedelta(days=60)) and first != first_visible[name]:
+            raise StackTrendsValidationError("keyword first appearance mismatch")
+        if row != keyword_summary(name, first, expected, cutoff - duration):
+            raise StackTrendsValidationError("keyword discovery does not match history")
+    for entry in payload["trends"]:
+        trend = _verified_mapping(entry, field="trend")
+        name = trend.get("topic")
+        if not isinstance(name, str) or name not in expected["current"]["topics"]:
+            raise StackTrendsValidationError("trend topic missing in history")
+        if trend.get("comparison") != compare_topic(name, expected):
+            raise StackTrendsValidationError("trend comparison does not match history")
+        counts = _verified_mapping(trend.get("counts"), field="trend counts")
+        for period in ("current", "previous"):
+            if counts.get(period) != sum(expected[period]["topics"].get(name, {}).values()):
+                raise StackTrendsValidationError("trend count does not match history")
+
+
 def verify_stack_trends(
     root: str | Path,
     *,
@@ -1745,6 +1923,16 @@ def verify_stack_trends(
         raise StackTrendsValidationError(
             "index generated_at must equal data_as_of for deterministic releases"
         )
+    refresh_as_of = None
+    if "refresh_as_of" in index:
+        refresh_as_of = _verified_release_timestamp(
+            index["refresh_as_of"], field="index.refresh_as_of"
+        )
+        if (
+            not is_v2 or index.get("lineage_mode") != "lineage_index_v1"
+            or "history" not in index or refresh_as_of < data_as_of
+        ):
+            raise StackTrendsValidationError("invalid trend refresh clock")
 
     expected_windows = {name for name, _ in WINDOWS}
     windows = _verified_mapping(index.get("windows"), field="index windows")
@@ -1788,6 +1976,32 @@ def verify_stack_trends(
             raise StackTrendsValidationError("index event accounting mismatch")
 
     referenced = {"index.json"}
+    history: list[dict[str, Any]] = []
+    first_visible: dict[str, str] = {}
+    seen_routes: set[str] = set()
+    history_cutoff = None
+    for ref in _verified_list(index.get("history", []), field="history"):
+        relative, payload, _ = _verify_asset_reference(
+            output=output, reference=ref, prefix="windows/", schema=HISTORY_SCHEMA,
+            verify_hashes=verify_hashes, referenced=referenced,
+        )
+        cutoff = _verified_release_timestamp(payload.get("as_of"), field="history.as_of")
+        if refresh_as_of and cutoff != refresh_as_of:
+            raise StackTrendsValidationError("history refresh cutoff mismatch")
+        if history_cutoff and cutoff != history_cutoff:
+            raise StackTrendsValidationError("history cutoff mismatch")
+        history_cutoff = cutoff
+        for row in _verified_list(payload.get("rows"), field="history.rows"):
+            record = _history_record(row, cutoff)
+            stamp = record["occurred_at"]
+            if history and stamp < history[-1]["occurred_at"]:
+                raise StackTrendsValidationError("history timestamp mismatch")
+            if record["event_id"] in seen_routes:
+                raise StackTrendsValidationError("duplicate history event")
+            seen_routes.add(record["event_id"])
+            history.append(record)
+            for name in record["topics"]:
+                first_visible.setdefault(name, stamp)
     topic_paths: dict[str, str] = {}
     topic_payloads: dict[str, Mapping[str, Any]] = {}
     for topic_id in sorted(topics):
@@ -1842,6 +2056,11 @@ def verify_stack_trends(
         if payload.get("data_as_of") != data_as_of:
             raise StackTrendsValidationError(f"window data_as_of mismatch: {relative}")
         trends = _verified_list(payload.get("trends"), field=f"{relative} trends")
+        if "history" in index:
+            _verify_history_window(
+                payload, history, first_visible, refresh_as_of or history_cutoff,
+                dict(WINDOWS)[window_name]
+            )
         expected_count = len(trends)
         reference_count = _verified_count(
             _verified_mapping(windows[window_name], field="window reference").get(
@@ -1921,6 +2140,7 @@ def verify_stack_trends(
     return {
         "schema_version": index_schema,
         "data_as_of": data_as_of,
+        "refresh_as_of": refresh_as_of,
         "file_count": len(files),
         "total_bytes": total_bytes,
     }

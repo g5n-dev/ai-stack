@@ -1,0 +1,13 @@
+{{- /* Keep in sync with processor.reading_guide.public_passage. */ -}}
+{{- $mode := .Params.content_mode -}}
+{{- $titleOnly := eq .Params.source_capture_mode "metadata_only" -}}
+{{- $rewrite := eq $mode "evidence_backed_rewrite" -}}
+{{- $passage := "" -}}
+{{- $pattern := printf "%s> ([^\\n]+(?:\\n>[^\\n]*)*)" (.Site.Data.topic_groups.quote_pattern | default "(?m)^## 来源摘要/节选\\s+") -}}
+{{- if $rewrite }}{{ $pattern = "(?m)^## (?:核心结论|30 秒结论)[ \\t]*\\n+([^\\n]+(?:\\n+[^#\\n][^\\n]*)*)" }}{{ end -}}
+{{- if and (not $titleOnly) (in (slice "source_brief" "interpreted_brief" "evidence_backed_rewrite") $mode) -}}
+  {{- with findRESubmatch $pattern .RawContent 1 -}}
+    {{- $passage = substr (index (index . 0) 1) 0 3000 -}}
+  {{- end -}}
+{{- end -}}
+{{- return $passage -}}

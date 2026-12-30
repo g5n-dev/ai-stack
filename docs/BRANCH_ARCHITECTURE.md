@@ -16,7 +16,7 @@
 
 | 场景 | 工作流名 | 触发器 | 稳定检查或结果 |
 | --- | --- | --- | --- |
-| Pull Request | `PR CI` | `pull_request` → `main`；手动 | `Unit Tests`；同一 PR 的旧运行可取消 |
+| Pull Request | `Protected PR Gate` 和 `PR CI` | 面向 `main` 的 `pull_request_target` 通过受信任控制器触发 `workflow_dispatch` | `Unit Tests` 对应精确 PR 头提交。同一 PR 的旧检查可取消。 |
 | 发布与数据刷新 | `Build and Deploy` | push → `main`；`17 * * * *`；手动 | 精确 SHA 的验证、持久化、构建、部署与生产烟测 |
 | 生产状态巡检 | `System Monitoring & Content Quality Tracking` | `41 * * * *`；手动 | 只读比较 `main` 与生产 release marker；3 小时分歧、12 小时陈旧阈值 |
 | 安全删除 | `Delete Post` | 手动 | 只读分析与有保护的 writer 分离；重建派生数据后触发主部署 |
@@ -51,10 +51,10 @@ refresh → validate → persist → build → deploy → production-verify → 
 生成数据依次通过：
 
 ```text
-lineage → content quality → trends → graph
+lineage → content quality → reading checks → trends → graph
 ```
 
-任何分片、哈希、来源契约或固定点不一致都会失败关闭；不能靠手改 JSON 或放宽阈值继续发布。
+PR 测试在 CPU 上运行 GTE 中英双语选句与 Qwen 双样例推理。完整刷新在首篇合格新稿到达时才启动同批共用的写作进程，退出后清理临时权重。新文章随附选句区间、结构、历史链接，以及通过检查的模型导读。后续离线核对公开文字、解读和链接。模型训练与导出仅在本地执行。任何分片、哈希、来源契约或固定点不一致都会阻止发布。
 
 ## 精确发布与恢复
 
@@ -74,7 +74,7 @@ lineage → content quality → trends → graph
 
 ## 合并与运维核对
 
-1. 功能分支每次更新后，确认 `PR CI / Unit Tests` 针对最新 SHA 运行并通过。
+1. 功能分支每次更新后，确认 `Protected PR Gate` 已启动 `trusted-ci:<提交 SHA>`，且 `Unit Tests` 对应最新提交并通过。
 2. 合并到 `main` 后，确认 `Build and Deploy` 显示完整七段 DAG，而非旧的单 job。
 3. 数据提交仅来自 `persist` 白名单，远端 SHA 竞争时运行必须失败。
 4. 发布成功后确认 `production-verify` 绿色，并存在对应 SHA 的生产验证回执。

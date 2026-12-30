@@ -4,7 +4,7 @@
     <a class="site-header__brand" data-site-brand href="{{ .Site.Home.RelPermalink }}"
         aria-label="返回 AI Stack 首页">
         <img class="site-header__brand-icon" data-site-brand-icon
-            src="{{ "vendor/material-symbols/terminal.svg" | relURL }}" width="30" height="30" alt=""
+            src="{{ "img/stack-mark.svg" | relURL }}" width="30" height="30" alt=""
             decoding="async">
         <span class="site-header__brand-copy">
             <strong class="site-header__title">{{ .Site.Title }}</strong>
@@ -50,10 +50,10 @@
         </button>
 
         <div class="site-header__actions">
+            {{ partial "motion-toggle.html" "site-header__motion" }}
             {{- with .Site.Params.github }}
             <a class="site-header__secure" href="{{ . }}" aria-label="打开 AI Stack GitHub">
-                <span>安全连接</span>
-                <span class="site-header__secure-state">OPERATIONAL</span>
+                <span>GitHub ↗</span>
             </a>
             {{- end }}
             <a class="site-header__rss" href="{{ "index.xml" | relURL }}" aria-label="订阅 RSS">

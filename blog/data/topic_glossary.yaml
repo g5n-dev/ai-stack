@@ -1,0 +1,875 @@
+# Use the exact topic label from topic_groups.yaml. Slugs are permanent public URLs.
+# Entries without a slug explain a title phrase in the chart only.
+AI Agent:
+  kind: 领域
+  slug: ai-agent
+  intro: 智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。
+MCP:
+  kind: 协议
+  slug: mcp
+  intro: 模型上下文协议（Model Context Protocol）规定了 AI 应用如何发现和调用外部工具、读取资源。
+RAG:
+  kind: 方法
+  slug: rag
+  intro: 检索增强生成（Retrieval-Augmented Generation）先从文档库检索相关片段，再让模型据此回答问题。
+OpenClaw:
+  kind: 工具
+  slug: openclaw
+  intro: 可自行部署的开源智能体框架，能通过消息渠道接收任务，调用本地工具和外部服务。
+Prompt 工程:
+  kind: 方法
+  slug: prompt-engineering
+  intro: 通过调整指令、示例和输出格式，让模型更稳定地完成特定任务。
+上下文工程:
+  kind: 方法
+  slug: context-engineering
+  intro: 为模型选择和组织当前任务需要的指令、对话记录、检索结果和工具反馈。
+Search:
+  kind: 领域
+  slug: search
+  intro: 信息检索根据查询找出候选文档，再按关键词匹配或语义相关性等信号排序。
+ACP:
+  kind: 协议
+  slug: acp
+  intro: 此处指 Agent Client Protocol，约定代码编辑器如何向编程智能体发送任务并接收进度与修改。
+Harness:
+  kind: 框架
+  slug: harness
+  intro: 围绕模型搭建的执行框架，负责分配工具、维护任务状态、检查结果和处理失败。
+Open Interpreter:
+  kind: 工具
+  slug: open-interpreter
+  intro: 用自然语言向计算机下达任务，由模型编写并运行代码来处理文件、数据或其他本地操作。
+Multi-Agent:
+  kind: 架构
+  slug: multi-agent
+  intro: 多个智能体通过分工、交换信息或交叉检查，共同完成一项任务。
+Computer Use:
+  kind: 场景
+  slug: computer-use
+  intro: 模型观察屏幕或界面状态，借助点击、输入和滚动等操作使用软件。
+向量检索:
+  kind: 方法
+  slug: vector-search
+  intro: 把文档和查询编码为向量，通过向量之间的相似度找到语义相近的内容。
+知识图谱:
+  kind: 方法
+  slug: knowledge-graph
+  intro: 用节点表示实体、用边表示关系，让人或程序能沿着关系查找关联信息。
+
+大语言模型:
+  kind: 领域
+  slug: llm
+  intro: 大语言模型（LLM）从大量文本中学习语言规律，可以根据上下文生成文本、回答问题或编写代码。
+多模态:
+  kind: 领域
+  slug: multimodal
+  intro: 在同一个模型或系统里结合文字、图像、音频或视频，例如根据一张图回答问题。
+强化学习:
+  kind: 方法
+  slug: reinforcement-learning
+  intro: 智能体反复尝试行动，根据环境给出的奖励学习怎样获得更高的长期回报。
+模型微调:
+  kind: 方法
+  slug: fine-tuning
+  intro: 在预训练模型的基础上，用特定领域或任务的数据继续训练，使模型适应新需求。
+机器学习:
+  kind: 领域
+  slug: machine-learning
+  intro: 让计算机从样本中学习规律，用来对新数据进行预测、分类或决策。
+生成式 AI:
+  kind: 领域
+  slug: generative-ai
+  intro: 从训练数据中学习内容的分布，再按提示生成新的文字、图像、声音或代码。
+计算机视觉:
+  kind: 领域
+  slug: computer-vision
+  intro: 从图像和视频中辨认物体、划分区域、恢复空间结构或理解场景。
+自然语言处理:
+  kind: 领域
+  slug: nlp
+  intro: 让计算机处理人类语言，典型任务包括分词、翻译、信息抽取和文本生成。
+Transformer:
+  kind: 架构
+  slug: transformer
+  intro: 以注意力机制为核心的神经网络架构，让序列中的各个位置按相关性交换信息。
+扩散模型:
+  kind: 模型
+  slug: diffusion-models
+  intro: 一类生成模型，学习如何逐步消除噪声，从随机起点生成图像、音频等内容。
+深度学习:
+  kind: 领域
+  slug: deep-learning
+  intro: 用多层神经网络从数据中逐步学习特征，例如从像素中识别边缘、形状和物体。
+KV Cache:
+  kind: 方法
+  slug: kv-cache
+  intro: 模型生成文本时缓存之前词元的键和值，后续生成可复用这些计算，代价是占用更多内存。
+模型推理:
+  kind: 方法
+  slug: inference
+  intro: 把新输入交给训练好的模型计算输出，部署时常关注首个词元的延迟、吞吐量和内存占用。
+Attention:
+  kind: 方法
+  slug: attention
+  intro: 注意力机制让模型在处理当前位置时，按相关程度汇总其他位置的信息。
+Amazon Nova:
+  kind: 模型
+  slug: amazon-nova
+  intro: 亚马逊的基础模型系列，覆盖文本与图像理解、内容生成等任务。
+Google DeepMind:
+  kind: 机构
+  slug: google-deepmind
+  intro: 谷歌的人工智能研究团队，研究方向包括基础模型、强化学习和科学计算。
+Algorithms:
+  kind: 领域
+  slug: algorithms
+  intro: 算法是一组明确的求解步骤，常用正确性、运行时间和内存开销衡量不同方案。
+Computer modeling:
+  kind: 领域
+  slug: computer-modeling
+  intro: 用数学关系和计算程序描述现实系统，模拟不同条件下的结构或行为。
+Kimi K3:
+  kind: 版本
+  slug: kimi-k3
+  intro: 本站收录的 Kimi 系列模型名称，相关报道关注模型规模、开放权重和任务表现。
+Statistics:
+  kind: 领域
+  slug: statistics
+  intro: 统计学研究如何从样本估计总体规律，以及怎样衡量这些估计的不确定性。
+模型评测:
+  kind: 方法
+  slug: model-evaluation
+  intro: 用统一的任务、数据和评分标准，比较模型的能力、可靠性与运行成本。
+
+Claude Code:
+  kind: 工具
+  slug: claude-code
+  intro: Anthropic 的编程智能体，可阅读代码库、修改文件、运行命令并根据测试结果继续调整。
+TypeScript:
+  kind: 语言
+  slug: typescript
+  intro: 在 JavaScript 基础上加入静态类型检查的语言，可在运行前发现许多接口和数据类型问题。
+Codex:
+  kind: 工具
+  slug: codex
+  intro: OpenAI 的编程智能体，可结合项目代码执行开发任务，例如修复问题、添加功能和运行测试。
+Python:
+  kind: 语言
+  slug: python
+  intro: 一种通用编程语言，常用于自动化脚本、数据分析、机器学习和后端服务开发。
+命令行工具:
+  kind: 工具
+  slug: cli
+  intro: 通过终端命令、参数和标准输入输出执行任务的程序，适合批处理和脚本自动化。
+Java:
+  kind: 语言
+  slug: java
+  intro: 以静态类型和虚拟机生态为基础的通用编程语言，常用于后端服务与企业应用。
+JavaScript:
+  kind: 语言
+  slug: javascript
+  intro: 浏览器原生支持的编程语言，用于实现网页交互，也能在服务端运行。
+Rust:
+  kind: 语言
+  slug: rust
+  intro: 通过所有权和借用规则在编译期检查内存使用，适合开发系统软件和高性能工具。
+Vibe Coding:
+  kind: 方法
+  slug: vibe-coding
+  intro: 主要用自然语言描述需求，再根据程序的运行效果引导 AI 反复修改代码的开发方式。
+Swift:
+  kind: 语言
+  slug: swift
+  intro: 一种强调类型安全的编程语言，常用于开发 iOS、macOS 等平台的应用。
+Kotlin:
+  kind: 语言
+  slug: kotlin
+  intro: 能与 Java 代码互操作的编程语言，常用于 Android、服务端和跨平台开发。
+Go:
+  kind: 语言
+  slug: go
+  intro: 一种带有轻量级并发机制的编译型语言，常用于网络服务、命令行工具和云基础设施。
+PyTorch:
+  kind: 框架
+  slug: pytorch
+  intro: 提供张量计算、自动求导和神经网络组件的开源框架，用于训练和运行机器学习模型。
+llama.cpp:
+  kind: 工具
+  slug: llama-cpp
+  intro: 用 C 和 C++ 编写的开源推理引擎，可在本地 CPU 或 GPU 上运行量化后的大语言模型。
+Android:
+  kind: 平台
+  slug: android
+  intro: 面向手机、平板等设备的操作系统和应用平台，涵盖应用开发、设备能力与端侧推理。
+C++:
+  kind: 语言
+  slug: cpp
+  intro: 支持直接管理内存和硬件资源的编译型语言，常用于高性能计算、推理引擎与系统开发。
+Developer tools:
+  kind: 工具
+  slug: developer-tools
+  intro: 辅助软件开发的工具，包括代码编辑器、调试器、构建系统和自动化测试工具。
+Jupyter Notebook:
+  kind: 工具
+  slug: jupyter-notebook
+  intro: 把可执行代码、图表和说明文字放在同一份交互式文档中，适合探索数据和记录实验。
+
+数据库:
+  kind: 领域
+  slug: databases
+  intro: 负责组织、存储和查询数据的系统，典型问题包括索引设计、并发访问和数据一致性。
+Kubernetes:
+  kind: 平台
+  slug: kubernetes
+  intro: 开源容器编排平台，负责把应用分配到集群节点并管理部署、扩缩容和故障恢复。
+GPU:
+  kind: 硬件
+  slug: gpu
+  intro: 图形处理器能并行执行大量相似的计算，常用于加速神经网络的训练与推理。
+Docker:
+  kind: 工具
+  slug: docker
+  intro: 将应用和依赖打包成镜像，再用容器运行，便于在开发和部署环境间复现程序行为。
+AWS Lambda:
+  kind: 服务
+  slug: aws-lambda
+  intro: 按事件运行函数的云服务，开发者可以用它处理上传文件、消息队列或 API 请求。
+Amazon DynamoDB:
+  kind: 服务
+  slug: amazon-dynamodb
+  intro: 托管的键值与文档数据库，适合按键快速读写用户状态、会话和应用数据。
+AWS Fargate:
+  kind: 服务
+  slug: aws-fargate
+  intro: 托管容器运行所需的计算资源，让团队按任务配置处理器和内存。
+Amazon Elastic Kubernetes Service:
+  kind: 服务
+  slug: amazon-eks
+  intro: 简称 EKS，由 AWS 托管 Kubernetes 控制平面，用于部署和管理容器集群。
+Amazon Simple Storage Service (S3):
+  kind: 服务
+  slug: amazon-s3
+  intro: 对象存储服务，用存储桶和对象键组织文件、数据集、备份和模型权重。
+Data Infrastructure:
+  kind: 领域
+  slug: data-infrastructure
+  intro: 支撑数据采集、传输、存储、计算和治理的一组系统，连接数据来源与下游应用。
+Google Cloud:
+  kind: 平台
+  slug: google-cloud
+  intro: 谷歌提供的云计算平台，涵盖算力、存储、数据分析和模型开发部署服务。
+AWS Glue:
+  kind: 服务
+  slug: aws-glue
+  intro: 用于发现数据、维护数据目录和运行数据清洗转换任务的托管服务。
+AWS ParallelCluster:
+  kind: 工具
+  slug: aws-parallelcluster
+  intro: 在 AWS 上配置和管理高性能计算集群的工具，适用于需要多节点协同的计算任务。
+Amazon API Gateway:
+  kind: 服务
+  slug: amazon-api-gateway
+  intro: 统一接收 API 请求并转发到后端服务，可集中配置访问控制、流量限制和监控。
+Amazon Athena:
+  kind: 服务
+  slug: amazon-athena
+  intro: 用 SQL 直接查询 S3 等数据源中的数据，适合临时分析日志和数据集。
+Amazon CloudWatch:
+  kind: 服务
+  slug: amazon-cloudwatch
+  intro: 收集应用与云资源的指标、日志和告警，帮助定位性能异常和运行故障。
+Amazon EC2:
+  kind: 服务
+  slug: amazon-ec2
+  intro: 在云端按需创建虚拟服务器，可按应用负载选择处理器、内存、存储和网络配置。
+Amazon Elastic File System (EFS):
+  kind: 服务
+  slug: amazon-efs
+  intro: 多台计算实例可以同时挂载的托管文件系统，适合共享目录和训练数据。
+Amazon EventBridge:
+  kind: 服务
+  slug: amazon-eventbridge
+  intro: 根据规则把来自应用或云服务的事件路由给对应的处理程序。
+Amazon RDS:
+  kind: 服务
+  slug: amazon-rds
+  intro: 托管关系型数据库服务，提供实例配置、备份、维护和恢复等能力。
+Amazon Simple Notification Service (SNS):
+  kind: 服务
+  slug: amazon-sns
+  intro: 按发布与订阅模式分发消息，让同一条通知送达多个订阅端。
+Amazon Simple Queue Service (SQS):
+  kind: 服务
+  slug: amazon-sqs
+  intro: 在消息生产者和消费者之间提供托管队列，帮助异步处理任务和缓冲流量高峰。
+Amazon VPC:
+  kind: 服务
+  slug: amazon-vpc
+  intro: 在 AWS 上划分虚拟网络，配置子网、路由和资源之间的连通范围。
+Analytics:
+  kind: 领域
+  slug: analytics
+  intro: 通过查询、统计和可视化从数据中发现规律，解释业务指标或系统行为的变化。
+Elastic Load Balancing:
+  kind: 服务
+  slug: elastic-load-balancing
+  intro: 把进入应用的请求分配给多个可用的后端实例或容器，分散负载。
+Production Engineering:
+  kind: 领域
+  slug: production-engineering
+  intro: 围绕线上系统的部署、监控、容量规划和故障响应，改善服务可靠性。
+Systems design:
+  kind: 领域
+  slug: systems-design
+  intro: 根据业务约束设计模块、数据流和接口，在延迟、可靠性、扩展性与成本之间取舍。
+
+AI 安全:
+  kind: 领域
+  slug: ai-safety
+  intro: 研究怎样识别和降低模型误用、输出失当或智能体越权行动等风险。
+Safety:
+  kind: 领域
+  slug: safety
+  intro: 关注系统运行造成的意外伤害，涵盖风险评估、行为边界和故障保护。
+Security:
+  kind: 领域
+  slug: security
+  intro: 关注如何保护系统、应用和数据，降低未经授权的访问、篡改与服务中断风险。
+Amazon Bedrock Guardrails:
+  kind: 服务
+  slug: amazon-bedrock-guardrails
+  intro: 为生成式 AI 应用设置输入与输出检查规则，帮助识别受限内容或敏感信息。
+AWS Identity and Access Management (IAM):
+  kind: 服务
+  slug: aws-iam
+  intro: 用身份、角色和策略规定哪些用户或服务可以对 AWS 资源执行哪些操作。
+AWS Secrets Manager:
+  kind: 服务
+  slug: aws-secrets-manager
+  intro: 集中管理应用凭据等敏感配置，支持按权限读取和定期轮换。
+Ethics:
+  kind: 领域
+  slug: ethics
+  intro: 研究技术应用中的公平、责任和知情同意等问题，以及决策会影响哪些人。
+Security & Privacy:
+  kind: 领域
+  slug: security-privacy
+  intro: 同时关注系统防护和个人信息的采集、使用、保留与共享边界。
+Technology and society:
+  kind: 领域
+  slug: technology-society
+  intro: 观察技术如何改变工作、教育、公共政策和社会关系，以及这些变化如何影响不同群体。
+
+Claude:
+  kind: 模型
+  slug: claude
+  intro: Anthropic 的 AI 模型与助手系列，可用于对话、长文档分析和编程。
+Amazon Bedrock AgentCore:
+  kind: 平台
+  slug: amazon-bedrock-agentcore
+  intro: 用于部署和运行 AI 智能体的一组托管服务，覆盖运行环境、记忆、工具接入和可观测性。
+Gemini:
+  kind: 模型
+  slug: gemini
+  intro: 谷歌的多模态模型系列，能结合文字、图像等输入完成理解和生成任务。
+Amazon Bedrock:
+  kind: 平台
+  slug: amazon-bedrock
+  intro: AWS 的生成式 AI 平台，提供基础模型调用、知识库接入和智能体构建等能力。
+ChatGPT:
+  kind: 工具
+  slug: chatgpt
+  intro: OpenAI 的对话式 AI 应用，可围绕用户提供的问题或材料进行写作、分析与编程。
+Qwen:
+  kind: 模型
+  slug: qwen
+  intro: 通义千问是阿里巴巴的模型系列，覆盖语言理解、内容生成、代码和多模态任务。
+DeepSeek:
+  kind: 模型
+  slug: deepseek
+  intro: 深度求索及其开发的模型系列，本站关注语言模型、代码生成、推理和训练方法。
+Amazon Quick Suite:
+  kind: 平台
+  slug: amazon-quick-suite
+  intro: 面向企业的工作平台，把内部信息检索、数据分析与工作流程自动化结合起来。
+Amazon Quick Sight:
+  kind: 工具
+  slug: amazon-quick-sight
+  intro: 用于探索数据和制作交互式仪表盘的商业智能工具，方便团队跟踪业务指标。
+Amazon SageMaker AI:
+  kind: 平台
+  slug: amazon-sagemaker-ai
+  intro: 托管的机器学习服务，覆盖模型开发、训练、调优和推理部署。
+Google Workspace:
+  kind: 平台
+  slug: google-workspace
+  intro: 谷歌的办公协作套件，支持团队共同编辑文档、处理邮件、管理日程和组织会议。
+Amazon SageMaker:
+  kind: 平台
+  slug: amazon-sagemaker
+  intro: AWS 的数据与机器学习平台，连接数据准备、模型开发和部署等工作环节。
+Google One:
+  kind: 服务
+  slug: google-one
+  intro: 谷歌面向个人用户的订阅服务，本站收录与云存储和 AI 功能相关的产品动态。
+AI Adoption:
+  kind: 领域
+  slug: ai-adoption
+  intro: 关注个人或组织如何把 AI 引入日常工作，包括场景选择、团队培训和成效评估。
+AWS DeepRacer:
+  kind: 服务
+  slug: aws-deepracer
+  intro: 以自动驾驶小车和虚拟赛道为实验环境，帮助学习强化学习中的奖励设计与策略训练。
+AWS Marketplace:
+  kind: 平台
+  slug: aws-marketplace
+  intro: 用于发现、订阅和部署第三方软件、数据与云解决方案的在线市场。
+Amazon Bedrock Agents:
+  kind: 服务
+  slug: amazon-bedrock-agents
+  intro: 将基础模型与知识库、业务接口和操作步骤连接起来，构建能执行任务的智能体。
+Amazon Bedrock Knowledge Bases:
+  kind: 服务
+  slug: amazon-bedrock-knowledge-bases
+  intro: 把企业文档等数据源接入检索流程，为模型回答问题提供相关的资料片段。
+Amazon Rekognition:
+  kind: 服务
+  slug: amazon-rekognition
+  intro: 托管的图像和视频分析服务，可识别物体、场景及画面中的文本等内容。
+Amazon SageMaker HyperPod:
+  kind: 平台
+  slug: amazon-sagemaker-hyperpod
+  intro: 为大规模模型训练等任务管理计算集群，支持多节点协同和故障恢复。
+Amazon SageMaker Unified Studio:
+  kind: 平台
+  slug: amazon-sagemaker-unified-studio
+  intro: 让数据工程、分析和机器学习团队在同一工作环境中查找数据并协作开发项目。
+Brain and cognitive sciences:
+  kind: 领域
+  slug: brain-cognitive-sciences
+  intro: 研究大脑如何支持感知、记忆、学习和决策，以及这些机制与计算模型的联系。
+Gemini App:
+  kind: 工具
+  slug: gemini-app
+  intro: 面向用户的 Gemini 助手应用，可以通过对话处理问题、文档和多媒体材料。
+Gemini Notebook:
+  kind: 工具
+  slug: gemini-notebook
+  intro: 围绕用户提供的资料进行整理、摘要和问答的笔记应用，本站也收录与 NotebookLM 相关的报道。
+Google Ads:
+  kind: 服务
+  slug: google-ads
+  intro: 谷歌的广告投放平台，相关内容涵盖素材生成、受众匹配和投放效果分析。
+Google Health:
+  kind: 服务
+  slug: google-health
+  intro: 汇集谷歌在健康科技和医疗人工智能方向的研究、产品与合作项目。
+Health:
+  kind: 领域
+  slug: health
+  intro: 关注 AI 与数据技术在医学研究、健康服务和医疗工作流程中的应用。
+Human-computer interaction:
+  kind: 领域
+  slug: human-computer-interaction
+  intro: 人机交互研究人如何理解和操作计算系统，以及界面设计如何影响使用体验。
+Mental health:
+  kind: 领域
+  slug: mental-health
+  intro: 汇集心理健康领域的技术研究，关注数字工具的应用场景、效果评估与使用边界。
+WhatsApp:
+  kind: 工具
+  slug: whatsapp
+  intro: 即时通信应用，本站关注对话助手、消息交互和企业服务接入等应用场景。
+
+# Title phrases can be more ambiguous than catalog topics. Keep them scoped.
+Long-Horizon:
+  kind: 方法
+  intro: 长程任务需要连续完成多个相互依赖的步骤，考验智能体能否维持目标、记住进度并纠正偏差。
+Test-Time:
+  kind: 术语
+  intro: 指模型训练完成后处理新输入的阶段，常见研究会在这一阶段增加计算或调整策略来改善结果。
+Mistral:
+  kind: 品牌
+  slug: mistral
+  intro: 此处通常指 Mistral AI 及其模型，本站记录涉及语言模型、文档识别与工具调用。
+Open Weights:
+  kind: 术语
+  intro: 开放权重指模型参数可供下载使用，训练数据、训练代码和许可范围仍需分别确认。
+Self-Distillation:
+  kind: 方法
+  intro: 自蒸馏让模型利用自身或先前版本产生的预测作为训练信号，继续改进表现。
+Reasoning:
+  kind: 方法
+  intro: 在模型研究中指推理能力，例如把一个复杂问题分成若干步骤并检验中间结论。
+Diffusion:
+  kind: 方法
+  intro: 在生成模型中通常指扩散过程，模型会学习逐步逆转加噪过程，从噪声中生成样本。
+Foundation Model:
+  kind: 领域
+  intro: 基础模型先在大规模数据上训练，再通过提示、微调或工具接入适配不同的下游任务。
+On-Policy:
+  kind: 方法
+  intro: 在强化学习中，使用当前策略采集的经验来评估或改进该策略。
+OpenAI:
+  kind: 机构
+  slug: openai
+  intro: 开发 GPT 系列模型、ChatGPT 和 Codex 等产品的人工智能研究与技术机构。
+Anthropic:
+  kind: 机构
+  slug: anthropic
+  intro: 开发 Claude 系列模型和 Claude Code 的人工智能研究与技术机构。
+LLM Inference:
+  kind: 方法
+  intro: 使用训练好的大语言模型处理新输入并生成输出，常关注延迟、吞吐量和显存开销。
+
+# Model names are scoped to the corresponding reports, with no inferred release dates.
+Opus 5.6:
+  kind: 版本
+  slug: opus-5-6
+  intro: 本站报道中的 Claude Opus 系列模型版本，相关记录涉及模型评测、使用成本和指令遵循。
+GPT-6.3:
+  kind: 版本
+  slug: gpt-6-3
+  intro: 本站以 GPT-6.3 Astra 为题收录的模型版本，相关报道关注模型能力、音频交互和任务成本。
+Mistral 5:
+  kind: 版本
+  slug: mistral-5
+  intro: 本站收录的 Mistral 模型系列版本，相关记录涉及 Nano、Flash 和本地运行表现。
+AWS Quick:
+  kind: 工具
+  slug: aws-quick
+  intro: 面向企业的 AI 协作与分析工具，相关案例涉及数据看板、信息检索与工作流程自动化。
+Amazon Connect:
+  kind: 服务
+  slug: amazon-connect
+  intro: 云端联络中心服务，用于把电话、聊天、自动应答和人工客服接入同一服务流程。
+Networking & Traffic:
+  kind: 领域
+  slug: networking-traffic
+  intro: 关注服务器和计算节点之间如何传输数据、分配带宽与控制拥塞。
+Chemistry:
+  kind: 领域
+  slug: chemistry
+  intro: 关注 AI 如何根据分子结构预测性质、筛选材料和辅助理解化学过程。
+Biology:
+  kind: 领域
+  slug: biology
+  intro: 汇集 AI 在生命科学中的研究，从生物数据的表示到复杂系统的计算建模。
+Weather:
+  kind: 领域
+  slug: weather
+  intro: 关注利用观测和模拟数据预测天气变化，以及如何评估极端天气情景。
+Climate:
+  kind: 领域
+  slug: climate
+  intro: 利用长期观测数据和计算模型研究气候变化、区域差异及极端事件的分布。
+Amazon SageMaker Studio:
+  kind: 平台
+  slug: amazon-sagemaker-studio
+  intro: 用于编写代码、准备数据、运行训练任务和跟踪实验的机器学习开发环境。
+Data Center Engineering:
+  kind: 领域
+  slug: data-center-engineering
+  intro: 研究数据中心的计算设备、供电、散热和网络如何配合，支撑大规模训练与推理。
+Open Source:
+  kind: 术语
+  slug: open-source
+  intro: 按开源许可证提供源代码，允许他人在许可条件下使用、修改和重新分发软件。
+DevInfra:
+  kind: 领域
+  slug: developer-infrastructure
+  intro: 开发基础设施为团队提供代码管理、构建、测试和交付环境，减少重复操作。
+Amazon OpenSearch Service:
+  kind: 服务
+  slug: amazon-opensearch
+  intro: 托管的搜索和分析服务，适合建立全文索引、检索向量或分析系统日志。
+Materials science and engineering:
+  kind: 领域
+  slug: materials-science
+  intro: 研究材料结构与性能的关系，利用模拟和机器学习筛选符合设计要求的候选材料。
+Amazon FSx for NetApp ONTAP:
+  kind: 服务
+  slug: amazon-fsx-ontap
+  intro: 基于 NetApp ONTAP 的托管文件存储服务，支持多种应用共享和管理文件数据。
+Amazon Textract:
+  kind: 服务
+  slug: amazon-textract
+  intro: 从扫描件和文档图像中提取文字、表格及表单字段，供检索或后续数据处理使用。
+STEM education:
+  kind: 领域
+  slug: stem-education
+  intro: 科学、技术、工程和数学教育，本站关注 AI 如何参与教学设计和学习反馈。
+DevOps:
+  kind: 术语
+  slug: devops
+  intro: 将开发与运维协作贯穿代码交付、发布、监控和故障处理，缩短反馈周期。
+HTML:
+  kind: 语言
+  slug: html
+  intro: 超文本标记语言，用标题、段落、链接和表单等元素描述网页内容及其结构。
+Medicine:
+  kind: 领域
+  slug: medicine
+  intro: 关注机器学习在医学数据分析、临床研究和医疗信息处理中的应用与评估。
+Neuroscience:
+  kind: 领域
+  slug: neuroscience
+  intro: 研究神经系统如何处理信息，以及神经科学实验与计算模型之间的联系。
+"C#":
+  kind: 语言
+  slug: c-sharp
+  intro: 面向 .NET 平台的静态类型语言，常用于后端服务、桌面软件与跨平台应用开发。
+Autonomous vehicles:
+  kind: 领域
+  slug: autonomous-vehicles
+  intro: 自动驾驶系统结合环境感知、定位、路径规划和控制，让车辆在特定条件下自主行驶。
+Robotics:
+  kind: 领域
+  slug: robotics
+  intro: 机器人技术结合传感、决策与运动控制，让机器在物理环境中执行任务。
+Drug discovery:
+  kind: 领域
+  slug: drug-discovery
+  intro: 关注计算模型如何辅助早期药物研究，以及预测结果如何通过实验评估。
+Amazon SageMaker Canvas:
+  kind: 平台
+  slug: amazon-sagemaker-canvas
+  intro: 通过可视化界面准备数据、建立机器学习模型并查看预测结果的开发工具。
+Amazon ElastiCache:
+  kind: 服务
+  slug: amazon-elasticache
+  intro: 托管的内存缓存服务，适合复用频繁访问的数据并降低后端读取延迟。
+Computer chips:
+  kind: 硬件
+  slug: computer-chips
+  intro: 关注处理器与专用芯片的设计、制造和性能评估，以及 AI 对芯片设计流程的影响。
+Electronics:
+  kind: 领域
+  slug: electronics
+  intro: 汇集电路设计、电子器件和计算硬件相关研究，关注 AI 在设计与验证中的作用。
+Google Play:
+  kind: 平台
+  slug: google-play
+  intro: 谷歌的应用与数字内容分发平台，覆盖应用发现、安装、更新与开发者服务。
+Mobile devices:
+  kind: 硬件
+  slug: mobile-devices
+  intro: 关注手机、平板等移动设备在算力、内存和能耗约束下如何运行 AI 模型。
+Energy:
+  kind: 领域
+  slug: energy
+  intro: 关注模型训练与推理的能耗、设备能效，以及 AI 在能源系统中的应用。
+Safety and Alignment:
+  kind: 领域
+  slug: safety-alignment
+  intro: 研究如何让模型行为符合人类意图和约束，并评估异常情境下的风险。
+
+
+# Application tasks are extracted only from preserved source evidence.
+机器人操作:
+  kind: 场景
+  slug: robot-manipulation
+  intro: 让机器人根据视觉和传感器信息控制机械臂或夹爪，完成抓取、放置等动作。常通过仿真和实机测试比较策略。
+代码生成:
+  kind: 场景
+  slug: code-generation
+  intro: 从需求、示例或已有程序生成代码，可用编译结果和测试用例检查实现是否符合预期。
+代码审查:
+  kind: 场景
+  slug: code-review
+  intro: 阅读代码变更和上下文，找出缺陷、遗漏的测试与维护风险，给出可核对的修改建议。
+AI 编程:
+  kind: 场景
+  slug: ai-coding
+  intro: 用模型或智能体辅助理解代码、实现需求、运行测试和修复问题。
+文生图:
+  kind: 场景
+  slug: text-to-image
+  intro: 根据文字描述生成图像，可从内容是否符合提示、细节和生成速度等方面评价结果。
+视频生成:
+  kind: 场景
+  slug: video-generation
+  intro: 根据文字、图像或已有片段生成连续画面，需要保持物体身份、运动和场景的一致性。
+视频编辑:
+  kind: 场景
+  slug: video-editing
+  intro: 根据指令对已有视频进行剪辑、局部修改或重排，同时保留需要维持的画面与时间关系。
+图像分割:
+  kind: 场景
+  slug: image-segmentation
+  intro: 为像素或区域标注类别或对象边界，用来定位图像和视频中的目标。
+图像编辑:
+  kind: 场景
+  slug: image-editing
+  intro: 修改已有图像的部分内容，例如修补缺失区域或参照另一张图改变局部细节。
+语音识别:
+  kind: 场景
+  slug: speech-recognition
+  intro: 把语音转为文字，常用字错率、词错率和转写延迟衡量表现。
+语音合成:
+  kind: 场景
+  slug: speech-synthesis
+  intro: 将文字转换为语音，控制发音、语速和韵律。
+语音交互:
+  kind: 场景
+  slug: voice-interaction
+  intro: 用户和系统通过语音对话，交互体验取决于响应延迟、轮次判断和能否随时打断。
+Text-to-SQL:
+  kind: 场景
+  slug: text-to-sql
+  intro: 结合数据库的表和字段，把自然语言问题转换为可检查、可执行的 SQL 查询。
+自动驾驶:
+  kind: 场景
+  slug: autonomous-driving
+  intro: 车辆利用传感器理解周围环境，预测交通参与者的运动并规划行驶路线。
+
+工具调用:
+  kind: 方法
+  slug: tool-calling
+  intro: 模型选择应用提供的工具并生成结构化参数，应用校验参数并执行，再将结果返回给模型。
+智能体记忆:
+  kind: 方法
+  slug: agent-memory
+  intro: 智能体保存历史任务中的信息，按相关性检索给后续步骤使用，并处理过期或冲突的记录。
+智能体评测:
+  kind: 方法
+  slug: agent-evaluation
+  intro: 通过可复现的任务检查智能体能否完成目标，并记录中间步骤、成本和失败原因。
+智能体沙箱:
+  kind: 方法
+  slug: agent-sandbox
+  intro: 为智能体提供隔离的执行环境，限制进程、文件和网络访问范围。
+重排序:
+  kind: 方法
+  slug: reranking
+  intro: 对第一轮检索得到的候选结果重新评分，把更符合查询意图的条目排到前面。
+视觉语言模型:
+  kind: 模型
+  slug: vision-language-models
+  intro: 同时处理视觉与文本输入的模型，可根据图像回答问题、定位目标或生成操作指令。
+世界模型:
+  kind: 模型
+  slug: world-models
+  intro: 学习环境随时间和动作发生的变化，用于预测后续状态或在模拟环境中评估计划。
+模型量化:
+  kind: 方法
+  slug: model-quantization
+  intro: 用更低精度的数值表示权重或激活值，减小内存占用，并检查精度损失和硬件支持情况。
+知识蒸馏:
+  kind: 方法
+  slug: distillation
+  intro: 用教师模型的输出或内部表示指导学生模型训练，让学生模型学习教师的部分能力。
+推理加速:
+  kind: 方法
+  slug: inference-acceleration
+  intro: 通过减少重复计算、改进解码或调度等方式，降低输出延迟或提高单位时间内的处理量。
+
+C:
+  kind: 语言
+  slug: c-language
+  intro: 常用于系统开发和嵌入式程序的编程语言，给开发者直接管理内存和硬件资源的能力。
+AI 治理:
+  kind: 领域
+  slug: ai-governance
+  intro: 明确谁能用什么数据、如何审批模型上线、出问题时怎样审计和追责。
+LLM:
+  kind: 领域
+  intro: Large Language Model 的缩写，即大语言模型。
+AI 辅助编程:
+  kind: 场景
+  intro: 编程时用模型解释代码、补全实现、生成测试，开发者负责核对和合并。
+语义缓存:
+  kind: 方法
+  slug: semantic-caching
+  intro: 按问题含义查找可复用的结果。命中后能少跑一次模型，但要防止不同时间、权限或筛选条件的请求误用同一答案。
+模型裁判:
+  kind: 方法
+  slug: llm-as-a-judge
+  intro: 让语言模型按标准给答案打分或比较优劣。可以用人工复核、交换答案顺序等方法，检查裁判是否偏向某类答案。
+稀疏注意力:
+  kind: 方法
+  slug: sparse-attention
+  intro: 每个位置只关注一部分上下文，减少需要计算的关联。评估时要看被跳过的内容是否包含关键信息。
+语音降噪:
+  kind: 场景
+  slug: speech-enhancement
+  intro: 从带有背景噪声的录音中恢复清晰语音，关注话语可懂度和声音失真。
+自动评测:
+  kind: 方法
+  slug: automated-evaluation
+  intro: 用程序或模型批量检查输出。指标必须对应任务目标，并用人工复核发现漏检。
+长上下文:
+  kind: 方法
+  slug: long-context
+  intro: 扩展模型一次可处理的上下文，考察长文中不同位置的信息能否被找到、关联和正确使用。
+MoE:
+  kind: 架构
+  slug: mixture-of-experts
+  intro: 混合专家架构。模型把计算分给多组专家，每次只调用其中一部分，以控制单次推理的计算量。
+
+# Headline terms have no independent topic page. Explain what the archive
+# actually mentions without promoting a single headline to a ranked subject.
+MO-GEPA:
+  kind: 方法
+  intro: 一种多目标提示优化方法。它同时比较多个目标，保留各有优势的提示方案，供后续迭代。
+RUA-R1:
+  kind: 方法
+  intro: 面向机器人操作的训练方法，研究如何让智能体在不同模拟器中通过强化学习练习操作任务。
+WorldShop:
+  kind: 方法
+  intro: 一项交互式世界模型研究，关注如何在不重新训练模型的情况下编辑场景。
+DuplexKV:
+  kind: 方法
+  intro: 研究双向语音模型如何选择保留或移除哪些历史记录，以控制推理时的缓存占用。
+AHa-3D:
+  kind: 方法
+  intro: 用三维反馈反复修正模拟场景，让智能体能够更准确地把现实环境还原到模拟器中。
+FARM:
+  kind: 方法
+  intro: 在本站收录的论文中，FARM 指一种为智能体测试编译器分配推理和计算资源的方法。
+EIM-1:
+  kind: 事件
+  intro: 本站收录的报道用 EIM-1 标记一次智能体评测事件，讨论如何监督智能体的行为。
+DeClaude:
+  kind: 话题
+  intro: 围绕 Claude 使用限制的讨论标签，和 Claude、Opus、Sonnet 等模型名称分开统计。
+Sonnet 5.6:
+  kind: 版本
+  intro: 归档标题中出现的 Claude Sonnet 系列版本。可与同期提及的 Opus 5.6 对比收录时间和来源。
+Gemini Live 1:
+  kind: 版本
+  intro: 归档标题中的 Gemini Live 版本名称，与标题中同时出现的 Gemini Live Duplex 1 分开统计。
+Gemini Live Duplex 1:
+  kind: 版本
+  intro: 归档标题中带 Duplex 标记的 Gemini Live 版本，可与 Gemini Live 1 对照查看共同记录。
+Metal 4.1:
+  kind: 版本
+  intro: Metal 图形与计算接口的版本。本站收录的推理引擎案例同时涉及 Rust 和混合专家模型。
+METR:
+  kind: 机构
+  intro: 关注 AI 系统评估的研究机构，本站收录的标题涉及对智能体控制和监测机制的独立评估。
+HPE:
+  kind: 机构
+  intro: 慧与公司（Hewlett Packard Enterprise）的简称。相关案例介绍了借助 AWS Quick 管理多云环境下的费用。
+OSAI:
+  kind: 标题
+  intro: 取自归档标题中的 OSAI Defense。当前记录只有标题，无法由此判断产品能力。
+EUV:
+  kind: 工艺
+  intro: 极紫外光刻，用于制造先进芯片。本站收录的相关标题讨论 AI 芯片对光刻产能的需求。
+SVM:
+  kind: 方法
+  intro: 支持向量机，通过学习不同类别之间的分界来分类。本站案例讨论了如何用它识别文本特征。
+BI:
+  kind: 领域
+  intro: 商业智能，指把业务数据整理为报表、指标和仪表盘，供团队分析和决策。
+MIDI:
+  kind: 协议
+  intro: 数字乐器和音乐软件之间传递音符、力度和控制指令的标准。
+CPU:
+  kind: 硬件
+  intro: 中央处理器，负责执行通用计算任务。相关条目涉及处理器架构和智能体任务的算力分配。
+XSS:
+  kind: 术语
+  intro: 跨站脚本的英文缩写。本站将这一网页安全术语与文章提到的工具和模型分开统计。

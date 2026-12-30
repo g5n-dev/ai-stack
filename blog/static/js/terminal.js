@@ -1,7 +1,7 @@
 /* 2049 Terminal Interaction
  * - Command input + history
- * - Minimal command router (help/ls/open/search/home/posts/tags/about/clear)
- * - Typewriter output
+ * - Page navigation, search, and graph commands
+ * - Command suggestions and accessible output
  * - Enhances rain + fog density (optional)
  */
 
@@ -16,11 +16,13 @@
     { id: "help", label: "HELP", usage: "help", description: "显示全部命令", aliases: ["?", "帮助"], featured: 0 },
     { id: "ls", label: "LS", usage: "ls [数量]", description: "列出当前页面条目", aliases: ["list", "dir", "列表"], featured: 1 },
     { id: "open", label: "OPEN", usage: "open <序号>", description: "打开指定条目", aliases: ["打开"], featured: 2 },
-    { id: "search", label: "SEARCH", usage: "search <关键词>", description: "检索当前内容", aliases: ["find", "搜索", "查找"], featured: 3 },
+    { id: "search", label: "SEARCH", usage: "search <关键词>", description: "检索全站文章", aliases: ["find", "搜索", "查找"], featured: 3 },
+    { id: "filter", label: "FILTER", usage: "filter [关键词]", description: "筛选本页归档", aliases: ["筛选"] },
     { id: "home", label: "HOME", usage: "home", description: "返回首页", aliases: ["首页"] },
     { id: "posts", label: "POSTS", usage: "posts", description: "进入情报归档", aliases: ["文章", "归档列表"] },
     { id: "tags", label: "TAGS", usage: "tags", description: "浏览标签", aliases: ["标签"] },
-    { id: "scenarios", label: "SCENARIOS", usage: "scenarios", description: "进入知识图谱", aliases: ["场景"] },
+    { id: "trends", label: "TRENDS", usage: "trends [词一,词二]", description: "对比关键词趋势", aliases: ["趋势"] },
+    { id: "scenarios", label: "SCENARIOS", usage: "scenarios [关键词]", description: "进入知识图谱", aliases: ["场景", "知识图谱"] },
     { id: "about", label: "ABOUT", usage: "about", description: "查看项目介绍", aliases: ["关于"] },
     { id: "archive", label: "ARCHIVE", usage: "archive", description: "进入时间归档", aliases: ["时间归档"] },
     { id: "clear", label: "CLEAR", usage: "clear", description: "清空终端输出", aliases: ["cls", "清空"] },
@@ -204,15 +206,6 @@
     return Math.max(min, Math.min(max, n));
   }
 
-  function getPxNumber(value) {
-    const n = Number.parseFloat(value || "0");
-    return Number.isFinite(n) ? n : 0;
-  }
-
-  function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
   function getQueryParam(name) {
     try {
       const url = new URL(window.location.href);
@@ -266,7 +259,6 @@
     if (!shouldFilter) return;
 
     let visibleRows = 0;
-    let visibleGroups = 0;
 
     groups.forEach((el) => {
       const groupYM = String(el.getAttribute("data-year-month") || "");
@@ -276,7 +268,6 @@
       el.style.display = show ? "" : "none";
 
       if (show) {
-        visibleGroups += 1;
         visibleRows += $all("tbody tr", el).length;
       }
     });
@@ -298,55 +289,30 @@
     overlay.id = "terminal-overlay";
     overlay.className = "terminal-overlay";
     overlay.innerHTML =
-      '<div class="terminal-overlay-panel glass-panel rounded-xl">' +
       '<div class="terminal-overlay-header">' +
-      '<span class="terminal-overlay-title">SYS_LOG</span>' +
-      '<button class="terminal-overlay-close" type="button" aria-label="Close log">×</button>' +
+      '<span class="terminal-overlay-title">命令输出</span>' +
+      '<button class="terminal-overlay-close" type="button" aria-label="关闭命令输出">×</button>' +
       "</div>" +
-      '<div class="terminal-log" id="terminal-log" role="log"></div>' +
-      "</div>";
+      '<div class="terminal-log" id="terminal-log" role="log"></div>';
 
-    document.body.appendChild(overlay);
-
-    const closeBtn = $(".terminal-overlay-close", overlay);
-    closeBtn.addEventListener("click", () => overlay.classList.remove("is-open"));
-
+    $(".terminal-command-bar").appendChild(overlay);
+    $(".terminal-overlay-close", overlay).addEventListener("click", () => {
+      $(".terminal-input").focus({ preventScroll: true });
+      overlay.classList.remove("is-open");
+    });
     return overlay;
   }
 
-  async function typeInto(el, text, speedMs) {
-    const speed = clamp(Number(speedMs || 12), 2, 40);
-    if (!el) return;
-
-    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Long outputs and reduced-motion sessions print immediately to stay responsive.
-    if (reducedMotion || (text || "").length > 520) {
-      el.textContent = text;
-      return;
-    }
-
-    el.textContent = "";
-    for (let i = 0; i < text.length; i++) {
-      el.textContent += text[i];
-      // Slight randomness feels more human/terminal.
-      // eslint-disable-next-line no-await-in-loop
-      await sleep(speed + Math.random() * 8);
-    }
-  }
-
-  async function logLine(kind, text) {
+  function logLine(kind, text) {
     const overlay = ensureOverlay();
     overlay.classList.add("is-open");
-
     const log = $("#terminal-log");
     const line = document.createElement("div");
-    line.className = `terminal-line terminal-line-${kind || "info"}`;
+    line.className = "terminal-line terminal-line-" + (kind || "info");
+    // A complete line is one live-region update, including composed characters.
+    line.textContent = text;
     log.appendChild(line);
-
-    await typeInto(line, text, 10);
-
-    // Keep latest visible.
-    log.scrollTop = log.scrollHeight;
+    if (log.childElementCount > 200) log.firstElementChild.remove();
   }
 
   function clearLog() {
@@ -387,12 +353,12 @@
       const n = String(idx + 1).padStart(2, "0");
       return `${n}  ${title}  ->  ${href}`;
     });
-    return items.length ? items : ["(no entries found on this page)"];
+    return items.length ? items : ["本页没有可列出的条目"];
   }
 
   function openEntry(n) {
     const idx = Number(n) - 1;
-    if (Number.isNaN(idx)) return null;
+    if (!Number.isSafeInteger(idx)) return null;
     const links = getEntryLinks();
     if (idx < 0 || idx >= links.length) return null;
     return links[idx].getAttribute("href");
@@ -404,25 +370,47 @@
 
   function filterTable(keyword) {
     const q = normalize(keyword);
-    const rows = $all("tbody tr");
-    if (!rows.length) return { total: 0, shown: 0 };
+    const groups = $all(".posts-month-group");
+    if (!groups.length) return null;
 
-    let shown = 0;
-    rows.forEach((tr) => {
-      const text = normalize(tr.textContent);
-      const match = !q || text.includes(q);
-      tr.style.display = match ? "" : "none";
-      if (match) shown += 1;
+    let shown = 0, total = 0;
+    groups.forEach((group) => {
+      if (group.style.display === "none") return; // Month or year filter.
+      const rows = $all("tbody tr", group);
+      let count = 0;
+      for (const row of rows) {
+        const match = !q || normalize(row.textContent).includes(q);
+        row.hidden = !match;
+        if (match) count++;
+      }
+      group.hidden = count === 0;
+      const label = $(".site-code-text", group);
+      if (label) label.textContent = count + " 篇";
+      total += rows.length;
+      shown += count;
     });
-
-    return { total: rows.length, shown };
+    const count = $("#posts-count");
+    if (count) {
+      count.dataset.total ||= count.textContent;
+      count.textContent = q ? String(shown) : count.dataset.total;
+    }
+    $("#posts-empty")?.classList.toggle("hidden", shown > 0);
+    return { total, shown };
   }
 
-  async function runCommand(raw) {
+  function openGraph(query) {
+    if (query.length > 100 || /[<>]/u.test(query)) {
+      logLine("err", "图谱关键词限 100 个字符，请勿使用尖括号。");
+      return;
+    }
+    window.location.href = query ? "/scenarios/?" + new URLSearchParams({ query }) : "/scenarios/";
+  }
+
+  function runCommand(raw) {
     const input = String(raw || "").trim();
     if (!input) return;
 
-    await logLine("cmd", `CMD:// ${input}`);
+    logLine("cmd", `CMD:// ${input}`);
 
     const parsed = commandApi.resolveCommand(input);
     const cmd = parsed.command;
@@ -431,21 +419,23 @@
 
     if (!parsed.exact) {
       if (parsed.suggestion) {
-        await logLine(
+        logLine(
           "err",
-          `ERR: unknown command '${cmd}'. Did you mean '${parsed.suggestion.id}'? Press TAB to complete.`
+          `找不到命令「${cmd}」，你想输入的是 ${parsed.suggestion.id} 吗？可按 Tab 补全。`
         );
       } else {
-        await logLine("err", `ERR: unknown command '${cmd}'. Type 'help'.`);
+        logLine("err", `找不到命令「${cmd}」，输入 help 查看可用命令。`);
       }
       return;
     }
 
     switch (cmd) {
       case "help": {
-        await logLine("info", "Commands are case-insensitive: HELP | LS [n] | OPEN <n> | SEARCH <kw> | HOME | POSTS | TAGS | SCENARIOS | ABOUT | ARCHIVE | CLEAR");
-        await logLine("info", "Tips: type a prefix or approximate command, then press TAB / → to complete; ↑ / ↓ selects a suggestion.");
-        await logLine("info", "Graph cmds: GRAPH RESET | GRAPH FOCUS <node> | GRAPH FILTER <layer> | GRAPH SEARCH <kw>");
+        logLine("info", "浏览  home · posts · archive · tags · trends · scenarios · about");
+        logLine("info", "检索  ls [数量] · open <序号> · search <关键词>");
+        logLine("info", "对比  trends RAG,MCP · scenarios Claude");
+        if ($(".posts-month-group")) logLine("info", "本页  filter <关键词> 筛选，输入 filter 恢复");
+        logLine("info", "操作  ↑ ↓ 选择 · Tab 或 → 补全 · Esc 关闭 · clear 清空");
         return;
       }
       case "home": {
@@ -460,8 +450,7 @@
         }
         const lines = listEntries(rest[0] || 20);
         for (const line of lines) {
-          // eslint-disable-next-line no-await-in-loop
-          await logLine("out", line);
+          logLine("out", line);
         }
         return;
       }
@@ -469,8 +458,19 @@
         window.location.href = "/tags/";
         return;
       }
+      case "trends": {
+        const words = [...new Set(arg.split(/[,，]/u).map((word) => word.trim()).filter(Boolean))];
+        if (words.length > 4 || words.some((word) => word.length > 60 || /[<>]/u.test(word))) {
+          logLine("err", "最多对比 4 个词，每词不超过 60 个字符，用逗号分隔。");
+          return;
+        }
+        const params = new URLSearchParams();
+        for (const word of words) params.append("word", word);
+        window.location.href = words.length ? "/trends/?" + params + "#kw-heading" : "/trends/";
+        return;
+      }
       case "scenarios": {
-        window.location.href = "/scenarios/";
+        openGraph(arg);
         return;
       }
       case "about": {
@@ -484,22 +484,28 @@
       case "open": {
         const href = openEntry(rest[0]);
         if (!href) {
-          await logLine("err", "ERR: usage `open <n>` and n must exist on this page (try `ls`).");
+          logLine("err", "输入 open 和条目序号，先用 ls 查看本页条目。");
           return;
         }
         window.location.href = href;
         return;
       }
       case "search": {
-        // If page has table rows, filter in place; else redirect to /posts/?q=
-        const hasRows = $all("tbody tr").length > 0;
-        if (hasRows) {
-          const { total, shown } = filterTable(arg);
-          setQueryParam("q", arg);
-          await logLine("info", `FILTER: ${shown}/${total} visible`);
+        if (arg.length > 200) {
+          logLine("err", "搜索关键词限 200 个字符。");
           return;
         }
-        window.location.href = `/posts/?q=${encodeURIComponent(arg)}`;
+        window.location.href = arg ? "/search/?" + new URLSearchParams({ q: arg }) : "/search/";
+        return;
+      }
+      case "filter": {
+        const result = filterTable(arg);
+        if (!result) {
+          logLine("err", "请在归档页使用 filter，或用 search 搜索全站。");
+          return;
+        }
+        setQueryParam("q", arg);
+        logLine("info", `本页匹配 ${result.shown} / ${result.total} 条。`);
         return;
       }
       case "clear": {
@@ -509,62 +515,66 @@
       case "graph": {
         // 图谱命令：graph reset | graph focus <node> | graph filter <layer> | graph search <kw>
         if (!arg) {
-          await logLine("err", "ERR: usage `graph <cmd>` where cmd is reset/focus/filter/search");
+          window.location.href = "/scenarios/";
           return;
         }
         const graphCmd = arg.split(/\s+/)[0];
         const graphArg = arg.substring(graphCmd.length).trim();
 
         // 检查是否存在图谱实例
-        if (typeof window.graphEngine === "undefined") {
-          await logLine("err", "ERR: graph not available on this page. Navigate to /scenarios/ first.");
+        if (!window.graphEngine) {
+          if (graphCmd.toLowerCase() === "search") {
+            openGraph(graphArg);
+            return;
+          }
+          logLine("err", "输入 scenarios 打开图谱，在图谱中搜索或选择节点。");
           return;
         }
 
         switch (graphCmd.toLowerCase()) {
           case "reset": {
             window.graphEngine.resetView();
-            await logLine("info", "GRAPH:// view reset");
+            logLine("info", "已复位图谱视图。");
             return;
           }
           case "focus": {
             if (!graphArg) {
-              await logLine("err", "ERR: usage `graph focus <node_id>`");
+              logLine("err", "使用 graph focus <节点编号> 聚焦节点。");
               return;
             }
             const node = window.graphEngine.getNodeInfo(graphArg);
             if (node) {
               window.graphEngine.focusNode(graphArg);
-              await logLine("info", `GRAPH:// focused on "${node.name}"`);
+              logLine("info", `已聚焦「${node.name}」。`);
             } else {
-              await logLine("err", `ERR: node "${graphArg}" not found`);
+              logLine("err", `找不到节点「${graphArg}」。`);
             }
             return;
           }
           case "filter": {
             if (!graphArg) {
-              await logLine("err", "ERR: usage `graph filter <layer1,layer2,...>`");
-              await logLine("info", "Available layers: language, framework, model, application, scenario");
+              logLine("err", "输入 graph filter 和图层名称，用逗号分隔。");
+              logLine("info", "可选图层  language · framework · model · application · scenario");
               return;
             }
             const layers = graphArg.split(",").map((l) => l.trim().toLowerCase());
             const validLayers = ["language", "framework", "model", "application", "scenario"];
             const invalid = layers.filter((l) => !validLayers.includes(l));
             if (invalid.length > 0) {
-              await logLine("err", `ERR: invalid layers: ${invalid.join(", ")}`);
+              logLine("err", `无法识别图层「${invalid.join("、")}」。`);
               return;
             }
             window.graphEngine.filterLayers(layers);
-            await logLine("info", `GRAPH:// filtered to: ${layers.join(", ")}`);
+            logLine("info", `已筛选图层「${layers.join("、")}」。`);
             return;
           }
           case "search": {
             window.graphEngine.search(graphArg);
-            await logLine("info", `GRAPH:// searching for: "${graphArg}"`);
+            logLine("info", `图谱搜索「${graphArg}」。`);
             return;
           }
           default: {
-            await logLine("err", `ERR: unknown graph command '${graphCmd}'. Try 'help'.`);
+            logLine("err", `无法识别图谱命令「${graphCmd}」，输入 help 查看命令。`);
           }
         }
         return;
@@ -574,61 +584,11 @@
     }
   }
 
-  function ensureMeasureEl(host) {
-    let el = $(".terminal-measure", host);
-    if (el) return el;
-    el = document.createElement("span");
-    el.className = "terminal-measure";
-    host.appendChild(el);
-    return el;
-  }
-
-  function updateCaretForHost(host) {
-    if (!host) return;
-    const input = $(".terminal-input", host);
-    const caret = $(".terminal-caret", host);
-    if (!input || !caret) return;
-
-    const measure = ensureMeasureEl(host);
-    const inputStyle = window.getComputedStyle(input);
-    measure.style.font = inputStyle.font;
-    measure.style.letterSpacing = inputStyle.letterSpacing;
-
-    const caretIndex = Number.isInteger(input.selectionStart) ? input.selectionStart : input.value.length;
-    const value = String(input.value || "").slice(0, caretIndex).replace(/ /g, "\u00A0");
-    measure.textContent = value;
-
-    const paddingLeft = getPxNumber(inputStyle.paddingLeft);
-    const inputLeft = input.offsetLeft || 0;
-    const measureWidth = measure.getBoundingClientRect().width;
-    const caretWidth = caret.getBoundingClientRect().width || 10;
-    const hostStyle = window.getComputedStyle(host);
-    const caretStart = getPxNumber(hostStyle.getPropertyValue("--terminal-caret-start"));
-
-    const minLeft = inputLeft + (input.value ? paddingLeft : caretStart);
-    const maxLeft = inputLeft + input.clientWidth - caretWidth;
-    const textLeft = inputLeft + paddingLeft;
-    const desiredLeft = input.value ? textLeft + measureWidth - input.scrollLeft : minLeft;
-    const left = clamp(desiredLeft, minLeft, maxLeft);
-    host.style.setProperty("--terminal-caret-left", `${Math.round(left)}px`);
-  }
-
-  function preferredPlaceholder() {
-    const path = String(window.location.pathname || "");
-    if (path.startsWith("/scenarios")) return "输入命令…  GRAPH / SEARCH / OPEN / HELP";
-    if (path.startsWith("/tags")) return "输入命令…  POSTS / OPEN 1 / HELP";
-    if (path.startsWith("/about")) return "输入命令…  HOME / POSTS / TAGS / HELP";
-    return "输入命令…  HELP / LS / OPEN 1 / SEARCH 关键词";
-  }
-
   function enhanceCommandInput(input, host) {
     if (!host || !commandApi || host.dataset.commandEnhanced === "true") return null;
     host.dataset.commandEnhanced = "true";
-    const commandBar = input.closest("footer");
-    if (commandBar) commandBar.classList.add("terminal-command-bar");
 
     const listId = `terminal-command-list-${Math.random().toString(36).slice(2, 9)}`;
-    input.placeholder = preferredPlaceholder();
     input.setAttribute("aria-label", "终端命令输入");
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
@@ -644,9 +604,9 @@
     const heading = document.createElement("div");
     heading.className = "terminal-suggestions__heading";
     const headingLabel = document.createElement("span");
-    headingLabel.textContent = "COMMAND MATCH";
+    headingLabel.textContent = "命令建议";
     const headingKey = document.createElement("span");
-    headingKey.textContent = "TAB / → 补全";
+    headingKey.textContent = "↑ ↓ 选择　Tab 补全";
     heading.append(headingLabel, headingKey);
 
     const list = document.createElement("div");
@@ -666,8 +626,19 @@
     let blurTimer = 0;
     let compositionRefreshTimer = 0;
     let composing = false;
+    let navigating = false;
+
+    // The onscreen keyboard can resize the visual viewport independently.
+    function fitPanel() {
+      const top = host.getBoundingClientRect().top - (window.visualViewport?.offsetTop || 0);
+      host.style.setProperty("--cmd-room", Math.max(80, Math.min(320, top - 14)) + "px");
+    }
+    window.visualViewport?.addEventListener("resize", fitPanel);
+    window.visualViewport?.addEventListener("scroll", fitPanel);
 
     function closeSuggestions() {
+      window.clearTimeout(compositionRefreshTimer);
+      navigating = false;
       panel.hidden = true;
       input.setAttribute("aria-expanded", "false");
       input.removeAttribute("aria-activedescendant");
@@ -676,9 +647,8 @@
     function acceptSuggestion() {
       const suggestion = suggestions[activeIndex];
       if (!suggestion) return false;
-      input.value = commandApi.applyCommandCompletion(input.value, suggestion);
+      input.value = commandApi.applyCommandCompletion(input.value, suggestion).slice(0, input.maxLength);
       input.setSelectionRange(input.value.length, input.value.length);
-      updateCaretForHost(host);
       closeSuggestions();
       return true;
     }
@@ -692,7 +662,11 @@
 
     function renderSuggestions() {
       const query = suggestionQuery();
-      suggestions = query === null ? [] : commandApi.rankCommandSuggestions(query, 4);
+      navigating = false;
+      suggestions = query === null ? [] : commandApi.rankCommandSuggestions(query, 8)
+        .filter((item) => window.graphEngine || !item.id.startsWith("graph"))
+        .filter((item) => item.id !== "filter" || $(".posts-month-group"))
+        .slice(0, 4);
       activeIndex = clamp(activeIndex, 0, Math.max(0, suggestions.length - 1));
       list.replaceChildren();
 
@@ -707,10 +681,11 @@
 
         const label = document.createElement("strong");
         label.className = "terminal-suggestion__label";
-        label.textContent = suggestion.label;
+        label.textContent = suggestion.id;
         const description = document.createElement("span");
         description.className = "terminal-suggestion__description";
-        description.textContent = `${suggestion.usage} · ${suggestion.description}`;
+        description.textContent = suggestion.description;
+        option.title = suggestion.usage;
         const match = document.createElement("span");
         match.className = `terminal-suggestion__match terminal-suggestion__match--${suggestion.match}`;
         match.textContent = suggestion.match === "fuzzy" ? "近似" : suggestion.match === "featured" ? "推荐" : "匹配";
@@ -720,16 +695,15 @@
           if (event.pointerType === "mouse") event.preventDefault();
         });
         option.addEventListener("click", () => {
+          input.focus({ preventScroll: true });
           activeIndex = index;
           acceptSuggestion();
-          input.focus();
         });
-        option.addEventListener("pointerenter", () => {
-          activeIndex = index;
-          Array.from(list.children).forEach((child, childIndex) => {
-            child.setAttribute("aria-selected", String(childIndex === activeIndex));
-          });
-          input.setAttribute("aria-activedescendant", `${listId}-option-${activeIndex}`);
+        option.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "mouse" && activeIndex !== index) {
+            navigating = false;
+            highlight(index);
+          }
         });
         list.appendChild(option);
       });
@@ -738,6 +712,7 @@
       panel.hidden = !shouldOpen;
       input.setAttribute("aria-expanded", String(shouldOpen));
       if (shouldOpen) {
+        panel.scrollTop = 0;
         input.setAttribute("aria-activedescendant", `${listId}-option-${activeIndex}`);
         live.textContent = `找到 ${suggestions.length} 条命令建议，首选 ${suggestions[activeIndex].label}`;
       } else {
@@ -745,10 +720,19 @@
       }
     }
 
+    function highlight(index) {
+      activeIndex = index;
+      Array.from(list.children).forEach((child, childIndex) => {
+        child.setAttribute("aria-selected", String(childIndex === activeIndex));
+      });
+      input.setAttribute("aria-activedescendant", list.children[activeIndex].id);
+    }
+
     function moveSuggestion(direction) {
       if (panel.hidden || !suggestions.length) return false;
-      activeIndex = (activeIndex + direction + suggestions.length) % suggestions.length;
-      renderSuggestions();
+      navigating = true;
+      highlight((activeIndex + direction + suggestions.length) % suggestions.length);
+      list.children[activeIndex].scrollIntoView({ block: "nearest" });
       return true;
     }
 
@@ -771,14 +755,12 @@
       composing = false;
       delete host.dataset.commandComposing;
       activeIndex = 0;
-      compositionRefreshTimer = window.setTimeout(() => {
-        renderSuggestions();
-        updateCaretForHost(host);
-      }, 0);
+      compositionRefreshTimer = window.setTimeout(renderSuggestions, 0);
     });
     input.addEventListener("focus", () => {
       window.clearTimeout(blurTimer);
-      renderSuggestions();
+      fitPanel();
+      if (!composing && !$("#terminal-overlay.is-open")) renderSuggestions();
     });
     input.addEventListener("blur", () => {
       blurTimer = window.setTimeout(closeSuggestions, 120);
@@ -788,7 +770,7 @@
       acceptSuggestion,
       closeSuggestions,
       moveSuggestion,
-      refresh: renderSuggestions,
+      isNavigating: () => navigating && !panel.hidden,
       isComposing: () => composing,
       isOpen: () => !panel.hidden,
       hasSuggestions: () => suggestions.length > 0,
@@ -801,44 +783,54 @@
     if (input.dataset.terminalInitialized === "true") return;
     input.dataset.terminalInitialized = "true";
     input.maxLength = commandApi.maxInputLength;
-    input.inputMode = "latin";
+    input.inputMode = "text";
     input.autocapitalize = "off";
     input.setAttribute("autocorrect", "off");
-    const host = input.closest(".terminal-caret-host");
+    const host = input.closest(".terminal-command-bar");
 
     const suggestionsUi = enhanceCommandInput(input, host);
     const history = [];
     let historyIndex = -1;
+    let draft = "";
+
+    input.addEventListener("input", () => { historyIndex = -1; });
+
+    function recall(step) {
+      if (!history.length) return;
+      if (historyIndex === -1) draft = input.value;
+      historyIndex = clamp(historyIndex + step, -1, history.length - 1);
+      input.value = historyIndex === -1 ? draft : history[historyIndex];
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
 
     async function submitCurrentCommand({ restoreFocus = false } = {}) {
       if (suggestionsUi?.isComposing()) return false;
       const value = input.value;
       if (!String(value || "").trim()) return false;
       input.value = "";
-      history.unshift(value);
+      if (history[0] !== value) history.unshift(value);
       historyIndex = -1;
+      if (restoreFocus) input.focus({ preventScroll: true });
       suggestionsUi?.closeSuggestions();
-      if (host) updateCaretForHost(host);
       await runCommand(value);
-      if (restoreFocus) input.focus();
+      const overlay = $("#terminal-overlay.is-open");
+      if (overlay) overlay.scrollTop = overlay.scrollHeight;
       return true;
-    }
-
-    if (host) {
-      updateCaretForHost(host);
-      input.addEventListener("input", () => updateCaretForHost(host));
-      input.addEventListener("focus", () => updateCaretForHost(host));
-      input.addEventListener("click", () => updateCaretForHost(host));
-      input.addEventListener("select", () => updateCaretForHost(host));
-      input.addEventListener("keyup", () => updateCaretForHost(host));
-      window.addEventListener("resize", () => updateCaretForHost(host));
     }
 
     input.addEventListener("keydown", async (e) => {
       if (e.isComposing || e.keyCode === 229 || suggestionsUi?.isComposing()) return;
       if (e.key === "Tab" && e.shiftKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
 
-      if (
+      if (e.key === "Home" || e.key === "End") {
+        // Keep terminal navigation local even on platforms where these keys
+        // would scroll the entire document away from the focused prompt.
+        e.preventDefault();
+        const pos = e.key === "Home" ? 0 : input.value.length;
+        input.setSelectionRange(pos, pos);
+        input.scrollLeft = pos ? input.scrollWidth : 0;
+      } else if (
         (e.key === "Tab" || e.key === "ArrowRight") &&
         suggestionsUi &&
         suggestionsUi.isOpen() &&
@@ -849,25 +841,19 @@
         suggestionsUi.acceptSuggestion();
       } else if (e.key === "Enter") {
         e.preventDefault();
+        if (suggestionsUi?.isNavigating()) {
+          suggestionsUi.acceptSuggestion();
+          return;
+        }
         await submitCurrentCommand();
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         if (suggestionsUi && suggestionsUi.moveSuggestion(-1)) return;
-        if (!history.length) return;
-        historyIndex = clamp(historyIndex + 1, 0, history.length - 1);
-        input.value = history[historyIndex] || "";
-        input.setSelectionRange(input.value.length, input.value.length);
-        if (suggestionsUi) suggestionsUi.refresh();
-        if (host) updateCaretForHost(host);
+        recall(1);
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         if (suggestionsUi && suggestionsUi.moveSuggestion(1)) return;
-        if (!history.length) return;
-        historyIndex = clamp(historyIndex - 1, -1, history.length - 1);
-        input.value = historyIndex === -1 ? "" : history[historyIndex] || "";
-        input.setSelectionRange(input.value.length, input.value.length);
-        if (suggestionsUi) suggestionsUi.refresh();
-        if (host) updateCaretForHost(host);
+        recall(-1);
       } else if (e.key === "Escape") {
         if (suggestionsUi && suggestionsUi.isOpen()) {
           e.preventDefault();
@@ -888,27 +874,11 @@
       });
     }
 
-    // Boot line (only once per session)
-    try {
-      const key = "ai-stack-booted";
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        // show a tiny boot sequence
-        logLine("info", "SYS:// boot sequence complete");
-        logLine("info", "HINT:// type 'help' to list commands");
-      }
-    } catch (_) {
-      // ignore
-    }
-
     applyPostsTimeFilterFromQuery();
 
     // Apply query filter if present.
     const q = getQueryParam("q");
-    if (q) {
-      const hasRows = $all("tbody tr").length > 0;
-      if (hasRows) filterTable(q);
-    }
+    if (q) filterTable(q);
   }
 
   function initRainFog() {

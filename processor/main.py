@@ -22,10 +22,12 @@ from processor.scenario_analyzer import ScenarioAnalyzer
 from processor.ai_filter import AIThemeFilter
 from processor.evidence_rewriter import EvidenceBackedRewriter
 from processor.source_interpreter import SourceInterpreter
+from processor.writer_batch import writer_enabled
 from processor.tech_stack import export_to_json
 from runtime_profile import apply_anthropic_runtime_profile, get_runtime_profile
 from ai_stack.source_contract import verify_source_contract
 from ai_stack.tag_taxonomy import normalize_tags
+from ai_stack.topic_groups import evidence_subjects, topic_categories, topic_scenarios
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -84,7 +86,7 @@ class ProcessorOrchestrator:
         self.ai_filter = AIThemeFilter(self.client, ai_filter_config)
         self.source_interpreter = SourceInterpreter(
             self.client,
-            enabled=not isinstance(self.client, NullAnthropicClient),
+            enabled=not writer_enabled() and not isinstance(self.client, NullAnthropicClient),
         )
 
     def _extract_json(self, text: str) -> Optional[dict]:
@@ -302,7 +304,16 @@ class ProcessorOrchestrator:
             ),
             *evidence_tags,
         ]
-        evidence_tags.extend([source_labels.get(source, source), "来源快报"])
+        subjects = evidence_subjects(
+            evidence_tags, title, str(evidence_fields.get("source_text") or ""),
+            preserve_reviewed=source == "github_trending",
+        )
+        # Keep provenance labels for legacy readers, outside the subject projection.
+        evidence_tags = normalize_tags([
+            *subjects, *(["AI"] if not subjects and "AI" in evidence_tags else []),
+            *([str(evidence_fields["category"])] if source == "arxiv" and evidence_fields.get("category") else []),
+            source_labels.get(source, source), "来源快报",
+        ])
         source_note = (
             f"AI Stack {notes.get(capture_mode, notes['metadata_only'])}，"
             "因此不生成扩展判断；请以原文和 Hacker News 讨论为准。"
@@ -316,8 +327,8 @@ class ProcessorOrchestrator:
             {
                 "catchy_title": title,
                 "tags": normalize_tags(evidence_tags, limit=8),
-                "categories": [],
-                "scenarios": [],
+                "categories": topic_categories(subjects),
+                "scenarios": topic_scenarios(subjects),
                 "source_note": source_note,
             }
         )
@@ -391,15 +402,21 @@ class ProcessorOrchestrator:
                 )
 
                 result = self.evidence_rewriter.rewrite(content)
+                subjects = evidence_subjects(
+                    fields.get("tags"), str(fields.get("title") or ""),
+                    str(fields.get("source_text") or ""),
+                )
                 result.update(
                     {
                         "catchy_title": str(fields.get("title") or content.get("title") or "").strip(),
                         "tags": normalize_tags(
-                            [*list(fields.get("tags") or []), "掘金", "工程实践", "来源转写"],
+                            [*subjects, "掘金", "工程实践", "来源转写"],
                             limit=8,
                         ),
+                        # Tier-B retains its editorial archive category. Search and
+                        # discovery derive their technical groups from the subjects.
                         "categories": ["AI 工程"],
-                        "scenarios": [],
+                        "scenarios": topic_scenarios(subjects),
                         "source_note": (
                             "基于已校验的公开原文进行结构化转写；非原文转载，"
                             "动态事实仍以原始来源与官方资料为准。"

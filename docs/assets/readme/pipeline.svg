@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490" viewBox="0 0 1200 490" role="img" aria-labelledby="title desc">
+  <title id="title">AI Stack 从采集到静态发布</title>
+  <desc id="desc">每小时第 17 分钟及手动刷新时，采集五类来源，在采集端提取证据。直接推送 main 或关闭手动刷新时，沿用已有快照。两条路径都要经过校验、保存、构建和发布。读者打开页面只读取静态文件。</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".6"><stop stop-color="#0d2230"/><stop offset=".56" stop-color="#091522"/><stop offset="1" stop-color="#080f1a"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#447884" opacity=".27"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#68e1cf" d="M0 0 10 5 0 10 2 5Z"/></marker>
+    <marker id="join" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#ffca80" d="M0 0 10 5 0 10 2 5Z"/></marker>
+    <style>
+      text{font-family:system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#c0d0e0;font-size:19px}
+      .title{font-size:26px;font-weight:650;fill:#f0f6ff}
+      .tag{font-family:ui-monospace,monospace;font-size:16px;letter-spacing:1px;fill:#68e1cf}
+      .amber{fill:#ffca80}.mint{fill:#68e1cf}
+      .box{fill:#0c1c2a;stroke:#285160;stroke-width:1.5}
+      .line{stroke:#68e1cf;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1200" height="490" rx="18" fill="url(#night)"/>
+  <rect width="1200" height="490" rx="18" fill="url(#grid)"/>
+  <g transform="translate(38 32)">
+    <g fill="none" stroke="#68e1cf" stroke-width="2"><path d="M0 11 21 1 42 11 21 21Z"/><path d="m0 19 21 10 21-10M0 27l21 10 21-10"/></g>
+    <text x="62" y="29" class="title">一篇文章怎样进入 AI Stack</text>
+    <text x="1123" y="27" text-anchor="end" class="tag">GITHUB ACTIONS  /  PAGES</text>
+  </g>
+  <path d="M38 88H1162" stroke="#284654"/>
+  <text x="42" y="126" class="mint">每小时第 17 分钟提交刷新任务，或手动选择刷新</text>
+  <path class="line" d="M154 138V164"/>
+  <path class="line" d="M287 245H324"/>
+  <path class="line" d="M579 245H616"/>
+  <path class="line" d="M871 245H908"/>
+  <g transform="translate(38 171)">
+    <rect class="box" width="248" height="153" rx="10"/>
+    <text x="20" y="31" class="tag">01   CAPTURE</text>
+    <text x="20" y="69" class="title">采集与去重</text>
+    <text x="20" y="105">五类来源，按 URL 去重</text>
+    <text x="20" y="134">保存标题、时间与证据</text>
+  </g>
+  <g transform="translate(330 171)">
+    <rect class="box" width="248" height="153" rx="10"/>
+    <text x="20" y="31" class="tag">02   READING</text>
+    <text x="20" y="69" class="title">提取与整理</text>
+    <text x="20" y="105">GTE 选句和匹配旧文</text>
+    <text x="20" y="134">Qwen 按证据批量解读</text>
+  </g>
+  <g transform="translate(622 171)">
+    <rect class="box" width="248" height="153" rx="10"/>
+    <text x="20" y="31" class="tag">03   VALIDATE</text>
+    <text x="20" y="69" class="title">校验与保存</text>
+    <text x="20" y="105">质量、谱系、趋势与图谱</text>
+    <text x="20" y="134">核对基准提交，保存快照</text>
+  </g>
+  <g transform="translate(914 171)">
+    <rect class="box" width="248" height="153" rx="10"/>
+    <text x="20" y="31" class="tag">04   PUBLISH</text>
+    <text x="20" y="69" class="title">构建与发布</text>
+    <text x="20" y="105">Hugo 页面与搜索索引</text>
+    <text x="20" y="134">发布到 Pages 后验收</text>
+  </g>
+  <path d="M42 363H746V329" fill="none" stroke="#ffca80" stroke-width="2" marker-end="url(#join)"/>
+  <text x="42" y="395" class="amber">推送到 main 或手动关闭刷新时，从仓库快照开始校验</text>
+  <path d="M38 420H1162" stroke="#284654"/>
+  <text x="42" y="460" class="mint">读者端</text>
+  <text x="144" y="460">浏览器读取页面、图谱分片和搜索索引。打开文章或切换时间窗口都不会启动采集任务。</text>
+</svg>

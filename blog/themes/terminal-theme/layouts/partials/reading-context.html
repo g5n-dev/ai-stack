@@ -1,0 +1,131 @@
+{{- /* Article facts remain in .Content. Only display complete sentences from
+      this specific public passage, never a private capture or generated HTML. */ -}}
+{{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+{{- $mode := .Params.content_mode -}}
+{{- $titleOnly := eq .Params.source_capture_mode "metadata_only" -}}
+{{- $rewrite := eq $mode "evidence_backed_rewrite" -}}
+{{- $reading := partialCached "reading-data.html" . .RelPermalink -}}
+{{- $evidence := slice -}}
+{{- range first 2 $reading.spans -}}
+  {{- with partial "reading-sentence.html" (dict "span" . "passage" $reading.passage) -}}
+    {{- $evidence = $evidence | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $outline := slice -}}
+{{- if reflect.IsMap $reading.outline -}}
+  {{- $roles := dict "problem" "问题" "method" "做法" "result" "结果" "limit" "限制" -}}
+  {{- range slice "problem" "method" "result" "limit" -}}
+    {{- $role := . -}}
+    {{- with partial "reading-sentence.html" (dict "span" (index $reading.outline .) "passage" $reading.passage) -}}
+      {{- $outline = $outline | append (dict "role" $role "label" (index $roles $role) "text" .) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $lens := dict -}}
+{{- $note := $info.note -}}
+{{- $story := dict -}}
+{{- $figure := dict -}}
+{{- if $note -}}
+  {{- $lens = $note -}}
+  {{- if $info.writer -}}
+    {{- with $info.writer.feature -}}
+      {{- $story = merge . (dict "generated" true) -}}
+      {{- with $info.writer.diagram -}}
+        {{- $a := split .one "/" -}}
+        {{- $b := split .two "/" -}}
+        {{- $c := split .three "/" -}}
+        {{- if and (eq (len $a) 2) (eq (len $b) 2) (eq (len $c) 2) -}}
+          {{- $items := slice $a $b $c -}}
+          {{- $diagram := dict "kind" (cond (eq .kind "流程") "process" "parallel") "items" $items "name" .name "caption" .caption -}}
+          {{- $story = merge $story (dict "figure" $diagram) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $story = index (.Site.Data.reading_stories | default dict) $reading.digest | default dict -}}
+  {{- end -}}
+{{- else if not $info.question -}}
+  {{- range .Site.Data.reading_lenses -}}
+    {{- if and (findRE .title $.Title 1) (not (and .unless (findRE .unless $.Title 1))) }}{{ $lens = . }}{{ break }}{{ end -}}
+  {{- end -}}
+  {{- /* A generic title such as "Building with agents" gives little guidance.
+      Only consult the first verified source sentence. The measurement span
+      can describe a baseline, and generated commentary must never vote. */ -}}
+  {{- if and (not $titleOnly) (not $rewrite) $evidence (or (not $lens) $lens.general) -}}
+    {{- $focus := index $evidence 0 -}}
+    {{- $context := printf "%s\n%s" .Title $focus -}}
+    {{- range .Site.Data.reading_lenses -}}
+      {{- if and .evidence (findRE .title $focus 1) (not (and .unless (findRE .unless $context 1))) -}}
+        {{- $lens = . -}}
+        {{- break -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and (not $titleOnly) (not $lens) (ne .Params.source "arxiv") -}}
+    {{- range .Site.Data.reading_lenses -}}
+      {{- if and (intersect (.subjects | default slice) $info.headline) (not (and .unless (findRE .unless $.Title 1))) }}{{ $lens = . }}{{ break }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $interpretation := "" -}}
+{{- $uses := "" -}}
+{{- if and (eq $mode "interpreted_brief") (not $note) (not $titleOnly) -}}
+  {{- with findRESubmatch "(?m)^### 这是什么[ \\t]*\\n+([^\\n]+)" .RawContent 1 -}}
+    {{- $interpretation = index (index . 0) 1 | plainify -}}
+  {{- end -}}
+  {{- with findRESubmatch "(?m)^### 用在哪里[ \\t]*\\n+([^\\n]+)" .RawContent 1 -}}
+    {{- $uses = index (index . 0) 1 | plainify | strings.TrimSpace -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Keep the checks for a title separate from factual summaries. A
+      host may suggest where to check, but never what a page asserts. */ -}}
+{{- $check := $info.question -}}
+{{- if and $titleOnly (not $check) (ne .Params.source "github_trending") -}}
+  {{- $host := lower (urls.Parse (.Params.external_url | default "")).Hostname -}}
+  {{- range .Site.Data.headline_checks -}}
+    {{- if or (and .title (findRE .title $.Title 1)) (and .host (not $lens) (findRE .host $host 1)) -}}
+      {{- $check = . -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (or (not $story) $story.generated) $outline (reflect.IsMap $reading.outline) -}}
+  {{- with $reading.outline.compare -}}
+    {{- if and (reflect.IsSlice .) (eq (len .) 3) (findRE "^[0-9]{1,3}(?:\\.[0-9]{1,3})?$" (index . 1) 1) (findRE "^[0-9]{1,3}(?:\\.[0-9]{1,3})?$" (index . 2) 1) -}}
+      {{- $items := slice (slice "原先" (index . 1)) (slice "变化后" (index . 2)) -}}
+      {{- $figure = dict "kind" "change" "name" (printf "原句中的%s变化" (index . 0)) "items" $items "caption" "两项数值来自同一句话，刻度从 0 到 100%。比较对象与实验条件请对照下方原句。" -}}
+    {{- end -}}
+  {{- else with $reading.outline.rate -}}
+    {{- if and (reflect.IsSlice .) (eq (len .) 3) (findRE "^[0-9]{1,3}(?:\\.[0-9]{1,3})?$" (index . 1) 1) (le (float (index . 1)) 100.0) -}}
+      {{- $items := slice (slice (index . 0) (index . 1)) -}}
+      {{- $figure = dict "kind" "rate" "name" (printf "%s 上的测试结果" (index . 2)) "items" $items "caption" "刻度从 0 到 100%。这个数值只对应原句中的测试条件。" -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Illustrate a technical concept only after a verified passage and a
+      specific match. A secondary tag, vendor or host never selects a diagram.
+      The label distinguishes an editorial example from a measured result. */ -}}
+{{- if and (not $titleOnly) (not $note) (not $figure) $evidence $lens.subjects -}}
+  {{- $matches := intersect $lens.subjects $info.headline -}}
+  {{- if and (not $matches) (eq (len $lens.subjects) 1) (not $lens.general) -}}
+    {{- if or (findRE $lens.title .Title 1) (and $lens.evidence (not $rewrite) (findRE $lens.title (index $evidence 0) 1)) -}}
+      {{- $matches = $lens.subjects -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $matches -}}
+    {{- $topic := . -}}
+    {{- with index ($.Site.Data.reading_explainers | default dict) $topic -}}
+      {{- $figure = merge . (dict "example" $topic) -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $article := dict -}}
+{{- if and (not $note) (not $titleOnly) $reading.article -}}
+  {{- $article = $reading.article -}}
+  {{- if not (in $article.lines (partial "reading-sentence.html" (dict "span" $reading.outline.result "passage" $reading.passage))) -}}
+    {{- $figure = dict -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "story" $story "article" $article "writer" $info.writer "figure" $figure "outline" $outline "note" $note "lens" $lens "evidence" $evidence "interpretation" $interpretation "uses" $uses "check" $check) -}}

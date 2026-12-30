@@ -2,10 +2,9 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{- $description := .Description | default .Site.Params.description -}}
-    {{ partial "site-head.html" (dict "Page" . "Description" $description "Scripts" (slice ("js/terminal.js" | relURL))) }}
-    {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)) -}}
-    <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
+    {{- $description := .Description | default "了解 AI Stack 如何收集论文、开源项目与社区动态，如何对来源去重、保留证据与维护情报归档。" -}}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "关于 %s · 信息来源与收录方法" .Site.Title) "Description" $description "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))))) }}
+{{ partial "section-breadcrumb.html" . }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display overflow-x-hidden">
@@ -14,28 +13,23 @@
     <div class="fog-container"></div>
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: ABOUT</div>
     </div>
 
     <div class="relative z-10 flex min-h-screen flex-col">
         {{ partial "site-header.html" . }}
 
         <main class="site-shell flex-1 pb-12">
-            <header class="site-page-hero">
+            <header class="site-page-hero site-wave">
+                <canvas class="site-wave__field" data-particles aria-hidden="true"></canvas>
                 <div class="site-page-hero__copy">
                     <p class="site-page-kicker">SYSTEM DOSSIER / ABOUT</p>
                     <h1 class="site-page-title">{{ .Title }}</h1>
-                    <p class="site-page-lead">把每天的 AI 信息流，沉淀为可回溯、可验证、可继续探索的长期情报档案。</p>
-                </div>
-                <div class="site-page-summary">
-                    <p>PROFILE AI-STACK</p>
-                    <p class="mt-1 text-primary">READ ONLY · ACTIVE</p>
+                    <p class="site-page-lead">了解 AI Stack 收录了哪些来源，如何合并重复事件，以及怎样回到原文。</p>
                 </div>
             </header>
 
@@ -117,17 +111,17 @@
                             <article class="bg-deep-navy/90 p-5">
                                 <p class="site-code-text text-primary">01 / DISCOVER</p>
                                 <h3 class="site-section-title mt-3">自动探索</h3>
-                                <p class="site-body-copy mt-2 text-off-white/65">持续收集多源 AI 情报，过滤低质量噪声并保留来源证据。</p>
+                                <p class="site-body-copy mt-2 text-off-white/65">沿着文章的来源链接，可以查看论文、项目主页和发布记录。</p>
                             </article>
                             <article class="bg-deep-navy/90 p-5">
                                 <p class="site-code-text text-primary">02 / ORGANIZE</p>
                                 <h3 class="site-section-title mt-3">结构整理</h3>
-                                <p class="site-body-copy mt-2 text-off-white/65">统一生成标签、场景、趋势和知识图谱，形成可查询档案。</p>
+                                <p class="site-body-copy mt-2 text-off-white/65">从想做的事出发，找采用相近方法的文章。机构和品牌可单独浏览。</p>
                             </article>
                             <article class="bg-deep-navy/90 p-5">
                                 <p class="site-code-text text-primary">03 / TRACE</p>
                                 <h3 class="site-section-title mt-3">关系溯源</h3>
-                                <p class="site-body-copy mt-2 text-off-white/65">串联重复、转载与衍生报道，保留时间线和可验证入口。</p>
+                                <p class="site-body-copy mt-2 text-off-white/65">按同一件事对照不同报道，查看本站何时首次收录、后来又有哪些补充。</p>
                             </article>
                         </div>
                     </section>
@@ -140,16 +134,16 @@
                             </div>
                             <div class="site-panel__body space-y-3">
                                 <div class="flex items-center justify-between">
-                                    <span class="site-meta-text text-off-white/70">来源优先</span>
-                                    <span class="site-code-text text-primary">100%</span>
+                                    <span class="site-meta-text text-off-white/70">文章出处</span>
+                                    <span class="site-code-text text-primary">可核对</span>
                                 </div>
                                 <div class="flex items-center justify-between">
-                                    <span class="site-meta-text text-off-white/70">结构完整</span>
-                                    <span class="site-code-text text-primary">TRACEABLE</span>
+                                    <span class="site-meta-text text-off-white/70">关系证据</span>
+                                    <span class="site-code-text text-primary">共同事件</span>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span class="site-meta-text text-off-white/70">部署方式</span>
-                                    <span class="site-code-text text-primary">AUTOMATED</span>
+                                    <span class="site-code-text text-primary">静态发布</span>
                                 </div>
                             </div>
                         </section>
@@ -160,9 +154,9 @@
                                 <span class="site-code-text">ROUTES</span>
                             </div>
                             <div class="site-panel__body grid gap-2">
-                                <a href="{{ .Site.Params.github }}"
+                                <a href="https://github.com/g5n-dev/ai-stack"
                                     class="site-control-text flex min-h-11 items-center justify-between border border-primary/25 px-4 text-primary hover:bg-primary/10">
-                                    <span>查看 GitHub</span><span class="material-symbols-outlined text-base" aria-hidden="true">open_in_new</span>
+                                    <span>查看项目仓库</span><span class="material-symbols-outlined text-base" aria-hidden="true">open_in_new</span>
                                 </a>
                                 <a href="{{ "posts/" | relURL }}"
                                     class="site-control-text flex min-h-11 items-center justify-between border border-muted-teal/20 px-4 text-off-white/70 hover:text-primary">
@@ -181,14 +175,7 @@
                     <p>SESSION ID: {{ $buildTime.Format "20060102-150405" }}</p>
                     <p>© {{ $buildTime.Year }} {{ .Site.Title }}</p>
                 </div>
-                <div class="flex min-w-0 flex-1 items-center border border-muted-teal/15 px-4 md:max-w-2xl">
-                    <div class="terminal-label font-mono text-sm font-bold tracking-tight text-primary">CMD://</div>
-                    <div class="terminal-caret-host flex min-w-0 flex-1 items-center">
-                        <span class="terminal-caret font-mono text-sm font-bold text-primary" aria-hidden="true">█</span>
-                        <input class="terminal-input min-w-0 flex-1 border-none bg-transparent py-3 font-mono text-sm text-off-white placeholder:text-muted-teal/30 focus:ring-0"
-                            placeholder="输入命令…（home / posts / tags / help）" type="text" autocomplete="off" spellcheck="false" />
-                    </div>
-                </div>
+                <div class="terminal-about">{{ partial "terminal-command.html" . }}</div>
                 <p class="site-code-text text-primary">SYSTEM STATUS: ONLINE</p>
             </div>
         </footer>

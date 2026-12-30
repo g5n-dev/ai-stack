@@ -1,0 +1,99 @@
+{{- $brief := partialCached "trend-highlights.html" .Site .Site.Language.Lang -}}
+<section class="kw" data-keyword-panel data-kw-glossary="{{ .Site.Data.topic_glossary | default dict | jsonify }}" data-kw-root="{{ "trends/" | relURL }}" aria-labelledby="kw-heading">
+  <div class="kw-heading">
+    <h2 class="site-section-title" id="kw-heading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17l7-7 4 4 9-10m-7 0h7v7"/></svg>关键词趋势</h2>
+    <div class="kw-highlights" data-kw-highlights hidden></div>
+    <div class="kw-periods" role="group" aria-label="观察窗口">
+      {{ if .IsHome }}
+      <button type="button" data-word-window="24h" aria-pressed="false">24 小时</button>
+      <button type="button" data-word-window="7d" aria-pressed="false">7 天</button>
+      <button type="button" data-word-window="30d" aria-pressed="true">30 天</button>
+      {{ else }}
+      <button type="button" data-trend-window="24h" aria-pressed="false">24 小时</button>
+      <button type="button" data-trend-window="7d" aria-pressed="false">7 天</button>
+      <button type="button" data-trend-window="30d" aria-pressed="true">30 天</button>
+      {{ end }}
+    </div>
+  </div>
+  <p data-kw-status role="status">对比前后两期，查看本站关键词的收录变化。</p>
+  {{ partialCached "trend-first-view.html" .Site .Site.Language.Lang }}
+  <noscript>交互对比需要 JavaScript。{{ if $brief.items }}展开下方简报，或{{ end }}前往<a href="{{ "tags/" | relURL }}">主题目录</a>查阅词条。</noscript>
+  <div data-kw-body class="kw-grid" hidden>
+    <div class="kw-chart">
+      <div class="kw-tools">
+        <div data-kw-chips class="kw-chips"></div>
+        <form data-kw-form class="kw-form">
+          <input data-kw-input type="text" maxlength="60" aria-label="添加对比词" placeholder="添加对比词" autocomplete="off" list="kw-options">
+          <datalist data-kw-picker id="kw-options"></datalist>
+          <button type="submit" aria-label="加入对比">+</button>
+        </form>
+      </div>
+      <p data-kw-note class="kw-note" role="status"></p>
+      <div class="kw-caption">
+        <span data-kw-legend></span>
+        <span class="kw-gap">无收录</span>
+        <button type="button" class="kw-restore" data-kw-restore hidden>恢复推荐</button>
+        <div class="kw-switch" role="group" aria-label="纵轴指标">
+          <button type="button" data-kw-metric="index" aria-pressed="true">热度</button>
+          <button type="button" data-kw-metric="count" aria-pressed="false">事件数</button>
+        </div>
+      </div>
+      <div class="kw-plot" data-kw-plot tabindex="0" role="slider" aria-label="时间曲线，左右键查看读数，回车查看对应证据" aria-valuemin="0" aria-valuemax="59" aria-valuenow="59">
+        <svg aria-hidden="true"></svg>
+        <div class="kw-tip" data-kw-tip hidden></div>
+      </div>
+      <div class="kw-baseline">
+        <span data-kw-span></span>
+        <span data-kw-coverage></span>
+        <details class="kw-method">
+          <summary>计算方法</summary>
+          <div>
+            <p data-kw-period></p>
+            <p>本站按事件去重。选择 24 小时按小时分段，其他窗口按连续 24 小时分段。时间优先取来源发布日期，缺失时用归档时间。</p>
+            <p>热度按每段命中事件占全部事件的比例计算，两期所有选词共用一个峰值 100。斜纹表示该段没有收录，不计作零。小样本的单次峰值要结合事件数看。</p>
+            <p>曲线经过各时段的实际值，圆环标出峰值。平滑连线仅用于辨认走势，时段之间没有额外采样。</p>
+            <p>推荐词来自技术主题和标题中的专名。自定义词按标题匹配。首见表示可用档案中首次命中这个词，再现表示更早曾经命中。两者都要求上期零命中，本期在可比渠道至少 3 条。</p>
+            <p>快速上升按同渠道占比增幅排序。两期各需至少 12 个事件，收录覆盖至少一半日段。仅保留两期各有 3 条以上的渠道，用两期较小的记录数作权重，权重合计至少 12。涨跌幅须同时超过 1 个百分点和 1.96 倍合并标准误。</p>
+            <p>数据反映本站收录分布，不代表搜索量或全网热度。点击曲线查看对应时段的记录，点击词名查看本期证据。词榜小图显示各词本期事件数随时间的变化，每行独立缩放。</p>
+          </div>
+        </details>
+      </div>
+      <div data-kw-intro class="kw-intro"></div>
+      <details class="kw-evidence" data-kw-evidence>
+        <summary><span data-kw-evidence-title></span><span>查看证据</span></summary>
+        <button type="button" data-kw-reset-day hidden>返回整期</button>
+        <button type="button" data-kw-only hidden>只看这个词</button>
+        <div class="kw-context" data-kw-context></div>
+        <div data-kw-links></div>
+        <button type="button" data-kw-more hidden>查看更多</button>
+      </details>
+    </div>
+    <aside class="kw-discovery" aria-label="趋势词榜">
+      <div class="kw-tabs" role="group" aria-label="词榜类型">
+        <button data-kw-group="new" type="button" aria-pressed="true">新出现</button>
+        <button data-kw-group="rising" type="button" aria-pressed="false">快速上升</button>
+        <button data-kw-group="popular" type="button" aria-pressed="false">热门</button>
+        <button data-kw-group="watch" type="button" aria-pressed="false">线索</button>
+        <button data-kw-group="brands" type="button" aria-pressed="false">品牌</button>
+      </div>
+      <p data-kw-rule></p>
+      <ol data-kw-ranking class="kw-ranking custom-scrollbar"></ol>
+      {{ if .IsHome }}<a class="kw-route" data-kw-deep href="{{ "trends/" | relURL }}">进入趋势洞察 <span>↗</span></a>
+      {{ else }}<a class="kw-route" data-show-matrix href="#trend-stage-title">查看主题矩阵 <span>↓</span></a>{{ end }}
+    </aside>
+  </div>
+  {{ with $brief.items }}
+  <details class="kw-snapshot" data-kw-snapshot>
+    <summary>30 天趋势简报 <span>截至 {{ $brief.date }} · 站内去重事件</span></summary>
+    <ul>
+      {{ range . }}
+      <li>
+        <a href="{{ .href }}"><b>{{ .name }}</b><span>{{ .label }} ↗</span></a>
+        <p>{{ .intro }}</p>
+        <small>{{ .stat }} · {{ .extra }}</small>
+      </li>
+      {{ end }}
+    </ul>
+  </details>
+  {{ end }}
+</section>

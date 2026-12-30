@@ -1,0 +1,113 @@
+{{- $catalog := partialCached "topic-catalog.html" .Site .Site.Language.Lang -}}
+{{- $topic := .Title -}}
+{{- $subject := dict -}}
+{{- range where $catalog "name" $topic -}}{{- $subject = . -}}{{- end -}}
+{{- $pages := $subject.pages | default slice -}}
+{{- $direct := slice -}}
+{{- $other := slice -}}
+{{- $target := printf `(?i)(^|[^a-z0-9])\Q%s\E($|[^a-z0-9])` $topic -}}
+{{- $glossary := .Site.Data.topic_glossary -}}
+{{- $description := printf "%s｜%s 查阅 %d 篇相关记录，按来源追溯证据，对比本站近 30 天的关键词走势。" $topic .Params.intro (len $pages) -}}
+{{- $peers := newScratch -}}
+{{- range $pages -}}
+  {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+  {{- if or (in $info.headline $topic) (findRE $target .Title 1) -}}
+    {{- if lt (len $direct) 10 -}}{{- $direct = $direct | append . -}}{{- end -}}
+  {{- else if lt (len $other) 10 -}}
+    {{- $other = $other | append . -}}
+  {{- end -}}
+  {{- range $info.tags -}}
+    {{- if and (ne . $topic) (index $glossary .) -}}{{- $peers.Add . 1 -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $recent := first 10 ($direct | append $other) -}}
+{{- $related := slice -}}
+{{- range $name, $count := $peers.Values -}}
+  {{- with (index $glossary $name).slug -}}
+    {{- $related = $related | append (dict "name" $name "count" $count "slug" .) -}}
+  {{- end -}}
+{{- end -}}
+<!DOCTYPE html>
+<html class="dark" lang="{{ .Site.LanguageCode }}">
+<head>
+  {{ partial "site-head.html" (dict "Page" . "Title" (printf "%s 是什么？技术简介与关键词趋势 · %s" $topic .Site.Title)
+    "Description" $description "Noindex" (not $pages)
+    "Styles" (slice (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css"))))
+    "Scripts" (slice
+      (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")))
+      (printf "%s?v=%s" ("js/discovery.js" | relURL) (md5 (readFile "static/js/discovery.js"))))) }}
+  {{ if $pages }}
+    {{- $list := slice -}}
+    {{- range $i, $article := $recent -}}
+      {{- $list = $list | append (dict "@type" "ListItem" "position" (add $i 1) "name" $article.Title "url" $article.Permalink) -}}
+    {{- end -}}
+    {{- $term := dict "@type" "DefinedTerm" "name" $topic "description" .Params.intro "url" .Permalink -}}
+    {{- $schema := dict "@context" "https://schema.org" "@type" "CollectionPage" "name" $topic
+      "url" .Permalink "description" $description "inLanguage" .Site.LanguageCode "about" $term
+      "mainEntity" (dict "@type" "ItemList" "itemListElement" $list) -}}
+    {{- $path := slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" .Site.Home.Permalink)
+      (dict "@type" "ListItem" "position" 2 "name" "技术主题" "item" ("tags/" | absURL))
+      (dict "@type" "ListItem" "position" 3 "name" $topic "item" .Permalink) -}}
+    <script type="application/ld+json">{{ $schema }}</script>
+    <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $path }}</script>
+  {{ end }}
+</head>
+<body data-pagefind-ignore="all" class="topic-page topic-detail">
+  {{ partial "site-header.html" . }}
+  <main id="main-content" class="site-shell">
+    <header class="pulse-hero">
+      {{ partial "particle-field.html" . }}
+      <div class="pulse-hero__copy">
+        <nav class="topic-path" aria-label="面包屑导航">
+          <a href="{{ .Site.Home.RelPermalink }}">首页</a><span>/</span>
+          <a href="{{ "tags/" | relURL }}">技术主题</a>
+          {{ with $subject.group }}<span>/</span><a href="{{ "tags/" | relURL }}?group={{ . | urlquery }}">{{ . }}</a>{{ end }}
+        </nav>
+        <h1 class="site-page-title">{{ $topic }}</h1>
+        <p class="site-page-lead topic-definition">{{ .Params.intro }}</p>
+        <div class="topic-actions">
+          <a href="{{ "trends/" | relURL }}?window=30d&amp;word={{ $topic | urlquery }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17l7-7 4 4 9-10m-7 0h7v7"/></svg>查看交互趋势
+          </a>
+          {{ if $pages }}<a href="{{ "search/" | relURL }}?tag={{ $topic | urlquery }}">检索全部 {{ len $pages }} 篇 →</a>{{ end }}
+        </div>
+      </div>
+    </header>
+    <div class="discovery-columns">
+      <aside aria-label="趋势与关联主题">
+        {{ partial "topic-chart.html" . }}
+        {{ with first 5 (sort $related "count" "desc") }}
+        <section class="topic-peers">
+          <div class="home-section-title"><h2 class="site-section-title">同篇出现</h2><span>共同收录篇数</span></div>
+          <div class="home-groups">
+            {{ range . }}
+            <a href="{{ printf "trends/%s/" .slug | relURL }}"><span>{{ .name }}</span><b>{{ .count }} 篇</b></a>
+            {{ end }}
+          </div>
+        </section>
+        {{ end }}
+      </aside>
+      <section class="topic-articles">
+        <div class="home-section-title"><h2 class="site-section-title">相关情报</h2><span>标题匹配优先 · 时间倒序</span></div>
+        <ol class="home-entries">
+          {{ range $recent }}
+            {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+            <li>
+              <div class="entry-meta">
+                <span class="entry-level{{ if in (slice "要点解读" "原文整理" "正文") $info.level }} is-read{{ end }}">{{ $info.level }}</span>
+                <span>{{ $info.source }}</span>
+                <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006/01/02" }}</time>
+              </div>
+              <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+              {{ with $info.teaser }}<p>{{ . | truncate 185 }}</p>{{ end }}
+            </li>
+          {{ else }}
+            <li>暂无可检索的关联文章。<a href="{{ "tags/" | relURL }}">浏览其他技术主题 →</a></li>
+          {{ end }}
+        </ol>
+        {{ if gt (len $pages) (len $recent) }}<a class="kw-route" href="{{ "search/" | relURL }}?tag={{ $topic | urlquery }}">全部 {{ len $pages }} 篇相关情报 →</a>{{ end }}
+      </section>
+    </div>
+  </main>
+</body>
+</html>

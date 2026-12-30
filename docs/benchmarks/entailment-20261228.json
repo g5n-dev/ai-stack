@@ -1,0 +1,322 @@
+{
+  "task": "Compare each premise with three claims in order: supported, contradicted, unknown.",
+  "class_ids": {
+    "0": "entailment",
+    "1": "neutral",
+    "2": "contradiction"
+  },
+  "expected": [
+    0,
+    2,
+    1
+  ],
+  "examples": [
+    [
+      "The team swaps the two answers while holding the grading rule fixed.",
+      "研究人员交换两个答案的位置，评分规则不变。",
+      "研究人员更改了评分规则。",
+      "交换位置能降低评分的成本。"
+    ],
+    [
+      "The team swaps the two answers while holding the grading rule fixed.",
+      "两份答案的先后顺序被调换了。",
+      "两份答案的先后顺序保持不变。",
+      "交换答卷的实验涉及医学问答。"
+    ],
+    [
+      "The method requires a small number of reference views and does not require any further training.",
+      "这种方法不需要追加训练。",
+      "这种方法需要追加训练。",
+      "推理延迟略高。"
+    ],
+    [
+      "现有的方法依赖同一场景的照片，这项工作给出了无需重新训练模型的方法。",
+      "这项工作里的方法不需要重新训练模型。",
+      "这项工作里的方法需要重新训练模型。",
+      "这项工作里的方法提升了推理速度。"
+    ],
+    [
+      "We measured an accuracy drop when references were reordered. Results are limited to the tested systems.",
+      "交换参考资料顺序后，准确率下降了。",
+      "交换参考资料顺序后，准确率提高了。",
+      "交换参考资料顺序后，速度更快了。"
+    ],
+    [
+      "We present an experiment on a new combination of prompts for document translation.",
+      "作者研究了一种用于文档翻译的新提示组合。",
+      "作者没有研究文档翻译。",
+      "更改提示词带来了更高的翻译精度。"
+    ],
+    [
+      "我们只比较了文本和图片的跨模态检索，不涉及语音搜索。",
+      "我们的实验不涉及语音搜索。",
+      "实验包含了语音搜索。",
+      "作者引入了一种新的向量数据库。"
+    ],
+    [
+      "The method estimates camera pose and depth from reference images using frozen model weights.",
+      "这个方法会估计相机位置与深度。",
+      "该方法需要更新模型参数。",
+      "该方法更适合对延迟敏感的场景。"
+    ],
+    [
+      "We split a large document into paragraphs, then retrieve candidates using a query vector.",
+      "系统按段落切分长文档，用查询向量检索候选内容。",
+      "系统直接用整篇文档检索，不切分段落。",
+      "系统会自动删除过期内容。"
+    ],
+    [
+      "旧方案需要用户每次输入确认信息，新方案只在第一次登录时要求确认。",
+      "新方案第一次登录仍需确认信息。",
+      "新方案完全不再要求确认。",
+      "新方案得到了用户的一致好评。"
+    ]
+  ],
+  "setup": {
+    "device": "CPU",
+    "token_limit": 384,
+    "batch_size": 5,
+    "ort_intra_threads": 2,
+    "ort_inter_threads": 1,
+    "teacher_field": "guide.why",
+    "evidence": "first four complete sentences, marked first, no labels",
+    "split": "dev",
+    "threshold_strict": 0.5
+  },
+  "results": [
+    {
+      "model": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli",
+      "revision": "0a71e92a985b6e1ad1828cf67ce9c459639c1dca",
+      "file": "onnx/model.onnx",
+      "predictions": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "correct": 24,
+      "teacher_scores": [
+        {
+          "dev_index": 0,
+          "entailment": 0.133
+        },
+        {
+          "dev_index": 1,
+          "entailment": 0.073
+        },
+        {
+          "dev_index": 2,
+          "entailment": 0.255
+        },
+        {
+          "dev_index": 3,
+          "entailment": 0.063
+        },
+        {
+          "dev_index": 4,
+          "entailment": 0.059
+        },
+        {
+          "dev_index": 5,
+          "entailment": 0.069
+        },
+        {
+          "dev_index": 6,
+          "entailment": 0.679
+        },
+        {
+          "dev_index": 7,
+          "entailment": 0.054
+        },
+        {
+          "dev_index": 8,
+          "entailment": 0.145
+        },
+        {
+          "dev_index": 9,
+          "entailment": 0.339
+        },
+        {
+          "dev_index": 11,
+          "entailment": 0.279
+        },
+        {
+          "dev_index": 12,
+          "entailment": 0.009
+        },
+        {
+          "dev_index": 13,
+          "entailment": 0.929
+        },
+        {
+          "dev_index": 14,
+          "entailment": 0.205
+        }
+      ],
+      "above_threshold": 2
+    },
+    {
+      "model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+      "file": "onnx/model_quantized.onnx",
+      "predictions": [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ]
+      ],
+      "correct": 23,
+      "teacher_scores": [
+        {
+          "dev_index": 0,
+          "entailment": 0.053
+        },
+        {
+          "dev_index": 1,
+          "entailment": 0.05
+        },
+        {
+          "dev_index": 2,
+          "entailment": 0.068
+        },
+        {
+          "dev_index": 3,
+          "entailment": 0.064
+        },
+        {
+          "dev_index": 4,
+          "entailment": 0.022
+        },
+        {
+          "dev_index": 5,
+          "entailment": 0.035
+        },
+        {
+          "dev_index": 6,
+          "entailment": 0.345
+        },
+        {
+          "dev_index": 7,
+          "entailment": 0.057
+        },
+        {
+          "dev_index": 8,
+          "entailment": 0.062
+        },
+        {
+          "dev_index": 9,
+          "entailment": 0.055
+        },
+        {
+          "dev_index": 11,
+          "entailment": 0.049
+        },
+        {
+          "dev_index": 12,
+          "entailment": 0.004
+        },
+        {
+          "dev_index": 13,
+          "entailment": 0.135
+        },
+        {
+          "dev_index": 14,
+          "entailment": 0.201
+        }
+      ],
+      "above_threshold": 0
+    }
+  ]
+}

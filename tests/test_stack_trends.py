@@ -17,9 +17,9 @@ from processor.intelligence import calculate_trends
 from processor.main import ProcessorOrchestrator
 from processor.stack_trends import (
     INDEX_SCHEMA_VERSION_V2,
-    StackTrendsValidationError,
     TOPIC_SCHEMA_VERSION_V2,
     WINDOW_SCHEMA_VERSION_V2,
+    StackTrendsValidationError,
     adapt_posts_to_events,
     build_stack_trends,
     load_stack_trends_config,
@@ -265,6 +265,75 @@ def _observation_id(url: str) -> str:
     return f"obs_{hashlib.sha256(canonical.encode()).hexdigest()}"
 
 
+def test_every_collection_advances_all_windows_even_without_new_posts(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    quality = tmp_path / "quality.json"
+    output = tmp_path / "stack-trends"
+    url = "https://example.com/report"
+    event = "2026-07-16T07:00:00Z"
+    source = _write_post(content, "report", date=event, tags=["LLM"], external_url=url)
+    original = source.read_bytes()
+    write_content_quality_manifest(content, quality)
+    identifier = _observation_id(url)
+    lineage = _write_lineage_assets(
+        tmp_path,
+        observations=[
+            {
+                "observation_id": identifier,
+                "title": "Evidence report",
+                "source": "blogs_podcasts",
+                "source_url": url,
+                "article_url": "/posts/report/",
+                "relation": "original",
+                "parent_observation_id": None,
+                "source_published_at": event,
+                "first_seen_at": event,
+                "timestamp_confidence": "publisher",
+            }
+        ],
+        event_id="evt_" + identifier.removeprefix("obs_"),
+    )
+
+    def build(stamp):
+        path = lineage / "index.json"
+        collection = json.loads(path.read_bytes())
+        path.write_text(json.dumps({**collection, "generated_at": stamp}))
+        build_stack_trends(
+            content_root=content,
+            quality_manifest_path=quality,
+            output_dir=output,
+            lineage_root=lineage,
+        )
+        index = json.loads((output / "index.json").read_bytes())
+        assert index["refresh_as_of"] == stamp
+        assert index["generated_at"] == index["data_as_of"] == event
+        assert verify_stack_trends(output)["refresh_as_of"] == stamp
+        windows = {}
+        for name, ref in index["windows"].items():
+            data = json.loads((output / ref["path"]).read_bytes())
+            assert data["basis"]["as_of"] == stamp and data["data_as_of"] == event
+            windows[name] = data["basis"]
+        assert source.read_bytes() == original
+        return windows
+
+    first = build(AS_OF)
+    assert all(b["current"]["total"] == 1 for b in first.values())
+    later = "2026-07-17T12:00:00Z"
+    second = build(later)
+    assert second["24h"]["current"]["total"] == 0
+    assert second["24h"]["previous"]["total"] == 1
+    assert second["7d"]["current"]["total"] == second["30d"]["current"]["total"] == 1
+    snapshot = _tree_bytes(output)
+    assert build(later) == second and _tree_bytes(output) == snapshot
+    index_path = output / "index.json"
+    index = json.loads(index_path.read_bytes())
+    index_path.write_text(json.dumps({**index, "refresh_as_of": AS_OF}))
+    with pytest.raises(StackTrendsValidationError, match="refresh cutoff"):
+        verify_stack_trends(output)
+    with pytest.raises(StackTrendsValidationError, match="lineage.generated_at"):
+        build("unverified")
+
+
 def _rewrite_referenced_asset(
     output: Path,
     *,
@@ -483,7 +552,7 @@ def test_adapter_consumes_lineage_without_merging_derivative_reports(tmp_path: P
     }
     routes = {}
     for index, (name, url) in enumerate(
-        (item for item in urls.items() if item[0] != "suppressed")
+        item for item in urls.items() if item[0] != "suppressed"
     ):
         path = _write_post(
             content_root,
@@ -1012,6 +1081,24 @@ def test_verifier_rejects_hash_mismatch_and_orphans(tmp_path: Path) -> None:
             "30d",
             lambda payload: payload.__setitem__("window", "7d"),
             "window identity",
+        ),
+        (
+            "windows",
+            "30d",
+            lambda payload: payload["discovery"][0].__setitem__("previous", 999),
+            "keyword discovery",
+        ),
+        (
+            "windows",
+            "30d",
+            lambda payload: payload["trends"][0]["comparison"].__setitem__("delta_pp", 99),
+            "trend comparison",
+        ),
+        (
+            "windows",
+            "30d",
+            lambda payload: payload["basis"]["current"].__setitem__("active_days", 99),
+            "coverage mismatch",
         ),
         (
             "windows",

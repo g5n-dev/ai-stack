@@ -1,6 +1,6 @@
 (function graphIntelligenceModule(root, factory) {
   const api = factory();
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
     return;
   }
@@ -145,16 +145,29 @@
   async function loadNodeIntelligence(options = {}) {
     const nodeId = typeof options.nodeId === "string" ? options.nodeId : "";
     if (!NODE_ID.test(nodeId) || nodeId !== nodeId.trim()) fail("node id");
-    const fetchFn = options.fetchFn || globalThis.fetch?.bind(globalThis);
-    if (typeof fetchFn !== "function") throw new GraphIntelligenceError("fetch is unavailable");
     const indexUrl = new URL(options.indexUrl, options.baseUrl || globalThis.location?.href || CANONICAL_ORIGIN).href;
-    const index = parseJson(await fetchBytes(indexUrl, fetchFn, MAX_INDEX_BYTES, null, options.signal), "index");
-    const reference = validateIndex(index, nodeId);
-    const topicUrl = new URL(reference.path, indexUrl).href;
-    const topic = parseJson(await fetchBytes(topicUrl, fetchFn, MAX_TOPIC_BYTES, reference, options.signal), "topic");
-    const articles = validateTopic(topic, nodeId, indexUrl);
+    const { source, index, windowData, windowEvidence } = options;
+    let articles;
+    if (source) {
+      // Use the already verified manifest. A new publication during a visit
+      // must never mix the previous matrix with another snapshot's evidence.
+      if (!windowData?.trends.some((item) => item.graph_node_id === nodeId)
+          || windowData.data_as_of !== index?.data_as_of) fail("window topic");
+      const topic = await source.loadTopic(index, nodeId, options.signal);
+      const evidence = windowEvidence(topic.evidence, windowData);
+      articles = validateTopic({ ...topic, evidence }, nodeId, indexUrl);
+    } else {
+      // Legacy standalone consumers have a topic archive but no window shard.
+      const fetchFn = options.fetchFn || globalThis.fetch?.bind(globalThis);
+      if (typeof fetchFn !== "function") throw new GraphIntelligenceError("fetch is unavailable");
+      const manifest = parseJson(await fetchBytes(indexUrl, fetchFn, MAX_INDEX_BYTES, null, options.signal), "index");
+      const reference = validateIndex(manifest, nodeId);
+      const topicUrl = new URL(reference.path, indexUrl).href;
+      const topic = parseJson(await fetchBytes(topicUrl, fetchFn, MAX_TOPIC_BYTES, reference, options.signal), "topic");
+      articles = validateTopic(topic, nodeId, indexUrl);
+    }
     const trend = new URL("trends/", new URL(deploymentBase(indexUrl), new URL(indexUrl).origin));
-    trend.searchParams.set("window", "30d");
+    trend.searchParams.set("window", windowData?.window || "30d");
     trend.searchParams.set("topic", nodeId);
     return Object.freeze({
       node_id: nodeId,

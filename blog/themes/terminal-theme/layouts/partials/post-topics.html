@@ -1,0 +1,112 @@
+{{- $info := .Store.Get "subjectInfo" -}}
+{{- if not $info -}}
+{{- /* Match ai_stack.topic_groups using the source quote, never the site's generated analysis. */ -}}
+{{- $registry := .Site.Data.topic_groups | default dict -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- $direct := slice -}}
+{{- $supporting := slice -}}
+{{- $exclude := slice -}}
+{{- $quote := "" -}}
+{{- $mode := .Params.content_mode | default "" -}}
+{{- $preserve := or (eq $mode "evidence_backed_rewrite") (eq .Params.source "github_trending") -}}
+{{- if in (slice "source_brief" "interpreted_brief" "evidence_backed_rewrite") $mode -}}
+  {{- if ne $mode "evidence_backed_rewrite" -}}
+    {{- $quote = substr (partial "reading-passage.html" .) 0 1500 -}}
+  {{- end -}}
+  {{- range $registry.evidence -}}
+    {{- if and .unless (findRE .unless $.Title 1) -}}
+      {{- if and .require_match (not $preserve) }}{{ $exclude = $exclude | append .term }}{{ end -}}
+    {{- else if findRE .pattern $.Title 1 -}}
+      {{- $direct = $direct | append .term -}}
+    {{- else if and (findRE .pattern $quote 1) (not (and .unless (findRE .unless $quote 1))) -}}
+      {{- $supporting = $supporting | append .term -}}
+    {{- else if and .require_match (not $preserve) -}}
+      {{- $exclude = $exclude | append .term -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $registry.headlines -}}
+    {{- if and (findRE .pattern $.Title 1) (not (and .unless (findRE .unless $.Title 1))) -}}
+      {{- $direct = $direct | append .term -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $preserve -}}
+    {{- $text := printf "%s\n%s" .Title $quote -}}
+    {{- range $registry.confirm -}}
+      {{- if and (not (and .code (in $tags .code))) (not (findRE .pattern $text 1)) (not (in $direct .term)) (not (in $supporting .term)) -}}
+        {{- $exclude = $exclude | append .term -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $topics := slice -}}
+{{- $groups := slice -}}
+{{- $headline := $direct -}}
+{{- range $supporting -}}{{- $direct = $direct | append . -}}{{- end -}}
+{{- range $tags -}}{{- $direct = $direct | append . -}}{{- end -}}
+{{- range $direct -}}
+  {{- $name := . -}}
+  {{- range $registry.aliases -}}{{- if eq $name .from -}}{{- $name = .to -}}{{- end -}}{{- end -}}
+  {{- $groupName := "其他主题" -}}
+  {{- range $registry.groups -}}
+    {{- if or (in .terms $name) (and .pattern (findRE .pattern $name 1)) -}}
+      {{- $groupName = cond (eq .metadata true) "" .name -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $groupName (not (in $exclude $name)) (not (in $topics $name)) (lt (len $topics) 8) -}}
+    {{- $topics = $topics | append $name -}}
+    {{- $groups = $groups | append $groupName -}}
+  {{- end -}}
+{{- end -}}
+{{- $summary := .Description | plainify | replaceRE "^核心结论\\s+" "" -}}
+{{- $level := "正文" -}}
+{{- if eq $mode "interpreted_brief" -}}{{- $level = "要点解读" -}}
+{{- else if eq $mode "evidence_backed_rewrite" -}}{{- $level = "原文整理" -}}
+{{- else if eq $mode "source_brief" -}}
+  {{- /* Omit navigation, media controls and boilerplate from the display excerpt only. */ -}}
+  {{- $excerpt := replaceRE `(?m)^(?:> ?)?(?:Images for download on the MIT News[^\n]*|Your browser does not support the audio element\.|前言|引言)\s*$` "" $quote -}}
+  {{- /* Skip a stand-alone byline only if the quote has another paragraph. */ -}}
+  {{- $excerpt = replaceRE `(?i)^This post (?:is|was) (?:co-?)?written (?:by|with) [^\n]+\n> *\n> +(\S)` "$1" $excerpt -}}
+  {{- $summary = replaceRE `(?m)^> ?` "" $excerpt | replaceRE `\\([\\()\[\]{}_#*<>])` "$1" | plainify -}}
+  {{- $level = cond (not $quote) "仅标题" (cond (eq .Params.source_capture_mode "abstract") "论文摘要" "原文节选") -}}
+{{- else if .Params.archived -}}{{- $level = "仅归档" -}}{{- $summary = "" -}}
+{{- end -}}
+{{- $summary = $summary | replaceRE "\\s+" " " | strings.TrimSpace -}}
+{{- $sources := dict "arxiv" "arXiv" "hacker_news" "Hacker News" "blogs_podcasts" "博客与播客" "github_trending" "GitHub" "juejin" "掘金" -}}
+{{- $source := .Params.source | default "本站" -}}
+{{- /* Keep editorial copy separate from the original abstract and search metadata. */ -}}
+{{- $teaser := $summary -}}
+{{- $note := dict -}}
+{{- $question := dict -}}
+{{- if and (eq $mode "source_brief") (eq .Params.source_capture_mode "metadata_only") .Params.external_url -}}
+  {{- with index (.Site.Data.reading_questions | default dict) (.Params.source_payload_sha256 | default "") -}}
+    {{- if eq .article (sha256 (printf "%s\n%s" $.Title $.Params.external_url)) -}}
+      {{- $question = . -}}
+      {{- $teaser = printf "待核实 · %s" .ask -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with index (.Site.Data.reading_notes | default dict) (.Params.source_payload_sha256 | default "") -}}
+  {{- $passage := partial "reading-passage.html" $ -}}
+  {{- if and $passage (eq .passage (sha256 (printf "%s\n%s" $.Title $passage))) -}}
+    {{- $note = . -}}
+    {{- $teaser = printf "导读 · %s%s" .lead .why -}}
+  {{- end -}}
+{{- end -}}
+{{- $writer := dict -}}
+{{- if and (not $note) (not $question) .Params.reading_hint (ne .Params.source_capture_mode "metadata_only") -}}
+  {{- with (partialCached "reading-data.html" . .RelPermalink).writer -}}
+    {{- $writer = . -}}
+    {{- with .feature -}}
+      {{- $note = dict "lead" .opening "why" .body "trade" .insight -}}
+      {{- $teaser = printf "模型解读 · %s" .opening -}}
+    {{- else -}}
+      {{- $note = merge .guide (dict "label" "怎么判断是否适用") -}}
+      {{- $teaser = printf "模型导读 · %s%s" .guide.lead .guide.why -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $info = (dict "teaser" $teaser "note" $note "writer" $writer "question" $question "tags" $topics "groups" $groups "headline" $headline "summary" $summary "level" $level "source" (index $sources $source | default $source)) -}}
+{{- if not hugo.IsServer -}}{{- .Store.Set "subjectInfo" $info -}}{{- end -}}
+{{- end -}}
+{{- return $info -}}

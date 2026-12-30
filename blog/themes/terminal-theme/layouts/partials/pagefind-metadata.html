@@ -8,7 +8,14 @@
 <meta data-pagefind-filter="source[content]" content="{{ $source }}" />
 <meta data-pagefind-filter="date[content]" content="{{ $date }}" />
 <meta data-pagefind-sort="date[content]" content="{{ .Date.Format "20060102" }}" />
-{{- range (.Params.tags | default (slice)) }}
+{{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+{{- /* Keep the full body searchable. Preview the source excerpt, not the table of metadata. */ -}}
+{{- if eq $info.level "仅标题" }}
+<meta data-pagefind-meta="summary[content]" content="仅收录标题和来源链接，打开条目可访问原文。" />
+{{- else if $info.summary }}
+<meta data-pagefind-meta="summary[content]" content="{{ printf "%s · %s" $info.level $info.summary | truncate 116 | htmlUnescape }}" />
+{{- end }}
+{{- range $info.tags }}
 <meta data-pagefind-filter="tag[content]" content="{{ . }}" />
 {{- end }}
 {{- range (.Params.scenarios | default (slice)) }}

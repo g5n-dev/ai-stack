@@ -22,59 +22,120 @@
         {{- $lineageCanonical = . | absURL -}}
     {{- end -}}
 {{- end -}}
-{{- $pagefindBlocked := or $isQualityBlocked $lineageNoindex -}}
+{{- $pagefindBlocked := or $isQualityBlocked $lineageNoindex (.Params.noindex | default false) -}}
+{{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+{{- $links := slice -}}
+{{- $story := dict -}}
+{{- $reading := dict -}}
+{{- $hasMeter := false -}}
+{{- $displayTitle := .Title -}}
+{{- /* Strip only the old generator's exact end-of-document list, including
+      its publisher tags. A heading or list inside the article is not enough. */ -}}
+{{- $trailer := "(?m)^---\\n## 站内链接\\n+- 分类： [^\\n]+\\n(?:- 标签： [^\\n]+\\n)?\\n### 相关文章[ \\t]*\\n+(?:- \\[[^\\n]*\\]\\(/posts/[^\\n]+\\)[ \\t]*(?:\\n|$))+\\s*\\z" -}}
+{{- $oldLinks := and (eq $contentMode "evidence_backed_rewrite") (findRE $trailer .RawContent 1) -}}
+{{- if not $pagefindBlocked -}}
+    {{- $links = partialCached "reading-links.html" . .RelPermalink -}}
+    {{- $reading = partialCached "reading-context.html" . .RelPermalink -}}
+    {{- if $info.note -}}
+        {{- $story = $reading.story -}}
+        {{- with $story }}{{ $displayTitle = .title }}{{ end -}}
+    {{- end -}}
+    {{- with $reading.figure | default $story.figure -}}
+        {{- $hasMeter = in (slice "change" "rate") .kind -}}
+    {{- end -}}
+{{- end -}}
+{{- $definitions := slice -}}
+{{- if not $pagefindBlocked -}}
+    {{- range first 2 $info.tags -}}
+        {{- $entry := index ($.Site.Data.topic_glossary | default dict) . | default dict -}}
+        {{- if and $entry.intro $entry.slug -}}
+            {{- $definitions = $definitions | append (dict "@type" "DefinedTerm" "name" . "description" $entry.intro "url" (printf "trends/%s/" $entry.slug | absURL)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
     {{- $blockedDescription := cond $isArchived "该历史条目仅保留透明归档记录与原始来源入口。" "该历史条目的旧生成正文未通过来源完整性检查，正文已隔离并保留原始来源入口。" -}}
-    {{- $metaDescription := cond $isQualityBlocked $blockedDescription .Description -}}
-    {{- if not $metaDescription -}}
-    {{- $metaDescription = (.Plain | plainify | truncate 200) -}}
+    {{- $metaDescription := $info.summary -}}
+    {{- $title := printf "%s - %s" .Title .Site.Title -}}
+    {{- $stats := partialCached "site-stats.html" .Site .Site.Language.Lang -}}
+    {{- if gt (index $stats.titleCounts .Title | default 0) 1 -}}
+        {{- $title = printf "%s · %s %s - %s" .Title $info.source (.Date.Format "2006-01-02") .Site.Title -}}
     {{- end -}}
+    {{- if $isQualityBlocked -}}
+        {{- $metaDescription = $blockedDescription -}}
+    {{- else if $isSourceBrief -}}
+        {{- if and $info.summary (ne $info.level "仅标题") -}}
+            {{- $metaDescription = printf "%s · %s｜%s" $info.source $info.level $info.summary -}}
+        {{- else -}}
+            {{- $metaDescription = printf "《%s》来自 %s，本站于 %s 收录。仅保留标题、时间与来源链接。" .Title $info.source (.Date.Format "2006-01-02") -}}
+        {{- end -}}
+    {{- else if not $metaDescription -}}
+        {{- $metaDescription = .Plain | plainify -}}
+    {{- end -}}
+    {{- $metaDescription = $metaDescription | replaceRE "\\s+" " " | strings.TrimSpace | truncate 165 | htmlUnescape -}}
+    {{- $image := .Params.og_image | default .Params.image -}}
     {{- $lineageVersion := md5 (readFile "static/css/lineage.css") -}}
-    {{- $ldImage := (.Params.og_image | default .Params.image | default .Site.Params.default_og_image | default
-    .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
-    {{- $metaKeywords := "" -}}
-    {{- with .Params.tags -}}
-        {{- $metaKeywords = delimit . ", " -}}
+    {{- $styles := slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion) -}}
+    {{- if and (not $pagefindBlocked) (ne .Params.source_capture_mode "metadata_only") -}}
+        {{- $styles = $styles | append (printf "%s?v=%s" ("css/article-story.css" | relURL) (md5 (readFile "static/css/article-story.css"))) -}}
     {{- end -}}
+    {{- $scripts := slice
+        (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js")))
+        ("js/lineage.js" | relURL)
+        (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")))
+    -}}
+    {{- if $links -}}
+        {{- $styles = $styles | append (printf "%s?v=%s" ("css/reading-tree.css" | relURL) (md5 (readFile "static/css/reading-tree.css"))) -}}
+    {{- end -}}
+    {{- if $hasMeter -}}
+        {{- $light := partialCached "browser-bundle.html" (dict "Path" "js/story-light.js" "Files" (slice "story-light.js")) "story-light" -}}
+        {{- $scripts = $scripts | append $light -}}
+    {{- end -}}
+    {{- $ldAuthorName := .Params.author | default .Site.Params.author | default .Site.Title -}}
+    {{- $ldTags := .Params.tags | default (slice) -}}
+    {{- if $pagefindBlocked -}}{{- $ldTags = slice -}}{{- $ldAuthorName = "" -}}{{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .
+        "Title" $title
         "Description" $metaDescription
-        "Keywords" $metaKeywords
-        "Image" $ldImage
         "Type" "article"
+        "ArticleAuthor" $ldAuthorName
+        "ArticleTags" $ldTags
+        "Image" $image
         "Canonical" $lineageCanonical
-        "Styles" (slice (printf "%s?v=%s" ("css/lineage.css" | relURL) $lineageVersion))
-        "Scripts" (slice ("js/terminal.js" | relURL) ("js/lineage.js" | relURL))
+        "Styles" $styles
+        "Scripts" $scripts
+        "Tree" $links
     ) }}
     {{- if not $pagefindBlocked -}}
     {{ partial "pagefind-metadata.html" . }}
     {{- end -}}
     {{- if $isQualityBlocked }}
     <meta name="robots" content="noindex, nofollow">
-    {{- else if $lineageNoindex }}
+    {{- else if or $lineageNoindex .Params.noindex }}
     <meta name="robots" content="noindex, follow">
     {{- end }}
 
-    {{- $ldLogo := (.Site.Params.default_og_image | default .Site.Params.profile_image | default
-    `/img/profile-holo.png`) | absURL -}}
+    {{- if not $pagefindBlocked -}}
+    {{- $ldImage := ($image | default .Site.Params.default_og_image | default
+    .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
+    {{- $ldLogo := "img/stack-mark.svg" | absURL -}}
     {{- $ldDescription := $metaDescription -}}
-    {{- $ldAuthorName := .Params.author | default .Site.Params.author | default .Site.Title -}}
     {{- $ldPublished := .Date.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- $ldModified := .Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- $ldPublisher := dict "@type" "Organization" "name" .Site.Title "logo" (dict "@type" "ImageObject" "url" $ldLogo)
     -}}
-    {{- $ldArticle := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" .Title "description"
+    {{- $ldArticle := dict "@context" "https://schema.org" "@type" (cond (eq $info.level "仅标题") "WebPage" "BlogPosting") "name" .Title "headline" .Title "description"
     $ldDescription "image" (slice $ldImage) "datePublished" $ldPublished "dateModified" $ldModified "author" (dict
-    "@type" "Person" "name" $ldAuthorName) "publisher" $ldPublisher "mainEntityOfPage" (dict "@type" "WebPage" "@id"
+    "@type" (cond (eq $ldAuthorName .Site.Title) "Organization" "Person") "name" $ldAuthorName) "publisher" $ldPublisher "mainEntityOfPage" (dict "@type" "WebPage" "@id"
     $lineageCanonical) "inLanguage" .Site.LanguageCode "url" $lineageCanonical -}}
-    {{- with .Params.tags -}}
-        {{- $ldArticle = merge $ldArticle (dict "keywords" (delimit . ", ")) -}}
-    {{- end -}}
+    {{- with $definitions -}}{{- $ldArticle = merge $ldArticle (dict "about" .) -}}{{- end -}}
+    {{- with $ldTags -}}{{- $ldArticle = merge $ldArticle (dict "keywords" (delimit . ", ")) -}}{{- end -}}
     {{- with .Params.categories -}}
-        {{- if gt (len .) 0 -}}
+        {{- if and (reflect.IsSlice .) (ne $info.level "仅标题") -}}
             {{- $ldArticle = merge $ldArticle (dict "articleSection" (index . 0)) -}}
         {{- end -}}
     {{- end -}}
@@ -93,80 +154,58 @@
     {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement"
     $ldBreadcrumbItems -}}
     <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
+    {{- end -}}
 
 </head>
 
 <body{{ if $pagefindBlocked }} data-pagefind-ignore="all"{{ end }} class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">
-    <div class="rain-container">
-        <div class="rain-streak r1"></div>
-        <div class="rain-streak r2"></div>
-        <div class="rain-streak r3"></div>
-        <div class="rain-streak r4"></div>
-        <div class="rain-streak r5"></div>
-        <div class="rain-streak r6"></div>
-        <div class="rain-streak r7"></div>
-        <div class="rain-streak r8"></div>
-        <div class="rain-streak r9"></div>
-        <div class="rain-streak r10"></div>
-    </div>
-    <div class="fog-container">
-        <div class="fog-cloud animate-fog" style="top: 10%; left: -20%;"></div>
-        <div class="fog-grey animate-fog-slow" style="top: 40%; right: -20%;"></div>
-        <div class="fog-cloud animate-fog" style="bottom: -10%; left: 10%; opacity: 0.03;"></div>
-    </div>
-    <div class="ambient-glow"></div>
-    <div class="scanlines"></div>
-
-    <div class="frame-overlay hidden md:block">
-        <div class="frame-corner tl"></div>
-        <div class="frame-corner tr"></div>
-        <div class="frame-corner bl"></div>
-        <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: READ_ONLY</div>
-    </div>
-
     <div class="relative flex h-screen w-full flex-col overflow-hidden z-10">
         {{ partial "site-header.html" . }}
 
         <main class="site-shell flex-1 w-full overflow-y-auto custom-scrollbar">
             {{- $kind := lower (.Params.entry_kind | default "") -}}
             {{- $isManual := or (eq $kind "manual") (and (eq $kind "") (not .Params.source)) -}}
-            {{- $source := .Params.source | default (cond $isManual "manual" "system") -}}
-
+            {{- $toc := "" -}}
+            {{- if not $isQualityBlocked -}}
+                {{- $toc = partial "article-outline.html" (dict "headings" .Fragments.Headings "omitRelated" $oldLinks) -}}
+            {{- end -}}
+            {{- $readerToc := partial "reader-outline.html" (dict "toc" $toc "story" $story "article" $reading.article "links" $links) -}}
             <div class="site-layout">
                 <article class="site-main order-2 site-panel overflow-hidden p-6 md:p-10 relative">
-                    <div class="site-code-text flex flex-wrap items-center gap-3 border-b border-muted-teal/10 pb-4 tracking-wide">
-                        <a class="text-primary/40 hover:text-primary" href="{{ .Site.Home.RelPermalink }}">ROOT</a>
-                        <span class="text-primary/20">/</span>
-                        <a class="text-primary/40 hover:text-primary" href="{{ "posts/" | relURL }}">POSTS</a>
-                        <span class="text-primary/20">/</span>
-                        <span class="text-primary/80">ENTRY</span>
-                    </div>
-
-                    <header class="site-page-hero mb-8">
+                    <nav class="article-path site-control-text" aria-label="面包屑导航">
+                        <a href="{{ .Site.Home.RelPermalink }}">首页</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="{{ "posts/" | relURL }}">情报归档</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page">文章详情</span>
+                    </nav>
+                    <header class="site-page-hero site-wave article-hero">
+                        <canvas class="site-wave__field" data-particles aria-hidden="true"></canvas>
                         <div class="site-page-hero__copy">
-                            <p class="site-page-kicker">INTELLIGENCE RECORD / READ ONLY</p>
-                            <h1 class="site-reading-title">{{ .Title }}</h1>
-                            <div class="mt-4 flex flex-wrap items-center gap-3 tracking-wide">
-                            <span class="site-code-text text-primary/80">SRC: {{ $source | upper }}</span>
-                            <span class="text-primary/20">•</span>
-                            <span class="site-code-text text-muted-teal/70">TS: {{ .Date.Format "2006-01-02 15:04" }}</span>
-                            <span class="text-primary/20">•</span>
-                            <span class="site-code-text text-off-white/55">MODE:</span>
-                            <span class="site-meta-text {{ if $isManual }}text-off-white/70{{ else }}text-primary/80{{ end }}">{{ if $isManual }}手动{{ else }}自动{{ end }}</span>
-                            <span class="text-primary/20">•</span>
-                            <span class="site-code-text text-off-white/60">ETA: {{ printf "%dmin" .ReadingTime }}</span>
+                            <p class="site-page-kicker">{{ if $story }}AI STACK / 技术解读{{ else }}INTELLIGENCE RECORD{{ end }}</p>
+                            <h1 class="site-reading-title">{{ $displayTitle }}</h1>
+                            {{ if $story }}<p class="article-original-title" data-original-title>{{ .Title }}</p>{{ end }}
+                            <div class="article-facts">
+                                <span>{{ $info.source }}</span>
+                                <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">收录于 {{ .Date.Format "2006-01-02 15:04" }}</time>
+                                {{- if not $isQualityBlocked }}
+                                <span>约 {{ math.Max 1 .ReadingTime }} 分钟阅读</span>
+                                {{- end }}
                             </div>
                         </div>
                     </header>
-
+                    {{ if or $toc $links }}
+                    <details class="article-outline article-outline--mobile" data-pagefind-ignore="all">
+                        <summary class="site-control-text">文章目录</summary>
+                        <nav aria-label="文章目录">{{ $readerToc }}</nav>
+                    </details>
+                    {{ end }}
                     {{- if $isArchived }}
                     <div data-content-quality-status="archived"
                         class="rounded-2xl border border-primary/25 bg-primary/5 p-6 md:p-8">
                         <p class="font-mono text-[10px] tracking-widest text-primary">TRANSPARENT ARCHIVE</p>
-                        <h2 class="mt-3 text-xl font-semibold text-off-white">历史条目已归档</h2>
-                        <p class="mt-4 max-w-3xl text-sm leading-7 text-off-white/75">
+                        <h2 class="site-section-title mt-3">历史条目已归档</h2>
+                        <p class="site-body-copy mt-4 max-w-3xl">
                             现有历史副本均未通过来源完整性检查，无法在不编造内容的前提下恢复正文。本站已移除不可核验文本，仅保留标题、时间与原始来源入口。
                         </p>
                         {{- with .Params.external_url }}
@@ -178,8 +217,8 @@
                     <div data-content-quality-status="quarantined"
                         class="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-6 md:p-8">
                         <p class="font-mono text-[10px] tracking-widest text-amber-300">ARCHIVE QUALITY GATE</p>
-                        <h2 class="mt-3 text-xl font-semibold text-off-white">历史正文已隔离</h2>
-                        <p class="mt-4 max-w-3xl text-sm leading-7 text-off-white/75">
+                        <h2 class="site-section-title mt-3">历史正文已隔离</h2>
+                        <p class="site-body-copy mt-4 max-w-3xl">
                             该条目的旧生成正文包含无法由原始来源验证的推演内容，已从正文展示、全文搜索和知识图谱中隔离。标题、时间与原始来源入口继续保留，避免把推测当成事实。
                         </p>
                         {{- with .Params.external_url }}
@@ -188,54 +227,75 @@
                         {{- end }}
                     </div>
                     {{- else }}
+                    {{- if in (slice "source_brief" "interpreted_brief" "evidence_backed_rewrite") $contentMode -}}
+                        {{ partial "article-reading.html" . }}
+                    {{- end }}
+                    {{- $foldSource := and (or $story $reading.article) (or $isInterpretedBrief $isSourceBrief) -}}
+                    {{ if $foldSource }}
+                    <details class="article-record" id="source-record">
+                      <summary>展开收录材料 <span>{{ $info.source }} · {{ $info.level }}</span></summary>
+                    {{ end }}
                     {{- if $isInterpretedBrief }}
-                    <aside data-content-mode="interpreted-brief"
-                        class="mb-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 md:flex md:items-center md:justify-between md:gap-6">
-                        <div>
-                            <p><span class="site-code-text tracking-widest text-primary">SOURCE BRIEF + 解读</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
-                            <p class="mt-2 text-sm leading-6 text-off-white/65">
-                                页面上的「基本信息」与「来源摘要/节选」是抓取时保存的原始证据；「要点解读」由本站依据这些证据整理，标注「推测：」的部分是编辑判断。完整上下文请以原始来源为准。
-                            </p>
-                        </div>
-                        <a class="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/30 px-4 text-sm text-primary hover:bg-primary/10 md:mt-0"
-                            href="{{ .Params.external_url }}" rel="noopener noreferrer nofollow">打开原始来源</a>
+                    <aside data-content-mode="interpreted-brief" class="reading-source-note">
+                        <strong>来源快报 · 要点解读</strong> 解读由本站依据保存的资料整理。标有「推测」的内容是编辑判断，事实以原始来源为准。
                     </aside>
                     {{- else if $isSourceBrief }}
-                    <aside data-content-mode="source-brief"
-                        class="mb-8 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 md:flex md:items-center md:justify-between md:gap-6">
-                        <div>
-                            <p><span class="site-code-text tracking-widest text-primary">SOURCE BRIEF</span><span class="site-meta-text text-primary"> / 来源快报</span></p>
-                            <p class="mt-2 text-sm leading-6 text-off-white/65">
-                                该条目是外部情报源的简报卡片，本站保留已有摘要，不补写无法核验的细节；事实与完整上下文请以原始来源为准。
-                            </p>
-                        </div>
-                        <a class="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-lg border border-primary/30 px-4 text-sm text-primary hover:bg-primary/10 md:mt-0"
-                            href="{{ .Params.external_url }}" rel="noopener noreferrer nofollow">打开原始来源</a>
+                    {{ if ne .Params.source_capture_mode "metadata_only" }}
+                    <aside data-content-mode="source-brief" class="reading-source-note">
+                        <strong>来源快报</strong> 以下收录{{ $info.level }}，完整上下文以原始来源为准。
                     </aside>
+                    {{ end }}
                     {{- else if $isLegacyAnalysis }}
                     <aside data-content-mode="legacy-analysis"
                         class="mb-8 rounded-2xl border border-amber-400/20 bg-amber-400/[0.035] p-5">
                         <p><span class="site-code-text tracking-widest text-amber-300">LEGACY ANALYSIS</span><span class="site-meta-text text-amber-300"> / 历史分析</span></p>
-                        <p class="mt-2 text-sm leading-6 text-off-white/65">
+                        <p class="site-body-copy mt-2">
                             正文已通过结构完整性与异常文本检查，但生成时未保存可逐条核验的来源快照，因此不等同于原文全文。事实性信息请以原始来源为准。
                         </p>
                     </aside>
                     {{- end }}
                     <div data-pagefind-body
                         class="post-content site-reading-body prose prose-invert text-slate-300">
-                        {{ .Content }}
+                        {{- if $oldLinks -}}
+                            {{- .RenderString (dict "display" "block") (replaceRE $trailer "" .RawContent) -}}
+                        {{- else -}}
+                            {{ .Content }}
+                        {{- end -}}
                     </div>
+                    {{ if $foldSource }}</details>{{ end }}
+                    {{ if $links }}{{ partial "reading-tree.html" (dict "page" . "title" $displayTitle "links" $links) }}{{ end }}
                     {{- end }}
 
-                    {{ with .GetTerms "tags" }}
-                    <div class="mt-12 pt-8 border-t border-muted-teal/10 flex flex-wrap items-center gap-2">
+                    {{ with $definitions }}
+                    <details class="article-glossary" data-pagefind-ignore="all" {{ if eq $info.level "仅标题" }}open{{ end }}>
+                        <summary>术语速览 <span>本站词条</span></summary>
+                        <dl>
+                            {{ range . }}
+                            <div>
+                                <dt><a href="{{ (urls.Parse .url).Path }}">{{ .name }} ↗</a></dt>
+                                <dd>{{ .description }}</dd>
+                            </div>
+                            {{ end }}
+                        </dl>
+                    </details>
+                    {{ end }}
+                    {{ if and .Site.Data.topic_groups (not $isQualityBlocked) }}
+                    {{ with $info.tags }}
+                    <nav class="article-topics" aria-label="主题与趋势">
+                        <h2 class="site-section-title">相关主题</h2>
                         {{ range . }}
-                        <a href="{{ .RelPermalink }}"
-                            class="site-meta-text inline-flex min-h-8 items-center rounded border border-muted-teal/15 bg-terminal-bg/40 px-2.5 text-muted-teal/70 transition-colors hover:bg-muted-teal/10 hover:text-primary">
-                            {{ .Data.Term }}
-                        </a>
+                        {{ $entry := index ($.Site.Data.topic_glossary | default dict) . | default dict }}
+                        <span><a href="{{ with $entry.slug }}{{ printf "trends/%s/" . | relURL }}{{ else }}{{ "search/" | relURL }}?tag={{ . | urlquery }}{{ end }}"{{ with $entry.intro }} title="{{ . }}"{{ end }}>{{ . }}</a>
+                        <a href="{{ "trends/" | relURL }}?word={{ . | urlquery }}" aria-label="查看 {{ . }} 趋势">↗</a></span>
                         {{ end }}
-                    </div>
+                    </nav>
+                    {{ end }}
+                    {{ else if not $isQualityBlocked }}
+                    {{ with .GetTerms "tags" }}
+                    <nav class="article-topics" aria-label="文章标签">
+                        {{ range . }}<a href="{{ .RelPermalink }}">{{ .Data.Term }}</a>{{ end }}
+                    </nav>
+                    {{ end }}
                     {{ end }}
 
                     <!-- 应用场景展示区 -->
@@ -348,81 +408,33 @@
                     </div>
                 </article>
 
-                <aside class="site-rail order-1 hidden space-y-4 lg:block lg:sticky lg:top-6">
-                    <div
-                        class="site-panel overflow-hidden flex flex-col h-80 relative">
-                        <div
-                            class="px-4 py-3 bg-primary/5 border-b border-primary/10 flex items-center justify-between">
-                            <span class="text-[10px] font-mono font-bold text-primary tracking-wide">Decryption
-                                Log</span>
-                            <span
-                                class="size-1.5 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_5px_#22c55e]"></span>
-                        </div>
-                        <div class="flex-1 relative overflow-hidden bg-black/30">
-                            <div class="log-mask">
-                                <div
-                                    class="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-terminal-bg to-transparent">
-                                </div>
-                                <div
-                                    class="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-terminal-bg to-transparent">
-                                </div>
-                            </div>
-                            <div
-                                class="absolute inset-0 overflow-hidden px-4 py-3 font-mono text-[10px] leading-loose text-primary/60">
-                                <div class="log-scroller">
-                                    <div class="opacity-60">&gt; STATIC_ARTIFACT_LOADED</div>
-                                    <div class="text-primary">&gt; RENDER_PIPELINE: HUGO</div>
-                                    <div>&gt; CONTENT_POLICY: MARKDOWN_ONLY</div>
-                                    <div>&gt; ACTIVE_HTML: BLOCKED</div>
-                                    <div class="text-muted-teal">&gt; SECURITY_GATE: ENABLED</div>
-                                    <div>&gt; SOURCE_SUPPORT: SEE CITATIONS</div>
-                                    <br />
-                                    <div class="opacity-60">&gt; STATIC_ARTIFACT_LOADED</div>
-                                    <div class="text-primary">&gt; RENDER_PIPELINE: HUGO</div>
-                                    <div>&gt; CONTENT_POLICY: MARKDOWN_ONLY</div>
-                                    <div>&gt; ACTIVE_HTML: BLOCKED</div>
-                                    <div class="text-muted-teal">&gt; SECURITY_GATE: ENABLED</div>
-                                    <div>&gt; SOURCE_SUPPORT: SEE CITATIONS</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="site-panel">
-                        <div class="site-panel__heading">条目元数据</div>
+                <aside class="site-rail article-rail order-1 hidden space-y-4 lg:block lg:sticky lg:top-6"
+                    data-pagefind-ignore="all" aria-label="阅读导航">
+                    {{ if or $toc $links }}
+                    <section class="site-panel article-outline">
+                        <h2 class="site-panel__heading">文章目录</h2>
+                        <nav aria-label="文章目录">{{ $readerToc }}</nav>
+                    </section>
+                    {{ end }}
+                    <section class="site-panel">
+                        <h2 class="site-panel__heading">来源与收录</h2>
                         <div class="site-panel__body">
-                        <div class="space-y-3 text-[11px] text-off-white/70">
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">MODE</span>
-                                <span
-                                    class="site-meta-text {{ if $isManual }}text-off-white/70{{ else }}text-primary/80{{ end }} tracking-wide">{{
-                                    if $isManual }}手动{{ else }}自动{{ end }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">SOURCE</span>
-                                <span class="site-code-text text-primary/70 tracking-wide">{{ $source | upper }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">TIME</span>
-                                <span class="site-code-text text-muted-teal/70 tracking-wide">{{ .Date.Format "2006-01-02"
-                                    }}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="site-code-text text-off-white/55">READ</span>
-                                <span class="site-code-text text-muted-teal/70 tracking-wide">{{ printf "%dmin" .ReadingTime
-                                    }}</span>
-                            </div>
+                            <dl class="article-source">
+                                <div><dt>来源</dt><dd>{{ $info.source }}</dd></div>
+                                <div><dt>收录方式</dt><dd>{{ if $isManual }}手动{{ else }}自动{{ end }}</dd></div>
+                                {{ if $isQualityBlocked }}
+                                <div><dt>状态</dt><dd>{{ if $isArchived }}已归档{{ else }}已隔离{{ end }}</dd></div>
+                                {{ else }}
+                                {{ with $info.level }}<div><dt>收录内容</dt><dd>{{ . }}</dd></div>{{ end }}
+                                {{ end }}
+                                <div><dt>收录时间</dt><dd class="site-code-text">{{ .Date.Format "2006-01-02 15:04" }}</dd></div>
+                            </dl>
                             {{ with .Params.external_url }}
-                            <div class="pt-3 border-t border-primary/10">
-                                <a href="{{ . }}" target="_blank" rel="noopener noreferrer"
-                                    class="block px-4 py-2 bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded-lg text-[10px] font-mono tracking-[0.3em] uppercase text-primary/70 hover:text-primary transition-colors">
-                                    Open_External_Link
-                                </a>
-                            </div>
+                            <a class="article-original site-control-text" href="{{ . }}" target="_blank"
+                               rel="noopener noreferrer nofollow">打开原始来源 ↗</a>
                             {{ end }}
                         </div>
-                        </div>
-                    </div>
+                    </section>
 
                     {{- $related := slice -}}
                     {{- $relatedIndex := .Site.Data.related.index -}}
@@ -442,7 +454,7 @@
                     {{- end -}}
                     {{- end -}}
 
-                    {{ if gt (len $related) 0 }}
+                    {{ if and (not $links) (gt (len $related) 0) }}
                     <div class="site-panel"
                         data-related-source="offline-index">
                         <div class="site-panel__heading">相关条目</div>
@@ -451,9 +463,9 @@
                             <a class="block group" href="{{ .route }}" data-entry-link="{{ .route }}"
                                 data-entry-title="{{ .title }}">
                                 <div
-                                    class="text-[11px] text-off-white/80 font-medium group-hover:text-primary transition-colors">
+                                    class="article-related-title">
                                     {{ .title }}</div>
-                                <div class="text-[10px] text-muted-teal/40 font-mono tracking-wide mt-1">{{
+                                <div class="site-code-text mt-1">{{
                                     time.Format "2006-01-02" .published_at }}</div>
                             </a>
                             {{ end }}
@@ -464,25 +476,7 @@
             </div>
         </main>
 
-        <footer
-            class="h-14 border-t border-muted-teal/10 bg-deep-navy/80 backdrop-blur-2xl flex items-center px-6 gap-0 z-20">
-            <div class="terminal-label text-primary font-mono text-sm font-bold tracking-tight">CMD://</div>
-            <div class="flex-1 terminal-caret-host flex items-center">
-                <span class="terminal-caret text-primary font-mono text-sm font-bold tracking-tight"
-                    aria-hidden="true">█</span>
-                <input
-                    class="terminal-input flex-1 min-w-0 bg-transparent border-none focus:ring-0 text-primary font-mono text-sm placeholder:text-muted-teal/30"
-                    placeholder="输入命令…（posts / tags / open 1 / search 关键词）" type="text" autocomplete="off"
-                    spellcheck="false" />
-                <div class="hidden md:flex gap-6 items-center border-l border-muted-teal/10 pl-6 ml-6 h-full">
-                    <span class="text-muted-teal/40 font-mono text-[9px] tracking-widest uppercase">Link: STABLE</span>
-                    <div class="flex items-center gap-2 text-primary/60">
-                        <span class="material-symbols-outlined text-base">cloud_queue</span>
-                        <span class="text-[9px] font-bold tracking-widest uppercase">Snapshot_Mode</span>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        <footer class="terminal-footer">{{ partial "terminal-command.html" . }}</footer>
     </div>
 </body>
 

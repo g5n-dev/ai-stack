@@ -1,0 +1,49 @@
+{{- /* Mirror the two equal 30-day periods in keywords.js, including the end timestamp.
+      A day with no source records remains distinct from zero keyword matches. */ -}}
+{{- $snapshot := partialCached "trend-snapshot.html" . .Language.Lang -}}
+{{- $counts := newScratch -}}
+{{- $coverage := newScratch -}}
+{{- $root := "static/data/stack-trends/" -}}
+{{- $result := dict -}}
+{{- if $snapshot.basis -}}
+  {{- $manifest := readFile (printf "%sindex.json" $root) | transform.Unmarshal -}}
+  {{- /* trend-snapshot verifies this cutoff even when a refresh adds no events. */ -}}
+  {{- $cutoff := $snapshot.basis.as_of -}}
+  {{- $end := (time.AsTime $cutoff).Unix -}}
+  {{- $start := sub $end (mul 60 86400) -}}
+  {{- range $manifest.history -}}
+    {{- if not (findRE "^windows/keywords-[0-9]+-[a-f0-9]{12,64}\\.json$" .path 1) -}}
+      {{- errorf "Unexpected keyword file %s" .path -}}
+    {{- else -}}
+      {{- $content := readFile (printf "%s%s" $root .path) -}}
+      {{- $chunk := $content | transform.Unmarshal -}}
+      {{- if or (ne (sha256 $content) .sha256) (ne $chunk.as_of $cutoff) -}}
+        {{- errorf "Inconsistent keyword history: %s" .path -}}
+      {{- end -}}
+      {{- range $chunk.rows -}}
+        {{- $stamp := (time.AsTime .at).Unix -}}
+        {{- if and (ge $stamp $start) (le $stamp $end) -}}
+          {{- $day := int (div (sub $stamp $start) 86400) -}}
+          {{- if eq $day 60 -}}{{- $day = 59 -}}{{- end -}}
+          {{- $bucket := printf "%d" $day -}}
+          {{- $period := cond (lt $day 30) "previous" "current" -}}
+          {{- $coverage.Add $bucket 1 -}}
+          {{- $coverage.Add $period 1 -}}
+          {{- range .terms -}}
+            {{- $counts.Add (printf "%s/%s" . $bucket) 1 -}}
+            {{- $counts.Add (printf "%s/%s" . $period) 1 -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $manifest.history -}}
+    {{- range slice "previous" "current" -}}
+      {{- if ne ($coverage.Get . | default 0) (int (index $snapshot.basis .).total) -}}
+        {{- errorf "Inconsistent %s period in keyword history" . -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $result = dict "counts" $counts.Values "coverage" $coverage.Values "start" $start "end" $end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

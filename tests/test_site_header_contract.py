@@ -78,17 +78,11 @@ class SiteHeaderContractTest(unittest.TestCase):
 
     def test_page_effects_do_not_wrap_or_mutate_the_shared_header(self) -> None:
         not_found = (LAYOUTS / "404.html").read_text(encoding="utf-8")
-        effect_class = re.search(
-            r'class="[^"]*\bcrt-flicker\b[^"]*"',
-            not_found,
-        )
-
-        self.assertIsNotNone(effect_class)
-        self.assertLess(
-            not_found.index(SHARED_HEADER),
-            effect_class.start(),  # type: ignore[union-attr]
-            "404 flicker must begin below the shared header",
-        )
+        self.assertNotIn("crt-flicker", not_found)
+        self.assertNotIn("glitch-text", not_found)
+        self.assertLess(not_found.index(SHARED_HEADER), not_found.index("<main"))
+        self.assertLess(not_found.index("<main"), not_found.index("data-particles"))
+        self.assertLess(not_found.index("data-particles"), not_found.index("</main>"))
 
     def test_shared_header_has_one_brand_navigation_and_live_telemetry(self) -> None:
         source = (LAYOUTS / "partials" / "site-header.html").read_text(
@@ -130,7 +124,7 @@ class SiteHeaderContractTest(unittest.TestCase):
         self.assertNotIn(".Site.Data.related.index.data_as_of", source)
         self.assertIn("$latestPost.Date", source)
         self.assertIn(
-            'SNAPSHOT {{ if $latestPost }}{{ $buildTime.Format "2006-01-02 15:04" }}',
+            '最近归档 {{ if $latestPost }}{{ $buildTime.Format "2006-01-02 15:04" }}',
             source,
         )
         self.assertIn("{{ else }}N/A{{ end }}", source)

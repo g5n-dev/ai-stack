@@ -8,11 +8,9 @@
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 
 <head>
-    {{- $prevURL := "" -}}
-    {{- with $paginator.Prev }}{{- $prevURL = .URL | absURL -}}{{- end -}}
-    {{- $nextURL := "" -}}
-    {{- with $paginator.Next }}{{- $nextURL = .URL | absURL -}}{{- end -}}
-    {{ partial "site-head.html" (dict "Page" . "Title" (printf "时间线归档 - %s" .Site.Title) "Canonical" ($paginator.URL | absURL) "PrevURL" $prevURL "NextURL" $nextURL "Scripts" (slice ("js/terminal.js" | relURL))) }}
+    {{ partial "site-head.html" (dict "Page" . "Title" (printf "AI 技术时间线归档 - %s" .Site.Title) "Canonical" ($paginator.URL | absURL)
+        "Paginator" $paginator "Description" "按年月回顾 AI 技术情报，查找特定时间段收录的文章和来源记录。"
+        "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))))) }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display">
@@ -20,13 +18,11 @@
     <div class="fog-container"></div>
     <div class="ambient-glow"></div>
     <div class="scanlines"></div>
-    <div class="frame-overlay hidden md:block">
+    <div class="frame-overlay hidden md:block" aria-hidden="true">
         <div class="frame-corner tl"></div>
         <div class="frame-corner tr"></div>
         <div class="frame-corner bl"></div>
         <div class="frame-corner br"></div>
-        <div class="frame-label top-left">LINK_STATUS: STABLE // ENCODING: UTF-8</div>
-        <div class="frame-label bottom-right">SECTOR_ID: AI_STACK // MODE: ARCHIVE</div>
     </div>
 
     <div class="relative z-10 flex h-screen w-full flex-col overflow-hidden">
@@ -142,15 +138,7 @@
             </div>
         </main>
 
-        <footer class="flex h-14 items-center gap-0 border-t border-muted-teal/10 bg-deep-navy/90 px-6 backdrop-blur-2xl z-20">
-            <div class="terminal-label font-mono text-sm font-bold tracking-tight text-primary">CMD://</div>
-            <div class="terminal-caret-host flex flex-1 items-center">
-                <span class="terminal-caret font-mono text-sm font-bold tracking-tight text-primary" aria-hidden="true">█</span>
-                <input class="terminal-input min-w-0 flex-1 border-none bg-transparent font-mono text-sm text-primary placeholder:text-muted-teal/30 focus:ring-0"
-                    placeholder="输入命令…（archive 归档 / posts 列表 / clear）" type="text" autocomplete="off" spellcheck="false" />
-                <span class="site-code-text hidden border-l border-muted-teal/10 pl-6 text-primary/60 md:block">SNAPSHOT_MODE</span>
-            </div>
-        </footer>
+        <footer class="terminal-footer">{{ partial "terminal-command.html" . }}</footer>
     </div>
 </body>
 

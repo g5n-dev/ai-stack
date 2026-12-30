@@ -1,0 +1,33 @@
+{{- /* Second hop uses the same eligibility checks as the first. A link is
+      always resolved to a live, strictly older page under /posts/. */ -}}
+{{- $post := . -}}
+{{- $data := partialCached "reading-data.html" . .RelPermalink -}}
+{{- $pages := .Site.Data.content_quality.pages | default dict -}}
+{{- $result := slice -}}
+{{- if reflect.IsSlice $data.branches -}}
+  {{- range first 8 $data.branches -}}
+    {{- if not (and (reflect.IsSlice .) (eq (len .) 3)) }}{{ continue }}{{ end -}}
+    {{- $stem := index . 0 -}}
+    {{- $digest := index . 1 -}}
+    {{- $reason := index . 2 -}}
+    {{- if not (and (findRE `^[\p{L}\p{N}_-]{1,180}$` $stem 1) (findRE `^[0-9a-f]{64}$` $digest 1)) }}{{ continue }}{{ end -}}
+    {{- with $.Site.GetPage (printf "/posts/%s" $stem) -}}
+      {{- $status := (index $pages .File.Path | default dict).status -}}
+      {{- $blocked := or .Params.archived .Params.lineage_noindex .Draft (in (slice "quarantined" "archived" "needs_source_recovery") $status) -}}
+      {{- if and (not $blocked) (.Date.Before $post.Date) (ne .Title $post.Title) (eq .Section "posts") -}}
+        {{- $target := partialCached "reading-data.html" . .RelPermalink -}}
+        {{- if and (eq $target.digest $digest) $target.spans -}}
+          {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+          {{- $copy := index ($.Site.Data.reading_titles | default dict) $digest | default dict -}}
+          {{- $story := dict -}}
+          {{- if $info.note }}{{ $story = index ($.Site.Data.reading_stories | default dict) $digest | default dict }}{{ end -}}
+          {{- $name := $info.writer.feature.title | default $story.title | default $copy.title | default .Title -}}
+          {{- $focus := $copy.focus | default "" -}}
+          {{- if in $reason $focus }}{{ $focus = "" }}{{ end -}}
+          {{- $result = $result | append (dict "page" . "label" $reason "focus" $focus "title" $name "source" $info.source) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

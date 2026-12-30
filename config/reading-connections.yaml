@@ -1,0 +1,111 @@
+# Shared questions and techniques for article footers. A match must come from
+# a public headline or passage, never the publisher, a user tag or boilerplate.
+# ASCII boundaries deliberately work next to Chinese characters.
+topics:
+  - 机器人操作
+  - 代码生成
+  - 代码审查
+  - 文生图
+  - 视频生成
+  - 视频编辑
+  - 图像分割
+  - 图像编辑
+  - 语音识别
+  - 语音合成
+  - 语音交互
+  - 自动驾驶
+  - Text-to-SQL
+  - 工具调用
+  - 智能体记忆
+  - 语义缓存
+  - 模型裁判
+  - 稀疏注意力
+  - 语音降噪
+  - 自动评测
+  - 长上下文
+  - 智能体评测
+  - 智能体沙箱
+  - 向量检索
+  - 重排序
+  - 知识图谱
+  - 视觉语言模型
+  - 世界模型
+  - MoE
+  - 知识蒸馏
+  - 模型量化
+  - 推理加速
+  - MCP
+  - RAG
+  - KV Cache
+  - 上下文工程
+  - 强化学习
+  - 模型微调
+  - AI 编程
+  - Multi-Agent
+  - Computer Use
+  - 扩散模型
+  - Prompt 工程
+  - Vibe Coding
+# Broad topics need evidence in both headlines, unless the pair also
+# shares a specific technique. Incidental similarities cannot stand alone.
+broad: [强化学习, 模型微调, 视觉语言模型, AI 编程, 编程助手, Multi-Agent, 工具调用, 扩散模型, 智能体评测, Prompt 工程, 数据查询, 推理成本, 训练数据, 代码测试, 模型偏差, 反复重试, 知识库, 文本分类, 显存占用, 领域迁移, 多目标优化, 多轮对话]
+connections:
+  智能体记忆: '\b(?:memory for (?:successive )?coding tasks|(?:coding|AI|LLM) agents?[^.!?;。！？；\n]{0,105}?\bmemory|repository memory|memory[- ]augmented (?:LLM |AI )?agents?|memory (?:in|for) (?:language |LLM |AI )?agents?)\b|(?:智能体|Agent)[^.!?;。！？；\n]{0,10}记忆'
+  自我改进: '\b(?:recursive self[- ]improvement|self[- ](?:evolving|improving) (?:AI |LLM )?agents?|agent self[- ]improvement|harness (?:optimization|evolution))\b|智能体自(?:我)?(?:改进|进化)|递归自我改进'
+  提示词优化: '\b(?:prompt (?:optimization|optimisation|refinement|tuning)|(?:optimiz(?:e|ing)|refining) (?:system )?prompts?)\b|提示词(?:优化|调优)|优化提示词'
+  世界模型: '\b(?:video world model(?:l?ing)?|map[- ]grounded world generation|world modelling|world modeling)\b'
+  机器人操作: '\b(?:agentic robots?|robotic (?:manipulation|control)|robot[- ]use agents?)\b'
+  机器人仿真: '\b(?:robot(?:ic)? simulation|robot(?:s|ic|ics)? [^.!?。！？\n]{0,60}?(?:simulat\w*|physics engines?)|(?:simulat\w*|sim[- ]to[- ]real) [^.!?。！？\n]{0,64}?(?:robot\w*|manipulation))\b|机器人仿真|机器人模拟器'
+  文本质量: '\bAI slop\b|废话检测|低质(?:量)?内容|去\s*AI\s*味|检测\s*AI\s*生成'
+  自动化科研: '\b(?:research agents?|AI scientists?|(?:automated|sustained) research|scientific discovery|automated science|autonomous (?:scientific )?research)\b|科研智能体|自动化科研|科学发现'
+  循环网络: '\b(?:looped|looping|recurrent) (?:transformers?|language models?|neural networks?|architectures?)\b|循环神经网络|循环\s*Transformer'
+  行为约束: '\b(?:guardrails?|agentcore polic(?:y|ies)|agent polic(?:y|ies)|safety checks?|agent governance)\b|安全护栏|行为约束|智能体治理'
+  代码修复: '\b(?:bug fix(?:ing|es)?|program repair|code repairs?|fix(?:ing|es)? (?:the |real[- ]world )?(?:bugs?|issues?)|SWE[- ]?bench\w*)\b|修复(?:代码|缺陷|bug)|代码修复|修\s*bug'
+  代码测试: '\b(?:test[- ](?:driven|time debugging|suites?|cases?|pass rate)|unit tests?|pass(?:es|ing)? (?:the )?tests|regression tests?)\b|单元测试|测试用例|回归测试|代码测试|通过测试'
+  编程助手: '\b(?:cod(?:e|ing) (?:assistants?|agents?)|agentic (?:coding|software engineering)|coding harness(?:es)?|pair programming)\b|编程(?:助手|智能体|代理)|代码(?:助手|智能体|代理)|AI 编码'
+  项目上下文: '\b(?:repos?itory[- ]level|codebase understanding|repository context|code search|code retrieval|agents\.md)\b|代码(?:库理解|搜索|检索)|项目上下文'
+  提交与审查: '\b(?:pull requests?|merge requests?|code review(?:s|ers)?)\b|代码评审|合并请求|审查代码'
+  反复重试: '\b(?:retr(?:y|ies|ying)|repeated attempts?|self[- ]correct(?:ing|ion))\b|重试|自我纠错|自动纠错'
+  长期记忆: '\b(?:(?:persistent|long[- ]term|episodic|conversational|cross[- ]session|agentcore) memor(?:y|ies)|memory (?:lifecycle|management|retrieval|module|systems?))\b|长期记忆|跨会话记忆|记忆检索'
+  技能复用: '\b(?:(?:agent|reusable|agentic) skills?|skill (?:librar(?:y|ies)|reuse|learning)|skills?\.md)\b|技能库|技能复用|智能体技能'
+  上下文压缩: '\b(?:context (?:compression|compaction|pruning)|prompt compression|compressing context|token pruning)\b|上下文(?:压缩|裁剪)|压缩上下文|提示词压缩'
+  多轮对话: '\b(?:multi[- ]turn|dialogue (?:history|state)|conversation(?:al)? (?:history|context))\b|多轮对话|聊天记录|对话历史|对话记录'
+  屏幕操作: '\b(?:(?:GUI|desktop|browser|web|computer[- ]use) agents?|OSWorld|screen grounding|browser automation)\b|桌面(?:操作|助手|智能体)|浏览器自动化|网页操作|屏幕操作'
+  人机协作: '\b(?:human[-– ](?:AI|agent|machine|robot) (?:teams?|teaming|collaboration|cooperation|interaction)|human[- ]in[- ]the[- ]loop|human oversight)\b|人机协作|人机协同|人工介入|人工接管|人工复核'
+  权限控制: '\b(?:authori[sz]ation|permissions?|least privilege|policy enforcement|access control|identity management|fine[- ]grained access)\b|权限控制|授权机制|访问控制|最小权限|权限边界'
+  智能体监控: '\b(?:(?:agentic?|AI|model) (?:oversight|monitoring|observability|monitor)|monitoring (?:AI |LLM )?agents?|agent traces?)\b|智能体监控|模型监控|行为监控|智能体可观测'
+  模型偏差: '\b(?:biases|judgment bias|position bias|bias mitigation|demographic bias|biased (?:models?|judges?)|stereotypes?|stereotyping)\b|(?:模型|评价|顺序|位置|性别)偏差|偏见|刻板印象'
+  评分一致性: '\b(?:pairwise (?:comparisons?|preferences?|judg(?:e)?ments?)|human judg(?:e)?ments?|agreement with human|judge consistency|human ratings?)\b|成对比较|人工打分|人工评分|评分一致性'
+  奖励模型: '\b(?:reward model(?:s|ling|ing)?|process rewards?|reward signals?|reward functions?)\b|奖励模型|奖励函数|奖励信号'
+  结果验证: '\b(?:verifiable rewards?|RLVR|verifiers?|answer verification|automatic verification)\b|可验证奖励|答案验证|结果验证|验证器'
+  数学推理: '\b(?:math(?:ematical)? (?:reasoning|problem[- ]solving|problems?)|theorem prov(?:ing|ers?)|formal proofs?)\b|数学推理|定理证明|数学证明'
+  思维链: '\b(?:chain[- ]of[- ]thought|CoT reasoning|reasoning traces?|thought traces?)\b|思维链|推理轨迹'
+  事实核查: '\b(?:fact[- ]check(?:ing)?|factuality|hallucinations?|faithfulness (?:evaluation|metrics?))\b|事实核查|事实性|幻觉|忠实度'
+  多目标优化: '\b(?:pareto|multi[- ]objective)\b|帕累托|多目标优化'
+  领域迁移: '\b(?:domain (?:adaptation|shift|transfer|generalization)|sim[- ]to[- ]real|transfer (?:learning|to real)|out[- ]of[- ]distribution generalization)\b|领域(?:迁移|适应)|跨域泛化|迁移学习|仿真到现实'
+  仿真训练: '\b(?:simulators?|physics engines?|sim[- ]to[- ]real|train(?:ing|ed) in simulation|simulation environments?)\b|仿真(?:器|训练|环境)|物理引擎'
+  机械臂: '\b(?:(?:single|dual|robot|robotic)[- ](?:and dual[- ])?arm|pick[- ]and[- ]place|robotic grasps?|Franka|LIBERO)\b|机械臂|抓取任务'
+  空间理解: '\b(?:spatial (?:memory|reasoning|understanding|intelligence)|3D (?:understanding|perception|geometry)|scene understanding)\b|空间(?:记忆|推理|理解|智能)|场景理解|三维感知'
+  三维重建: '\b(?:3d reconstruction|gaussian splatting|novel view synthesis|neural radiance fields?|NeRF)\b|三维重建|高斯泼溅|神经辐射场'
+  视觉编码: '\b(?:(?:visual|image|vision) token(?:s|ization|izers?)?|vision encoders?|masked (?:image modeling|autoencod(?:ing|ers)))\b|视觉编码器|视觉令牌|视觉词元'
+  数据查询: '\b(?:SQL quer(?:y|ies)|query generation|structured queries|query execution|natural language queries|querying data|SQL generation)\b|查询语句|自然语言查询|数据查询|智能问数|数据库查询|查询\s*SQL'
+  数据看板: '\b(?:dashboards?|business intelligence|data visualizations?)\b|可视化看板|数据看板|数据仪表盘|商业智能'
+  数据迁移: '\b(?:data migration|database migration|migrate (?:your |their )?(?:data|dashboards))\b|数据迁移|迁移数据库'
+  语义搜索: '\b(?:(?:semantic|hybrid|multilingual|product) search|search relevance|product discovery|information retrieval)\b|语义搜索|混合检索|混合搜索|信息检索|商品搜索'
+  文本向量: '\b(?:(?:sentence|text|document) embeddings?|embedding models?|vector embeddings?)\b|文本向量|嵌入模型|文本嵌入|向量化'
+  知识库: '\bknowledge bases?\b|知识库'
+  文档解析: '\b(?:document (?:processing|parsing|extraction|understanding)|OCR|optical character recognition|invoice extraction)\b|文档解析|文档理解|票据识别|光学字符识别|文字识别|古籍'
+  结构化输出: '\b(?:structured outputs?|JSON schema|schema validation|structured extraction|information extraction)\b|结构化(?:输出|提取|抽取)|信息提取|信息抽取'
+  文本分类: '\b(?:text classifi(?:cation|ers?)|AI[- ]generated (?:content|text) detection|spam detection)\b|文本分类|垃圾信息|机器生成文本'
+  实时语音: '\b(?:duplex|real[- ]time (?:audio|speech|voice|conversation)|streaming (?:speech|audio))\b|实时语音|全双工|流式语音'
+  推理成本: '\b(?:inference cost(?:s)?|token (?:usage|budget|costs?|consumption)|cost per token|compute budget|API (?:costs?|spending))\b|推理成本|推理费用|按量计费|按字(?:计费|养我)|token\s*(?:消耗|成本|费用|预算)|省\s*token'
+  显存占用: '\b(?:GPU memory|memory (?:footprint|budget|bandwidth)|VRAM|out[- ]of[- ]memory)\b|显存(?:占用|容量|不足|预算|开销)|节省显存'
+  端侧部署: '\b(?:on[- ]device|edge (?:deployment|devices?|inference)|mobile (?:deployment|devices?)|resource[- ]constrained devices?)\b|端侧(?:模型|部署|推理)|边缘设备|设备端'
+  分布式训练: '\b(?:distributed training|model parallelism|tensor parallelism|data parallelism|training clusters?|multi[- ]node training)\b|分布式训练|并行训练|训练集群'
+  小模型: '\b(?:small language models?|SLMs?|compact language models?)\b|小语言模型|小参数模型|小模型'
+  测试时计算: '\b(?:test[- ]time (?:scaling|compute|computation|adaptation)|inference[- ]time (?:scaling|compute))\b|测试时(?:扩展|计算|适应)|推理时扩展'
+  训练数据: '\b(?:synthetic data|training data (?:quality|selection|curation)|data augmentation|data curation)\b|合成数据|训练数据质量|数据增强|数据筛选'
+  模型可解释性: '\b(?:mechanistic interpretability|feature attribution|sparse autoencoders?|explainable AI|interpreting neural networks)\b|可解释性|稀疏自编码器|特征归因'
+  医疗影像: '\b(?:medical imaging|medical images?|radiology|radiologists?|chest X[- ]?rays?)\b|医疗影像|医学影像|放射科'
+  语言翻译: '\b(?:machine translation|speech translation|multilingual translation)\b|机器翻译|自动翻译|语音翻译'
+  时序预测: '\btime[- ]series (?:forecasting|prediction)\b|时序预测|时间序列预测'

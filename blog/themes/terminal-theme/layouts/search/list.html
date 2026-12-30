@@ -6,10 +6,11 @@
     {{- $searchStyles := slice (printf "%s?v=%s" ("css/search.css" | relURL) $searchVersion) -}}
     {{ partial "site-head.html" (dict
         "Page" .
+        "Noindex" true
         "Title" (printf "%s - %s" .Title .Site.Title)
         "Description" (.Description | default .Site.Params.description)
-        "Robots" "noindex, follow"
         "Styles" $searchStyles
+        "Scripts" (slice (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))))
     ) }}
 </head>
 <body class="search-page min-h-screen bg-deep-navy font-display text-off-white selection:bg-muted-teal selection:text-deep-navy">
@@ -21,18 +22,15 @@
     {{ partial "site-header.html" . }}
 
     <main id="main-content" class="site-shell search-shell">
-        <header class="site-page-hero search-page__hero">
+        <header class="site-page-hero search-page__hero site-wave">
+            <canvas class="site-wave__field" data-particles aria-hidden="true"></canvas>
             <div class="site-page-hero__copy">
-                <p class="site-page-kicker">STATIC INDEX / PAGEFIND_V2</p>
+                <p class="site-page-kicker">FULL TEXT SEARCH</p>
                 <h1 class="site-page-title search-page__title">检索情报归档</h1>
                 <p class="site-page-lead search-page__lead">
-                    从标题与正文检索长期情报，再用来源、日期、规范实体、标签和场景精确收敛。
+                    搜索标题和正文，按来源、日期、技术标签或应用场景缩小范围。
                 </p>
             </div>
-            <p class="site-page-summary search-page__summary">
-                <span>BUILD MODE</span>
-                <strong>STATIC / VERIFIABLE</strong>
-            </p>
         </header>
 
         <div class="site-layout search-workbench">
@@ -54,6 +52,9 @@
                                         class="search-control" />
                                 </div>
 
+                                <button id="search-filter-toggle" class="search-filter-toggle min-h-[44px]" type="button" hidden
+                                    aria-controls="search-additional" aria-expanded="true">更多筛选</button>
+                                <div id="search-additional">
                                 <div class="search-field">
                                     <label id="search-source-label" for="search-source" class="search-label">来源</label>
                                     <div class="search-select" data-search-select>
@@ -90,11 +91,12 @@
                                         <datalist id="search-scenarios"></datalist>
                                     </div>
                                 </div>
+                                </div>
                             </div>
                         </fieldset>
 
                         <p id="search-help" class="search-help">
-                            规范实体使用稳定 entity_id；所有筛选值均执行精确匹配。
+                            标签和来源等条件需精确匹配。实体可从建议中选择。
                         </p>
                         <div class="search-actions">
                             <button id="search-submit" type="submit"

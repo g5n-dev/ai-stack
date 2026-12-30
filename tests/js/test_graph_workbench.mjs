@@ -1,10 +1,44 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 
 const require = createRequire(import.meta.url);
 const Workbench = require("../../blog/static/js/graph-workbench.js");
 
+test("only structural deep links preload the template scripts, never a URL supplied by a visitor", () => {
+  const script = readFileSync(new URL("../../blog/static/js/graph-preload.js", import.meta.url), "utf8");
+  function links(search, present = true) {
+    const entries = ["/js/graph-archive.js", "/vendor/cytoscape.js"];
+    const loaded = [];
+    const content = {
+      querySelectorAll(selector) {
+        assert.equal(selector, "script[src]");
+        return entries.map(src => ({ getAttribute: attr => attr === "src" ? src : "" }));
+      },
+    };
+    runInNewContext(script, {
+      location: { search }, URLSearchParams,
+      document: {
+        getElementById: id => id === "graph-archive-runtime" && present ? { content } : null,
+        createElement: tag => ({ tag }),
+        head: { append: link => loaded.push(link) },
+      },
+    });
+    return loaded;
+  }
+  for (const query of ["", "?window=24h", "?mode=trends", "?mode=https://example.org"]) {
+    assert.deepEqual(links(query), []);
+  }
+  assert.deepEqual(links("?mode=focus", false), []);
+  for (const mode of ["focus", "overview", "community"]) {
+    assert.deepEqual(links("?mode=" + mode + "&node=https://example.org"), [
+      { tag: "link", rel: "preload", as: "script", href: "/js/graph-archive.js" },
+      { tag: "link", rel: "preload", as: "script", href: "/vendor/cytoscape.js" },
+    ]);
+  }
+});
 
 test("accepts only bounded graph modes and namespaced node ids", () => {
   assert.deepEqual(
@@ -111,7 +145,14 @@ test("mode links clear stale focus state while preserving unrelated navigation s
       "https://ai-stack.site/archive/scenarios/?return_to=%2Ftrends%2F&mode=focus&node=tag%3ALLM#map",
       "overview",
     ),
-    "/archive/scenarios/?return_to=%2Ftrends%2F#map",
+    "/archive/scenarios/?return_to=%2Ftrends%2F&mode=overview#map",
+  );
+  assert.equal(
+    Workbench.modeRequestUrl(
+      "https://ai-stack.site/archive/scenarios/?window=7d&mode=overview&topic=tag%3ALLM#map",
+      "trends",
+    ),
+    "/archive/scenarios/?window=7d&topic=tag%3ALLM#map",
   );
   assert.equal(
     Workbench.modeRequestUrl(

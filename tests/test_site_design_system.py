@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "blog" / "static" / "css"
 LAYOUTS = ROOT / "blog" / "themes" / "terminal-theme" / "layouts"
@@ -74,7 +73,7 @@ def test_primary_archive_implements_the_selected_intelligence_ledger() -> None:
     assert 'class="site-rail' in posts
     assert 'class="site-main' in posts
     assert 'class="site-page-hero' in posts
-    assert "INTELLIGENCE ARCHIVE / LIVE INDEX" in posts
+    assert 'class="site-page-kicker">INTELLIGENCE ARCHIVE</p>' in posts
     assert ">情报归档<" in posts
     assert 'class="site-panel site-ledger' in posts
     assert 'class="site-ledger-row' in posts
@@ -94,10 +93,10 @@ def test_search_and_taxonomy_reuse_the_same_shell_and_title_language() -> None:
     assert 'class="site-layout' in search
     assert 'class="site-rail' in search
     assert 'class="site-main' in search
-    assert "STATIC INDEX / PAGEFIND_V2" in search
+    assert 'class="site-page-kicker">FULL TEXT SEARCH</p>' in search
 
     assert "标签索引" in taxonomy
-    assert "TAG TAXONOMY / LIVE INDEX" in taxonomy
+    assert "TOPIC DIRECTORY" in taxonomy and "ARCHIVE CATEGORIES" in taxonomy
 
 
 def test_archive_about_trends_and_graph_share_the_same_visual_frame() -> None:
@@ -112,10 +111,12 @@ def test_archive_about_trends_and_graph_share_the_same_visual_frame() -> None:
 
     assert "TEMPORAL ARCHIVE / LIVE INDEX" in archive
     assert "SYSTEM DOSSIER / ABOUT" in about
-    assert "INTELLIGENCE TRENDS / LIVE SIGNALS" in trends
+    assert 'class="site-page-kicker trend-kicker">TREND EXPLORER</p>' in trends
 
     assert '<h1 class="site-page-title">动态场景知识图谱</h1>' in graph
-    assert "INTELLIGENCE GRAPH / LIVE TOPOLOGY" in graph
+    assert 'class="site-page-kicker console-kicker">KNOWLEDGE GRAPH</p>' in graph
+    for source in (trends, graph):
+        assert '{{ partial "trend-matrix.html" . }}' in source
 
 
 def test_module_css_delegates_geometry_and_typography_to_shared_tokens() -> None:

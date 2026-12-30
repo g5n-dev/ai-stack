@@ -1,48 +1,52 @@
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
-{{- $qualityPages := dict -}}
-{{- with .Site.Data.content_quality -}}
-  {{- with .pages -}}{{- $qualityPages = . -}}{{- end -}}
-{{- end -}}
-{{- $latestPostTime := time.AsTime "0001-01-01T00:00:00Z" -}}
-{{- $regularPosts := (where .Site.RegularPages "Type" "posts").ByLastmod.Reverse -}}
-{{- if gt (len $regularPosts) 0 -}}
-  {{- $latestPostTime = (index $regularPosts 0).Lastmod -}}
-{{- end -}}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- $quality := .Site.Data.content_quality | default dict -}}
+  {{- $topics := partialCached "topic-catalog.html" .Site .Site.Language.Lang -}}
+  {{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
+  {{- $latestPost := time.AsTime "0001-01-01T00:00:00Z" -}}
+  {{- range first 1 (where .Site.RegularPages "Type" "posts").ByLastmod.Reverse -}}
+    {{- $latestPost = .Lastmod -}}
+  {{- end -}}
   {{ range sort (where .Pages "Sitemap.Disable" "ne" true) "Permalink" }}
-    {{- $qualityStatus := "" -}}
-    {{- with .File -}}
-      {{- $record := index $qualityPages .Path | default dict -}}
-      {{- $qualityStatus = index $record "status" | default "" -}}
-    {{- end -}}
-    {{- $excluded := or (.Params.lineage_noindex | default false) (.Params.archived | default false) (.Params.noindex | default false) (eq $qualityStatus "quarantined") (eq $qualityStatus "archived") -}}
-    {{- if and .Permalink (not $excluded) -}}
-      {{- $lastmod := .Lastmod -}}
-      {{- if and $lastmod.IsZero (not $latestPostTime.IsZero) (or (eq .Section "trends") (eq .Section "archive") (eq .Section "scenarios")) -}}
-        {{- $lastmod = $latestPostTime -}}
+    {{- $blocked := or (eq .Section "search") .Params.archived .Params.lineage_noindex .Params.noindex -}}
+    {{- $updated := .Lastmod -}}
+    {{- if and .IsPage (eq .Type "posts") .File -}}
+      {{- $record := index ($quality.pages | default dict) .File.Path | default dict -}}
+      {{- $blocked = or $blocked (in (slice "archived" "quarantined") ($record.status | default "")) -}}
+    {{- else if eq .Type "topics" -}}
+      {{- $entries := where $topics "name" .Title -}}
+      {{- $blocked = or $blocked (not $entries) -}}
+      {{- range $entries -}}
+        {{- range first 1 .pages -}}{{- $updated = .Lastmod -}}{{- end -}}
       {{- end -}}
-      {{- $changefreq := .Sitemap.ChangeFreq -}}
+      {{- with $snapshot.basis.as_of -}}
+        {{- $stamp := time.AsTime . -}}
+        {{- if $stamp.After $updated -}}{{- $updated = $stamp -}}{{- end -}}
+      {{- end -}}
+    {{- else if eq .Section "trends" -}}
+      {{- with $snapshot.basis.as_of -}}{{- $updated = time.AsTime . -}}{{- end -}}
+    {{- end -}}
+    {{- if and .Permalink (not $blocked) -}}
+      {{- if and $updated.IsZero (in (slice "trends" "archive" "scenarios") .Section) -}}
+        {{- $updated = $latestPost -}}
+      {{- end -}}
+      {{- $frequency := .Sitemap.ChangeFreq -}}
       {{- $priority := .Sitemap.Priority -}}
       {{- if .IsHome -}}
-        {{- $changefreq = "hourly" -}}
-        {{- $priority = 1.0 -}}
+        {{- $frequency = "hourly" -}}{{- $priority = 1.0 -}}
       {{- else if and .IsPage (eq .Section "posts") -}}
-        {{- $changefreq = "weekly" -}}
-        {{- $priority = 0.8 -}}
-      {{- else if or (eq .Section "posts") (eq .Section "trends") (eq .Section "scenarios") (eq .Section "archive") -}}
-        {{- $changefreq = "daily" -}}
-        {{- $priority = 0.8 -}}
-      {{- else if or (eq .Kind "taxonomy") (eq .Kind "term") -}}
-        {{- $changefreq = "weekly" -}}
-        {{- $priority = 0.4 -}}
+        {{- $frequency = "weekly" -}}{{- $priority = 0.8 -}}
+      {{- else if in (slice "posts" "trends" "scenarios" "archive") .Section -}}
+        {{- $frequency = "daily" -}}{{- $priority = 0.8 -}}
+      {{- else if in (slice "taxonomy" "term") .Kind -}}
+        {{- $frequency = "weekly" -}}{{- $priority = 0.4 -}}
       {{- else if eq .Section "about" -}}
-        {{- $changefreq = "monthly" -}}
-        {{- $priority = 0.5 -}}
+        {{- $frequency = "monthly" -}}{{- $priority = 0.5 -}}
       {{- end -}}
   <url>
-    <loc>{{ .Permalink }}</loc>{{ if not $lastmod.IsZero }}
-    <lastmod>{{ safeHTML ( $lastmod.Format "2006-01-02T15:04:05-07:00" ) }}</lastmod>{{ end }}{{ with $changefreq }}
+    <loc>{{ .Permalink }}</loc>{{ if not $updated.IsZero }}
+    <lastmod>{{ $updated.Format "2006-01-02T15:04:05-07:00" }}</lastmod>{{ end }}{{ with $frequency }}
     <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge $priority 0.0 }}
     <priority>{{ $priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range sort .Translations "Permalink" }}
     <xhtml:link

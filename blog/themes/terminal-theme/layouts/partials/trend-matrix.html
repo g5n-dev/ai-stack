@@ -1,0 +1,48 @@
+<div id="trend-matrix-panel" class="trend-matrix-panel">
+  <canvas id="trend-matrix" role="button" tabindex="0" aria-keyshortcuts="Enter Space{{ if eq .Section "scenarios" }} Shift+Enter{{ end }}" aria-describedby="trend-matrix-tooltip" aria-label="主题关联图。左右方向键选择主题。{{ if eq .Section "scenarios" }}点击节点或按 Enter 或空格切换中心。点击连线或按 Shift 加 Enter 查看共同事件。{{ else }}点击节点或标签查看详情，Enter 或空格打开选中主题。{{ end }}内圈颜色和辉光显示综合热度，外围圈径编码证据数量。"></canvas>
+  <canvas class="trend-matrix-light" aria-hidden="true"></canvas>
+  <div id="trend-matrix-tooltip" class="trend-matrix-tooltip" role="tooltip" aria-hidden="true" hidden></div>
+  <div class="trend-matrix-legend" role="note" aria-label="趋势热度与拓扑编码图例">
+    <strong>综合热度</strong>
+    <span data-heat="cold">低热</span>
+    <span data-heat="watch">观察</span>
+    <span data-heat="active">活跃</span>
+    <span data-heat="hot">高热</span>
+    <span data-heat="signal">强信号</span>
+    <span data-key="metric">圈径：证据量</span>
+    <span data-key="facet">内圈为方法与场景</span>
+    <span data-key="state" title="符号：变化状态">{{ if eq .Section "scenarios" }}同现 / 本期总数{{ else }}上期 → 本期（条）{{ end }}</span>
+    <span>{{ if eq .Section "scenarios" }}点连线查看共同事件{{ else }}虚线表示本期共同事件{{ end }}</span>
+  </div>
+  <p class="trend-matrix-note">位置用于主题分组与排名轨道，中心为固定放大展开态。内圈颜色 / 辉光：综合热度。金色外环标记中心。共现仅表示同一事件中提及两者。标签显示两期去重事件数，升降按同渠道占比判断。</p>
+</div>
+{{- $kinds := dict -}}
+{{- $subjects := slice -}}
+{{- range $name, $entry := .Site.Data.topic_glossary -}}
+  {{- with $entry.kind -}}{{- $kinds = merge $kinds (dict $name .) -}}{{- end -}}
+  {{- if $entry.slug -}}{{- $subjects = $subjects | append $name -}}{{- end -}}
+{{- end -}}
+<div class="matrix-words" hidden data-matrix-words data-kinds="{{ $kinds | jsonify }}"
+     data-subjects="{{ $subjects | jsonify }}" data-base="{{ "trends/" | relURL }}">
+  <div class="matrix-peers" data-matrix-peers></div>
+  <button type="button" data-words-open aria-haspopup="dialog" aria-controls="matrix-word-dialog">关键词榜 ↗</button>
+  <dialog id="matrix-word-dialog" class="matrix-word-dialog" aria-labelledby="matrix-word-title">
+    <div>
+      <header>
+        <h3 id="matrix-word-title">关键词榜</h3>
+        <button type="button" data-words-close aria-label="关闭关键词榜">×</button>
+      </header>
+      <p data-words-note></p>
+      <div class="matrix-word-tabs" role="group" aria-label="选择词榜">
+        <button type="button" data-board="new">新出现</button>
+        <button type="button" data-board="rising">快速上升</button>
+        <button type="button" data-board="popular">热门</button>
+        <button type="button" data-board="watch">线索</button>
+        <button type="button" data-board="brands">品牌</button>
+        <button type="button" data-board="all">全部</button>
+      </div>
+      <p data-words-rule role="status"></p>
+      <ol data-words-list></ol>
+    </div>
+  </dialog>
+</div>

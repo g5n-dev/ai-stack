@@ -1,0 +1,74 @@
+{{- $root := .links -}}
+{{- $seen := slice .page.RelPermalink .page.Title -}}
+{{- $nodes := slice -}}
+{{- $extra := 0 -}}
+{{- range $root -}}
+  {{- $seen = $seen | append .page.RelPermalink .page.Title -}}
+{{- end -}}
+{{- range $root -}}
+  {{- $parent := . -}}
+  {{- $related := slice .label -}}
+  {{- range $.page.Site.Data.reading_families -}}
+    {{- if in . $parent.label }}{{ $related = $related | append . }}{{ end -}}
+  {{- end -}}
+  {{- $buds := slice -}}
+  {{- range partialCached "reading-links.html" .page .page.RelPermalink -}}
+    {{- if not (in $related .label) }}{{ continue }}{{ end -}}
+    {{- if or (in $seen .page.RelPermalink) (in $seen .page.Title) }}{{ continue }}{{ end -}}
+    {{- $seen = $seen | append .page.RelPermalink .page.Title -}}
+    {{- $buds = $buds | append . -}}
+    {{- $extra = add $extra 1 -}}
+    {{- if ge (len $buds) 2 }}{{ break }}{{ end -}}
+  {{- end -}}
+  {{- $nodes = $nodes | append (merge . (dict "children" $buds)) -}}
+{{- end -}}
+{{- with $nodes -}}
+<section class="reading-tree" id="相关文章" data-reading-tree aria-labelledby="tree-heading" data-pagefind-ignore="all">
+  <header class="tree-heading">
+    <div>
+      <h2 id="tree-heading">相关文章 <span>{{ len . }} 篇</span></h2>
+      <p>越往下收录越早。{{ if $extra }}光带越厚，沿这条分枝能读到的旧文越多。{{ end }}</p>
+    </div>
+    {{ if $extra }}<button type="button" data-tree-expand aria-controls="tree-branches" aria-expanded="false" hidden>再展开 {{ $extra }} 篇</button>{{ end }}
+  </header>
+  <p class="tree-origin">{{ $.title }}</p>
+  <div class="tree-field">
+    <canvas class="tree-haze" aria-hidden="true"></canvas>
+    <canvas class="tree-depth" aria-hidden="true"></canvas>
+    <canvas class="tree-limbs" aria-hidden="true"></canvas>
+    <canvas class="tree-sparks" aria-hidden="true"></canvas>
+    <i class="tree-seed" aria-hidden="true"></i>
+    <ol class="tree-branches" id="tree-branches">
+      {{- range $i, $node := . }}
+        <li class="tree-branch" data-tone="{{ mod $i 5 }}" data-more="{{ len .children }}">
+          <i class="tree-pin" aria-hidden="true"></i>
+          <a class="branch-main" href="{{ .page.RelPermalink }}" title="{{ .page.Title }}">
+            <span class="branch-caption">
+              <span class="branch-meta"><span>{{ .label }}{{ with .focus }} · {{ . }}{{ end }}</span><time datetime="{{ .page.Date.Format "2006-01-02" }}">{{ .page.Date.Format "2006.01.02" }}</time></span>
+              <span class="branch-title">{{ .title }}</span>
+            </span>
+          </a>
+          <div class="branch-foot">
+            <span>{{ .source }}</span>
+            {{- with .children }}
+              <details>
+                <summary><span>再读 {{ len . }} 篇</span><span>收起</span><small class="sr-only">《{{ $node.title }}》的相关文章</small></summary>
+                <ol>
+                  {{- range . }}
+                    <li class="tree-bud">
+                      <a href="{{ .page.RelPermalink }}" title="{{ .page.Title }}">
+                        <span class="branch-meta"><span>{{ .label }}{{ with .focus }} · {{ . }}{{ end }}</span><time datetime="{{ .page.Date.Format "2006-01-02" }}">{{ .page.Date.Format "2006.01.02" }}</time></span>
+                        <span class="branch-title">{{ .title }}</span>
+                      </a>
+                    </li>
+                  {{- end }}
+                </ol>
+              </details>
+            {{- end }}
+          </div>
+        </li>
+      {{- end }}
+    </ol>
+  </div>
+</section>
+{{- end -}}

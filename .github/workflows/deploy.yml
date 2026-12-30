@@ -78,6 +78,23 @@ jobs:
       - name: Install refresh dependencies
         run: python3 -m pip install --disable-pip-version-check -r requirements.txt
 
+      # Both local models are scoped to this job. No shared model cache.
+      - name: Verify multilingual reading inference before the hourly crawl
+        if: ${{ env.AI_STACK_REFRESH_DATA == 'true' && vars.AI_STACK_LOCAL_READING != 'off' }}
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TOKENIZERS_PARALLELISM: "false"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-reading.txt
+          python3 scripts/prepare_reading_model.py "$RUNNER_TEMP/ai-stack-gte"
+          python3 scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci
+          echo "AI_STACK_READING_MODEL_DIR=$RUNNER_TEMP/ai-stack-gte" >> "$GITHUB_ENV"
+          echo "TOKENIZERS_PARALLELISM=false" >> "$GITHUB_ENV"
+          echo "OPENBLAS_NUM_THREADS=1" >> "$GITHUB_ENV"
+
       # Production sources (config/sources.yaml) are HTTP/RSS/API only. Chromium
       # belongs to the optional local Twitter crawler and the CI browser smoke
       # tests, never to this release-critical job. The 2026-10-05 outage began
@@ -87,6 +104,7 @@ jobs:
       - name: Refresh Posts with crawler and model
         if: ${{ env.AI_STACK_REFRESH_DATA == 'true' }}
         env:
+          AI_STACK_WRITER: ${{ vars.AI_STACK_WRITER == 'off' && 'off' || 'on' }}
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.ANTHROPIC_AUTH_TOKEN }}
           ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}
           ANTHROPIC_MODEL: ${{ secrets.ANTHROPIC_MODEL }}
@@ -96,6 +114,10 @@ jobs:
           python3 scripts/generate_content.py \
             --dedupe-scope global \
             --runtime-profile "$AI_STACK_RUNTIME_PROFILE"
+
+      - name: Remove temporary reading weights
+        if: ${{ always() && env.AI_STACK_REFRESH_DATA == 'true' }}
+        run: rm -rf -- "$RUNNER_TEMP/ai-stack-gte"
 
       - name: Sanitize public source URLs
         run: python3 scripts/generate_content.py --sanitize-relrefs-only
@@ -505,6 +527,13 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           ref: ${{ needs.build.outputs.exact_sha }}
+          persist-credentials: false
+
+      - name: Read the guarded file hashes from this build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-proof-${{ github.run_id }}
+          path: /tmp/release-evidence
 
       - name: Verify production after cache convergence
         env:
@@ -516,6 +545,7 @@ jobs:
             --base-url "https://ai-stack.site/" \
             --expected-sha "$EXPECTED_SHA" \
             --expected-release-id "$EXPECTED_RELEASE_ID" \
+            --tree-manifest /tmp/release-evidence/public-tree-manifest.json \
             >/tmp/production-smoke.json
           python3 - <<'PY'
           import json
@@ -523,6 +553,13 @@ jobs:
           from pathlib import Path
 
           report = json.loads(Path("/tmp/production-smoke.json").read_text())
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as out:
+              out.write(
+                  "### ai-stack.site 线上核对\n\n"
+                  f"发布版本 {report['exact_sha']}，核对 {report['verified_files']} 个文件。"
+                  f"RSS 前 {len(report['recent_articles'])} 篇、搜索目录和入口页均与构建一致。\n\n"
+                  f"最近刷新 {report['refresh_as_of']}，最新数据 {report['data_as_of']}。\n"
+              )
           evidence = {
               "schema_version": "verified_production_release_v1",
               "exact_sha": os.environ["EXPECTED_SHA"],

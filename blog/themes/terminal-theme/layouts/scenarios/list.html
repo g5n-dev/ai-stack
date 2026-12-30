@@ -1,84 +1,127 @@
 <!doctype html>
 <html lang="{{ .Site.LanguageCode }}" class="dark graph-page">
 <head>
-{{- /* Keep graph code and generated data on one cache generation. The data pipeline
-      updates index.json without touching this template, so a hard-coded query value
-      can leave the Worker reading an older manifest and mismatched focus shards. */ -}}
-{{- $graphAssetVersionSeed := printf "%s|%s|%s|%s|%s|%s|%s"
-  (readFile "static/css/graph.css")
-  (readFile "static/js/data-parser-worker.js")
-  (readFile "static/js/cytoscape-graph-engine.js")
-  (readFile "static/js/cytoscape-graph-renderer.js")
-  (readFile "static/js/graph-intelligence.js")
-  (readFile "static/js/graph-workbench.js")
-  (readFile "static/data/tag-graph/index.json")
--}}
-{{- $graphAssetVersion := $graphAssetVersionSeed | md5 -}}
-{{- $graphStyles := slice
-  ("vendor/animate.css/animate-4.1.1.min.css" | relURL)
-  (printf "%s?v=%s" ("css/graph.css" | relURL) $graphAssetVersion)
--}}
-{{- $graphScripts := slice
-  ("vendor/cytoscape/cytoscape-3.34.0.min.js" | relURL)
-  (printf "%s?v=%s" ("js/cytoscape-graph-engine.js" | relURL) $graphAssetVersion)
-  (printf "%s?v=%s" ("js/graph-intelligence.js" | relURL) $graphAssetVersion)
-  (printf "%s?v=%s" ("js/cytoscape-graph-renderer.js" | relURL) $graphAssetVersion)
-  (printf "%s?v=%s" ("js/graph-workbench.js" | relURL) $graphAssetVersion)
--}}
+{{- /* Fingerprint the hot path by source only. A new hourly archive must not
+      invalidate unchanged styles or the interactive event browser. */ -}}
+{{- $css := slice -}}
+{{- range slice "matrix.css" "graph.css" "graph-signals.css" -}}
+  {{- $css = $css | append (readFile (printf "static/css/%s" .)) -}}
+{{- end -}}
+{{- $graphCSS := resources.FromString "css/knowledge.css" (delimit $css "\n") | minify | fingerprint -}}
+{{- $hints := partial "browser-bundle.html" (dict "Path" "js/graph-start.js" "Files" (slice "graph-preload.js")) -}}
+{{- $graphJS := partial "browser-bundle.html" (dict
+  "Path" "js/knowledge.js"
+  "Files" (slice "motion.js" "keywords.js" "matrix-light.js" "trends.js" "graph-relations.js" "graph-signals.js" "graph-workbench.js")
+  "Defines" (dict "AI_STACK_GRAPH_ONLY" "true")
+) -}}
+{{- $graphStyles := slice $graphCSS.RelPermalink -}}
+{{- /* A structural visit already needs the worker, manifest and core graph.
+       Ship just these two small inputs with the worker, never in the HTML.
+       Quote JSON as data, not executable code. Retain lazy fetch for large
+       or nonstandard datasets and keep the larger shards separate. */ -}}
+{{- $graphAssetVersion := md5 (readFile "static/data/tag-graph/index.json") -}}
+{{- $indexURL := printf "%s?v=%s" ("data/tag-graph/index.json" | relURL) $graphAssetVersion -}}
+{{- $seed := dict -}}
+{{- if fileExists "static/data/tag-graph/core.json" -}}
+  {{- $index := readFile "static/data/tag-graph/index.json" -}}
+  {{- $core := readFile "static/data/tag-graph/core.json" -}}
+  {{- if and (le (add (len $index) (len $core)) 131072) (eq (transform.Unmarshal $index).files.core "core.json") -}}
+    {{- $json := jsonify (dict "url" $indexURL "index" (transform.Unmarshal $index) "core" (transform.Unmarshal $core)) -}}
+    {{- $seed = dict "AI_STACK_GRAPH_SEED" (jsonify $json) -}}
+  {{- end -}}
+{{- end -}}
+{{- $worker := partial "browser-bundle.html" (dict "Path" "js/graph-parser.js" "Files" (slice "data-parser-worker.js") "Defines" $seed) -}}
+{{- $archive := partial "browser-bundle.html" (dict "Path" "js/graph-archive.js"
+  "Files" (slice "graph-field.js" "cytoscape-graph-engine.js" "graph-intelligence.js" "cytoscape-graph-renderer.js")) -}}
+{{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
+{{- $glossary := .Site.Data.topic_glossary | default dict -}}
 {{ partial "site-head.html" (dict
   "Page" .
-  "Title" (printf "%s · %s" .Title .Site.Title)
-  "Description" "AI Stack 动态场景知识图谱：从技术总览到社区与节点邻域的渐进探索。"
+  "Title" (printf "AI 趋势图谱与技术知识图谱 · %s" .Site.Title)
+  "Description" "查看 AI 主题在 24 小时、7 天和 30 天内的热度、变化及共现事件。选中主题可追溯文章，探索技术分层、标签社区与节点邻域。"
   "Styles" $graphStyles
-  "Scripts" $graphScripts
+  "BundledMotion" true
 ) }}
+  {{ partial "trend-preloads.html" . }}
+  <template id="graph-archive-runtime">
+    <script src="{{ $archive }}"></script>
+    <script src="{{ "vendor/cytoscape/cytoscape-3.34.0.min.js" | relURL }}" data-vendor></script>
+  </template>
+  <script src="{{ $hints }}" fetchpriority="high" async></script>
+  <script src="{{ $graphJS }}" fetchpriority="high" defer></script>
+  {{- $leads := dict -}}
+  {{- if fileExists "static/data/stack-trends/index.json" -}}
+    {{- $manifest := readFile "static/data/stack-trends/index.json" | transform.Unmarshal -}}
+    {{- $cutoff := $manifest.refresh_as_of | default $manifest.data_as_of -}}
+    {{- $leads = partial "signal-leads.html" (dict "Site" .Site "History" $manifest.history "AsOf" $cutoff) -}}
+  {{- end }}
   <meta name="theme-color" content="#060a14">
-  {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)) -}}
-  <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
+{{ partial "section-breadcrumb.html" . }}
 </head>
 <body class="graph-body">
-  <div class="graph-atmosphere" aria-hidden="true">
-    <div class="graph-grid"></div>
-    <div class="graph-glow graph-glow--teal"></div>
-    <div class="graph-glow graph-glow--amber"></div>
-    <div class="graph-scanlines"></div>
-  </div>
-
   <div class="graph-shell">
     {{ partial "site-header.html" . }}
 
     <main
       id="graph-workbench"
       class="site-shell site-shell--workbench graph-workbench"
-      data-index-url="{{ printf "%s?v=%s" ("data/tag-graph/index.json" | relURL) $graphAssetVersion }}"
+      data-view="trends"
+      data-index-url="{{ $indexURL }}"
       data-trends-index-url="{{ "data/stack-trends/index.json" | relURL }}"
       data-base-path="{{ .Site.Home.RelPermalink }}"
-      data-worker-url="{{ printf "%s?v=%s" ("js/data-parser-worker.js" | relURL) $graphAssetVersion }}"
+      data-worker-url="{{ $worker }}"
     >
       <section class="graph-console" aria-label="知识图谱控制台">
         <div class="console-heading">
           <div class="console-heading__meta">
-            <p class="site-page-kicker console-kicker">INTELLIGENCE GRAPH / LIVE TOPOLOGY</p>
+            <p class="site-page-kicker console-kicker">KNOWLEDGE GRAPH</p>
             <span id="graph-live-state" class="console-state" aria-live="polite">同步中</span>
           </div>
           <h1 class="site-page-title">动态场景知识图谱</h1>
         </div>
 
-        <div class="mode-switcher" role="group" aria-label="图谱探索模式">
-          <button type="button" class="mode-button is-active" data-graph-mode="overview" aria-pressed="true">
-            <span>01</span> 技术总览
+        <div class="mode-switcher" role="group" aria-label="图谱探索模式" inert>
+          <button type="button" class="mode-button is-active" data-graph-mode="trends" aria-pressed="true">
+            <span>01</span> 技术关联
+          </button>
+          <button type="button" class="mode-button" data-graph-mode="overview" aria-pressed="false">
+            <span>02</span> 技术分层
           </button>
           <button type="button" class="mode-button" data-graph-mode="community" aria-pressed="false">
-            <span>02</span> 标签社区
+            <span>03</span> 标签社区
           </button>
           <button type="button" class="mode-button" data-graph-mode="focus" aria-pressed="false"
-            aria-describedby="focus-mode-hint" title="查看当前节点的强关联邻域；未选择时从最高排名节点开始">
-            <span>03</span> 节点邻域
+            aria-describedby="focus-mode-hint" title="展开选中主题的关联节点，无选择时从排名最高的节点开始">
+            <span>04</span> 节点邻域
           </button>
-          <p id="focus-mode-hint" class="sr-only">查看当前节点的强关联邻域；未选择节点时从最高排名节点开始。</p>
+          <p id="focus-mode-hint" class="sr-only">展开选中主题的关联节点，无选择时从排名最高的节点开始。</p>
         </div>
 
-        <div class="graph-search animate__animated animate__fadeInUp">
+        <div class="graph-window" role="group" aria-label="趋势观察窗口" inert>
+          <button type="button" data-graph-window="24h" aria-pressed="false">24 小时</button>
+          <button type="button" data-graph-window="7d" aria-pressed="false">7 天</button>
+          <button type="button" data-graph-window="30d" aria-pressed="true">30 天</button>
+          <button type="button" id="signal-list-toggle" aria-expanded="false" aria-controls="signal-browser">榜单</button>
+          <button type="button" id="graph-layers-toggle" aria-expanded="false" aria-controls="graph-layers">图层</button>
+        </div>
+        <div class="signal-browser" id="signal-browser">
+          <div class="signal-filter">
+            <label for="signal-query" class="sr-only">搜索本期主题或候选词</label>
+            <input type="search" id="signal-query" placeholder="搜索本期主题或候选词" autocomplete="off" spellcheck="false">
+            <kbd>⌘ K</kbd>
+            <button id="signal-clear" type="button" hidden>清除筛选</button>
+          </div>
+          <p id="signal-context" hidden></p>
+          <div class="signal-list-heading" role="group" aria-label="按信号状态筛选">
+            <button type="button" data-signal-filter="all" aria-pressed="true">综合 <span></span></button>
+            <button type="button" data-signal-filter="new" aria-pressed="false">新出现 <span></span></button>
+            <button type="button" data-signal-filter="rising" aria-pressed="false">上升 <span></span></button>
+            <button type="button" data-signal-filter="brands" aria-pressed="false">品牌 <span></span></button>
+          </div>
+          <ol class="signal-ranking" id="signal-list" aria-label="本期主题"></ol>
+        </div>
+
+        <div class="graph-search">
           <label for="graph-search">搜索技术、标签或概念</label>
           <div class="graph-search__field">
             <input
@@ -98,7 +141,7 @@
           <p id="graph-search-status" class="sr-only" aria-live="polite"></p>
         </div>
 
-        <details class="console-section animate__animated animate__fadeIn" open>
+        <details id="graph-layers" class="console-section" open>
           <summary>图层筛选</summary>
           <div class="layer-filters" role="group" aria-label="可见图层">
             <label><input type="checkbox" data-graph-layer="language" aria-label="语言" checked><span class="layer-dot layer-dot--language"></span>语言</label>
@@ -113,13 +156,13 @@
 
         <section class="console-section graph-telemetry" aria-labelledby="telemetry-heading">
           <div class="section-heading">
-            <h3 id="telemetry-heading">实时遥测</h3>
+            <h3 id="telemetry-heading">图谱统计</h3>
             <span id="stat-mode">总览</span>
           </div>
           <dl>
             <div><dt>可见节点</dt><dd id="stat-visible-nodes">—</dd></div>
             <div><dt>可见连线</dt><dd id="stat-visible-edges">—</dd></div>
-            <div><dt>归档文章</dt><dd id="stat-total-articles">—</dd></div>
+            <div><dt>已标注文章 · 全期</dt><dd id="stat-total-articles">—</dd></div>
             <div><dt>生成时间</dt><dd id="stat-generated-at">—</dd></div>
           </dl>
         </section>
@@ -127,22 +170,108 @@
         <p id="console-scope" class="console-hint">总览范围：核心图 / 分层加载</p>
       </section>
 
+      <section class="signal-stage" id="graph-signals" aria-labelledby="signal-title">
+        <div class="signal-heading">
+          <div>
+            <h2 id="signal-title" class="site-section-title">技术关联</h2>
+            <span id="signal-stats"></span>
+          </div>
+          <time id="signal-as-of"></time>
+          <details class="signal-guide" id="signal-guide">
+            <summary>读图说明</summary>
+            <div>
+              <strong>两项技术为何相连？</strong>
+              <p>点连线或在「共同事件」中选词，查看两者共有的文章。点外围节点会切换中心。方向键选中节点后，按 Shift + Enter 查看连线，按 Enter 切换中心。</p>
+              <p>每条线都能追到同一条去重事件。共现只表示一起被提到。</p>
+              <p>综合榜优先展示能连到更多方法、架构、协议、领域和场景的主题。每个主题至少有 3 条事件，一条连线可以只有 1 条。机构和品牌单列，按热度排序。</p>
+              <p>外围优先展示多次共现的技术、任务和方法。同类关联中，优先展示有摘要、节选或正文可核对的共同事件占比高的主题。</p>
+              <p>中心内的小节点是同一事件提到的任务或技术。色彩表示热度，圈径表示事件量。「同现 / 本期」是共同事件数和该词本期总数。</p>
+              <p>新出现、上升沿用词榜名次，升降按同渠道占比判断。首见指档案中首次出现，再现指上期没有、更早出现过。</p>
+              <p>进入邻域后，节点和连线展示全期关系。只有趋势、曲线与证据随时间窗口切换。</p>
+              <small>仅基于本站收录，不能代表全网搜索量。</small>
+            </div>
+          </details>
+        </div>
+        {{ partialCached "trend-first-view.html" .Site .Site.Language.Lang }}
+        <a class="signal-fallback-open" href="#signal-fallback">直接查看本期主题与出处</a>
+        <section id="signal-fallback" aria-label="30 天趋势主题摘要">
+          {{- range $brand := slice false true -}}
+            <h3>近 30 天的{{ if $brand }}机构与品牌{{ else }}技术主题{{ end }}</h3>
+            <ul>
+              {{- range $snapshot.trends -}}
+                {{- $entry := index $glossary .topic | default dict -}}
+                {{- if ne (in (slice "品牌" "机构") ($entry.kind | default "")) $brand -}}{{ continue }}{{- end -}}
+                {{- $url := printf "trends/?window=30d&topic=%s" (.id | urlquery) -}}
+                {{- with $entry.slug -}}{{- $url = printf "trends/%s/" . -}}{{- end -}}
+                <li data-signal-id="{{ .id }}">
+                  <a href="{{ $url | relURL }}">{{ .topic }}</a> · {{ .counts.current }} 条去重事件
+                  {{ with $entry.intro }}<p>{{ . }}</p>{{ end }}
+                </li>
+              {{- end -}}
+            </ul>
+          {{- end -}}
+          {{- if not $snapshot.trends -}}<p>本期暂无达到门槛的主题。</p>{{- end -}}
+        </section>
+        <p class="sr-only" id="signal-status" role="status" aria-live="polite"></p>
+        {{ partial "event-orbit.html" . }}
+        <div id="signal-message" class="signal-message">
+          <span class="site-light-trail" aria-hidden="true"></span>
+          <strong id="signal-message-title">正在载入趋势</strong>
+          <p id="signal-message-text">正在核对主题与去重事件。</p>
+          <button type="button" id="signal-retry" hidden>重新加载</button>
+        </div>
+        <div class="signal-explorer" id="signal-explorer" hidden>
+          <div class="signal-map">
+            {{ partial "trend-matrix.html" . }}
+          </div>
+          <section class="signal-proof" id="signal-proof" aria-labelledby="signal-proof-heading" hidden>
+            <div class="signal-proof-head">
+              <h3 id="signal-proof-heading">共同事件</h3>
+              <a id="signal-compare">对比两词 ↗</a>
+            </div>
+            <strong id="signal-center"></strong>
+            <label class="signal-relation" id="signal-relation">
+              <span aria-hidden="true">×</span>
+              <span class="sr-only">选择与中心共同出现的技术</span>
+              <select id="signal-peer"></select>
+            </label>
+            <p id="signal-totals" role="status"></p>
+            <p id="signal-detail"></p>
+            <ol id="signal-events" aria-label="本期文章"{{ with $leads }} data-leads="{{ . | jsonify }}"{{ end }}></ol>
+            <button type="button" id="signal-more" hidden>更多文章</button>
+            <button type="button" id="signal-history-retry" hidden>重试加载事件</button>
+          </section>
+        </div>
+        <div class="signal-selection" id="signal-selection" hidden>
+          <div class="signal-selected">
+            <h3 id="signal-topic" class="site-section-title"></h3>
+            <span id="signal-change"></span>
+            <span id="signal-summary"></span>
+            <a id="signal-intro" hidden></a>
+          </div>
+          <div class="signal-actions">
+            <a id="signal-trend" href="{{ "trends/" | relURL }}">趋势与证据 ↗</a>
+            <button type="button" id="signal-focus">进入节点邻域 →</button>
+          </div>
+        </div>
+      </section>
+
       <section class="graph-stage" aria-label="知识图谱画布">
-        <div id="graph-container" class="graph-container" tabindex="0" aria-label="可缩放的知识图谱。使用搜索选择节点，或点击画布节点查看详情。"></div>
+        <div id="graph-container" class="graph-container" role="group" tabindex="0" aria-label="可缩放的知识图谱。使用搜索选择节点，或点击画布节点查看详情。"></div>
 
         <div class="graph-stage__mode-chip" aria-hidden="true">
-          <img src="{{ "vendor/material-symbols/center-focus-strong.svg" | relURL }}" width="16" height="16" alt="">
+          <img loading="lazy" src="{{ "vendor/material-symbols/center-focus-strong.svg" | relURL }}" width="16" height="16" alt="">
           <span class="graph-stage__mode-chip-community">社区总览</span>
           <span class="graph-stage__mode-chip-focus">节点邻域</span>
         </div>
 
-        <div id="graph-loading" class="graph-state graph-state--loading animate__animated animate__fadeIn" role="status" aria-live="polite">
-          <span class="graph-loader" aria-hidden="true"></span>
-          <strong>正在建立图谱链路</strong>
-          <small>仅载入轻量核心拓扑</small>
+        <div id="graph-loading" class="graph-state graph-state--loading" role="status" aria-live="polite">
+          <span class="site-light-trail" aria-hidden="true"></span>
+          <strong>正在载入技术图谱</strong>
+          <small>先显示核心节点，再按需展开关联。</small>
         </div>
 
-        <div id="graph-error" class="graph-state graph-state--error animate__animated animate__fadeInUp" role="alert" hidden>
+        <div id="graph-error" class="graph-state graph-state--error" role="alert" hidden>
           <strong>图谱链路中断</strong>
           <p id="graph-error-message">数据暂时不可用。</p>
           <button type="button" id="graph-retry">重新连接</button>
@@ -155,17 +284,17 @@
 
         <div class="graph-toolbar" role="group" aria-label="图谱视图控制">
           <button type="button" id="btn-fit" aria-label="适配可见图谱">
-            <img src="{{ "vendor/material-symbols/fullscreen.svg" | relURL }}" width="19" height="19" alt="">
+            <img loading="lazy" src="{{ "vendor/material-symbols/fullscreen.svg" | relURL }}" width="19" height="19" alt="">
           </button>
           <button type="button" id="btn-zoom-out" aria-label="缩小图谱">
-            <img src="{{ "vendor/material-symbols/zoom-out.svg" | relURL }}" width="19" height="19" alt="">
+            <img loading="lazy" src="{{ "vendor/material-symbols/zoom-out.svg" | relURL }}" width="19" height="19" alt="">
           </button>
           <output id="graph-zoom-level" aria-live="polite">100%</output>
           <button type="button" id="btn-zoom-in" aria-label="放大图谱">
-            <img src="{{ "vendor/material-symbols/zoom-in.svg" | relURL }}" width="19" height="19" alt="">
+            <img loading="lazy" src="{{ "vendor/material-symbols/zoom-in.svg" | relURL }}" width="19" height="19" alt="">
           </button>
           <button type="button" id="btn-reset" aria-label="重置图谱与选择">
-            <img src="{{ "vendor/material-symbols/center-focus-strong.svg" | relURL }}" width="19" height="19" alt="">
+            <img loading="lazy" src="{{ "vendor/material-symbols/center-focus-strong.svg" | relURL }}" width="19" height="19" alt="">
           </button>
         </div>
 
@@ -182,7 +311,7 @@
             </div>
           </div>
           <button type="button" id="graph-detail-close" aria-label="关闭节点详情">
-            <img src="{{ "vendor/material-symbols/close.svg" | relURL }}" width="20" height="20" alt="">
+            <img loading="lazy" src="{{ "vendor/material-symbols/close.svg" | relURL }}" width="20" height="20" alt="">
           </button>
         </div>
 
@@ -191,20 +320,29 @@
             <span>社区状态</span><strong>已展开</strong>
           </p>
 
-          <dl class="detail-identity">
-            <div><dt id="detail-label-id">ID</dt><dd id="detail-id">—</dd></div>
-            <div><dt id="detail-label-layer">图层</dt><dd id="detail-layer">—</dd></div>
-            <div><dt id="detail-label-category">类别</dt><dd id="detail-category">—</dd></div>
-            <div><dt id="detail-label-community">社区</dt><dd id="detail-community">—</dd></div>
-          </dl>
+          <div id="detail-signal" class="detail-signal" hidden>
+            <div><strong id="detail-signal-title"></strong><span id="detail-signal-score"></span></div>
+            <p id="detail-signal-summary"></p>
+            <div id="detail-signal-trace" class="trend-detail__trace"></div>
+            <a id="detail-signal-map" href="{{ "scenarios/" | relURL }}">在趋势矩阵中查看 →</a>
+          </div>
 
           <section class="detail-summary-section">
             <h3>情报摘要</h3>
             <p id="detail-description">选择节点后显示真实图谱数据。</p>
           </section>
 
+          <section id="detail-node-intelligence" class="detail-node-intelligence" hidden>
+            <div class="detail-list-heading">
+              <h3>本期证据</h3><span>最多展示 6 条</span>
+            </div>
+            <p id="detail-intelligence-status" class="detail-intelligence-status" aria-live="polite">选择标签节点后按需载入。</p>
+            <ol id="detail-intelligence-list" class="detail-article-list"></ol>
+            <a id="detail-trend-link" class="detail-trend-link" href="{{ "trends/" | relURL }}">查看该主题趋势</a>
+          </section>
+
           <section class="detail-metric-section">
-            <h3>节点指标</h3>
+            <h3>全期图谱指标</h3>
             <dl class="detail-metrics">
               <div><dt id="detail-label-articles">文章</dt><dd id="detail-articles">0</dd></div>
               <div><dt id="detail-label-degree">连接</dt><dd id="detail-degree">0</dd></div>
@@ -224,14 +362,15 @@
             </div>
           </section>
 
-          <section id="detail-node-intelligence" class="detail-node-intelligence" hidden>
-            <div class="detail-list-heading">
-              <h3>关联情报</h3><span>最多 6 条</span>
-            </div>
-            <p id="detail-intelligence-status" class="detail-intelligence-status" aria-live="polite">选择标签节点后按需载入。</p>
-            <ol id="detail-intelligence-list" class="detail-article-list"></ol>
-            <a id="detail-trend-link" class="detail-trend-link" href="{{ "trends/" | relURL }}">查看该主题趋势</a>
-          </section>
+          <details class="detail-metadata">
+            <summary>节点分类与标识</summary>
+            <dl class="detail-identity">
+              <div><dt id="detail-label-id">ID</dt><dd id="detail-id">—</dd></div>
+              <div><dt id="detail-label-layer">图层</dt><dd id="detail-layer">—</dd></div>
+              <div><dt id="detail-label-category">类别</dt><dd id="detail-category">—</dd></div>
+              <div><dt id="detail-label-community">社区</dt><dd id="detail-community">—</dd></div>
+            </dl>
+          </details>
 
           <button type="button" id="detail-focus-node" class="detail-focus-button">进入节点邻域</button>
         </div>
@@ -239,6 +378,5 @@
     </main>
   </div>
 
-  <noscript>该知识图谱需要 JavaScript 才能运行。</noscript>
 </body>
 </html>

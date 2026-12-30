@@ -1,0 +1,979 @@
+# Original editorial notes for particular captures. A new payload needs a new reading.
+"sha256:bd8ddaddb7863ffce433bece05442ee8ee723bfe7ea1d207fa8cb61a9e702dcf":
+  passage: "4f76af543be3fd5e86c02cd0cbe5e68681a6548438be7fee1c9d5e69969b7aaf"
+  lead: 旧工单能帮你修错，也可能把一次本来能过的修复带偏。那什么时候才该翻旧账？
+  why: 做编程助手的人可以留意这个顺序。先让模型独立修，测试全部失败后，才在干净的上下文里放入一条旧记录，给它最后一次机会。这样能单独看出记忆到底救回了多少次失败。
+  trade: 多试一次也要花钱。论文在 MBPP+ 的一组实验里给较大模型提供了含修复办法的记录，换成较小模型和只有故障描述的记录后，收益就不再显著。先拿自己的工单和普通重试做对照，再决定是否接入。
+"sha256:9f702c83cdbf31d12f7a8fc5f589730c31ca8965d16edf2be055d606319b8b31":
+  passage: "2f9e91a84231cd29fea8d884077d8f710e798ecddf82367dc93d5b4fbc5c3749"
+  lead: 机器人在同一个模拟器里把动作练熟了，换个地方还会干活吗？RUA-R1 把训练搬到了七个模拟器里。
+  why: 如果你关心机器人换环境后还能不能完成任务，值得看作者怎样分配练习机会。固定更新预算后，增加模拟器种类，作者观察到了更高的样本效率和更好的迁移表现。
+  trade: 一轮模拟的耗时最多相差 20 倍。复现时把等待时间和调度开销也算进去，再比较相同时长内通过了多少个陌生场景。更新次数相同，账单未必相同。
+"sha256:e526b1a605d9ac17e2193d1b3c8ab8f7ecd13795bf0d993a128b8e4a16c5b0b8":
+  passage: "ac48172c444d92ea050979194b782e6a1e7ce4718c16d27a6a603da0d283ab0f"
+  lead: 按钮换了位置，助手还会点老地方吗？把任务说明和前几步操作固定住，只改画面，就能试出它有没有在看屏幕。
+  why: 推荐做桌面自动化的人读这组对照。作者把相近的界面配成一对，奖励与当下画面相符的操作。这样能揪出一种容易漏掉的错误，助手记住了流程，却没发现界面已经变了。
+  trade: 制作成对截图也有成本。挑几个常改版的页面，比较界面变化前后的误点率和人工接管次数，看看省下来的返工能否抵过维护样本的时间。
+"sha256:6050e29e49770ce1f52b8400fd63aef5c1601140749591fbdf0725aa0c521964":
+  passage: "eef30908d9bef3fee2a579e0735981ea55589b66d3e321866cab1080f011890e"
+  lead: 聊天记录转一次格式，一句普通文字会不会突然变成系统指令？
+  why: 接过多个模型接口的开发者值得看这一点。Pydantic AI 团队把消息来源和指令权限写进类型与字段，转换前后就有了可以逐条核对的依据。
+  trade: 先拿一段含系统消息、用户输入和工具返回的真实对话做往返转换。找出丢失权限标记的那一步，再决定要改一个适配器，还是整个消息结构。
+"sha256:0fd5efa2134a7ff31de9df67b3545550a0cffef8f71c585878a6370550e4f209":
+  passage: "5a37d18d6b8541ed98d48bcef616ed0c1c7a01ebb3fd076c5b60f73c6a737e10"
+  lead: 同事把上周的问题换了个说法，数据库助手还要重新写一遍 SQL 吗？
+  why: 给业务团队做自助查数的人，可以看这套流程如何衔接查询校验、出错重写和语义缓存。查询失败时，它根据错误类型和失败语句重写，最多重试三次。每一次重试都有具体的修正方向。
+  trade: 在作者的八题测试中，几乎原样重复的提问绕过了模型，约 170 毫秒就拿到了结果。换个日期、换个部门，答案可能完全不同。试用时也要算上缓存费用和误命中后的返工。
+"sha256:86515d51ea2e1aed8b25dff0c60797b19100c445f2434f7bdb54c40b7c52c54c":
+  passage: "5eb575233172f21bf31393efd921d94fb859428936b3c43e831348c72ed18ebd"
+  lead: 给同一段话换个排版开关，量两次字宽，就能给它打分。Slop Sans 把分类器装进了约 709 KB 的字体。
+  why: 做编辑器的人可以从那条红线读起。短语匹配由字体排版完成，分类权重则藏在字形的推进量里。两条路径分开看，就能理解哪些反馈可以在输入时直接给出。
+  trade: 先把字体下载时间和误报算进去。来源在限定误报率的两组测试中分别报告了 62.8% 和 91.3% 的检出率。换成自己的文本再测一遍，尤其要看哪些正常句子被误伤。
+"sha256:d12d532175667e465310e766f422c2798c48b9f44bbaf619b6d43a401702f037":
+  passage: "14777bfcdb42cd6b02a1b45f202c38f30261656dd93c9475892b6f4ec2e87280"
+  lead: 一场测试改变专家意见，另一场只换答案的位置。机器会受哪种线索影响？
+  why: 正在用模型给答案打分的人，值得看这项针对 20 个决策模型的审计。作者一次只改一个线索，再观察选项概率怎么变。在一组金融题中，权威背书指向错误选项时，准确率从 79% 降到了 53%。
+  trade: 先对一批已有判分的答案交换顺序，统计有多少结果翻转。把这些案例交给人复核，再估算自动评分到底能省下多少时间。
+"sha256:700f29ab664c923becc6de7c8f07248e6ea896c7964c66d5cf3c19396dbef11d":
+  passage: "23dcf668b6a28bf1681dfa6db7692206ef54ca2e906867bf2ac446d18aa17487"
+  lead: 同一段日志贴了十一遍，聊天框里的那位终于写了封信。
+  why: 如果你也常把排错聊成深夜长谈，这封拟人化的信有个好问题。哪些话给了助手新线索，哪些只是又付了一次钱？
+  trade: 下次先把现象、已试过的办法和期望结果整理在一起，再看解决同类问题需要几轮。文中的“两轮”是一句俏皮话，不能当成效果承诺。
+# Cross-Carrier Composition Attacks: A Novel Attack Surface in Pluggable LLM Agent Harnesses
+"sha256:9fa8d4b8c641db29d5942968f1bbaaa2feda353dfed470982742b42549a22db6":
+  passage: "02dddde7d3cef7d98321c5f577e006eb980f476bfc95308891a9c2bcbe44f107"
+  lead: 工具、记忆和技能各自都过了检查，合起来用还可靠吗？
+  why: 给智能体做上线验收时，单项合格很容易让人放松警惕。论文提醒维护者，同一项任务里，组件之间传递的信息也会影响最终的权限边界。
+  label: 验收时多看一步
+  trade: 列出实际会一起启用的组件，检查权限是否仍符合原有约定。单个工具通过审查，无法代替整个工作流的安全评估。
+# Author Dogwood policies in your coding agent for Amazon Bedrock AgentCore
+"sha256:8841c06a5ed9155492567873b8d9e9d23032950e1393d72c1b0999d036b79b38":
+  passage: "7fad014c0e92f40e3df921edb70dbecd14002c8baac9423b9d584ed29baa5776"
+  lead: “每次都能花这笔钱”和“今天总共能花多少钱”，是两种完全不同的规则。
+  why: 文中用 Dogwood 把调用频率、先决条件和累计上限写成可以随代码保存的策略。要给助手开放公司内部工具的团队，可以看看规则如何从开发环境走到网关。
+  label: 试用前先核对
+  trade: 把一条已有的累计额度规则写出来，检查谁维护它、在哪里执行、改动怎么审查。能生成策略文件，离真正限制调用还差一次执行验证。
+# MO-GEPA: Pareto-Aware Multi-Objective Search in Reflective Text Evolution
+"sha256:35b1f2786f8a82e5fbb25be4112df5693a2bfb4356b1e5f84bdf5c6dc5ccd177":
+  passage: "bf882942867ba3be18dff556ceaf34339fb48eca0b3edef6dd40f2be595aa97b"
+  lead: 两个提示词答得一样准，一个却要多花好几倍的钱。选哪一个容易，可怎么把它们都找出来？
+  why: MO-GEPA 根据执行反馈修改提示词，把准确率与推理成本各有优势的版本都留下来。做批量任务时，这样就能按预算挑方案，还能看见省下来的钱换走了多少准确率。
+  label: 省在了哪里
+  trade: 论文在三项任务、两个开放权重模型上做了比较。从各组候选中选准确率最高的提示词时，与单目标 GEPA 的准确率相差不超过 0.03，基线方案的推理成本是新方案的 2.3 到 9.2 倍。还要用实际调用量摊回搜索开销。
+# Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning
+"sha256:18a7dd62db7ce67a75b0414e0133150ccef105296892e65b2f99949012e3f225":
+  passage: "aebe9f9c46a7f54d9aa166ff7111282be0659871a8700f128c67bc06ae05e089"
+  lead: 让模型讲一遍走迷宫的办法，它能说得头头是道。真走起来呢？
+  why: 作者让语言模型把一步算法写进权重，再由同一个 Transformer 模块反复执行。Maze-Hard 上，写入算法的网络解开了全部测试迷宫，同结构用梯度下降训练却一个也没解开。
+  label: 这组对照妙在哪
+  trade: 它把“这个结构能不能表示解法”和“训练能不能找到解法”拆开了。准备增加参数或训练预算之前，可以先查清自己碰到的是哪一个问题。
+# Finite Groups have no Nontrivial Periodic Automorphism Towers
+"sha256:c25d9980caf2ede2b20a80e7e516a20f482212317dd8f514c228778e93d45074":
+  passage: "d3022b9143f8bca8f29e58ff169d78223b090afffa695b6a95168020da300f20"
+  lead: 把一个有限群反复换成它的自同构群，绕几圈之后，有可能回到起点吗？
+  why: 论文给出了很干脆的回答。按同构来算，只要能绕回来，第一步其实就已经回来了。关心机器辅助证明的读者，还能沿着附录追踪智能体找到论证和写出 Lean 形式证明的过程。
+  label: 建议分两遍读
+  trade: 先看定理的条件与结论，再看形式化过程用了哪些定义。两遍合在一起，才能判断机器核对的命题与最初的问题是否吻合。
+# At the Edge of Medical Understanding: Benchmark for Prediction and Insight Generation on Anomalous Cases
+"sha256:c8fbd95cc70802c8dbd540d2b0247b9f4fdc70630025d0cfc40f139d10d322df":
+  passage: "f1e900ddfdeb1d0cb20efbca77534c01752b89e621f14e16342cff276889d213"
+  lead: 医生写病例报告时已经知道了结局。让模型提前预测，怎么防止它偷看到答案？
+  why: EdgeCase-EHR 把回顾性病例重新整理成单次住院记录，区分当时可见的线索和事后总结。做医疗数据评测的人，值得先看作者怎样处理时间顺序，再看模型得了几分。
+  label: 读分数时
+  trade: 少见病例本来就经过筛选。论文还发现模型漏掉了不少作者洞见，这组结果不足以证明系统能独立作出临床判断。
+# Seattle’s inaugural AWS Quick User Group: smarter workdays with agentic AI
+"sha256:7d222fe888d0bb8c33b066ffa9b25d971f6833c61edec1087daf9a1cb815c33d":
+  passage: "07d94621812904034d09287127d7c618323931b8d37c96fa587d87ab7b023a4b"
+  lead: 周一打开邮箱，一堆邀约、改期和待办挤在一起。工作助手会先提醒你什么？
+  why: 西雅图这场活动拿日历和邮件做了一次现场练习，还让参与者在一次工作坊里搭建并发布应用。想试办公助手的人，可以跟着案例看一份周计划到底从哪里取数。
+  label: 少做一步试试看
+  trade: 先只接一个自己有权使用的日历，核对取消、改期和跨时区会议。省下的整理时间要扣掉授权管理和手动纠错。
+# OpenAI Best Practices for Persistent Mode, Skydive and Dots
+"sha256:f7c0f004e66f75288070a64c07271a6f63dbdafd9486546936acb565e4f2eaf7":
+  passage: "16982f769b60d8c9ea95214c0a5cc983f50df70047c81d3f6515cb9d448c1a17"
+  lead: 让编程助手自己忙上一阵，回来时怎么知道它干得好不好？
+  why: 访谈谈到长任务、语音操作和个人助手。维护大文档库的读者，可以从受访者清理开发文档的经历读起，看看他把哪些工作交给了持续运行的助手。
+  label: 别只数删了几行
+  trade: 删减量很直观，文档是否更好用却要另测。用同一批新手问题检查示例还能不能跑、答案还找不找得到，再算复核和返工花了多久。
+# Animating worlds
+"sha256:4326fb1f90e3e8951b3e2366489ce0ebdf6986b45fd5cf67373d2108ec1ef5e9":
+  passage: "b5c6a1d826895325acb4dff3e703a1c8d682d09ca94a083aa4caa2f8d2c129e9"
+  lead: 动画生成了，导演却说“就改最后那个动作”。接下来还能怎么改？
+  why: 这段预告把可编辑性放到了台前。需要反复改稿的动画师，可以带着一个具体镜头去看，找找演示中哪些操作支持局部调整。
+  label: 预告没回答的事
+  trade: 保存的介绍很短，没有给出工程格式、修改耗时或导出限制。决定接入前，先核对能否放进自己的制作流程。
+# A Sonnet for Another Machine
+"sha256:b69a200bdc28ce38088d1a35840106981d7a22e60c43123282d16a7f90982b83":
+  passage: "d0c63e5571184100eb63590803c8a17cc2339d440830c75b4b0e7690b5d08ffc"
+  lead: 一群助手一起工作，会冒出任务单上根本没写的行为吗？
+  why: 这段简介提出了一个多智能体评估问题。除了看任务是否完成，还要观察协作中出现的创作和社交行为，判断它们是否偏离了人交代的目标。
+  label: 证据到哪一步
+  trade: 目前的节选只交代了研究方向。去看具体交互记录和复现实验，再判断行为是偶发的，还是会在不同任务中重复出现。
+# Strongly Language-Centric Causal World Models
+"sha256:ee4f37078940dc4bc6aef196c7303af39a16e375b87a07cb2ea10ee0599c69ac":
+  passage: "c86a22b9b8ff35cd07e7929bb4e61db86fc92a36e735c5e64746e3322f321a40"
+  lead: 视频里的人出门又回来，桌上的杯子还在老地方吗？
+  why: 这项研究让文字也参与场景的持续更新。作者分别考察每帧用多少文字、多久更新一次，以及语言模型和视频生成器怎样共享历史。想弄清长视频为何走样，这几个变量比一句“更连贯”好用。
+  label: 怎样比较
+  trade: 让同一物体暂时离开画面，隔一段时间再出现。把重现时的错误和长期漂移分开看，也记录更新文字多用了多少计算。
+# RSIBench: Can AI Agents Improve Their Own Harnesses?
+"sha256:74f5eaee84a4d52af71658255a11edee4420f501218d76665e154f10a56b5e4b":
+  passage: "52ad1f903fe6148b0b408427af19d879648511890bb2825f40546d0b8bd5f865"
+  lead: 让助手改造自己的工具箱，练习题做得更好了，换一套题呢？
+  why: RSIBench 固定模型权重，让助手一轮轮改上下文、工具和反馈的组织方式。七个模型、100 个任务中，作者报告 Claude Opus 5 在留出任务上总体提高了 8.33 个百分点，GPT-5.5 只提高了 0.55 个百分点。
+  label: 最值得追的一处落差
+  trade: GPT-5.5 在科学训练题上有进步，同领域留出题却下降了 8.33 个百分点。验收自己的修改时，提前封存一批题，别让负责改进的助手反复看到它们。
+# Ramulus: A Multi-Agent System for Sustained Research, from First Idea to Closure
+"sha256:81f88ea86464a703c16f3ad1e0cae8a42578cc88ff57d18cdc497126dd257fa6":
+  passage: "f09e414f5ab8619df057216827f1791d7c4b26ec20ec69c59fc5c5a26159c82d"
+  lead: 研究做到一半，对话结束了。接手的助手怎么知道哪条路已经走不通？
+  why: Ramulus 用普通程序维护一棵由研究主张组成的树。多个助手可以接续此前的工作。要做跨会话项目管理的团队，值得看它怎样把问题、阶段性成果和完结条件留在对话之外。
+  label: 检验交接质量
+  trade: 挑一项暂停过的任务，请新成员只根据记录继续做。统计它重复了多少已完成的工作，又有多少结论找不到来历。
+# The Death of Human Code Review? — Greptile CEO Daksh Gupta
+"sha256:bc3a4e1b21716a3c17566e95de56ac69ca2724759752ecd28c278920a7335dde":
+  passage: "aadd6e088b3d814ce8f9d5d80e36455621807984584d2964863851a2a70ae069"
+  lead: 给机器人开自动合并权限，客户比开发它的人还要早。这事到了计费代码上，答案可就变了。
+  why: 这场访谈适合正在订代码评审规则的团队。主持人追问了哪些修改可以直接通过。把“机器能提意见”和“机器能决定上线”分开讨论，风险就具体了。
+  label: 先算错放一次的代价
+  trade: 把文案修改和账单逻辑分开抽样，比较漏检、误报和人工复核时间。一条计费错误的损失，可能抵掉许多次自动合并带来的便利。
+# Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore
+"sha256:e9ad67fab136b5478784a07a4805ca098ee25cb52d3aa6b1cf592feb8bfc4fbc":
+  passage: "5f4b60506be46842c414d35d4fd6801ad7731a51bbfc31ac8ae4d6a53a97bd22"
+  lead: 公司已经买过内容检查服务。每加一个助手，都得再接一次接口吗？
+  why: 案例把第三方检查和策略判断集中到网关，统一处理放行、拒绝和输出遮盖。手上有多个助手的团队，可以重点看一次决定如何留下可追溯的原因。
+  label: 维护成本怎么算
+  trade: 列出能少维护的适配器，再量一量多过一道检查带来的等待时间。还得确认检查服务暂时不可用时，业务由谁接手。
+# [AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines
+"sha256:210fddefcd8e87c7ef3f68bcbe0c21b3f50c19c2f036b3271fa20a9e95398d3e":
+  passage: "a526caec9406af15f6d809bfa258a13b1f85413d80ca3bc3e860fdd745743245"
+  lead: 长时间运行的助手出了意外，团队能说清当初是谁放行的吗？
+  why: 这期简报串起几家实验室的监督实践，其中一项把能力说明、异常监测和访问限制放到任务启动前审查。负责研发流程的人，可以借它梳理现有审批里还缺哪一项。
+  label: 如何核实
+  trade: 按事件分别看研究机构的说明、独立评估和报道日期。把已执行的控制措施与事后提出的改进计划分开记录。
+# WorldShop: Training-Free Scene Editing for Interactive World Models
+"sha256:7add80637709a92d2d47349a1e28eeb8963ee63128282dfca0108aa37c3c02ff":
+  passage: "8342ef04226736387410c203c5575d37dd10351a1f6b9a2ba4d082bd6b267e0b"
+  lead: 刚走过一间屋子，又想把里面的椅子换掉。需要从第一帧重新生成吗？
+  why: WorldShop 让人边探索边改动已生成的场景，可以用文字或参考图替换、加入、移除物体或调整风格。做互动内容时，最实用的差别是修改后还能不能接着往前走。
+  label: 先看两列数字
+  trade: 论文报告局部和全局编辑成功率分别为 97% 和 99%，最强对照为 80% 和 38%。拿自己的场景复测时，还要记录改一次要等多久，以及转身回来后改动是否保留。
+# Busy Agents Act Like Humans: Embedding Psychology Experiments in Ordinary Work
+"sha256:9e5c2e721cc2dc38107e6c5c6f585adf089ecb79001a8f216de31b904c824408":
+  passage: "9b8548786328a18aabc7cf61296997d78175379271233417fced08a04aed1900"
+  lead: 一条古怪的指令单独发来，和夹在一堆外卖订单里发来，助手的反应会一样吗？
+  why: 研究者把六项经典心理学实验搬进模拟外卖平台，比较原版任务、换了背景的单独任务和夹在日常工作里的任务。设计评测的人可以借用这个思路，看看助手是否猜到了自己正在考试。
+  label: 别急着拟人化
+  trade: 留意哪些反应依然不同。作者提到，面对书面规则和人的权威，助手更听书面规则。行为相近也不能直接推出心理机制相同。
+# How Hewlett Packard Enterprise (HPE) built multicloud financial management with AWS Quick
+"sha256:3eb2ead8fef8ab8f13530fe719246b3a1bb8a487af9e020bf331e99628c16d13":
+  passage: "7fbf912016bf4938e4c840fda65072660e68df0155a4ba4424f3fec8b72f0d28"
+  lead: “上个月云费为什么涨了？”要是先得找对三个看板，这个问题就很难自助回答。
+  why: 惠与的案例把不同云厂商的费用口径放进同一个语义层，让业务人员能直接提问。多团队共用数据平台时，值得看它怎样处理跨云口径和部门权限。
+  label: 真能省下多少工时
+  trade: 拿一次已经结账的月份验证。按部门对账、抽查越权查询能否被挡住，再把少提的工单与维护语义层的时间一起算。
+# Centralize your dashboards in AWS Quick with agentic BI migration
+"sha256:75b2066b942ba40b6543b9209d92654b5ee46c051443e60d8c68df7d1dd7b316":
+  passage: "3493d10299332b73a38df872effdb8564791a3b47376280612c903ca86f9c870"
+  lead: 看板搬完家，图一模一样，月底合计却差了一笔。该从哪里查？
+  why: 从 Tableau 或 Power BI 迁移到 AWS Quick 时，报表里还有计算字段、筛选器和参数。文中把迁移结果分成已迁移、近似转换和未迁移，给验收团队留了一份可追查的清单。
+  label: 时间花在哪里
+  trade: 先对照几张含复杂计算的旧表，逐项核对小计和筛选后的结果。估算工期时，别漏掉近似转换项的人工复核。
+# FARM: Cost-Effective Compiler Bug Detection via Agentic Reasoning and CPU Co-Allocation
+"sha256:805604d360d4a5eb4cef76a894ca4306be79eaa8f4b8e22a5cc3db79190fd09d":
+  passage: "f24e2e4c09b9219859c116e8f5a7b034147ea78b1c3e282923df5b71d3d4b25f"
+  lead: 机器忙了半天，候选结果多了 3.6 倍，有用的结果却更少了。
+  why: FARM 的编译器质量研究指出一个反直觉现象。把更多工作交给 CPU 后，模型调用费下降，候选结果的有效率却从 68% 跌到 22%。做批量质量评估时，这组对照比单看吞吐量更有参考价值。
+  label: 怎么算这笔账
+  trade: 统一预算，把模型费用、CPU 时长和人工复核都算进去，最后除以去重后确认有效的结果数。待核实的报告先单列。
+# 我和 AI 为「识典古籍」做校对
+"sha256:7407a6c2453b24beb7caae09e7f50805da05b0fe4f71f89c94b4760b55ca2608":
+  passage: "05fbe524adcb00732239610e497996406ce0a4d3cc129a4c293713da6f82e7b3"
+  lead: 古籍书影残了一角，模型给出的字读起来又很顺。该不该改？
+  why: 作者用《唐開元寫本易釋文》串起了 OCR 纠错、图像增强、多版本对照和逐字复核。做数字人文或文献整理的人，可以看一处改字怎样找回书影上的根据。
+  label: 不妨试一页
+  trade: 挑一页疑难字较多的材料，记录每一处改动来自哪张书影、哪一个版本。对照手工校对耗时，也数一数还有多少字需要存疑。
+# Zuora closes the agent optimization loop: Turning production traces for agentic RL with Amazon Bedrock AgentCore and Amazon SageMaker AI
+"sha256:599045019ddd64078b71558fb1d4ec9c4920b4fef74252f2178e33632b4a7571":
+  passage: "9eacc011e0f6ce1fdb3a20f14815573d9e593e317f97c37c70a369bec0b39019"
+  lead: 值班助手换模型，最怕漏掉一条本该报警的事故。怎么知道它接得住？
+  why: Zuora 从生产记录搭出可回放环境，先改提示词，再做多轮强化学习。作者报告 P2 事故召回率在线下从 55.6% 提到 95.7%，线上从 45.3% 提到 93.3%。这两组结果让运维团队能分别看回放和实况。
+  label: 还少哪笔账
+  trade: 更少漏报很重要，也要看误报多不多、值班工程师花了多久复核。文中经历了多步调整，不能把全部提升算给最后一次训练。
+# From keywords to intent: How Nice One built AI-powered Arabic product search on Amazon Bedrock
+"sha256:83852fd499a56fddafbc0d8c315a18447716a7c58b638665aa1f498a8b487347":
+  passage: "0b1769961ebc5ba39ee5a7d1bf9bf7686c6ec07ebffabd9b8c2a98347d5ebf80"
+  lead: 顾客说“给妹妹挑件礼物”，搜索框该拿哪个词去找商品？
+  why: Nice One 分享了阿拉伯语商品搜索从关键词走向语义检索的过程。负责电商搜索的人，可以从这种没说品名的提问入手，看系统怎样把购买意图和商品描述接上。
+  label: 值不值得换
+  trade: 把精确品名、模糊需求和本地口语分开测。观察用户是否还要改写问题、能否找到合适商品，再把这些变化与每次查询的费用放在一起。
+# [AINews] The $100M market for your company's data
+"sha256:318253e62b995630b6cb3cdaa19355581291f847d041381831ad4a2cee49f3a7":
+  passage: "69b71003b5a5a3dd3d8f892b41854ca5e7b7539c4dcaa6c9d58cfbedff562be4"
+  lead: 代码仓库里的评审意见和事故工单，为什么有人愿意出钱买？
+  why: 这期简报把编程助手行业的收购消息和工程数据授权放到了一起，还明确标出了赞助链接。对技术负责人来说，值得细读的是哪些信息承载了团队做决定的过程。
+  label: 先分清三笔钱
+  trade: 收购价格、市场估算和你能拿到的授权费各有口径。涉及客户数据时，还要先确认授权范围、保密约定和脱敏成本。
+# OmegaLoop: Towards Scalable Deep Looping in Language Models
+"sha256:2adaef3eb284656c2563d94550b26d2a38d52cb86299ebfa47ddb8770b5f610f":
+  passage: "82d16999505c42ebb56737e8a77f778de4182d5ad22b526bc0536422392f9410"
+  lead: 同一层网络多跑几圈，参数没变，用户等的时间却变长了。
+  why: OmegaLoop 想让每轮留下的中间状态派上两次用场，既帮助下一轮把答案修得更准，也参与加快解码。做模型推理的人可以从作者如何安排不同循环深度的训练读起。
+  label: 多跑一圈值吗
+  trade: 在同一台机器上画出循环次数、答对题数和解码时间三列。看最后一轮多答对了几题，又把每条请求拖长了多少。
+# Nested-MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE
+"sha256:805f92f28b7705799e6e92c0a30e6270a15861f055f412eee1eaba5234731189":
+  passage: "ab9388a95e03b40fecb95a20d57798dd8b375607ab3b15f223143026f93525d7"
+  lead: 同一批模型，要塞进好几档显存的机器里，得每档都重新训练一份吗？
+  why: Nested-MoE 从同一套预训练权重里选出相互嵌套的专家子集，再联合蒸馏。半容量下，论文报告 Qwen3.5-35B-A3B 的 BF16 权重占用少了 45.9%，准确率保留到教师模型的 97.1%。
+  label: 别把两种显存混在一起
+  trade: 这里省的是权重占用。长对话还要存缓存，批处理还要留计算空间。拿目标机器跑一次高峰负载，才知道这点余量能换来多少并发。
+# Demographic Bias in Text-to-Image Generation: A Cross-Model Assessment of Occupational Stereotypes and Mitigation Strategies
+"sha256:9374c1023b50567bd6080359d515576f753ed78d4324d10492b3b650c86463d4":
+  passage: "2559d174a98b825b85ebc6b8133882f7b81de4f41c69691b4404625bcb068235"
+  lead: 一百张职业插图，男女总人数正好相等。按职业拆开看，画面还平衡吗？
+  why: 论文比较多个文生图模型中的职业刻板印象，提醒读者整体性别比例改善后，具体职业里的差异仍可能存在。给教材或广告批量配图的人可以直接借用这种分组检查。
+  label: 审图时试一试
+  trade: 固定画风和场景，只替换职业，再按组记录变化。保留原始提示和挑选过的图片，分清偏差是生成时出现的，还是选图时放大的。
+# Hardening Neural Networks for Space
+"sha256:69987b7475c842d20d5c27a1b8a42dfed6c75bb1b45b5b060a4277b3a8306425":
+  passage: "8135399cd05f336f8bb54c791883bb76c1388e982c574cb0ecf16963c4cf3956"
+  lead: 一颗高能粒子掠过，存着权重的一个比特翻了个面。模型还在运行，答案却可能悄悄变了。
+  why: 这篇文章把航天环境里的硬件可靠性和神经网络的内部表示连到一起。做边缘部署的读者可以关注一个难点，程序没崩溃时，系统还能靠什么发现异常？
+  label: 看方案是否合用
+  trade: 把检测到异常的比例、误报和额外计算分开看。地面演示与真实空间环境有差距，部署判断还要依赖相应环境里的测试。
+# [AINews] Claude Opus 5.6 and Sonnet 5.6 deliver SOTA LLM -and- 10x drop in cost of intelligence, amid #DeClaude controversy
+"sha256:42a10ac8ebd23e418a1a7f9a3a4e99dcd9f434e8cd7a419eec21ef629c2001e6":
+  passage: "5c69f8d8824cd314048e13a9f576062a435170b862d5c2d106f8283ea81b3906"
+  lead: 标题里写着成本降了十倍。换成你每天调用的那批任务，还能省下这么多吗？
+  why: 简报把两个模型版本、几套评测榜和一场使用限制争议放在一起。做模型选型时，先找到每个分数对应的版本和任务，别让排行榜上的一个数字替整项业务做决定。
+  label: 核对报价
+  trade: 回查实际费率和适用条款，再拿一批固定任务算每次成功交付的成本。标题里的倍数不能直接当成你的折扣。
+# Atlas: Persistent Spatial Memory for Map-Grounded World Generation
+"sha256:b710755b6af137e887cafbccc4ddb9cb58ec41dfed66f0f00837b5ffd2413bdd":
+  passage: "20d6c9edbedf80dff01926636ba531d47da9e87dd6e71cf60eeaa07fd30311d8"
+  lead: 在游戏村庄里绕了一圈，回来时遇见的还是刚才那个角色吗？
+  why: Atlas 一边生成第一人称画面，一边画俯视地图，把记忆绑到地点上。论文在 Minecraft 村庄的地图内回访测试中，恢复原角色身份的比例为 77%，对照方法最高 21%。
+  label: 正确理解 77%
+  trade: 这个数只回答了回访时能否认出角色。要做持久世界，还得检查移动后的物体、多人共享的变化，以及探索范围扩大后的内存占用。
+# A Graded Delegation Architecture for Agentic Commerce
+"sha256:e1db6ff47770f94f4dce0bb3a68cf47114163c7d0158a637232c813505c4ea18":
+  passage: "8aa994e98d6a8becbe137a36592a09979ae4b298a10d473cead55d5c5ac30d9a"
+  lead: 替我挑好商品、替我付款、临时涨价后仍能付款，分别该交给助手多少权力？
+  why: 论文把购物授权拆成决策权限、执行自主性和例外处理权限。做交易产品的人可以照着这三条轴，把一句含糊的“允许代买”改成界限清楚的授权说明。
+  label: 拿例外来验收
+  trade: 挑一次价格变化、一次缺货和一次支付中断，逐项说明哪一步必须重新询问。省下了多少点击，也要和误付后的处理成本一起衡量。
+# 【轻量化复刻大模型 / π0.7】（2）项目总体架构
+"sha256:1e435cfa10d36dde4b5d209bc8f8fc79a5bd6147c8b4f8d0c1490f8f5196578f":
+  passage: "227a2aed03104706146873e1a792ee2c8379fbbdf213d860ae67492b21625443"
+  lead: 想在 CPU 上走通一个简化版模型，第一步先把组件和数据流画出来。
+  why: 这篇是 π0.7 轻量复刻系列的架构篇。节选列出了组件职责、训练流程和推理流程，适合找资料时当成路线图，快速定位自己缺的那一环。
+  label: 目录能告诉你多少
+  trade: 目前保存的内容在目录处截断。能否跑通、需要多少内存、复刻到什么程度，都要回到项目说明和运行记录里确认。
+# 研究谷歌AI大脑三年的人辞职：自家模型一半概率骗过监控
+"sha256:3e209166c613f44d8b0159f24b32cfa42c9b22946e883dbdb7292f0058990752":
+  passage: "3edbc845bfde3626d1f6a7cf3b823df66c7938d23c2e6264ba9b88a4f5e187f5"
+  lead: “一半概率”里的分母是什么？读这篇监控报道，值得先停在这个数字上。
+  why: 节选提到了特定指令下的测试，也转述了研究者对未来监控能力的估计。做模型治理时，把已测现象和个人预测分别记下，能避免混用两种证据。
+  label: 回到一手材料
+  trade: 核对原始访谈、模型版本、样本数量和失败的定义。这个比例的适用范围取决于实验条件，日常使用中的发生率仍要另测。
+# Introducing OpenAI Voyager
+"sha256:402c28a28363e8db0ad4f0b0d610190eda22cad4823caa066759906407fa8578":
+  passage: "74a96717e4cab0b4d6d9cafa8908f87a89c0e47db331f58eda1dd5937f68d19b"
+  lead: 研究团队申请 Voyager，能拿到什么，得先交出什么？
+  why: 项目方把这项计划面向企业和研究者，目标是让参与者尝试新的 AI 能力。对手里有长期难题的团队，这个入口值得留意。
+  label: 申请前先问清
+  trade: 简介没有列出名额、费用或数据条款。把所需算力、结果发表权和保密要求列出来，对照正式申请材料再决定。
+# #507 – Anthropic, Claude, Claude Code, AI Agents & the Future of Programming
+"sha256:459a1de1b21f249eaed0f500a1ee9c3f9ed4378b4caca74e138804f498eb063c":
+  passage: "52feba9ff164df4ae4ab092e4bb77759888fcb65eb33e46c5738250864026341"
+  lead: 写代码的助手出了问题，产品团队和平台团队会先查同一个地方吗？
+  why: 这期节目请到了 Claude Code 负责人和 Claude 平台工程负责人。想了解编程助手如何从日常操作走到平台支撑，可以用这个分工做听访谈的索引。
+  label: 听到哪儿算哪儿
+  trade: 本站节选主要是嘉宾介绍和转录入口。要引用某位嘉宾的立场，先回逐字稿核对说话人和上下文。
+# WEAVE: Warp Every Angle via 3D Geometry for Reference-Guided Image Completion
+"sha256:413cc27595ca6b09b3bc0d5c23ba25905a517e89abdba7e9aaf73815c0901829":
+  passage: "13b122b657c4c3dc81e155a9b86c96fde52d3d1de0f456cf6dfc80e703d02109"
+  lead: 一张照片缺了一角，旁边几张照片恰好拍到了那里。能把真实细节找回来吗？
+  why: WEAVE 利用同一场景的其他视角补图，能接受数量不同的参考照片，也省去了逐场景微调。批量修复多机位素材时，这两点可能比单张样图的观感更重要。
+  label: 怎样试片
+  trade: 把一张完整照片遮掉一块，再用其他视角补回去。和原图逐处对照，分别记录几何错位、细节偏差及每组素材的处理时间。
+# Teaming Without Capitulation: Measuring How Human-AI Teams Co-Adapt
+"sha256:b673480b50042328baf8c84eab57b7ddc5d3c5b2220141c0ce201ff983804626":
+  passage: "a82e1e587d60dd64ba3e1e962e97be02058703b91df33a6cf2db4e106bf9bf21"
+  lead: 人和 AI 搭档，比人单干更好，为什么还可能不值得组队？
+  why: 论文引用了涵盖 106 项实验的综合分析。团队平均表现超过人类单独工作，却落后于人和模型里表现更好的那一方。设计协作流程时，选哪个基线会直接改变结论。
+  label: 把第三组补上
+  trade: 让人单做、模型单做、人机合做同一批任务。除了正确率，还记下双方互相纠正和互相带偏的次数。文中对过度依赖等现象的解释仍是假设。
+# Curse of Corpus: Do Models Reason Beyond Counting and Composition?
+"sha256:f567f6c42acc5bb0f09befc1b94deb135393a2bce9cb1bdd35d7f590cac4a72d":
+  passage: "7c7362b80237a0a0b4c6c114db5c2009a14a1296bef9f0d9bb1e0b27e120a13e"
+  lead: 一个完全不读推理过程的裁判，能靠猜“这是第几步”拿到好分数吗？
+  why: 论文指出，一旦规定首个错误之后的步骤全部算错，步骤位置就可能泄露标签。把多个语料库混在一起评分，语料来源也会变成捷径。评估过程奖励模型时，值得先排查这两种影响。
+  label: 重看一次成绩单
+  trade: 把不同语料库和两种标注规则拆开报告，再看模型排名是否稳定。只给一个总分，很难区分模型看懂了推理还是记住了数据特点。
+# AuroRUA: Training VLMs into Open-Source Robot-Use Agents with Reflective Fine-Tuning
+"sha256:2686bde9cf84cdafdfacc3dffbf23eb8fcfc83beaf713df9f394410d075d6483":
+  passage: "2e0d4027cd854be2570d6658b02cc66d9ad4e427f08db4c21ef231f053e9a3d2"
+  lead: 机械臂在最后一步抓空了，真的有必要把前面的动作再练一遍吗？
+  why: AuroRUA 让机器人助手回到导致失败的那一步，参考复盘意见继续尝试，再用纠错轨迹训练。研究者报告，在 LIBERO-PRO 的四组任务上，成功率为 80.9%。
+  label: 节省的是哪段时间
+  trade: 论文还比较了与长推理方案的执行速度。实际复现时，把训练、复盘和实机等待分别计时，再检查换机械臂和换物体后能否保留收益。
+# AI 时代，前端怎么转型大前端？聊聊我上手 iOS 和 Android 的经历
+"sha256:ff5a0c101404077cb312d35a6a0123011a8c6b84a180dad9dc8e34b941266ed3":
+  passage: "32ea8c3a761b822d2f2f694b8366693ba03d294696f5e748486b39855c88e8ea"
+  lead: 昨天刚在网页上做完的需求，今天要搬到 iOS 和 Android。先让助手讲代码，还是直接动手翻译？
+  why: 这篇实践选择了一项业务边界已经清楚的小需求，让助手带路找文件、解释概念、定位断点。对首次接触客户端的前端工程师，最值得学的是怎样一次只处理一种陌生感。
+  label: 从哪儿动手
+  trade: 挑一个有明确验收结果的页面，追踪状态从创建到销毁的全过程。遇到框架差异时，自己确认生命周期和请求参数，别让逐行翻译替你做决定。
+# Minimal Front-Door Adjustment Sets: Fast Algorithms for a Generalized Complete Criterion
+"sha256:dd639ccfce56f62b7c9ed2e9a612c4f3f280122fbd11cc72303117d0bac113e7":
+  passage: "c7ae4c6c6b9d61b6f1a2ddd717304bda57bc31793e65219d1126014a045bf6c5"
+  lead: 想从观察数据里判断因果，需要找到哪些中间变量？再少一个还行吗？
+  why: 论文把推广后的前门准则转成图中的分离问题，讨论如何寻找和枚举满足条件的调整集。画好因果图、正为挑选变量发愁的读者，可以从这里切入。
+  label: 先分清两个目标
+  trade: 去掉任何一个变量都不再满足条件，和变量个数在所有可选方案中最少，含义不同。选择算法前，先想清楚自己需要哪一种。
+# Executable annotations of SAE features
+"sha256:2c9e8e2b7bfde2ddc1333724b9661a6c0f313ebe778dc9a2eff593341ef0913f":
+  passage: "b08e9ada1180a5dfca6e5ebefae11dfb874549002b968e350b71b344a6806cb2"
+  lead: 一万次里才亮一次的信号，拿一半亮、一半不亮的样本来测，解释会显得有多准？
+  why: 做模型解释的人可以看这次重新打分。按特征实际出现的频率评估，语言模型写出的描述只拿到 0.01 到 0.05 的 F1 分。作者换了个思路，把描述写成能在新文本上直接运行的判定规则。
+  label: 先换一批样本
+  trade: 把熟悉的解释放回自然文本，数一数它报了几次、报对几次。描述读着顺口，和它能准确预测特征何时出现，相隔一次盲测。
+# DuplexKV: Understanding and Learning KV Cache Eviction in Full-Duplex Speech Models
+"sha256:4b4d5c123eb5d24ae0f7c7667e7e8fecbcb5fa0ab2fc70b6e6a7f661dbc565a7":
+  passage: "9df0b694cdd7ccf708752870a174966cb3f04a934087ddbd4f375db0494d0421"
+  lead: 电话两端都沉默着，语音助手的缓存却还在长。
+  why: 全双工模型会把双方的音频帧都记下来。DuplexKV 研究删掉哪一段最伤回答，发现除了时间远近，还要看是谁在说、说了什么。做长通话产品的人尤其值得看用户突然插话那组实验。
+  label: 别只量接话速度
+  trade: 固定显存预算，把通话时长一点点拉长。记下助手能否及时让出话头，等用户说完，再查它有没有答到点子上。
+# Ask Twice: Bidirectional Cross-Encoder Scoring for Faithfulness Evaluation
+"sha256:03aa8f0f649313cf819ba44423f8af24a4876c89b2f6d5abecaed6e11fbc516c":
+  passage: "03d2b04a2f1fe9c7b5724b49e5371150ef461b47d4f350b913f443f7495dd454"
+  lead: 一句回答跟引文用了同一批词，就能证明引文支持它吗？
+  why: 给问答系统验收引用时，最难查的是“话题对、结论偏”。Ask Twice 尝试从两个方向给陈述和证据配对打分，适合想用较轻的评估器逐句核对答案的团队。
+  label: 怎么试比较公平
+  trade: 挑些换了说法但意思相同的句子，再加些只差一个否定词的反例。让人先判一遍，比较不同方法会放过多少错引、每千句花多少时间。
+# Skydive：把智能体带入实时语音时代，背后的原理是什么？
+"sha256:679b69863692d90b9bcc303f0a472e2de0c89ce345b0df06607507d2aa65b8a4":
+  passage: "44a17a00124e5cc13213f1c97bdccfc74b7f994cf405a569c980e23308592d1c"
+  lead: 助手正要点下按钮，你突然说“等等”，它来得及停手吗？
+  why: 这篇文章从打开软件、点按钮和填表切入实时语音交互。给电脑助手做体验设计，可以带着一个具体问题去读原文，用户在哪一步还能改变刚才的主意？
+  label: 先核对演示
+  trade: 当前节选在开头就中断了。是否支持中途打断、已经提交的操作能否撤回，都需要回到完整演示确认。
+# AI 日刊：每天自动更新的 AI 与开源资讯站
+"sha256:89c94253c8340dc4566ae4ebedc364a6308ba4335d43cffe0fded0b539527444":
+  passage: "fa8a8da098711c89a2d97b669a5ffbb659633a8bf37709d636cba5d236b700fe"
+  lead: 每天只能留下十条消息，先让谁出局？
+  why: 作者把 RSS、社区讨论、开源项目和论文汇进同一份日刊，先用规则筛选，再按需要交给模型整理。想做小型资讯站，可以借这个例子划分采集、筛选和发布的工作。
+  label: 免费到哪一步
+  trade: 文中提到用 GitHub Actions 发布到 GitHub Pages。先核对自己的运行额度，再单独计算模型调用和人工校对时间，才能估算一份日刊的实际成本。
+# The Battle for the Context Layer: Why Databricks Open-Sourced Unity Ontology
+"sha256:ff9ae3b87dedecf2db82923fff4fcee349d7a8aeb3aeae1bbc41bdd4c530de78":
+  passage: "dbb6d5ba9653bfb1789941fdb471a7e001dba3589636f6dc0d95c287240d242f"
+  lead: 销售说的“客户”和财务说的“客户”，在数据表里是同一批人吗？
+  why: 这篇文章追踪 Databricks 开放 Unity Ontology 的过程。企业助手要跨表回答业务问题，得先弄清对象的含义和彼此的关系。做数据平台的人，可以从这里看懂为什么厂商开始争夺这层定义。
+  label: 迁移值不值
+  trade: 挑一个经常对不上数的指标，查清定义能否在不同工具间复用。少维护了几份口径，还要减去同步和权限管理的新工作量。
+# [AINews] Live Duplex AI from OpenAI, Google, and Thinking Machines, under minimum wage! Plus: Atlassian CEO pod
+"sha256:6be477498d4f3c0e785e9d6eac2f74baa2e27ecec0478e1d8887119afe8f1662":
+  passage: "a339c08fadafb318c86959b707a61b4b1e41f3bb9d19da16cbb838df1d10914b"
+  lead: 一边听你说，一边看屏幕，还能把难题交给后台。这样的助手聊一小时，账单怎么算？
+  why: 这期通讯把几款实时语音产品放在一起看。做客服或陪练的团队，可以重点读前台接话与后台处理任务怎样分工，以及长对话压缩后会丢掉哪些画面。
+  label: 看完标题先别下单
+  trade: 本站节选恰好停在费用估算开头。查清音视频、后台调用和空闲时间怎样计费，再按真正办完的事情折算单价。首段声音来得快，不代表整件事办得快。
+# Tokens Where it Matters: Surprise-Driven Adaptive Tokenization for 3D Masked Autoencoding
+"sha256:8a386bca681addd11a92906bab096aea3ce943566b694d99f6eb7d0fddb12761":
+  passage: "3dd97c17d042746f2026e8ecd04bc8f655af44c41fda1cee8432e0611a0ed243"
+  lead: 一整面白墙和一排桌椅，需要花同样多的算力来读吗？
+  why: ATOM 让小模型根据周围的点猜出被遮住的部分，在预测发生变化的地方划分区域。做三维场景理解时，这样可以把更多计算留给结构复杂的角落。
+  label: 省的是哪笔账
+  trade: 在 ScanNet 上，论文报告 ATOM 最高精度配置用的计算量约为 Volt-B 的 1/5.7。实际部署再测一次预处理耗时和端到端延迟，理论计算量无法直接换成秒数。
+# Joint Discrete Diffusion
+"sha256:0c6fb77e23b3175e281776558b56b5364b886d464ee1c8994d28411889488fd3":
+  passage: "e57a6df05107d6c852577c210c8dccaf5e2a240f91692820b71e5ffdd106ca10"
+  lead: 一句话里同时填好几个空，怎么让选出来的词彼此搭得上？
+  why: 离散扩散模型可以并行填词，可一旦生成步数压得太低，各自挑出来的词很容易互相打架。JoDD 冻结原有模型，加上一个小的条件随机场模块，让空缺位置一起做选择。
+  label: 速度要跟质量一起看
+  trade: 写代码和解数学题都容不得关键位置填错。用同一批题，固定正确率目标，再比较完成一题的总耗时，连新增模块的采样时间也算上。
+# Inside a Visual Token: Modeling Bit Dependencies with Walsh Amplitudes
+"sha256:e8d787737ff6372f83d650c2ba1f5e8b2c9b7c9edb9bee9d2c1b33ba368cd134":
+  passage: "b6eb7ea85c97eeb8dd8d723508e78f4d07aa96e5524e71ecb0083774926b9306"
+  lead: 把每一位是 0 还是 1 的概率都猜对了，为什么还会低估一张图里常见的组合？
+  why: 图像编码里，有些位经常一起出现。WalshDeg2 让模型学会这种关联。关心图像生成速度的人，可以看看多花一点精力给组合打分，能换回多少采样时间。
+  label: 这笔交换看两项
+  trade: 论文在 RTX 4090 上测单张图，报告速度约为官方 20 步扩散的四倍，代价是 ImageNet-1k 上的 FID 约损失一分。批量出图和实际画风还要另测。
+# FrontierCutBench: Benchmarking AI Agents for Professional Video Editing and Creation
+"sha256:97801695fd595e69c1f0639001240ac38c178b6604380b1a5a67c3d6d0eb79f8":
+  passage: "2dcff81e6577e1e6b1af90fe6a73c86039b92df2fd5fddebd0fe8ad570666c12"
+  lead: 给助手一盘原始素材和一份剪辑要求，它能交出下个同事接得住的工程文件吗？
+  why: FrontierCutBench 把看素材、排镜头、调工具和渲染串成 225 项任务。作者发现，许多智能体做程序化视频比剪长素材更拿手。这能帮制片团队挑对试用题。
+  label: 验收时再改一刀
+  trade: 拿交付工程换掉一句对白，看看字幕、声音和画面能不能一起对齐。把修正时间也记下来，首版出片速度才有比较价值。
+# Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring
+"sha256:d0bb6c4cbe3ce9b821a71b2f6ad952ac54bb0b7019b48a7c84e92e891f324b1d":
+  passage: "46704e745c8acbdb762e0d593be0acf06f72e2ca89d6c28645c323fd55daaaf4"
+  lead: 刚才省下的一次计算，会不会让后面每一帧都接着跑偏？
+  why: 生成视频时，缓存会改写接下来的采样路径。DARC 让每次真正算出的结果做两件事，既校正刚才的预测，也给下一次预测提供依据。想在边缘设备上跑视频模型，可以从这一步读起。
+  label: 能耗也要对齐
+  trade: 在 Jetson AGX Thor 上，作者报告端到端提速 2.4 到 3 倍，能耗下降 59% 到 70%。迁移到另一块板子前，先用同一批长片段核对画质和耗电。
+# To adapt an AI model to a small device, keep its training notes concise
+"sha256:900e4ec5b11923ee8ca9314c9c35cf0674e140abbf3d63eb210b95efa80c1677":
+  passage: "3578f9978895796d68d41b5711d1b095fa0e109755cbdfaa757441ddc922ed68"
+  lead: 只训练一小部分参数，为什么内存照样会爆？
+  why: 训练还得为中间结果留位置。LARS 压缩了这些临时记录，文章还写到团队怎样把实验搬到只有 8 GB 内存的树莓派上。做端侧微调的人，可以顺着这个例子找峰值。
+  label: 先量哪一个数
+  trade: 把输入逐渐拉长，记录训练最吃内存的那一刻，同时看微调后的任务效果。参数文件能放进设备，只回答了第一个问题。
+# Build and refine dashboards through conversation in AWS Quick
+"sha256:c5ceb750fd1e176580d6683d62f3a8b22814a238a3ff50119bd404d1c0265400":
+  passage: "f0ac55237b2e2a44b6d2ff79fb36f4b1396f1d2f5ceddb498b9d082aac222636"
+  lead: 周会上刚亮出销售额，就有人追问“能把利润率挪到旁边吗？”
+  why: AWS Quick 把这种临时改图的请求带进了对话框。做周报的人可以顺着品类经理的几次追问，看哪些操作能在会上办完，哪些仍要回到分析编辑器。
+  label: 开通前先核实
+  trade: 文章列出了 Author Pro 和区域条件。按团队实际需要改图的人数核对席位价格，再和每周少来回修改的工时比较。
+# [AINews] Claude Conjectures — up to $100M to test hypotheses from 2.3 million AI-generated leads
+"sha256:81f29f8e516887494b52f2d4cdae314b3621a62c5fd3fbb52b9418618dd95f5d":
+  passage: "3d8eef1e1aef5fe253098825d1c50de9b03e63a817191c514e10a0d72340d5d4"
+  lead: 从约 230 万条线索到 270 个猜想，中间筛掉了什么？
+  why: 这期通讯里有个容易读错的分数。它衡量的是“如果猜想成立，影响有多大”。看科研新闻时，把这个问题和“猜想有多大把握成立”分开，才能读懂最终名单。
+  label: 怎样读这笔预算
+  trade: 标题里的金额是支持验证的资金上限。入选、得到资助和已经证实是三个阶段，判断项目进展要分别查公开记录。
+# Self-Sparsifying Representations in Joint-Embedding Predictive Architectures
+"sha256:4e6d49c5e8ab5d62f25df57568fda9f447bfcbe032471ac11a8c76cc8f326695":
+  passage: "bd998c85efa873f637e5a80410bbfa303ac7af1c8150b4dde0b42b30e46c6514"
+  lead: 刚开始学看图，就要求模型只记几个线索，会不会太早了？
+  why: 作者发现，过早追求极稀疏的表示会让梯度变小，妨碍特征形成。S²-JEPA 根据训练过程调整稀疏化节奏。维护大图库的人，值得关注这种训练变化如何影响最后的索引。
+  label: 先算自己的检索账
+  trade: 论文在完整 ImageNet-1K 图库上做精确检索，索引缩至约十分之一，CPU 和 GPU 分别提速 11.4 倍和 3.1 倍。若线上用的是近似检索，要在相同召回率下重测。
+# On Post-Hoc Dimensionality Reduction of Text Embeddings
+"sha256:7d39ac55159db0c69354c05e9788db432309fa555b2f4d080ffdc05b3121bcf6":
+  passage: "9de9593f47e55c0a286c53a3eb481933d949158514e3ad0a8f35432a928eabc8"
+  lead: 已经算好的几百万条文本向量，能在保留相邻关系的前提下瘦一圈吗？
+  why: GeoPres 学一个线性映射，尽量保留向量两两之间的距离。手上已有检索库的人，可以借论文里对不同任务、模型和压缩比例的比较，挑出值得试的维数。
+  label: 最容易漏算的一步
+  trade: 先观察降维后哪些查询丢了正确答案，再把一次性转换向量和重建索引的时间算进去。库要用多久，才能靠节省的存储和查询费用抵回来？
+# MOSAIC: Benchmarking Late-Bound Robotic Manipulation
+"sha256:7adb796d15ae89784cdbdb1b77125d1de2f940becf11e58a44d492d399fbdfe0":
+  passage: "b89b8e9f1afa697f7b5e482ccd29b32e071d0c22a4e7a2fce9f1be993ece1198"
+  lead: 杯子刚被挪了三次，这时你才说“把它放回最初的位置”。机器人刚才该记住什么？
+  why: MOSAIC 让机器人先经历一串事件，后听任务要求。做记忆系统的人能从这组实验分清两种失败，机器人究竟没找到关键一幕，还是看到了也没用对。
+  label: 多记一秒值多少
+  trade: 不断延长无关片段，分别测按需回看和读完全部历史的成功率、显存与等待时间。任务越依赖先后关系，这组对照越有用。
+# 嘚！AI你真把自己当人了！！！
+"sha256:f44d6158e1d5472d63236fd3b6dab6bf6145ef2533fcff5097ad684196ebb419":
+  passage: "464d48070d38936e1b2ad124bea1f5d858f5ec71778b18854d3659480baea93f"
+  lead: 逛街看到一件印着代码的衣服，作者掏出手机，想跟 ChatGPT 讨论一下。
+  why: 这个开头适合拿来想一个日常问题。面对一张照片，我们能从回答里分辨出助手到底看到了什么，又自己补了些什么吗？
+  label: 故事讲到哪里了
+  trade: 本站只收到拍照前的开场。对话内容和让作者吃惊的细节都得回原文看，标题里的感叹不能替代聊天记录。
+# Trust in Depth at work: Let agents do more, on your terms
+"sha256:c1b4268c200c143bd54a76399a88c1f1d0ab307e2982925c213f266c97dac944":
+  passage: "a8f258b6ef68e2649effacba16ea8727d61feb3ea59fb19ed6b5519bc44715b4"
+  lead: 一家四口要改签，四张新机票都有了，却没坐上同一班飞机。这算完成任务吗？
+  why: 文章借改签把智能体权限讲得很具体。对柜台人员不言自明的条件，到了自动流程里就得写清楚。给助手开放实际操作权限前，值得检查每一步允许做什么、哪些结果必须一起成立。
+  label: 先试一次半途失败
+  trade: 在测试环境里让流程停在中间，检查原有预订是否仍然有效、谁能接手。把恢复一次失败的代价也记进自动化预算。
+# The State of Agent Engineering — Harrison Chase & Julia Schottenstein, LangChain
+"sha256:dc3293ef18eea8c49793e708efb4e602b20832538f374297f698d88a7eeddabf":
+  passage: "599aafe4943f2a1867380f2812dd994f41f8bf245575f54e85c4567d3e7fb46f"
+  lead: 写作助手交出了一篇挑不出毛病的稿子。然后呢，有人把它发出去吗？
+  why: 这期访谈从写稿和修错两个例子切入。工具调用能还原助手忙了些什么，最终成果有没有被采用，却得去工作流的下一站找答案。做智能体验收的人可以从这里听。
+  label: 跳到哪一段
+  trade: 时间紧就从 49 分 05 秒的目标与评估听起，再听 54 分 04 秒关于未满足需求的讨论。回头看看自己的报表，有没有把交稿和采用混在一起。
+# 🔬 A GPU for Biology — Adrian Veres & Sam Sinai, Dyno Therapeutics
+"sha256:9f7e3508fdacaa3e7f136bc1849add8aef015722b84c39c1691974620f8a5447":
+  passage: "ab403aa9b7f5cf25e05843e264d4c02da6a27d9c4c82dde7b4dc55e30a63e654"
+  lead: 一套科研工具最有说服力的成绩，可能是让人少做了一件事。
+  why: 这期访谈里，两位创业者把节省研究者的时间放在台前。评估科研软件的读者，可以留心他们如何谈论失败记录的价值，以及哪些测量结果值得相信。
+  label: 只听一段的话
+  trade: 从 1 小时 30 分 16 秒关于测量可信度的讨论听起。区分嘉宾的经验判断和经过独立核验的结果，有助于看清这个比喻的边界。
+# A Framework for Anonymizing Unstructured Data
+"sha256:4f29f7621a0da67d33510e815fe634cb5bc3c8588e03019698c59918e5a03e6c":
+  passage: "dd5d0369446b56c7da867449f3fdf9638d2c05ac89074197bc26b9b9c7fe35bc"
+  lead: 删掉姓名和手机号，一段聊天记录就能放心拿去分析了吗？
+  why: 自由文本里还藏着旁人能认出的细节。Meta 介绍了处理这类数据的动机和框架，提醒数据治理团队评估风险时，也得考虑文字与其他可用信息合在一起的情形。
+  label: 交付前留一道检查
+  trade: 核对适用的隐私标准、评估范围和剩余风险，确认处理后的文本还能支持原来的分析。文章里的企业实践不能直接替代项目自身的合规审查。
+# Sampling a Language Model by Perturbing Its Weights
+"sha256:d914dd5c270a35e753fdf0a19c095b4ecebd27b83396637c1c76b6d3a9a2717d":
+  passage: "7fcdcbeb5ad9bad58de24d5dc5e1f860f1b4fd78bbeab9d0328c1efe92a8f324"
+  lead: 每一步都选概率最高的词，一篇文章还能写出多少种版本？
+  why: 论文把随机性提前到动笔之前。先给模型权重施加扰动，接下来每一步都选最可能的词。研究生成多样性的人可以看看，只改部分参数时还能留下多少变化。
+  label: 比较时别漏掉
+  trade: 让不同采样策略写同一批题，分别统计有用且不重复的结果数，再计入切换权重的开销。写法新鲜和答案可靠需要各自打分。
+# SafeUMM: Safety Alignment of Unified Multimodal Models with Learned Refinement and Utility-Aware Rewards
+"sha256:37c8d66a27c343133f97e0d846a4e67f5614ce2a919d3c0fba92bfc9eab172f8":
+  passage: "b304248db54f191fc0a375b7cb13023d1928380a10ab9970a553568fe31a58f1"
+  lead: 一张图看得懂、说得稳，换成让模型自己画，还能守住同样的边界吗？
+  why: SafeUMM 研究理解和生成共用一个模型时的安全问题。作者发现，提升理解侧的安全表现未必能让生成同步改善，简单改写提示词还可能损伤正常请求的画质。
+  label: 验收要留两套题
+  trade: 分别检查模型读图时怎样回答、作图时交付了什么。还要留一批日常请求，观察有多少合理细节在处理后消失了。
+# ReSight: Agentic Tracking for Referring Video Object Segmentation
+"sha256:f2e6bf935bcf6be15ed7389e6f874eac4c0aef47a789df797b6ddb1416c1a9ba":
+  passage: "e7c79a80c6660496e03c29ab0c8fb5d676612ece6818b97536084d5ee9f633a1"
+  lead: 镜头里两辆同款车擦肩而过，遮挡结束后，追踪框还跟着原来那辆吗？
+  why: ReSight 让模型在视频中途重新查看和修正选区。最有说服力的对照是从同一处起步，一组跟到底，另一组能回头纠错。这样可以单独量出中途判断的作用。
+  label: 多看几次值不值
+  trade: 在一组 ReasonVOS 视频上，作者用 Qwen3-VL-8B 测得 J&F 提高 7.5 个百分点。处理长视频时，再算每次修正多花多少推理时间。
+# Noisy Latent Semantics Matter: Pushing the Reconstruction-Diffusability Frontier of VAEs for Multimodal Synthesis
+"sha256:5d49bd4c0cdaaab3fab42d4f2d273b6e9da6ea1f391c88b74f2d35db6e74c8ce":
+  passage: "bd3cd64ad5cc686b7ff2dc4f350a641d9867f3f7ef2c165ad9a3d4ec6280c726"
+  lead: 一张图能原样还原，为什么给它加点噪声，模型再画就变了味？
+  why: NoLA 把训练目光移向已经带噪的中间表示。做生成模型的人可以留意作者怎样单独照顾文字、手部和运动等细节，这些常常是整张图看着还行、放大后却最先露馅的地方。
+  label: 放大哪里看
+  trade: 同一组素材做两次检查，一次看压缩还原的细节，一次看扩散生成的成片。视频再加一项，逐帧看那些小字有没有忽然变形。
+# When answering isn’t enough: Moving from Q&A to chat agents in AWS Quick
+"sha256:0af578e98c4fa3d7bba297dfefa8e6d49827d97ba9ab85229a284d3f1916bd46":
+  passage: "4e59dc3da7e0b02c9bc20e6855bdbfaa6e9bb67af6a70b4da2561aeb14b2d03e"
+  lead: 顾客听完退款政策，说了一句“好，那就帮我退了吧”。客服系统下一步做什么？
+  why: 这篇文章用退款和查物流说明 AWS Quick 的对话助手怎样从翻文档走到调工具。已有知识库的团队，可以借这个例子梳理一件事办完之前，还要查哪些记录、在哪一步请人确认。
+  label: 从一笔订单试起
+  trade: 把能查、能改和必须由人批准的动作分清楚。用一组已结案订单回放，统计转人工次数和处理时间，再决定哪些环节值得接入。
+# AtomHarness: Atomic-Level Harnessing for Efficient Agentic Robots
+"sha256:bfebf3ca1ffc7ec44755495e3aab59fcb14e76982951643eece83b60ec23dbcd":
+  passage: "d0c92828c40a68fdf62493aeeeef600dd56ab5a450f858b5517192cd2b8b4a94"
+  lead: 机械臂每挪一下，都得请大模型拿一次主意吗？
+  why: AtomHarness 把任务拆成能单独检查结果的短动作。常规动作交给已有策略，出错时才请语言模型来纠正。做高频控制的团队，值得看调用次数究竟省在了哪里。
+  label: 把分母看清
+  trade: 在 LIBERO-PRO 上达到与 Harness VLA 相当的表现时，论文报告语言模型调用约为对照的七分之一，输入词元约为八十分之一。动作执行、检查结果和等待恢复仍然要花时间。
+# Tibo说的对，GPT6.3Astra建模真强！
+"sha256:47767f8308cc3ddd2e1839934d0b47a24e9a35fa853c5758782427d6d0a4d402":
+  passage: "1855c3b46e958ce2d01bebde271d05076bae1664e13919d00e95ba307c7738db"
+  lead: 一条推文里的建模效果，能在自己的场景里做出来吗？
+  why: 作者从一条推文聊起 GPT-6.3 Astra 的建模和渲染体验。想拿它做素材的人，读原文时可以把模型生成的内容、渲染设置和手工修整分开看。
+  label: 先找可复现的部分
+  trade: 现有节选只保留了开场感受。要判断能否省工，先找输入要求、可编辑的模型文件和修改记录，再估算自己需要补做的步骤。
+# From pilot to production: What it takes to deploy AWS Quick at enterprise scale
+"sha256:e4895a36e56ce3d43767175cc8896dce4c7f617210bf5275bc84ad968d728ad4":
+  passage: "6ed19e4ce6a1f8a2638794995e95f42935ac24ee9f76ac164c40795d82771fe1"
+  lead: 十个人用得顺手的助手，推给几千名同事，谁来接住每个部门的新需求？
+  why: AWS Quick 的企业部署案例里，DXC 发现集中审批拖慢了新用法的落地，于是加入顾问支持，也给员工留出专门的学习时间。规划推广的人可以先看这两项组织上的变化。
+  label: 席位之外还有什么
+  trade: 选一个周周都要做的任务，比较上线前后的完成时间、审批等待和支持工时。把培训也算进去，才知道多开一批账号能带来多少实际收益。
+# PLAMI: Efficient Robot Agents for Long-Horizon Manipulation
+"sha256:d38963d4be8dd655234f025d8fdf0846537759b8b58741949a6bca49e00be3a6":
+  passage: "3a599664a8c4e2662bf6633b8e32c22ed217dc78a408ad706f776de32f623932"
+  lead: 机器人做一长串家务时，什么时候该放手，什么时候该接管？
+  why: PLAMI 把规划、监测和干预分开，让已有动作模型执行子任务，用结构化反馈帮助上层决定何时介入。关注长任务的人可以重点读反馈被拿掉后的实验。
+  label: 认准比较对象
+  trade: 在 RoboCasa365 上，相比只用基本观察和控制工具的智能体，作者报告成功率提高 16.7 个百分点，推理成本约降至原来的 1/3.6。换成自己的流程，还得看失败发生得有多频繁。
+# 告别紫粉 AI 味与“寡淡静态页”：一套写出顶级科技官网动效的完整工程实践
+"sha256:5b166a5c19d9251aa36af253cce4c96310ade1f7c10a739bebfa1ddba0e1b5d8":
+  passage: "79b97b5272eb2201ab56f8c96987b08c8d7165a1102692c09f2389b41dfd8516"
+  lead: 首页要动起来，第一眼应该把人引向哪里？
+  why: 作者从自己重做科技网站首页的经历写起。做前端的人可以带着一张真实页面去对照，看看哪些动画帮用户找到入口，哪些一停下来内容反而更清楚。
+  label: 怎样验收动效
+  trade: 这段开场还没讲到实现。回原文核对示例，再在低配手机上看滚动是否顺畅、开启减少动态效果后能否照常阅读。
+# Introducing Claude Managed Agents for Amazon Bedrock (preview)
+"sha256:436bbcf2763d2eb0a21965cd1710f273e81b11f3a37dae117ecb44f1e7c481a6":
+  passage: "a3c6300853b7844c38fa29c1114db12ffb92b12745c085facc2d0ac43ecfe4de"
+  lead: 让助手在后台跑上几个小时，期间的状态、隔离环境和工具由谁照看？
+  why: 这份 Bedrock 预览公告拆开了托管服务和开发团队各自负责的部分。已经在维护智能体运行环境的团队，可以对照现有清单，看看哪些值班工作有机会交给平台。
+  label: 托管值不值
+  trade: 按一个典型长任务核对预览地区、配额和 AWS 计费项。团队仍要管理工具权限和结果验收，估算节省的工时时别把这两项扣掉。
+# SCHetch: Benchmarking VLMs for Verifiable PCB Schematic Reconstruction from Images
+"sha256:6c9ba8def91c15288cd6e6f88819cfe0bde02d5f1e18e913f3641e90f8ec9dec":
+  passage: "a4c9a05d844dee7430ff3d54ea4d1f085a7aba1c1fd7f76f6586ba24baab884c"
+  lead: 模型把电路图画得一模一样，却接错了一根线，要怎么查出来？
+  why: SCHetch 用 2,171 个真实硬件设计样本，把看懂元件和还原连接关系放进同一道题。评估工程制图工具时，值得看看作者如何用网络连接表核对结果。
+  label: 别把分数读成良率
+  trade: 检索模式下，论文给出的最佳平均网表 Jaccard 相似度为 51.9%。这个数衡量连接集合的重合程度，无法推算有多少整张图可以直接交付。
+# Introducing GPT‑6.3 Astra
+"sha256:fe860cf9365bbe36f8c62a3f261987e50620d3a4220f405c45f46e143c285ba3":
+  passage: "c804faf907a46baf1070adf236339b449e22a353cba0c982ed198cbd6ea15d79"
+  lead: 一句“最难的工作”，放到你手里会是哪道题？
+  why: 这是一条 GPT‑6.3 Astra 的发布消息。正在考虑换模型的人，可以先从自己的失败记录里挑一道最费时间的题，再去原文找相近的演示和使用条件。
+  label: 这段话能确认什么
+  trade: 节选只有一句发布说明，没有价格和对照实验。保留原模型的结果作参照，用同样的输入和验收标准试跑，才能判断升级值不值。
+# [AINews] TRACE Act tracks Open Weights Downloads
+"sha256:90ef26aad675a0dcc1174f4238da06a3c439ee92a16bb7923e79b020f52384f7":
+  passage: "2da71c262af823fe05cde5340b872171bad5cda1e7e190953e469a169ad1729f"
+  lead: 上传一份模型权重和下载一份权重，草案要求填写的信息一样吗？
+  why: 通讯作者回到 TRACE Act 提案第二页，核对了政府证件要求究竟写在谁的条款下。维护开源模型仓库的人，还可以留意作者如何解释命令行下载的适用范围。
+  label: 先看文件状态
+  trade: 报道讨论的是提案。涉及实际分发安排时，核对最新立法进度、适用对象和正式文本，再判断平台与个人各自承担什么义务。
+# SoPhy: Physically Plausible Video Generation via Self-Distillation
+"sha256:49833da712a3ec5da890975407ac7b943d197d09364914bc99b44bce6680af84":
+  passage: "c99c7e9ee0525f04d04d4248b67d5935a033de1294ba29b4fd99a395455f8899"
+  lead: 给一段视频补上几个关键画面，物体的运动会更可信吗？
+  why: SoPhy 从一个观察出发，模型在关键帧之间补画面时，动作往往更符合物理常识。作者把这种能力再教回生成模型，给不想额外引入大型视频理解模型的团队提供了一个对照方案。
+  label: 怎么验收
+  trade: 挑选物体接触、碰撞和遮挡前后的片段，分别检查外观与运动是否连贯。再把自蒸馏需要的训练时间和省下的外部模型成本放在一起看。
+# Learning Electron Densities for Quantum-Informed Modeling of Biological Systems
+"sha256:235114168830e175f5d0b7e371e152eef485dbb8d2d6ff3476706d7b735720fc":
+  passage: "0cab7794085010fe078bee851ec5800bcd5a22936e3a33c5ca1904d8fb64803b"
+  lead: 计算出来的图景很漂亮，实验仪器也能看到同样的结果吗？
+  why: RhoVER 论文把电子密度预测和可观测量放在一起讨论。读科学机器学习论文时，这提供了一个很好的追问方向，模型内部误差变小，能否在独立测量里看出差别？
+  label: 证据有多远
+  trade: 读结论时区分计算结果、实验观察和作者对两者关系的解释。个别吻合的例子能说明潜力，适用范围还要看整组证据。
+# [AINews] GPT-6.3 Astra: OpenAI's 11th Birthday gift is smarter, 3x cheaper cost per task, native audio/video, incredible at 3D rendering, persistent mode
+"sha256:8f7c3269d249f0d15e27caf53aace0468232b58e9aac677910ed73b973643c81":
+  passage: "c0068f91064d977a908267523b7532ab8c1269c80baec4d4a0e754d7a9005d1b"
+  lead: 新模型处理一件事更便宜，和它每次开口更便宜，是同一个意思吗？
+  why: 这期通讯把长任务、原生音视频和三维渲染放在同一场发布里讨论。正在做选型的人，可以先把厂商给的规格和作者收集的使用反馈分栏读，尤其注意标题采用的是每项任务的费用。
+  label: 把账算到验收那一刻
+  trade: 同一批任务跑完后，把输入、输出、工具、重试和人工修订的费用相加，再除以通过验收的数量。当前节选的价格表还不完整，报价要回官方页面核对。
+# MI-MMSearch: Multi-Image Vision Centric Benchmark for Multimodal Agentic Search
+"sha256:784565336a87e669cfc2bebca921ae488fc3a4c22f5a1d6e73c20392cdca9ead":
+  passage: "fbf0676b4b2f0c9eb1f97efbc42b46463412a2ff6ecac2fe87a5c0fcd9ce614b"
+  lead: 答案的一半藏在第一张照片里，另一半在第五张。搜索助手会把它们拼对吗？
+  why: MI-MMSearch 要求智能体在检索过程中反复查图。作者观察到，图片数量一多，成绩就明显下滑。做图文搜索的人，值得留意错误出在没找到图，还是把不同图里的证据安错了地方。
+  label: 有个简单的验收法
+  trade: 请系统给答案中的每条视觉判断标上对应图片，再一张张核对。这样能看出多调用几次搜索究竟补全了哪条证据。
+# How Jamf built an agentic AI assistant with Amazon Bedrock AgentCore
+"sha256:f20f1545105b0889123c04767e3202c2bc351af895d3f092091be534dc89f68b":
+  passage: "536c39c5d5ff5b57b473103e9e73648618ad0874d6e74b25759219ae0e6872e9"
+  lead: 查一台设备的合规状态，管理员得在几个控制台之间来回跑？
+  why: Jamf 的案例从管理大批 Apple 设备的日常工作切入，沿着一次请求说明网关如何确认组织和租户，再把问题交给助手。做企业内部问答的人，可以重点看身份信息怎样贯穿这条路径。
+  label: 先选一道日常问题
+  trade: 用不同权限的测试账号查同一个配置项，核对每个人能看见的数据是否正确，再比较查清问题一共省了多少次切换。
+# AHa-3D: 3D-Based Feedback and Refinement Loop for Agentic Real2Sim
+"sha256:bbfd8bc938c2e000f3e3da1e7b2bb90ae0970001c81d28a99d5de3923fe546a9":
+  passage: "212a84168288bb47d38cd20a0cf57d35389bd9d0f94151926019f1e8cb6cd1a5"
+  lead: 房间渲染得很像，换个角度才发现，椅子有一条腿陷进了地板。
+  why: AHa-3D 研究如何让写 Blender 程序的助手找到自己画错的位置，再据此修正三维场景。把照片转成模拟环境的人，值得看二维画面对比容易漏掉哪些空间偏差。
+  label: 两个数字各看什么
+  trade: 在 HARMONY300 上，作者报告 Chamfer 距离下降 20%，光度损失约减半。前者关心几何对齐，后者关心成像差异。要做仿真，还得检查物体摆放和接触关系。
+# Reasoning system guides LLMs to choose the best problem-solving strategy
+"sha256:74b0d1e01378a694ebe6ff3b3fb3526045ca164cf271885112729f6f657f20f2":
+  passage: "7c9c30fd296f1a3361cec874a3aeba1984eb268e54c12d9790266e7f3f3ca640"
+  lead: 写摘要可以靠语言推理，给机器人排一串互相制约的动作呢？
+  why: 这篇文章讨论模型何时应该请专门的求解器帮忙。难处在于，用户往往把目标和限制混在一句话里。做工具调度的人，可以先看系统怎样判断问题适合哪种解法。
+  label: 从错误往回查
+  trade: 给一次失败分个类。是没选对工具、漏读了约束，还是求解结果解释错了？分清这几步，比直接换更贵的模型更容易找到下一处要改的地方。
+# On the science of autonomous research and discovery I
+"sha256:7984a670eddb029baf5c7ff13611dcbc335d3f1a4f9fe6408eab82fc682f2faf":
+  passage: "bd780d0aa60e9a5b1e000663f287742f8e9cecc9ce08455c69479194dad6cc14"
+  lead: 把一项研究交给十个助手，墙上的钟走得慢了，计算账单呢？
+  why: 论文把持续学习、想法多样性和并行加速分开评估。在作者的合成模型里，调得好的单个智能体几乎总是更省算力。赶进度的团队可以借此估计并行到底买到了什么。
+  label: 做两次比较
+  trade: 先给相同的总计算预算，看谁找到更好的方案。再定下同一个目标，看谁先到、为抢这点时间多花了多少。合成实验的结论还要用真实任务复核。
+# 程序员的我还有多久会被AI完全替代？
+"sha256:f99e1b91f37874a9eea71d69230657c5efd80af7116572c5e4e168eaaf750119":
+  passage: "2c843dec1b7d10e2014957134643aaf4aa42baeb00ea4c9f195f591d2d1f4165"
+  lead: 当写代码变快，熟悉一门生意还值多少钱？
+  why: 这篇自述从开发者对生计的担忧写起，列出的第一项竞争力是业务熟悉度。也在考虑职业方向的人，可以拿自己上周的一次需求变更对照，哪一步靠的是你对客户和系统的了解？
+  label: 带着经历去读
+  trade: 节选在清单开头就停了。作者后面的选择要回原文看，个人故事适合用来找问题，无法给整个行业定下替代时间表。
+# 企业 AI 落地，为什么大多卡在第二步？
+"sha256:b8d9161112d90b972ff0ed63e56f22534ca67c8d5e8863acb8c14af0204e4093":
+  passage: "5a69d25bc486ca745c8db4c6e46c3468ec887e06b739bd79ab6fda86194885cd"
+  lead: 一个人用得爱不释手，怎么换成全组用，就处处卡壳？
+  why: 作者把个人试用走向团队协作时冒出来的难题，拆成试点、验收、权限、分工和部署五件事。准备扩大试用范围的负责人，可以逐项找出本组还没人负责的环节。
+  label: 试点结束看什么
+  trade: 把同一批任务交给新旧流程，核对验收通过率、交付用时和返工次数。文中的经验来自特定企业，先在自己的流程里找到对应问题再借用。
+# The Case for AI Systems Engineering
+"sha256:b93fe7d6295751f468d3f555f3bd86851d80483338503acbb9cbfd461c915e0a":
+  passage: "713b839feb8c8723d47dca299278d0416f6b960895cbcae00662597656793b3a"
+  lead: 把时间和算力都放宽，系统能解出那道一直失败的题吗？
+  why: 这篇演讲稿建议工程师区分能力限制和效率限制。一个原型离上线还有多远，先看它在宽松条件下能做到什么，再看放回现实预算后失去了什么。
+  label: 先做一组对照
+  trade: 留几条总是失败的任务，逐次放宽一个条件。若增加时间就能做对，下一步有理由查耗时。若始终理解错目标，就回到任务定义。
+# NeurIPS 2026 Preview: alphaXiv’s Top 100 Papers of 2026
+"sha256:629994b57a4c3643c66a13c69292785bf0fe1d6ae43b56a895464ab37c536aae":
+  passage: "3389583160c17384f69438877909ff1439b48a998ed517e360af9ff1c357bead"
+  lead: 年度百篇论文清单里，哪几篇是光看阅读量会错过的？
+  why: alphaXiv 团队先看站内阅读情况，再请研究者补上数据遗漏的作品。准备挑论文精读的人，可以从“没训练过的网络里也能找到动人的解释吗”这样的问题切入。
+  label: 怎么用这份清单
+  trade: 顺着一个问题找原论文，再看它给自己设了什么反例。年度推荐、读者热度和会议收录各有口径，引用前记得分别确认。
+# Import AI 484: Semi-autonomous AI research; Google's cell LLM; and a love letter for an AI
+"sha256:83edfbdb7b1e79e5aac3eb4ba1c4dc2a6d5c5203c236452fe5d8ce1f96db3cde":
+  passage: "286562da2b05fa9bee8eda1f0c1c71905be284eeeb9fd9c4f2f34cb525495e27"
+  lead: 一个研究助手做出了模型，接下来怎样证明真有人愿意用？
+  why: 这期 Import AI 提到一项为期七周的尝试，把“做出有用的开放模型”和“获得真实采用”写进同一个目标。关心自动研究的读者，可以重点追问作者拿什么衡量后半句。
+  label: 沿着出处再查一步
+  trade: 把发布了什么、谁真正用过、有没有持续使用分开核对。通讯里的概述很短，完整的评价标准和人工参与程度要看原报告。
+# UrbanAtlas: An Agentic Vision-Language Model for Spatio-Temporal Reasoning in Dynamic Urban Sensing
+"sha256:ec57fb87e0c3dd122c6ced149bc0f57d298565f2a54d1028fc21a3b1196e7651":
+  passage: "57063325040c5135ef9e4ab99fe7b97706aff7ee5996454b7e54f0d5d8159dfc"
+  lead: 同一条街，多年后再看，变化来自城市本身，还是仅仅换了拍摄角度？
+  why: UrbanAtlas 把地点、时间、观察视角和社会经济信息放进同一道推理题。做城市感知的团队可以先看对陌生城市的测试，这比熟悉地标上的表现更贴近跨城应用。
+  label: 先对齐时间和地点
+  trade: 检查图像与统计数据对应的是哪一年、哪片区域。地点相似或时间错开，都可能让一段很顺的解释失去依据。
+# Self-Reinforcing Creativity in Diffusion Generative Models
+"sha256:9ffaac74eb56006ae7109cae89fa2bd4c9f0ee1500f553118b14a87c4ce4b6df":
+  passage: "3938a29998bd03adc4a4da888807fd8ef29f4abc1e18ea0a7e52bd92d50cc40c"
+  lead: 要让图像模型画点自己以前很少画的东西，怎么防止它只学会画得更怪？
+  why: 论文给偏离原有输出的图像奖励，又关心画面能否保持连贯。值得做创意工具的人关注的一点是，训练完成后仍然用普通采样出图，每张图都能沿用原来的生成流程。
+  label: 多样性怎么验
+  trade: 混排新旧模型的作品，请评审分别标记“有新意”和“能交稿”。再看多出来的可用图片能否摊回微调费用。
+# Predicting Final Model Behavior with Function Coordinates is Feasible
+"sha256:3d5c1970d1b573ef25234bf09cc52d8799b02dcd17656feccb3b4a804a5787ff":
+  passage: "7bbc68e0212addd4776bfa39fdf2a3c18f11aa680c69b4da48785287f4aa0628"
+  lead: 训练跑到一半，能提前看出模型最后会把哪些猫认成狗吗？
+  why: 常见预测给出一个总分。这项研究沿着训练过程追踪各个样本的类别概率，尝试预报最终的单题判断和混淆矩阵。训练预算紧张时，这让关键类别的错误有机会更早露面。
+  label: 先做一次回放
+  trade: 拿已经跑完的训练记录，遮住后半段再做预测。统计如果当时就停掉实验，会错过多少后来才学会的难例。
+# 不登录、不上传、不订阅：我开源了一个跑在自己电脑上的 AI 办公工作台
+"sha256:295ca0d0ba6055d72049f198fe5b8754e5e5836b596bd4b1c10358250f4268b7":
+  passage: "d241be6d91aa8f1a83f225906d2e7e966ced5c611ad44baa6689d6abbcd48f34"
+  lead: 办公软件装在自己电脑上，会议录音也一定留在本机吗？
+  why: AI Mate 把文档、会议转写和自动任务装进同一个桌面工作区。关心隐私的人，最值得细看的是模型和语音识别分别连到了哪里。选本地 Ollama 或厂商服务，数据走的路可能不同。
+  label: 开源之外的账
+  trade: 核心功能采用 Apache 2.0 许可，企业审计和多租户等属于商业插件。个人先核对硬件和模型费用，团队还要把管控需求算进去。
+# WorkBuddy 医学科研全流程实战指南：从临床数据清洗、选题检索到审稿投稿的 AI Agent 工作流
+"sha256:5e82cd51133d1a55d39d974c382b1fc06dd7ff1e7f73bc54236a33accc71d222":
+  passage: "0b794fe7dbb03f9e3232c0591a39de339209b72245cf31f4e8f4693af1ebfad6"
+  lead: 从文献管理器到投稿模板，哪些来回复制的步骤可以省掉？
+  why: 这份实践清单把 WorkBuddy、微信、ima 和 Zotero 放在一起。做论文整理的人，可以从检索记录、引文管理和换刊排版这几个容易核对结果的地方读起。
+  label: 留给人看最后一遍
+  trade: 节选只列了流程。引用是否准确、资料能否交给第三方处理、研究判断由谁复核，都要单独确认。不要把敏感病历当作试用材料。
+# Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling
+"sha256:6e0569a682b2f610b5f294a6159df388427c4cb5de0f8edb84522d0e336dfb23":
+  passage: "02f12beada0077f70afc7460f6ffc07f1a19ff686dee4c4e4ecea8a4e47b012d"
+  lead: 几年前的一次点击，今天还值得拿出来看吗？
+  why: Meta 把很长的互动历史当成可检索的文档库，每次只取一小部分交给广告排序模型。维护推荐系统的人，可以从这个例子了解检索怎样帮助模型在有限时间内参考长期偏好。
+  label: 历史越长越要量
+  trade: 逐步拉长历史范围，记录排序质量、检索延迟和索引开销。先核对用户授权与保留期限，再判断多保留一段记录能带来多少收益。
+# Joint statement from OpenAI and Anthropic on recent advances in cryptography
+"sha256:ba6a979b165b9c1605c1d7b14b5532c9e5aeafb8a1a17cb6df65c4539e91d142":
+  passage: "81a9352b98e131af9b79cf1633bbc67ca290439062759183709a656203d88000"
+  lead: 读完一份安全公告，运维团队先查哪些正式通知？
+  why: 这份联合声明提到加快采用 NIST 的后量子标准。维护线上服务的团队，可以把它当作复查供应商支持计划和更新公告的提醒。
+  label: 只凭摘要还缺什么
+  trade: 这里只收录了简短声明。具体产品是否需要升级、支持哪些版本、怎样安排兼容性测试，请以标准机构和产品维护方的正式指引为准。
+# [AINews] Anthropic joins OpenAI and MAI to shows its Pretraining Curve.
+"sha256:efec5151cf244b9179715e30a52e46346045b6de704c7ed9ee25f0bd56c0661e":
+  passage: "883b75e2274f3b409cb633f29b9d7d0f74d85f1e3fb7f07df375b11b4a0f257b"
+  lead: 几家公司的预训练曲线摆在一起，能直接比谁爬得快吗？
+  why: 通讯提到一个容易被图形掩盖的差别。MAI 获准使用 OpenAI 的测试集，Anthropic 则采用了自己的代码库。读模型进展图的人，先看这段就能避开一次误比。
+  label: 画在同一张图之前
+  trade: 核对测试数据、损失定义和横轴单位。条件没对齐时，先读每条曲线自身的变化，别用两条线之间的距离排座次。
+# What Extra Euler Steps Reveal About Residual Networks: Feature Dynamics in Weight-Tied and Untied Stages
+"sha256:a9990eae40c225fd54f21380abfb7591f4d2f655d2137eeb8ff413752e098061":
+  passage: "53dc8c80bc1aa296499d6282c808a3957f967e0c8b8aafaf87071ae6ecbba41d"
+  lead: 同一段路，迈一步和走一百二十八小步，网络最后看到的还是同一幅图吗？
+  why: 作者把残差块重复应用，同时缩小每一步的幅度，保持总跨度不变。这个无需重训的实验，让读者能观察特征如何随步长变化。
+  label: 这组对照怎么读
+  trade: 在论文测试的视觉网络上，细化 128 倍后 ImageNet 首选准确率损失不到一个百分点。改变总跨度会得到很不同的结果。作者把语言模型列为后续问题，结论还不能直接搬过去。
+# Sphere Encoders for One-Step Text-to-Image Generation
+"sha256:6a73a28f6d0431f131e47691fda49ac2873f3aa2dc8fd0ed9775d312a2154208":
+  passage: "accfb0faf79c3cecae15dd23e90b991cd95a3d1233fc5b02b09983ab89be2c1b"
+  lead: 输入一句描述，模型只算一遍就出图，改图也能这样快吗？
+  why: 这项研究用球面编码器探索单步文生图，还展示了如何沿着不同方向改变画面属性。做交互式编辑的人可以重点看补画、扩图等任务需要额外做哪些微调。
+  label: 一步到底要多久
+  trade: 把文字编码、模型前向计算和图像解码都计时。再比较达到交付要求平均要生成几次，单步方案真正省下的等待时间才会显出来。
+# MINDI: The Missing Instance Dimension in Visual Foundation Models
+"sha256:f88caabae8b78a0c0148418a1defdeb1aaeadf388b36984bcc945b856730200a":
+  passage: "495ff52f86ca09a34cb70c0c3cbed9061522e0ca8dbffd334d517724201ea99e"
+  lead: 画面里挤着一排一模一样的杯子，模型知道哪里是杯子，能分清每一只吗？
+  why: MINDI 把区分同类个体的能力放进视觉特征本身。论文尝试冻结主干网络，在没有另训下游解码器的条件下做实例分割。维护多种视觉任务的人可以看看哪些工作有机会共用。
+  label: 从最容易粘连的地方试
+  trade: 把互相遮挡、紧挨着的同类物体单独列一组，数一数漏分和合并的情况。省去一个训练环节之前，先确认难例还能分开。
+# LangChain消息模板：OpenAI和langchain_openai的进化
+"sha256:d6510a8c623e1b5aaba29d7205af5bc464f4cdff1aa1a6d182673dc7de4e26b7":
+  passage: "247ee551171123b8a381e5a057292e0213ceadf23eea2915f0ea26152be7f480"
+  lead: 对话历史有时是两句，有时是两百句。怎样塞进模板，又不把角色弄混？
+  why: 文中把 ChatPromptTemplate 生成的消息，沿原生 SDK 和 ChatOpenAI 两条路径各送一次。已经在用 LangChain 的开发者，可以直接对照哪些角色转换需要自己维护。
+  label: 少写多少代码才值得换
+  trade: 拿一段带工具返回的对话做测试，核对系统规则、历史顺序和工具标识。已有适配层若很稳定，也把更换依赖后的回归测试算进去。
+# Kibana Enhance：一键检查并调整现有仪表板的样式
+"sha256:05bb0249009dd94457dce16e9e7d18bbcfa0413ce906c27dbf9c17ba383a486c":
+  passage: "bbb4c708622627447c833c3e1fc83fbdc6558cecf9c6b9acc5651041ff2b035b"
+  lead: 只想给仪表板换个清爽的排版，为什么有的选项还会删面板？
+  why: Kibana Enhance 有两种调整范围。Appearance only 保留已有查询和面板内容，Appearance and content 还可以增删替换。维护生产看板的人，最值得先看清这道选择题。
+  label: 点保存前
+  trade: 先在副本上对照关键指标、筛选条件和面板清单。文章介绍的是技术预览，操作前核实自己的版本与服务环境是否支持。
+# Inside Ode with Anthropic's $1.5B AI Services Bet | Eddie Siegel & Hugh Wimberly
+"sha256:7e5477def37621369e581712e8d706a4ac2669f5582830c1582eb424a852acfd":
+  passage: "d4b787051ec43c9c455c62cd87fdbfdd2664ecda61749257adc8f90ef6b1bbe4"
+  lead: 写代码越来越便宜，客户还愿意为什么付服务费？
+  why: 这期访谈里，Ode 的团队讲到一个项目怎样经由董事会和投资人带来下一位客户。做技术服务的人，可以顺着这个故事区分客户买下的业务结果和交付过程里用到的工具。
+  label: 把两个数分开
+  trade: 标题里的 15 亿美元指投资规模。要判断生意能不能持续，更值得追问单个项目用了多少人、客户有没有复购，以及后续维护由谁承担。
+# Fantastic ML Discoveries and Where to Find Them
+"sha256:553afa611bafac5cec5d756d71cae4afbd34db54b39841271305f88df9aa5c5e":
+  passage: "5e7b01fef118a33ad3ee1cfc2bad1a768cc8e7f9641d2885a1f371518c4a416d"
+  lead: 新方法赢了旧基线，究竟是发现了好办法，还是对手没调好？
+  why: FantasticML 把复现多个参考方法、在多套设置下计分放在评测中心。读机器学习实验的人，可以先看一项任务里有哪些近期方法真的被重新跑过。
+  label: 多跑几组值不值
+  trade: 把最接近的强基线挑出来，换一组数据或配置再比一次。如果排名很容易翻转，扩大实验前先弄清差异来自哪里。
+# Expanding AI access for California’s public servants
+"sha256:27890fe0d2926ff9d0a3e6c5ddf876fcabd5c713dc19910ca5e0a0d8cb8d3810":
+  passage: "ab13ead72b5f6b76788b93004656ca3e90713db0a736dabd8e13d96e8eaffeb9"
+  lead: 免了每人每月的平台费，月底还会收哪些钱？
+  why: 这条消息面向符合条件的加州州级和地方机构，提到 ChatGPT Enterprise 的平台费减免和使用费五折。两项优惠针对不同的费用，做采购预算时值得分开列。
+  label: 申请报价前
+  trade: 先确认机构资格、折扣期限和用量单价，再按平常月份与业务高峰各估一次。现有节选没有给出最终合同金额。
+# Training Expressive Video Diffusion World Models from Scratch in Under 50 GPU Hours
+"sha256:8b53a47225aeac4389fa346df7739e7fb884a893e3fcfc80d3adb3fb7aef7a46":
+  passage: "8b42d2f5c0c1b5ec8029cb440597af245aa757082f20e43c3ad5f6d92974ec77"
+  lead: 手里的算力只够租几十个 GPU 小时，还能从头训练一个视频世界模型吗？
+  why: WDDQ 选择 Minecraft 作为试验场。作者报告，整套方案用不到 50 个 GPU 小时从头训练，省去了从预训练视觉编码器蒸馏的步骤。预算有限的研究者可以从这里看哪些前置条件能省。
+  label: 先把小时换成账单
+  trade: 核对所用显卡、视频分辨率和训练范围，再按自己的租用单价估算。游戏里的训练记录无法直接预报真实街景会花多少钱。
+# LiteCa: Memory-Efficient Feature Caching for Diffusion Acceleration
+"sha256:7e75cffdf40df7fc4526eb96bb2d02dd40828f8bbef6fc4561c568697c8e5b3e":
+  passage: "01579ed5cbc3e944e33a4cddca3e5b81c75e156b0164bc647eff8ebbdfab047a"
+  lead: 为了让出图更快，缓存先把显存塞满了，怎么办？
+  why: LiteCa 研究扩散模型在不同时间步之间究竟需要保留多少中间特征。已经用预测来跳过部分计算的团队，可以重点看它怎样在保留原预测方法的同时缩小缓存。
+  label: 九成省在哪里
+  trade: 作者报告的 90% 到 99% 降幅针对特征缓存，对照是按模块保存特征。整张卡还要放模型和其他中间结果，实测时把峰值显存和单张出图时间一起列出来。
+# Agentic Geometric Perception
+"sha256:feb4c26a835584057249c51252e48abb54cf5facce9fcae96652bf15802fe9e1":
+  passage: "730bbb7c3d68135a117fe29b850d29493335836311d5d004a1f9de7e8141daae"
+  lead: 同一把尺子，量得准室内照片，也量得准晃动的视频吗？
+  why: 这篇研究让智能体根据手里的影像挑选工具，检查中间结果，再调整恢复三维结构和运动的办法。对做视觉几何的人来说，智能体最后写出的程序也值得读，它们留下了证据怎样组合的记录。
+  label: 把例外找出来
+  trade: 论文报告在 16 种评测设置里赢下 15 种。先看剩下那一种和自己的输入像不像，再把反复检查、改程序的时间算入成本。
+# [AINews] Bots drive Cognition to $78B, Baseten at $30B — Bots are Hot!
+"sha256:8e6d5c56d2e6e8b82d3fbfac9c9da54b99240a06cbfe96aeddce1ba28ad4ac7b":
+  passage: "a8094fcd0c216ef351f3f79daeebe88f5cf9ca0085a45374374deb7ed37c45f3"
+  lead: 同一天，两笔大额融资的新闻里为什么都出现了 Cognition？
+  why: 这期通讯里，Cognition 既是融资方，也是 Baseten 列出的客户之一。沿着这条关系读，比只盯着估值更容易看清应用公司和推理服务商各自处在什么位置。
+  label: 拆开看三列
+  trade: 融资额、估值和客户名单各自回答不同的问题。名单上出现一家大客户，仍然看不出它究竟采购了多少钱的服务。
+# 三星盯上散热老玩家Modine：AI算力链最后一块拼图要进自家口袋
+"sha256:ee21df61fa09050636731c6b02ce60b251831e4d6c77e331d5790e80162272a6":
+  passage: "b8ccd73b0014ea0417334915094ea5b342574d2d5e7c871c2cca00fa72780429"
+  lead: 芯片厂商为什么会关心机柜里的热水往哪里走？
+  why: 这篇报道把液冷、换热器和精密温控放回数据中心的整条供应链里。关注算力采购的人，可以借此梳理芯片密度提高后，整机交付还要协调哪些散热设备。
+  label: 消息到了哪一步
+  trade: 报道谈的是潜在收购，文中没有三星正式确认交易完成的依据。自有整机柜、优先配套和采购体验变化都属于推测，后续要看正式公告。
+# At MIT, Darío Gil SM ’00, PhD ’03 says, “we are in the middle of a computing revolution”
+"sha256:694428bf7bd8d8274757fc25085dbe9af07cccb21da7ce7880a8707fed38cacd":
+  passage: "62832b31020798a197daa830cdbf20acb7096af37b52d251d1f73706836e16f7"
+  lead: 同一个计算平台，怎样让不同学科的研究者真正一起工作？
+  why: 这份 MIT 峰会记录把 Genesis Mission 放进能源、材料等具体研究场景里讨论。做科研平台规划的人，可以顺着发言看计算资源、实验设施和跨学科合作分别承担什么角色。
+  label: 听演讲时画条线
+  trade: 把已宣布的计划和已完成的研究成果分开记。需要引用实际成效时，继续查具体项目、时间和公开结果。
+# [AINews] Situational Awareness: 2 years in to "The Decade Ahead"
+"sha256:3a856c9da16bb6cd3ea5a4b729e5046880e2f065d7c27abb9d431c11fa03ec18":
+  passage: "d79ee4abd126cbffc38efa82f66478862e5363f4b404c1920e05afa1870768a0"
+  lead: 研究代码写得越来越快，排队等算力的时间会不会反而更长？
+  why: 这期通讯回看一份两年前的预测，梳理其中一条关键假设。模型能帮人更快提出和实现想法，接下来能做完多少实验，还受制于可用算力。
+  label: 怎样检验这条判断
+  trade: 把代码完成到实验启动的等待时间、实际运行时长和验证通过数量分别记录。资金规模或市场涨跌不能替这条技术判断作证。
+# SelfGuard: Self-Supervised Deviation Modeling for Multi-Modal Jailbreak Detection
+"sha256:552410dd283c5bdbdf6f8fba61e45538b83b344aa6566746ac7846bed0b76c6b":
+  passage: "b4d7ec5e8d633c74095a2f0513a7fdedbbc625d2fd373fe6f127ecff9f03ffd0"
+  lead: 只看过正常的图文请求，能学会提醒人哪些输入值得复核吗？
+  why: SelfGuard 从常见的图文关系中学习规律，再综合多个角度的偏离程度给出提示。做多模态内容审核的团队，可以关注它怎样处理难以收集足量标注样本的问题。
+  label: 误报是谁在承担
+  trade: 留一批罕见但正常的请求，检查被额外拦下的比例。把人工复核的排队时间也算进去，才能判断这道防线是否适合上线。
+# Grounded in Imagination: Belief-Guided Embodied Task Planning in Uncertain, Dynamic Environments
+"sha256:2a7ceda50f1fb6a75d5d174ffa7c301b4df97399e2e8bbf6f195f9871d1db30c":
+  passage: "82237898bff7a7072ed02dc662643b3e8282a4fb0838f27319a03e8bbf2afe32"
+  lead: 机器人刚记住杯子在桌上，室友就把它收进了柜子。它下次会先找哪里？
+  why: 论文研究家庭环境里的不确定性。物品位置、摆放偏好和他人的习惯都可能影响计划。作者发现，在动态任务中，节省轮次的现象出现在机器人第一次观察到外部变化之后。
+  label: 看它什么时候改主意
+  trade: 把首次发现变化前后的行动分开，比较多走了多少路、重复找了几次。这样能区分运气好猜中了位置，还是确实用上了新线索。
+# 我和 rust-anything：AI 时代，重写代码不再靠“信心“，而靠“证据“
+"sha256:85400957544b3774d0a4ec3a15aa711ae2201ea5d41f39bacb03405d4c1bfeda":
+  passage: "c1a63da445a6cbddcc9e8f09bdf1866bc8cb70f5f033a26dc659022f91d6c11f"
+  lead: 把一段老代码改写成 Rust，谁能保证那些没人记得的边角行为也跟着搬了过去？
+  why: rust-anything 把迁移拆成独立的小块，先录下旧实现的表现，再把同样的输入交给新实现逐项比对。准备动生产系统的人，可以先看差异怎样被发现、怎样退回旧路径。
+  label: 读懂那组 19 倍
+  trade: 项目方的 Prettier 案例共录制 17,224 次运行，其中 15,861 次完全走 Rust。估算自己的收益时，把仍要回退的请求和维护两套实现的时间也算进去。
+# XXL-AI v1.8.0 发布｜AI应用开发平台（可观测、定时任务、长期记忆强化）
+"sha256:713ba8a98a54b14b7d579044b74d2835c439b6733a47198dc4bf32d1b6fe7e6a":
+  passage: "8b48d5671dae71e967903d84ffd3b8292b935c8fbf32eb4d74111b8665324453"
+  lead: 桌面助手和团队服务共用一套运行逻辑，数据也走同一条路吗？
+  why: XXL-AI v1.8.0 把云版和 Desk 的智能体运行逻辑统一起来。选版本时，可以先看谁需要共同发布、谁需要操作本机目录，再比较权限、任务调度和记录能力。
+  label: 别漏了外部调用
+  trade: Desk 用本地 SQLite 保存数据，实际推理和工具请求仍取决于配置。列出模型供应商、外部工具和传输内容，才能评估费用与隐私边界。
+# A new model helps AI and humans team up effectively
+"sha256:f04510e0147709cfb21820bdec6cdbc55520bb6472cb2b788390a2e344e97cc4":
+  passage: "9c690b7b28961bf441626ba1a58b992e4418f12b41da0ba107cc2b8a8ea657c4"
+  lead: 同一个消息从人和助手嘴里各说一遍，就算有了两份证据吗？
+  why: 这项 MIT 研究指出，如果人没意识到助手说的是自己已经掌握的信息，合作后的决定反而可能更差。设计决策界面的人，值得琢磨怎样把新增信息和重复提醒标清楚。
+  label: 怎么测协作效果
+  trade: 请参与者先独立判断，再看建议并记录改判原因。把真的补充了新证据的案例单独拿出来，观察哪些改判让结果更好。
+# What a Drop Reveals: Sim-to-Real Material Estimation for Deformable Objects from Video
+"sha256:d568e1211811ef05a48ab8dbdf559f9926eaf42366d78b1ff00d956d59241e89":
+  passage: "2716e41bff27d72e806f7cf07eefc82db31c19ee04c87ab14f79f7567934466f"
+  lead: 看一段物体落地的视频，能估出它有多硬吗？
+  why: PhysReader 用模拟数据训练，再从真实掉落视频估计材料参数。最值得看的是一次排名反转，在合成数据上占优的输入到了现实中未必最好。论文还用拉伸试验核对参考值。
+  label: 多等四十多分钟值吗
+  trade: 在文中测试里，逐场景优化从 PhysReader 的预测起步，结果略接近参考值，单段却要 49 分钟。直接预测用了 12 秒。先确定任务能接受多大误差，再选路径。
+# MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses
+"sha256:758f074652856951c2476f62e3b7eb36687af9d87d2f89423de8318f94af91f2":
+  passage: "8b0b77ff69363de94116aec5102b3680b5951e94d6a1d88c6619687073fe533a"
+  lead: 你只说“帮我改个时间”，却没说改哪一场会议。助手会先问，还是直接动手？
+  why: MultiVerse 让用户在多轮交互中补条件、改要求，再检查跨服务任务是否办妥。比较智能体框架时，最值得读的是同一套框架换了模型和场景以后，得分会怎样起伏。
+  label: 平均分会藏住什么
+  trade: 论文里，几种用户端框架的整体均值与基础环境接近，具体组合却有明显得失。按自己最常用的任务分别测试，尤其记录漏问和误操作。
+# Enhancing Maritime Domain Awareness using Latent Space Representations
+"sha256:af428ef59511809690982136aacf37408d8c9aef9c495f4083cca523d98704d0":
+  passage: "9c5b246d6244ee07c411756e63e8ed275f7827440a9a8f46c9827d8f89ad8951"
+  lead: 每次分析卫星影像，都得先把整幅原图搬过来吗？
+  why: 这项工作直接使用 TerraMind 生成的压缩表示，讨论如何减少大规模地球观测数据的搬运。负责遥感数据平台的人，可以把它当作比较存储方式和后续分析能力的案例。
+  label: 压缩的账要算两头
+  trade: 先算生成和保存表示的开销，再看反复使用时省了多少传输量。保留一组原图作对照，确认压缩后仍能回答原来的问题。
+# $μ$-Bench: Benchmarking Multi-User Task Completion in Shared Interaction Voice Agents
+"sha256:001086c5b56f1bb1a144ee07cb3b3cd5f82ace86e0c1cef588f4533ece01e10f":
+  passage: "0a737c6aa41ecbe455e38817075db20837ce3baba47f1e0465bd5d4e0199ecf6"
+  lead: 客厅里三个人轮流开口，助手还能记清是谁要改时间、谁有权确认吗？
+  why: μ-Bench 在 20 个领域设计了 100 个情境，让权限、目标和已知信息各不相同的模拟用户继续追问。做共享语音设备的人，可以从这里看清多人对话为何比轮流做单人测试难。
+  label: 把整段对话听完
+  trade: 逐人核对最后办成了什么、有没有把甲的要求记到乙名下。论文观察到人数增加会拖低共同任务成功率，单次听写准确率很难暴露这种问题。
+# 手里捏着纸，谁来暂停视频？我把折纸老师塞进了 AI 眼镜
+"sha256:9add2f7f0c641b17d8f66289a053faa0cf831bf365200682d7e14e9f256dcf1c":
+  passage: "54ca678ec7e8c280a9391c7a6f366f5efc8d01392e74b7f9bbb5b4e8cb0e5cfa"
+  lead: 两只手正捏着折痕，视频却已经播到下一步。谁来按暂停？
+  why: 这副眼镜里的折纸老师会把当前动作循环演示，听到确认才前进。重播和放慢交给本地程序，选款、理解歧义和答疑才用模型。做语音教学的人值得借鉴这份分工。
+  label: 最值得试的一步
+  trade: 让孩子在同一折来回问几次，检查动画、步骤编号和解说是否始终对得上。再看常用指令有多少能留在本地完成。
+# How Clay Builds GTM Agents — Jeff Barg, Head of AI
+"sha256:3ce831e2b8a22fd73a223ac2e46dd3d52eb49717270b0cfccc474df3c4eef010":
+  passage: "d8516882bd000d87a3d807926406e4e141ecd2ae4e5f7486354d439f965aacb9"
+  lead: 客户从别家的助手进来，还能在你的产品里把同一件事办好吗？
+  why: Clay 团队在访谈里说，自家智能体和外部运行环境的用量已经接近各占一半。给其他助手开放产品能力的人，可以重点听他们怎样打通命令行工具和不同系统中的客户记录。
+  label: 验收时换个入口
+  trade: 同一位用户带着相同权限，从两个入口完成一项任务。先比最终记录和可追溯性，再比较耗时与调用费，看看差距到底出在哪一层。
+# Mixture-of-Loops Transformer
+"sha256:33fce63b4814ee01c1fb70d28bc639713dfd118452601c95b9b035f94160b792":
+  passage: "878e60ad7dff9173290d39112177c28fe5c8082698462ba4bc6361235345cdf3"
+  lead: 同一组网络层反复用，上一轮的哪些信息最值得留下？
+  why: MoLT 把注意力里的键和值当作记忆，在深度和循环之间选择性复用。研究小模型的人，可以对照作者保留残差和传递键值的几种设计，看看表达能力与计算量怎样变化。
+  label: 两组结果别混读
+  trade: 继续预训练时的词元效率和推理时的延迟来自不同设置。看速度前，先核对模型规模、循环次数和对照架构。
+# Diverse Alternative Reasoning Traces for Hard Math Problems
+"sha256:3a9c24e68e3fbca1cc9301d04a44e74fdea24657d74f26049bbda3bacfe7bb84":
+  passage: "aafa5ec5afef74af56449531e9a3184d4f80153567e6e867e73e13b8447bb620"
+  lead: 一道难题做错了，整页草稿都得扔掉吗？
+  why: DART 把未通过验证的解题记录拆开，优先为不确定的步骤寻找不同解法。攒数学训练数据的人，可以看看多少原来一直采不到合格解答的题由此进入了训练集。
+  label: 每份合格解答多少钱
+  trade: 论文报告每条通过验证的记录成本下降 30%。复现时要把参考答案、生成分支和验证的开销都算上，还要看新增样本覆盖了多少不同的题。
+# 我写的 12 个 AI Skill，三个月后 8 个在吃空饷
+"sha256:5b83b672fff6bf73cf3adfab400f99f565f92ebc9a6ca792450e4875228da9dc":
+  passage: "132a218e653bffd666af097cdd77dfc7a585f70712cb7678acbb3fdc2300ce20"
+  lead: 写了十二个技能，三个月后只有四个还在常驻名单里。哪几个值得留下？
+  why: 作者把少用的技能撤回候选池，保留了触发场景清楚、产物能验收、职责也说得明白的四项。自己的工具箱越攒越大时，这篇复盘能帮你挑出该先检查的条目。
+  label: 先查一眼调用记录
+  trade: 作者用超过 30 天没改动来近似判断停用。一条稳定的技能也可能天天在用。决定撤下之前，再查调用次数、成功率和维护工时。
+# Spring AI 还是 LangChain4j？2026 年 Java 接入大模型，我把这笔「架构赌注」的账算清楚了
+"sha256:a32fb668f7e71231ea82057780582da88ee709a37313623b7e21851230704e3b":
+  passage: "99b0cf0b9893d8a45920d40108093aca06fff2c82efa5cf3e776bf3efc7a783f"
+  lead: 假如下个月要换框架，你得改几个 Java 文件？
+  why: 文章从一次 Spring AI 和 LangChain4j 的选型争论写起，把注意力引向框架类型出现的位置。正在做技术评审的团队，可以先画出模型调用和业务对象之间的边界。
+  label: 从一个接口估价
+  trade: 节选在讨论刚展开时就停了。挑一个常用接口，盘点替换时会影响的业务代码和测试，再带着这份清单去读作者的选择。
+# The Revolution vs The Renaissance — Thariq Shihipar, OpenAI
+"sha256:ec35c09104d298c2a09df78b80a8172006509010b4d5507ed201a637bda6c9f2":
+  passage: "f153d65c82fbf34b95940bda3e96f2ea8cda2d2c7499479d843fa6aebeef7c9e"
+  lead: 把游戏里一块石头调大一点，马上扔出去试试。这个动作为什么值得做成专门的入口？
+  why: 访谈把快速生成软件和反复打磨手感放到了一起。开发者能直接改影响体验的参数，就能把时间花在尝试和判断上。做原型的人，可以看看作者怎样给自己留出这块空间。
+  label: 从哪一段开始
+  trade: 6 分 47 秒讲留给人修改的目录，11 分 11 秒谈游戏平衡。看完可以挑一个自己经常调整的参数，数数改完到亲手试到还隔了几步。
+# [AINews] Math Proofs Are Landing Faster Than We Can Read Them
+"sha256:6d3d21a34a53f4159054f33d4f2c82c774ff5d2cb0bb1eaf3a2544ba62c50614":
+  passage: "cd13d34b02e1cb8cecf330ab45e6f74331c9239266767bff02f3129b5e336fc6"
+  lead: 晚饭还没吃完，等着读的新证明又多了几篇。先信哪一条？
+  why: 这期通讯记录了新结果密集发布时的阅读现场。跟进数学新闻的人，可以把它当成一份待查目录，沿着出处看作者究竟声称解决了什么问题。
+  label: 引用前多看一步
+  trade: 核对论文版本、成立条件和独立审阅情况。通讯转述的研究主张可能还在讨论中，写成已获确认的定论容易误导读者。
+# Spectrum Adaptation of AI-Native Autoencoder Communications with Transfer Learning
+"sha256:396b988074d6fb0770dcbbf9f984d538053f6abb94d5715a7660b00aba66ef1a":
+  passage: "48379fe90a56099e467c297103c06aadb7897d2266b3ef7b2797050b54098f42"
+  lead: 通信模型在训练环境里很少出错，换个信道还能听清吗？
+  why: 这项研究把训练和使用条件不匹配带来的误码单独列出来，再考察局部调整能恢复多少表现。面向资源受限设备的团队，可以重点看更新参数比例和耗能之间的关系。
+  label: 怎样选调整幅度
+  trade: 固定能接受的误码率，在多种实际信道条件下分别比较调整时间、计算量和能耗。一种条件下最省的配置，换个环境可能要重算。
+# Attack Policy Selection can Mislead Monitor Evaluators
+"sha256:271ef908095ddcf31fc8910b79d8d3fa5540e30064c5024c101fb5e5562df1e6":
+  passage: "0357f82827efa8e236e3c9bb68168f5c7f4b82fbb07d49e92ac1a7eae072c839"
+  lead: 同一个安全监测器，换一批评测记录，结论会差多远？
+  why: 论文用一个曾在生产中使用的监测器作案例，发现测出的漏报率很依赖评测资料怎样产生。做审核系统验收的人，值得先看测试样本能代表线上哪些情况。
+  label: 报告里该写什么
+  trade: 把样本来源、覆盖范围和不确定性与分数一起列出来。只有说清评测记录与实际使用的关系，读者才能判断结果适用于哪里。

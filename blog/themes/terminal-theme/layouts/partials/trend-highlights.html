@@ -1,0 +1,29 @@
+{{- $snapshot := partialCached "trend-snapshot.html" . .Language.Lang -}}
+{{- $glossary := .Data.topic_glossary | default dict -}}
+{{- $items := slice -}}
+{{- $schema := slice -}}
+{{- $date := "" -}}
+{{- $description := "对比 AI 关键词的相对热度和去重事件数，区分档案首见、往期再现和同渠道占比上升，逐条查看论文与社区来源。" -}}
+{{- with $snapshot.basis -}}
+  {{- $date = (time.In "Asia/Shanghai" (time.AsTime .as_of)).Format "2006-01-02" -}}
+  {{- $description = printf "截至 %s 的 30 天内，本站收录 %d 个去重事件。%s" $date (int .current.total) $description -}}
+  {{- range $snapshot.discovery -}}
+    {{- $entry := index $glossary .name | default dict -}}
+    {{- if in (slice "机构" "品牌") ($entry.kind | default "") }}{{ continue }}{{ end -}}
+    {{- if and (in (slice "emerging" "returning" "rising") .state) (lt (len $items) 4) -}}
+      {{- $label := index (dict "emerging" "档案首见" "returning" "再次出现" "rising" "快速上升") .state -}}
+      {{- $url := printf "trends/?window=30d&word=%s" (.name | urlquery) -}}
+      {{- with $entry.slug -}}{{- $url = printf "trends/%s/" . -}}{{- end -}}
+      {{- $stat := printf "%d → %d 条" (int .previous) (int .current) -}}
+      {{- $extra := printf "来自 %d 个渠道" (int .sources) -}}
+      {{- if eq .state "rising" -}}
+        {{- $extra = printf "同渠道占比 +%.1f 个百分点" (float .delta_pp) -}}
+      {{- end -}}
+      {{- $firstDate := (time.In "Asia/Shanghai" (time.AsTime .first)).Format "2006-01-02" -}}
+      {{- $intro := $entry.intro | default (printf "本站档案首次命中该词的日期为 %s。可查看标题与来源记录。" $firstDate) -}}
+      {{- $items = $items | append (dict "name" .name "href" ($url | relURL) "label" $label "intro" $intro "stat" $stat "extra" $extra) -}}
+      {{- $schema = $schema | append (dict "@type" "ListItem" "position" (len $items) "name" .name "url" ($url | absURL)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "items" $items "schema" $schema "date" $date "description" $description) -}}

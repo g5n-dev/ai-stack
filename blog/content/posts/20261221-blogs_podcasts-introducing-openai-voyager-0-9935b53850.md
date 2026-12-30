@@ -15,7 +15,7 @@ observation_id: obs_9935b53850acd7226995d22619fd9ce2acbb4a5531c178cd8544a5366a42
 event_id: evt_9f6f129dd2aab21006ae339cd9066dd48ff3bf1d72c7a92cd2c7a1d79e29faad
 revision_id: rev_498543c378ea30bd020e7b4844bc213a6b9b9288f541f1cdbf072b9ac8c42392
 source_published_at: 2026-12-21T14:00:00Z
-first_seen_at: 2026-12-21T15:11:56.301396Z
+first_seen_at: 2026-12-21T15:24:01Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -27,7 +27,7 @@ source_title_chars_original: 26
 description: "当前保存的是 RSS 或来源节选，不代表原文全文。请以原始来源为准。"
 external_url: https://openai.com/index/voyager
 parent_observation_id: null
-last_seen_at: 2026-12-21T15:11:56.301396Z
+last_seen_at: 2026-12-22T00:00:00Z
 ---
 
 ## 基本信息

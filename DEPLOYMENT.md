@@ -29,6 +29,25 @@ refresh → validate → persist → build → deploy → production-verify → 
 
 只发布现有静态站点不需要模型密钥。浏览站点或本地启动 Hugo 也不会调用模型。
 
+![定时采集和已有快照的发布路径](./docs/assets/readme/pipeline.svg)
+
+### PR 检查配置
+
+GitHub 默认限制公开仓库的 `pull_request_target` 事件。[GitHub 官方指引](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)说明了该事件的信任边界。本仓库需要主分支上的控制器来核对 PR 提交并写入受保护的检查结论。
+
+在 **Settings → Actions → Policies** 中，`g5n-dev/ai-stack` 使用以下仓库级执行策略。该设置保存在 GitHub，克隆代码不会复制它。
+
+| 范围 | 允许值 |
+| --- | --- |
+| 工作流文件 | 只包含 `.github/workflows/pr-gate.yml` |
+| 触发者 | 仅仓库所有者 `g5n-dev` |
+| 事件 | 仅 `pull_request_target` |
+| 生效状态 | `active` |
+
+`pr-gate.yml` 只检出受信任的主分支提交。它把 PR 编号和提交 SHA 传给控制器，实际 PR 代码由独立的只读 `ci.yml` 运行。保留 `main` 的 `Unit Tests` 必需检查与 GitHub Actions 身份绑定。自动数据发布使用独立的已验证提交流程。
+
+如果 `Protected PR Gate` 在创建作业之前就失败，先检查运行摘要中的 Annotations 和策略范围。修正后由所有者更新 PR，再核对 `trusted-ci:<PR 提交 SHA>` 的测试和对应的 `Unit Tests`。单独手动运行 `ci.yml` 可以排查测试问题，但不会自动补上控制器的检查结论。更多配置说明见 [GitHub Actions 执行策略](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)。
+
 ## 3. GitHub Actions Secrets 与 Variables
 
 在仓库 **Settings → Secrets and variables → Actions** 中配置：
@@ -39,17 +58,20 @@ refresh → validate → persist → build → deploy → production-verify → 
 | `ANTHROPIC_BASE_URL` | 完整刷新必需 | Anthropic Messages 兼容基础地址 |
 | `ANTHROPIC_MODEL` | 建议 | 显式指定模型 ID |
 | `SEARXNG_BASE_URL` | 可选 | 自建搜索兜底地址 |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | 可选 | Google Service Account JSON（原始或 Base64），用于 GSC Sitemap 与 Indexing API 的 OAuth 2.0 通知 |
-| `BAIDU_PUSH_TOKEN` | 可选 | 百度搜索资源平台普通收录 API 推送令牌 |
-| `GOOGLE_INDEXING_API_KEY` | 可选 | 兼容自定义 Google 索引代理或 Service Account JSON |
-| `GOOGLE_INDEXING_API_URL` | 可选 | 自定义 Google 索引通知地址（默认官方 Indexing API） |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | 可选 | Google 服务账号 JSON 或其 Base64 编码，供 Search Console 提交站点地图 |
+| `BAIDU_PUSH_TOKEN` | 可选 | 百度搜索资源平台普通收录令牌 |
+| `GOOGLE_INDEXING_API_KEY` | 可选 | 兼容旧版索引代理配置 |
+| `GOOGLE_INDEXING_API_URL` | 可选 | Google 索引通知地址 |
 
-仓库变量（**Variables**，不是 Secrets）可配置：
+完整刷新默认在 CPU 上运行多语言 GTE 和 Qwen3.5-0.8B。首次准备 GTE 约 357 MB，有合格新稿时再下载约 812 MB 的 Q8 权重和 25 MB 运行时。模型权重不跨轮次缓存。整批写作预算 240 秒，失败时保留通过来源检查的内容。可在 **Variables** 设置 `AI_STACK_WRITER=off` 关闭本地写作，或 `AI_STACK_LOCAL_READING=off` 一并关闭 GTE 与依赖它的本地写作。训练只在本地运行。详见[小模型配置](./docs/README.md#本地小模型与历史整理)。
 
-- `BING_INDEXNOW_OWNERSHIP_KEY`：按 IndexNow 协议作为站点根目录下的专用公开 ownership key 发布，用于证明域名控制权；它不是保密令牌，必须单独生成，且不可复用模型、搜索、GitHub 或其他服务的敏感凭据。工作流只接受 8–128 位字母、数字或连字符。
-- `GOOGLE_SEARCH_CONSOLE_SITE_URL`（可选）：GSC 站点属性（如 `https://ai-stack.site/` 或 `sc-domain:ai-stack.site`，默认 `https://ai-stack.site/`）。
-- `GOOGLE_INDEXING_ENABLED` / `GOOGLE_INDEXING_MAX_URLS` / `GOOGLE_INDEXING_HOURS`（可选）：控制 Google Indexing API 是否启用、单次上限（默认 20）与增量时间窗（默认 2 小时）。
-- `BAIDU_SITE_URL` / `BAIDU_PUSH_MAX_URLS` / `BAIDU_PUSH_HOURS`（可选）：百度站点（默认 `https://ai-stack.site`）、单次推送条数上限（默认 10）与增量时间窗（默认 2 小时），避免每小时构建重复消耗百度日配额。
+仓库变量还可配置 `BING_INDEXNOW_OWNERSHIP_KEY`。它按 IndexNow 协议作为站点根目录下的专用公开 ownership key 发布，用于证明域名控制权；它不是保密令牌，必须单独生成，且不可复用模型、搜索、GitHub 或其他服务的敏感凭据。工作流只接受 8–128 位字母、数字或连字符。
+
+完成线上核验后，通知任务按已配置的服务读取线上站点地图。各平台的公开验证值可分别填入 `blog/config.toml` 的 `[params.seo]`，请勿填写私钥和访问令牌。
+
+- Google 普通文章通过 Search Console 提交站点地图。`GOOGLE_SEARCH_CONSOLE_SITE_URL` 支持网址前缀或 `sc-domain:ai-stack.site`。只有符合 Google Indexing API 内容要求的站点才应开启 `GOOGLE_INDEXING_ENABLED`。逐条提交默认关闭，开启后 `GOOGLE_INDEXING_MAX_URLS` 和 `GOOGLE_INDEXING_HOURS` 默认限制为 20 条和 2 小时。
+- 百度使用 `BAIDU_SITE_URL` 指定已验证站点，默认取本站域名。`BAIDU_PUSH_MAX_URLS` 和 `BAIDU_PUSH_HOURS` 的默认值分别为 10 条和 2 小时。没有新网址时跳过推送。
+- 通知成功只表明平台接收了请求。是否收录由各平台决定。
 
 使用明显占位符准备配置：
 
@@ -98,7 +120,7 @@ push 路径不会执行采集和模型处理，因此代码/样式变更可以�
 1. 采集已启用来源，并在模型调用前做全历史规范 URL 去重。
 2. 生成或修复 Markdown 文章，校验来源契约、正文结构、标签与历史质量固定点。
 3. 仅对有限来源证据计算指纹，标记本站最早观测、疑似源头、转载、衍生与同事件；不对生成正文做“原创性”判断。
-4. 依次重建并校验 lineage、`content_quality.json`、趋势和 Graph JSON v2。
+4. 依次重建谱系和 `content_quality.json`，离线校验导读和摘句，再生成趋势与 Graph JSON v2。
 5. 趋势按稳定 `event_id` 统计 `unique_events`，只合并 allowlist 认可的 `same_event`；重复观察记录为 `redundant_observations`，避免转载放大。
 6. 仅在白名单数据变化时提交 `[skip ci]`，CAS 冲突直接失败，不覆盖新的 `main`。
 7. 构建精确 SHA 的 Hugo、Pagefind 与结果 catalog，部署并完成生产验证。
@@ -139,13 +161,16 @@ hugo server -D
 ```bash
 npm ci --ignore-scripts
 npm test
-python3 -m pytest -q
+python3 -m pytest -q --ignore=tests/e2e
 npm run build:css
 bash scripts/rebuild_release_data.sh
 cd blog
 hugo --minify --cleanDestinationDir
 cd ..
+cp blog/data/content_quality.json blog/public/data/content-quality.json
 npm run build:search
+python3 -m playwright install chromium
+AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest -q tests/e2e/test_static_site.py
 ```
 
 完整检查清单见 [docs/V1_RELEASE_CHECKLIST.md](./docs/V1_RELEASE_CHECKLIST.md)。
@@ -165,7 +190,8 @@ curl --fail --silent --show-error https://ai-stack.site/data/stack-trends/index.
 - 首页与归档能看到文章和真实更新时间。
 - 搜索可以按关键词、来源和标签返回结果。
 - 趋势筛选会改变数据，可下钻文章和图谱。
-- 图谱三种模式可切换，搜索与节点详情可用。
+- [图谱](https://ai-stack.site/scenarios/)默认显示技术关联。点击连线核对共同事件，确认品牌可以单独浏览，再与趋势页核对同一窗口的曲线和证据。
+- 切换至技术分层、标签社区和节点邻域，确认搜索、详情与返回趋势可用，空窗口不残留上一期证据。
 - 移动端没有菜单、侧栏或抽屉遮挡。
 
 ## 10. 新鲜度监控
@@ -194,7 +220,7 @@ curl --fail --silent --show-error https://ai-stack.site/data/stack-trends/index.
 
 ### 图谱或趋势内容加载失败
 
-1. 直接访问两个 `index.json`，确认 HTTP 200 与 JSON 格式。
+1. 技术关联先查 `/data/stack-trends/index.json`，全期结构再查 `/data/tag-graph/index.json`。确认 HTTP 200 与 JSON 格式。
 2. 执行 `scripts/verify_graph.py` 和 `scripts/verify_stack_trends.py`。
 3. 检查分片 path、bytes 与 sha256 是否和索引一致。
 4. 确认 Deploy 上传的是本次构建后的 `blog/public`。

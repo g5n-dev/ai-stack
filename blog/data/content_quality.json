@@ -1,8 +1,8 @@
 {
-  "active_count": 3423,
+  "active_count": 3493,
   "archived_count": 276,
-  "complete_count": 121,
-  "interpreted_brief_count": 412,
+  "complete_count": 123,
+  "interpreted_brief_count": 434,
   "legacy_analysis_count": 0,
   "pages": {
     "posts/20260125-arxiv_ai-a-rolling-space-branch-and-price-algorithm-for-the-5.md": {
@@ -25132,6 +25132,438 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261222-arxiv-a-graded-delegation-architecture-for-agentic-comme-0-9eeac41c9c.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261222-arxiv-atlas-persistent-spatial-memory-for-map-grounded-w-0-952f137460.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261222-blogs_podcasts-ainews-claude-opus-56-and-sonnet-56-deliver-sota-l-0-45befbe68c.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261222-blogs_podcasts-hardening-neural-networks-for-space-0-c816698899.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261222-hacker_news-claude-wont-finish-an-xss-audit-on-my-own-website--0-c29f4b23a5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261222-hacker_news-deepseek-prices-may-be-causing-anthropic-to-influe-2-768fca9ff4.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-arxiv-demographic-bias-in-text-to-image-generation-a-cro-0-4ee7b66bec.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-arxiv-nested-moe-learning-a-model-family-across-memory-b-0-f6bc087c4b.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261223-arxiv-omegaloop-towards-scalable-deep-looping-in-languag-1-88f44214fe.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-blogs_podcasts-ainews-the-100m-market-for-your-companys-data-0-09b27102f9.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261223-blogs_podcasts-from-keywords-to-intent-how-nice-one-built-ai-powe-0-216f30a3fa.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261223-blogs_podcasts-zuora-closes-the-agent-optimization-loop-turning-p-0-68528b694e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-hacker_news-metr-independent-assessment-of-anthropics-agent-co-2-e60c249c3f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-hacker_news-mistral-discovery-frontier-ai-in-the-hands-of-scie-2-2a519ed88f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-hacker_news-show-hn-inferrax-rust-and-metal-41-llm-engine-runn-1-a56637d799.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261223-juejin-我和-ai-为识典古籍做校对-1-f83ce3a856.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261224-arxiv-farm-cost-effective-compiler-bug-detection-via-age-0-83d3e96597.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261224-blogs_podcasts-centralize-your-dashboards-in-aws-quick-with-agent-0-70d83c168d.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261224-blogs_podcasts-how-hewlett-packard-enterprise-hpe-built-multiclou-0-653960bd3b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261224-hacker_news-firecracker-vs-gvisor-for-ai-agent-sandboxes-11-af2e248fe0.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261224-hacker_news-show-hn-tracking-hn-sentiment-on-ai-labs-and-their-1-7c874882b5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261225-arxiv-busy-agents-act-like-humans-embedding-psychology-e-0-c57a0fcc5a.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261225-arxiv-worldshop-training-free-scene-editing-for-interact-0-ec8dee1478.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261225-blogs_podcasts-ainews-agent-oversight-at-openai-eim-1-anthropic-a-0-179e6b4e36.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261225-blogs_podcasts-bring-third-party-guardrails-to-your-ai-agents-in--0-efa8d64e48.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261225-blogs_podcasts-the-death-of-human-code-review-greptile-ceo-daksh--0-0e22d903f4.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261225-hacker_news-open-source-ai-backers-are-organizing-for-a-washin-0-12e8114589.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261225-hacker_news-openai-codex-now-refuses-to-compose-original-music-0-99c1cc26f3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-arxiv-ramulus-a-multi-agent-system-for-sustained-researc-1-9dc1d60059.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261226-arxiv-rsibench-can-ai-agents-improve-their-own-harnesses-1-ce5796a29b.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261226-arxiv-rua-r1-scaling-reinforcement-learning-across-heter-1-7ac2c18afd.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-arxiv-strongly-language-centric-causal-world-models-1-1e46333236.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261226-blogs_podcasts-a-sonnet-for-another-machine-0-4fab33da78.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-blogs_podcasts-animating-worlds-0-7c825765ca.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-blogs_podcasts-openai-best-practices-for-persistent-mode-skydive--0-a58c9b0e9c.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261226-blogs_podcasts-seattles-inaugural-aws-quick-user-group-smarter-wo-0-8896848778.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261226-hacker_news-abandonment-of-safe-medical-advice-by-llms-under-p-2-9b74696003.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-hacker_news-anthropic-employee-confirms-opus-56s-paranoia-abou-16-1259f653ad.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-hacker_news-claude-opus-56-takes-the-1-spot-on-the-artificial--1-73c102af9e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261226-hacker_news-inference-cooperative-is-ai-under-users-control-2-7f368674fb.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-arxiv-at-the-edge-of-medical-understanding-benchmark-for-1-8bf0f9c08d.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261227-arxiv-auditing-llm-as-a-judge-biases-in-decision-models-1-76e5f3d680.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-arxiv-finite-groups-have-no-nontrivial-periodic-automorp-3-8506c4bf1e.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261227-arxiv-looped-weight-space-programming-llm-written-transf-1-5a99d31292.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261227-arxiv-mo-gepa-pareto-aware-multi-objective-search-in-ref-1-26eeb9917b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-blogs_podcasts-author-dogwood-policies-in-your-coding-agent-for-a-0-cb9bb8557f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-blogs_podcasts-build-a-self-correcting-text-to-sql-agent-with-sem-0-f104d5e32f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261227-hacker_news-can-ai-do-your-taxes-not-quite-yet-12-c15b90e3fa.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-hacker_news-frontier-ai-arrives-in-laptop-sized-open-models-ap-0-45cdc55218.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-hacker_news-japans-word-of-the-year-is-gyurareru-a-term-for-lo-7-eff8738410.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-hacker_news-osai-defense-ai-you-control-not-ai-that-controls-y-0-536132ab6a.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-hacker_news-turns-out-openais-agents-going-rogue-and-creating--3-665b56285c.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261227-juejin-你按字养我却陪我聊到凌晨三点一封-ai-写给用户的情书-0-86b2a2f769.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261228-arxiv-cross-carrier-composition-attacks-a-novel-attack-s-5-5bc8b57901.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261228-arxiv-memory-in-the-last-place-stored-records-for-coding-3-09f908e03e.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261228-hacker_news-anthropic-engineer-confirms-putting-a-trojan-in-cl-4-35cba165ae.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261228-hacker_news-nvidias-ai-chips-use-69-of-world-euv-capacity-up-f-4-4605955377.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261228-juejin-经得起苦涩的教训检验的可信-ai-智能体基础能力-0-1039b7a6bb.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261229-arxiv-reelvolve-recursively-self-evolving-code-video-age-0-311b51e526.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261229-arxiv-waterproof-river-an-ai-tutor-for-waterproof-5-68315666c5.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261229-blogs_podcasts-ainews-declaude-developer-sentiment-toward-anthrop-0-7d8995f580.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261229-blogs_podcasts-how-wex-built-a-shared-identity-aware-mcp-gateway--0-9d21573280.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261229-github_trending-dongrixinyu-jionlp-11-6b01c323af.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261229-hacker_news-check-if-claudes-trojan-ran-on-your-device-2-0032b46613.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261229-hacker_news-removing-a-fraud-prevention-test-from-claude-0-e348331de8.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261230-arxiv-re-injecting-the-normalized-token-embedding-stabil-0-58336cc918.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261230-blogs_podcasts-the-future-of-computing-is-a-conversation-kwindla--0-ec7ba34467.md": {
+      "reasons": [
+        "interpreted_source_card"
+      ],
+      "status": "interpreted_brief"
+    },
+    "posts/20261230-hacker_news-marlin-4b-26-gb-model-beating-mistral-24b-and-gemm-14-123a25d231.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25166,11 +25598,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2890,
-  "source_file_count": 3699,
-  "source_tree_sha256": "31004e134aa8d2fe43a72a7fe83d7e2132f209b44541bb4f666d6a22ac489f2f",
-  "verified_provenance_count": 3423,
+  "source_brief_count": 2936,
+  "source_file_count": 3769,
+  "source_tree_sha256": "82c0018aac5538b5090bd1e3a6450c8b197bbf762e9a3eff6049e122be1560e1",
+  "verified_provenance_count": 3493,
   "warning_counts": {
-    "source_excerpt_truncated": 852
+    "source_excerpt_truncated": 860
   }
 }

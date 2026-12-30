@@ -252,6 +252,8 @@ def test_baidu_push_filters_same_origin_posts_text_plain_and_redacts_token(
     assert len(captured) == 1
     req_url, req_kwargs = captured[0]
     parsed = urlparse(req_url)
+    assert parsed.scheme == "https"
+    assert req_kwargs["allow_redirects"] is False
     assert parsed.netloc == "data.zz.baidu.com"
     assert parse_qs(parsed.query) == {
         "site": ["https://ai-stack.site"],
@@ -312,7 +314,16 @@ def test_indexnow_sends_key_location_and_accepts_http_202(
         bing_api_key="IndexNowKey-1234",
     )
 
-    assert notifier.notify_bing(["https://ai-stack.site/posts/one/"]) is True
+    assert (
+        notifier.notify_bing(
+            [
+                "https://ai-stack.site/posts/one/",
+                "https://ai-stack.site/posts/one/",
+                "https://elsewhere.example/posts/two/",
+            ]
+        )
+        is True
+    )
     assert len(captured) == 1
     assert captured[0][0] == "https://api.indexnow.org/indexnow"
     assert captured[0][1]["json"] == {
@@ -450,7 +461,7 @@ def test_hugo_seo_outputs_valid_robots_clean_sitemap_and_unquoted_jsonld(
         ("index.html", ["WebSite"]),
         ("posts/valid/index.html", ["BlogPosting", "BreadcrumbList"]),
         ("posts/index.html", ["BreadcrumbList"]),
-        ("trends/index.html", ["BreadcrumbList"]),
+        ("trends/index.html", ["CollectionPage", "BreadcrumbList"]),
     ):
         html = (public / rel).read_text(encoding="utf-8")
         blocks = [
@@ -463,6 +474,10 @@ def test_hugo_seo_outputs_valid_robots_clean_sitemap_and_unquoted_jsonld(
         ]
         assert all(isinstance(block, dict) for block in blocks), rel
         assert [block["@type"] for block in blocks] == expected_types
+        if rel == "index.html":
+            assert blocks[0]["publisher"]["@type"] == "Organization"
+        if rel == "posts/valid/index.html":
+            assert set(blocks[0]["keywords"].split(", ")) == {"LLM", "SEO"}
 
     post_html = (public / "posts/valid/index.html").read_text(encoding="utf-8")
     assert "google-verify-code" in post_html
@@ -482,3 +497,36 @@ def test_hugo_seo_outputs_valid_robots_clean_sitemap_and_unquoted_jsonld(
 
     not_found_html = (public / "404.html").read_text(encoding="utf-8")
     assert "noindex, nofollow" in not_found_html
+
+
+def test_canonical_candidates_before_quota_and_stale_cutoff() -> None:
+    now = datetime(2026, 12, 29, tzinfo=UTC)
+    entries = [
+        ("https://another.example/posts/foreign/", now),
+        ("https://ai-stack.site/posts/latest/", now),
+        ("https://ai-stack.site/posts/latest/", now),
+        ("https://ai-stack.site/posts/earlier/", now - timedelta(hours=1)),
+        ("https://ai-stack.site/posts/old/", now - timedelta(days=2)),
+    ]
+    assert notify_search_engines.select_urls(
+        entries,
+        "https://ai-stack.site/",
+        include_prefixes=["/posts/"],
+        exclude_prefixes=[],
+        window=timedelta(hours=2),
+        fallback_when_empty=False,
+        max_urls=2,
+        now=now,
+    ) == ["https://ai-stack.site/posts/latest/", "https://ai-stack.site/posts/earlier/"]
+
+
+def test_baidu_requires_positive_receipt(monkeypatch: pytest.MonkeyPatch) -> None:
+    notifier = notify_search_engines.SearchEngineNotifier(
+        "https://ai-stack.site/", baidu_push_token="fixture"
+    )
+    for body in ({"error": 1}, {"success": 0}, {"success": True}, {"success": 12}, {}):
+        response = _DummyResponse(200, json_data=body)
+        monkeypatch.setattr(
+            notify_search_engines.requests, "post", lambda *a, response=response, **k: response
+        )
+        assert not notifier.notify_baidu(["https://ai-stack.site/posts/example/"])

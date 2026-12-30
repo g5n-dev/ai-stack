@@ -197,7 +197,8 @@ def test_search_actions_keep_mobile_touch_targets_at_least_44px() -> None:
     soup = BeautifulSoup(template, "html.parser")
 
     actions = soup.select("#search-form button")
-    assert len(actions) == 2
+    assert [action["type"] for action in actions] == ["button", "submit", "reset"]
+    assert actions[0]["aria-controls"] == "search-additional"
     for action in actions:
         assert "min-h-[44px]" in action.get("class", [])
 
@@ -366,11 +367,16 @@ def test_article_links_resolve_taxonomy_routes_and_deepwiki_origin_relatives(
             date: 2026-07-12T00:00:00+00:00
             source: github_trending
             external_url: https://github.com/Owner/Repo?unexpected=query
+            content_mode: source_brief
             ---
 
             DeepWiki
 
             [Invalid source URL](/Owner/Repo/3-deployment)
+
+            > result = TOOL_HANDLERS[tool_name](event)
+
+            [documentation](guide)
             """
         ),
         encoding="utf-8",
@@ -417,6 +423,9 @@ def test_article_links_resolve_taxonomy_routes_and_deepwiki_origin_relatives(
     invalid_source_link = beta.find("a", string="Invalid source URL")
     assert invalid_source_link is not None
     assert invalid_source_link.get("href") == "/Owner/Repo/3-deployment"
+    assert "TOOL_HANDLERS[tool_name](event)" in beta.get_text()
+    assert not beta.select('a[href="event"]')
+    assert beta.select_one('a[href="guide"]')
 
 
 @pytest.mark.skipif(shutil.which("hugo") is None, reason="Hugo is not installed")

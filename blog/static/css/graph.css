@@ -6,11 +6,11 @@
   --graph-border: #17303d;
   --graph-border-strong: #2a5d67;
   --graph-teal: #59c6bd;
-  --graph-teal-bright: #7af1e4;
+  --graph-teal-bright: var(--site-accent-color);
   --graph-teal-muted: #26a69a;
   --graph-amber: #d97706;
-  --graph-white: #e5e7eb;
-  --graph-muted: #8c9aa8;
+  --graph-white: var(--site-heading-color);
+  --graph-muted: var(--site-meta-color);
   --graph-danger: #f87171;
   --graph-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
   --graph-mono: var(--site-font-mono);
@@ -74,53 +74,6 @@
   outline-offset: 2px;
 }
 
-.graph-atmosphere {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.graph-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.22;
-  background-image:
-    linear-gradient(rgba(77, 182, 172, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 182, 172, 0.09) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 60% 45%, #000 8%, transparent 72%);
-}
-
-.graph-glow {
-  position: absolute;
-  width: 48vw;
-  height: 48vw;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.1;
-}
-
-.graph-glow--teal {
-  top: 14%;
-  left: 38%;
-  background: var(--graph-teal-muted);
-}
-
-.graph-glow--amber {
-  right: -24%;
-  bottom: -34%;
-  background: var(--graph-amber);
-  opacity: 0.06;
-}
-
-.graph-scanlines {
-  position: absolute;
-  inset: 0;
-  opacity: 0.08;
-  background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(207, 255, 250, 0.09) 4px);
-}
-
 .graph-shell {
   position: relative;
   z-index: 1;
@@ -165,20 +118,17 @@
   margin-bottom: 6px;
 }
 
-.console-kicker,
 .graph-detail__header p {
   margin: 0;
-  color: var(--graph-teal);
-  font-family: var(--graph-mono);
-  font-size: var(--site-meta-size, 11px);
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: 0.16em;
+  color: var(--site-accent-color);
+  font: var(--site-kicker-font);
+  letter-spacing: var(--site-kicker-spacing);
 }
+
+.console-kicker { margin: 0; }
 
 .console-heading h1 {
   margin: 0;
-  color: #f3f7f7;
 }
 
 .console-state {
@@ -216,7 +166,7 @@
 .mode-button span {
   display: inline-block;
   width: 34px;
-  color: #5d7784;
+  color: #90aabb;
   font: 600 var(--site-meta-size, 11px)/var(--site-meta-line-height, 1.45) var(--graph-mono);
   letter-spacing: 0.08em;
 }
@@ -228,11 +178,12 @@
 }
 
 .mode-button.is-active {
-  border-color: rgba(77, 182, 172, 0.65);
+  border-color: rgba(77, 182, 172, 0.44);
   color: var(--graph-teal-bright);
   background: linear-gradient(90deg, rgba(77, 182, 172, 0.15), rgba(77, 182, 172, 0.035));
-  box-shadow: inset 5px 0 0 var(--graph-teal);
+  box-shadow: inset 1px 0 0 #6df7df, inset 14px 0 20px -12px #50ebce38, 0 0 16px #53efd30a;
 }
+.mode-button.is-active span { color: var(--site-accent-color); }
 
 .mode-button:disabled {
   cursor: not-allowed;
@@ -249,7 +200,7 @@
 .graph-search > label {
   display: block;
   margin-bottom: 8px;
-  color: #8fa0ac;
+  color: var(--site-copy-color);
   font: 600 var(--site-control-size, 13px)/var(--site-control-line-height, 1.5) var(--graph-sans);
 }
 
@@ -268,13 +219,13 @@
   background: rgba(3, 8, 15, 0.78);
   font-family: var(--graph-sans);
   font-size: var(--site-control-size, 13px);
-  font-weight: 500;
+  font-weight: var(--site-control-weight);
   line-height: var(--site-control-line-height, 1.5);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .graph-search input::placeholder {
-  color: #526471;
+  color: var(--site-meta-color);
 }
 
 .graph-search input:focus {
@@ -367,7 +318,7 @@
 
 .console-section summary,
 .section-heading h3 {
-  color: #8fa0ac;
+  color: var(--site-copy-color);
   font: 600 var(--site-meta-size, 11px)/var(--site-meta-line-height, 1.45) var(--graph-sans);
   letter-spacing: 0.02em;
 }
@@ -394,7 +345,7 @@
   color: #91a0aa;
   font-family: var(--graph-sans);
   font-size: var(--site-control-size, 13px);
-  font-weight: 500;
+  font-weight: var(--site-control-weight);
   line-height: var(--site-control-line-height, 1.5);
   cursor: pointer;
 }
@@ -419,11 +370,11 @@
   box-shadow: 0 0 8px color-mix(in srgb, var(--layer-color, var(--graph-teal)) 65%, transparent);
 }
 
-.layer-dot--language { --layer-color: #4db6ac; }
-.layer-dot--framework { --layer-color: #2dd4bf; }
-.layer-dot--model { --layer-color: #d97706; }
-.layer-dot--application { --layer-color: #93c5fd; }
-.layer-dot--scenario { --layer-color: #cbd5e1; }
+.layer-dot--language { --layer-color: #37ede2; }
+.layer-dot--framework { --layer-color: #a468ff; }
+.layer-dot--model { --layer-color: #ffb145; }
+.layer-dot--application { --layer-color: #4aadff; }
+.layer-dot--scenario { --layer-color: #ff6d7c; }
 .layer-dot--tag { --layer-color: #f59e0b; }
 .layer-dot--concept { --layer-color: #67e8f9; }
 
@@ -513,13 +464,18 @@
   position: absolute;
   z-index: 0;
   inset: -6%;
-  background: url("../img/graph-starfield.webp") center / cover no-repeat;
   content: "";
   opacity: 0.32;
   pointer-events: none;
   transform: translate3d(-1.2%, -0.7%, 0) scale(1.045);
   transform-origin: center;
   animation: graph-starfield-drift 112s ease-in-out infinite alternate;
+}
+
+/* Preserve the original depth layer without competing with the archive
+   worker or the rendering library during startup. */
+.graph-workbench.is-ready[data-view="archive"] .graph-stage::before {
+  background: url("../img/graph-starfield.webp") center / cover no-repeat;
 }
 
 @keyframes graph-starfield-drift {
@@ -645,19 +601,6 @@
   font-weight: 600;
   line-height: var(--site-control-line-height, 1.5);
   cursor: pointer;
-}
-
-.graph-loader {
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgba(77, 182, 172, 0.18);
-  border-top-color: var(--graph-teal-bright);
-  border-radius: 50%;
-  animation: graph-spin 800ms linear infinite;
-}
-
-@keyframes graph-spin {
-  to { transform: rotate(1turn); }
 }
 
 .graph-stage__meta {
@@ -867,7 +810,7 @@
 .graph-detail__header h2 {
   margin: 0;
   overflow-wrap: anywhere;
-  color: #f1f7f6;
+  color: var(--site-heading-color);
   font-family: var(--graph-sans);
   font-size: var(--site-section-title-size, 18px);
   font-weight: var(--site-section-title-weight, 600);
@@ -1465,11 +1408,6 @@
   .graph-stage::before {
     animation: none !important;
     transform: scale(1.05);
-  }
-
-  .graph-loader {
-    animation: none !important;
-    border-color: var(--graph-teal);
   }
 
   .status-led {

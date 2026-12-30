@@ -33,7 +33,7 @@ _GOOGLE_DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token"
 _GOOGLE_SCOPE_WEBMASTERS = "https://www.googleapis.com/auth/webmasters"
 _GOOGLE_SCOPE_INDEXING = "https://www.googleapis.com/auth/indexing"
 _DEFAULT_INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow"
-_DEFAULT_BAIDU_ENDPOINT = "http://data.zz.baidu.com/urls"
+_DEFAULT_BAIDU_ENDPOINT = "https://data.zz.baidu.com/urls"
 _DEFAULT_EXCLUDE_PREFIXES = (
     "/tags/,/categories/,/page/,/search/,/index.xml,/sitemap.xml,/robots.txt"
 )
@@ -47,9 +47,7 @@ def validate_indexnow_key(value: str | None) -> str | None:
     if value is None or value == "":
         return None
     if not _INDEXNOW_KEY_RE.fullmatch(value):
-        raise ValueError(
-            "IndexNow ownership key must use 8–128 letters, digits, or dashes"
-        )
+        raise ValueError("IndexNow ownership key must use 8–128 letters, digits, or dashes")
     return value
 
 
@@ -142,7 +140,7 @@ def _parse_google_service_account(raw: str | None) -> dict[str, str] | None:
             and isinstance(private_key, str)
             and "PRIVATE KEY" in private_key
             and isinstance(token_uri, str)
-            and token_uri.startswith("https://")
+            and token_uri.strip() == _GOOGLE_DEFAULT_TOKEN_URI
         ):
             return {
                 "client_email": client_email.strip(),
@@ -257,8 +255,9 @@ def select_urls(
 
     def pick(require_recent: bool) -> list[str]:
         selected: list[tuple[datetime, str]] = []
+        origin = _normalize_site_origin(base_url)
         for url, lastmod in entries:
-            if not url:
+            if not url or _normalize_site_origin(url) != origin:
                 continue
             path = urlparse(url).path or "/"
             if any(_path_matches_prefix(path, p) for p in exclude_prefixes):
@@ -282,7 +281,7 @@ def select_urls(
             return (_url_priority(path), -ts, url)
 
         selected.sort(key=sort_key)
-        ordered = [u for _, u in selected]
+        ordered = list(dict.fromkeys(u for _, u in selected))
         if max_urls is not None and max_urls > 0:
             ordered = ordered[:max_urls]
         return ordered
@@ -327,9 +326,7 @@ def _select_baidu_urls(
 ) -> list[str]:
     hours = _parse_int_env("BAIDU_PUSH_HOURS", 2, minimum=0)
     fallback = _parse_bool_env("BAIDU_PUSH_FALLBACK", False)
-    include_prefixes = _split_prefixes(
-        os.getenv("BAIDU_PUSH_INCLUDE_PREFIXES", "/posts/,/")
-    )
+    include_prefixes = _split_prefixes(os.getenv("BAIDU_PUSH_INCLUDE_PREFIXES", "/posts/,/"))
     exclude_prefixes = _split_prefixes(
         os.getenv("BAIDU_PUSH_EXCLUDE_PREFIXES", _DEFAULT_EXCLUDE_PREFIXES)
     )
@@ -413,10 +410,21 @@ def _parse_sitemap_xml(
 
 
 def _normalize_site_origin(url: str) -> str:
-    parsed = urlparse(url.strip())
-    if parsed.scheme and parsed.netloc:
-        return f"{parsed.scheme}://{parsed.netloc}"
-    return url.strip().rstrip("/")
+    if any(ch.isspace() for ch in url):
+        return ""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return ""
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None:
+        return ""
+    return f"{parsed.scheme}://{parsed.netloc.lower()}"
+
+
+def _site_urls(urls: Sequence[str], base_url: str) -> list[str]:
+    """Only publish canonical URLs from the configured site, once per batch."""
+    origin = _normalize_site_origin(base_url)
+    return list(dict.fromkeys(u for u in urls if origin and _normalize_site_origin(u) == origin))
 
 
 class SearchEngineNotifier:
@@ -441,6 +449,9 @@ class SearchEngineNotifier:
     ):
         self.base_url = base_url.rstrip("/")
         self.sitemap_url = (sitemap_url or f"{self.base_url}/sitemap.xml").strip()
+        origin = _normalize_site_origin(self.base_url)
+        if not origin or _normalize_site_origin(self.sitemap_url) != origin:
+            raise ValueError("Sitemap must belong to the configured site")
 
         parsed_sa = _parse_google_service_account(google_service_account_json)
         if parsed_sa is None:
@@ -448,12 +459,14 @@ class SearchEngineNotifier:
             if parsed_sa is not None:
                 google_api_key = None
 
+        if google_service_account_json and not parsed_sa:
+            raise ValueError("Invalid Google service account")
         self.google_service_account = parsed_sa
         self.google_api_key = (google_api_key or "").strip() or None
         self.google_search_console_url = (google_search_console_url or "").strip() or None
         self.google_search_console_site_url = (
-            (google_search_console_site_url or "").strip() or f"{self.base_url}/"
-        )
+            google_search_console_site_url or ""
+        ).strip() or f"{self.base_url}/"
         self.google_indexing_enabled = google_indexing_enabled
         self.google_max_urls = google_max_urls if google_max_urls and google_max_urls > 0 else 20
 
@@ -462,12 +475,21 @@ class SearchEngineNotifier:
         self.indexnow_endpoint = (indexnow_endpoint or _DEFAULT_INDEXNOW_ENDPOINT).strip()
 
         self.baidu_push_token = (baidu_push_token or "").strip() or None
-        self.baidu_site_url = (
-            (baidu_site_url or "").strip().rstrip("/") or _normalize_site_origin(self.base_url)
+        self.baidu_site_url = (baidu_site_url or "").strip().rstrip("/") or _normalize_site_origin(
+            self.base_url
         )
         self.baidu_push_endpoint = (baidu_push_endpoint or _DEFAULT_BAIDU_ENDPOINT).strip()
         self.baidu_max_urls = baidu_max_urls if baidu_max_urls and baidu_max_urls > 0 else 10
 
+        if self.baidu_push_token and _normalize_site_origin(self.baidu_site_url) != origin:
+            raise ValueError("Baidu site must match the published origin")
+        for endpoint in (
+            self.baidu_push_endpoint,
+            self.indexnow_endpoint,
+            self.google_search_console_url,
+        ):
+            if endpoint and not _normalize_site_origin(endpoint).startswith("https://"):
+                raise ValueError("Search notifications require HTTPS")
         self._google_tokens: dict[str, str] = {}
 
     def _fetch_remote_sitemap(self, url: str) -> str | None:
@@ -475,6 +497,7 @@ class SearchEngineNotifier:
             response = requests.get(
                 url,
                 timeout=30,
+                allow_redirects=False,
                 headers={"User-Agent": _USER_AGENT, "Accept": "application/xml,text/xml,*/*"},
             )
         except Exception as exc:
@@ -552,6 +575,7 @@ class SearchEngineNotifier:
                     "assertion": assertion,
                 },
                 timeout=30,
+                allow_redirects=False,
                 headers={"User-Agent": _USER_AGENT},
             )
             if response.status_code != 200:
@@ -594,6 +618,7 @@ class SearchEngineNotifier:
                     "User-Agent": _USER_AGENT,
                 },
                 timeout=30,
+                allow_redirects=False,
             )
             if response.status_code in (200, 204):
                 logger.info(
@@ -616,6 +641,7 @@ class SearchEngineNotifier:
     def notify_google(self, urls: list[str]) -> bool:
         """Notify Google Indexing API via Service Account OAuth or custom proxy endpoint."""
 
+        urls = _site_urls(urls, self.base_url)
         if not urls:
             logger.info("No URLs selected for Google Indexing API")
             return False
@@ -630,7 +656,7 @@ class SearchEngineNotifier:
             token = self._get_google_access_token(_GOOGLE_SCOPE_INDEXING)
             if not token:
                 return False
-            endpoint = self.google_search_console_url or _GOOGLE_INDEXING_URL
+            endpoint = _GOOGLE_INDEXING_URL
             accepted = 0
             try:
                 for request_index, url in enumerate(batch, start=1):
@@ -642,6 +668,7 @@ class SearchEngineNotifier:
                             "User-Agent": _USER_AGENT,
                         },
                         timeout=30,
+                        allow_redirects=False,
                     )
                     if response.status_code == 200:
                         accepted += 1
@@ -666,12 +693,14 @@ class SearchEngineNotifier:
             logger.warning("Google API credentials not configured, skipping Google indexing")
             return False
 
-        google_url = f"{self.google_search_console_url}?key={self.google_api_key}"
+        google_url = f"{self.google_search_console_url}?key={quote(self.google_api_key, safe='')}"
         accepted = 0
         try:
             for request_index, url in enumerate(batch, start=1):
                 payload = {"url": url, "type": "URL_UPDATED"}
-                response = requests.post(google_url, json=payload, timeout=30)
+                response = requests.post(
+                    google_url, json=payload, timeout=30, allow_redirects=False
+                )
                 if response.status_code == 200:
                     accepted += 1
                     logger.info(
@@ -698,13 +727,7 @@ class SearchEngineNotifier:
             logger.info("Baidu push token not configured, skipping Baidu push")
             return False
 
-        expected_origin = _normalize_site_origin(self.baidu_site_url)
-        filtered = list(
-            dict.fromkeys(
-                u for u in urls if _normalize_site_origin(u) == expected_origin
-            )
-        )[: self.baidu_max_urls]
-
+        filtered = _site_urls(urls, self.baidu_site_url)[: self.baidu_max_urls]
         if not filtered:
             logger.info("No matching URLs selected for Baidu push")
             return False
@@ -724,16 +747,19 @@ class SearchEngineNotifier:
                     "User-Agent": _USER_AGENT,
                 },
                 timeout=30,
+                allow_redirects=False,
             )
             if response.status_code == 200:
-                accepted = len(filtered)
+                accepted = 0
                 remain: Any = "unknown"
                 invalid_count = 0
                 not_same_site_count = 0
                 try:
                     body = response.json()
                     if isinstance(body, dict):
-                        if isinstance(body.get("success"), int):
+                        if type(body.get("success")) is int and 0 <= body["success"] <= len(
+                            filtered
+                        ):
                             accepted = body["success"]
                         if isinstance(body.get("remain"), int):
                             remain = body["remain"]
@@ -743,6 +769,9 @@ class SearchEngineNotifier:
                             not_same_site_count = len(body["not_same_site"])
                 except Exception:
                     pass
+                if not accepted:
+                    logger.warning("Baidu push did not confirm any accepted URLs")
+                    return False
                 logger.info(
                     "Baidu push accepted (submitted=%d accepted=%d remain=%s "
                     "invalid=%d not_same_site=%d)",
@@ -771,12 +800,14 @@ class SearchEngineNotifier:
             logger.warning("Bing API key not configured, skipping Bing indexing")
             return False
 
+        urls = _site_urls(urls, self.base_url)
         if not urls:
             logger.info("No URLs selected for IndexNow")
             return False
 
-        host = urlparse(self.base_url).netloc or (
-            self.base_url.replace("https://", "").replace("http://", "").split("/")[0]
+        host = (
+            urlparse(self.base_url).netloc
+            or (self.base_url.replace("https://", "").replace("http://", "").split("/")[0])
         )
         key_location = f"{self.base_url}/{self.bing_api_key}.txt"
 
@@ -798,6 +829,7 @@ class SearchEngineNotifier:
                     json=payload,
                     headers={"User-Agent": _USER_AGENT},
                     timeout=30,
+                    allow_redirects=False,
                 )
                 if response.status_code in (200, 202):
                     accepted_batches += 1
@@ -824,10 +856,10 @@ def main() -> None:
     google_service_account_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
     google_search_console_site_url = os.getenv("GOOGLE_SEARCH_CONSOLE_SITE_URL")
     google_api_key = os.getenv("GOOGLE_INDEXING_API_KEY")
-    google_search_console_url = os.getenv(
-        "GOOGLE_INDEXING_API_URL", _GOOGLE_INDEXING_URL
-    )
-    google_indexing_enabled = _parse_bool_env("GOOGLE_INDEXING_ENABLED", True)
+    google_search_console_url = os.getenv("GOOGLE_INDEXING_API_URL", _GOOGLE_INDEXING_URL)
+    # Ordinary articles use Search Console. Per-URL notifications require
+    # an explicit opt-in for eligible content.
+    google_indexing_enabled = _parse_bool_env("GOOGLE_INDEXING_ENABLED", False)
     google_max_urls = _parse_int_env("GOOGLE_INDEXING_MAX_URLS", 20, minimum=1)
 
     baidu_push_token = os.getenv("BAIDU_PUSH_TOKEN")
@@ -843,7 +875,7 @@ def main() -> None:
     sitemap_url = os.getenv("SITEMAP_URL")
 
     logger.info("Production base URL configured")
-    logger.info("Sitemap path configured: %s", sitemap_path)
+    logger.info("Using local sitemap when available")
 
     try:
         notifier = SearchEngineNotifier(
@@ -864,7 +896,9 @@ def main() -> None:
             sitemap_url=sitemap_url,
         )
     except ValueError as exc:
-        logger.error("IndexNow configuration rejected (error_type=%s)", type(exc).__name__)
+        logger.error(
+            "Search notification configuration rejected (error_type=%s)", type(exc).__name__
+        )
         sys.exit(2)
 
     entries = notifier.get_sitemap_entries(sitemap_path)
@@ -898,7 +932,11 @@ def main() -> None:
         else:
             skipped_idle += 1
             logger.info("Google Indexing skipped (no fresh URLs in configured window)")
-    elif notifier.google_api_key and notifier.google_search_console_url:
+    elif (
+        not notifier.google_service_account
+        and notifier.google_api_key
+        and notifier.google_search_console_url
+    ):
         attempted += 1
         if notifier.notify_google(indexnow_urls):
             succeeded += 1

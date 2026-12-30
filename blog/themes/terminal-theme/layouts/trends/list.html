@@ -1,23 +1,32 @@
 <!doctype html>
 <html lang="{{ .Site.LanguageCode }}" class="dark trends-page">
 <head>
-{{- $trendVersionSeed := printf "%s|%s"
-  (readFile "static/css/trends.css")
-  (readFile "static/js/trends.js")
--}}
-{{- $trendVersion := $trendVersionSeed | md5 -}}
-{{- $trendStyles := slice (printf "%s?v=%s" ("css/trends.css" | relURL) $trendVersion) -}}
+{{- $trendJS := partial "browser-bundle.html" (dict "Path" "js/trend-board.js"
+  "Files" (slice "matrix-light.js" "keywords.js" "watchlist.js" "trends.js" "particles.js")) -}}
+{{- $trendCSS := print (readFile "static/css/matrix.css") "\n" (readFile "static/css/trends.css") -}}
+{{- $trendSheet := resources.FromString "css/trend-browser.css" $trendCSS | minify | fingerprint -}}
+{{- $brief := partialCached "trend-highlights.html" .Site .Site.Language.Lang -}}
+{{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
+{{- $trendStyles := slice $trendSheet.RelPermalink (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css"))) -}}
 {{ partial "site-head.html" (dict
   "Page" .
-  "Title" (printf "%s · %s" .Title .Site.Title)
-  "Description" "AI Stack 趋势洞察：从站内收录证据发现技术信号，并下钻到文章与知识图谱。"
+  "Title" (printf "AI 关键词趋势 · 新出现与快速上升的技术词 - %s" .Site.Title)
+  "Description" $brief.description
   "Styles" $trendStyles
+  "Scripts" (slice $trendJS)
 ) }}
+{{ partialCached "trend-preloads.html" . .Site.Language.Lang }}
+{{- $schema := dict "@context" "https://schema.org" "@type" "CollectionPage" "name" "AI 关键词趋势"
+  "url" .Permalink "inLanguage" .Site.LanguageCode "description" $brief.description -}}
+{{- with $brief.schema -}}
+  {{- $schema = merge $schema (dict "mainEntity" (dict "@type" "ItemList" "name" "30 天趋势简报" "itemListElement" .)) -}}
+{{- end -}}
+<script type="application/ld+json">{{ $schema }}</script>
   <meta name="theme-color" content="#060a14">
-  {{- $ldBreadcrumb := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" (slice (dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL)) (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)) -}}
-  <script type="application/ld+json">{{ $ldBreadcrumb }}</script>
+{{ partial "section-breadcrumb.html" . }}
 </head>
 <body class="trends-body">
+  <a class="trend-skip-link" href="#kw-heading">跳到关键词趋势</a>
   <a class="trend-skip-link" href="#trend-controls">跳到趋势筛选</a>
 
   {{ partial "site-header.html" . }}
@@ -25,44 +34,45 @@
   <main
     id="trend-workbench"
     class="site-shell trend-workbench"
+    {{ with $snapshot.snapshot_sha256 }}data-snapshot-sha256="{{ . }}"{{ end }}
     data-index-url="{{ "data/stack-trends/index.json" | relURL }}"
     data-base-path="{{ .Site.Home.RelPermalink }}"
   >
-    <section class="site-page-hero trend-hero" aria-labelledby="trend-page-title">
+    <section class="site-page-hero trend-hero pulse-hero" aria-labelledby="trend-page-title">
+      {{ partial "particle-field.html" . }}
       <div class="trend-hero__copy">
-        <p class="site-page-kicker trend-kicker">INTELLIGENCE TRENDS / LIVE SIGNALS</p>
+        <p class="site-page-kicker trend-kicker">TREND EXPLORER</p>
         <h1 id="trend-page-title" class="site-page-title">趋势洞察</h1>
-        <p class="site-page-lead trend-hero__lead">从收录证据识别正在形成的技术信号，再下钻到文章脉络与知识图谱。</p>
+        <p class="site-page-lead trend-hero__lead">发现新词，对比热度，追溯原文。</p>
       </div>
       <div class="trend-hero__status" role="status" aria-live="polite">
         <span class="trend-live-dot" aria-hidden="true"></span>
-        <span id="trend-data-state">数据同步中</span>
-        <time id="trend-data-as-of" datetime="">—</time>
+        <span id="trend-data-state">{{ if $brief.date }}静态快照{{ else }}等待数据{{ end }}</span>
+        <time id="trend-refresh-as-of" title="北京时间，按本轮采集时间计算各窗口"{{ with $snapshot.refresh_as_of }} datetime="{{ . }}"{{ else }} hidden{{ end }}>{{ with $snapshot.refresh_as_of }}最近采集 {{ (time.In "Asia/Shanghai" (time.AsTime .)).Format "2006/01/02 15:04" }}{{ end }}</time>
+        <time id="trend-data-as-of" title="北京时间，最新一条符合条件的事件"{{ with $snapshot.data_as_of }} datetime="{{ . }}"{{ end }}>{{ with $snapshot.data_as_of }}事件数据截止 {{ (time.In "Asia/Shanghai" (time.AsTime .)).Format "2006/01/02 15:04" }}{{ end }}</time>
       </div>
     </section>
 
     <p id="trend-disclaimer" class="trend-disclaimer">基于本站收录证据，不代表全网热度。</p>
 
+    {{ partial "keywords.html" . }}
+
     <dl class="trend-kpis" aria-label="趋势数据概况">
       <div>
         <dt>可分析文章</dt>
-        <dd id="trend-stat-articles">—</dd>
-        <small>质量门禁通过</small>
+        <dd><span id="trend-stat-articles">—</span><small>全部合格归档</small></dd>
       </div>
       <div>
         <dt>趋势主题</dt>
-        <dd id="trend-stat-topics">—</dd>
-        <small>当前窗口</small>
+        <dd><span id="trend-stat-topics">—</span><small>当前窗口</small></dd>
       </div>
       <div>
         <dt>活跃来源</dt>
-        <dd id="trend-stat-sources">—</dd>
-        <small>证据来源覆盖</small>
+        <dd><span id="trend-stat-sources">—</span><small>主题证据覆盖</small></dd>
       </div>
       <div>
         <dt>当前窗口</dt>
-        <dd id="trend-stat-window">30 天</dd>
-        <small>可切换 24h / 7d</small>
+        <dd><span id="trend-stat-window">30 天</span><small>与上一等长周期对比</small></dd>
       </div>
     </dl>
 
@@ -81,15 +91,6 @@
         </div>
 
         <div id="trend-filter-body">
-        <fieldset class="trend-control-group">
-          <legend>观察窗口</legend>
-          <div class="trend-segmented" data-trend-window-group>
-            <button type="button" data-trend-window="24h" aria-pressed="false">24 小时</button>
-            <button type="button" data-trend-window="7d" aria-pressed="false">7 天</button>
-            <button type="button" data-trend-window="30d" aria-pressed="true">30 天</button>
-          </div>
-        </fieldset>
-
         <div class="trend-control-group">
           <label for="trend-query">搜索主题</label>
           <input id="trend-query" type="search" maxlength="100" autocomplete="off"
@@ -106,6 +107,7 @@
                 <option value="rising">上升</option>
                 <option value="steady">稳定</option>
                 <option value="cooling">降温</option>
+                <option value="insufficient">样本不足</option>
               </select>
             </div>
           </div>
@@ -132,8 +134,8 @@
         </p>
 
         <div class="trend-method-note">
-          <strong>可解释评分</strong>
-          <p>数量、增长、加速度、来源多样性、新颖度与来源权重共同计算；重复观测会降低得分。</p>
+          <strong>同渠道对比</strong>
+          <p>状态基于同渠道的主题占比变化。热度评分另计数量、增速、来源差异及重复观察。筛选只限定主题，不重算全站基数。</p>
         </div>
 
         <p id="trend-sample-notice" class="trend-sample-notice" hidden></p>
@@ -148,6 +150,7 @@
           </div>
           <div class="trend-stage__actions">
             <span id="trend-result-count">— 个主题</span>
+            {{ partial "motion-toggle.html" "trend-stage__motion" }}
             <div class="trend-view-switch" role="group" aria-label="趋势展示方式">
               <button type="button" data-trend-view="matrix" aria-pressed="true">矩阵</button>
               <button type="button" data-trend-view="list" aria-pressed="false">列表</button>
@@ -155,31 +158,16 @@
           </div>
         </div>
 
-        <div id="trend-status" class="trend-status" role="status" aria-live="polite" aria-atomic="true">
-          正在载入趋势索引…
+        <div class="trend-status-line">
+          <div id="trend-status" class="trend-status" role="status" aria-live="polite" aria-atomic="true">
+            正在载入趋势索引…
+          </div>
+          <span class="site-light-trail" aria-hidden="true"></span>
         </div>
 
-        <div id="trend-matrix-panel" class="trend-matrix-panel">
-          <div class="trend-topology-meta" aria-hidden="true">
-            <span>SIGNAL TOPOLOGY</span>
-            <span>RANKED / EVIDENCE FIELD</span>
-          </div>
-          <canvas id="trend-matrix" role="button" tabindex="0" aria-keyshortcuts="Enter Space" aria-describedby="trend-matrix-tooltip" aria-label="趋势拓扑矩阵：点击节点或标签可下钻详情；键盘按 Enter 或空格打开当前焦点主题。每个细胞域代表一个真实趋势主题；圈层与辉光强度编码综合热度，外围圈径编码证据数量。"></canvas>
-          <div id="trend-matrix-tooltip" class="trend-matrix-tooltip" role="tooltip" aria-hidden="true" hidden></div>
-          <div class="trend-matrix-legend" role="note" aria-label="趋势热度与拓扑编码图例">
-            <strong>综合热度</strong>
-            <span data-heat="cold">低热</span>
-            <span data-heat="watch">观察</span>
-            <span data-heat="active">活跃</span>
-            <span data-heat="hot">高热</span>
-            <span data-heat="signal">强信号</span>
-            <span data-key="metric">圈径：证据量</span>
-            <span data-key="facet">节点：来源 / 场景</span>
-            <span data-key="state">符号：变化状态</span>
-          </div>
-          <p class="trend-matrix-note">位置用于主题分组与排名轨道；中心为固定放大展开态。颜色 / 辉光：综合热度；圈径：证据量；符号：变化状态，所有指标均来自当前数据窗口。</p>
-        </div>
+        {{ partial "trend-matrix.html" . }}
 
+        {{ partial "event-orbit.html" . }}
         <div id="trend-empty" class="trend-empty" hidden>
           <strong>当前条件没有趋势信号</strong>
           <p>尝试扩大时间窗口，或清除来源与场景筛选。</p>
@@ -199,11 +187,9 @@
     </div>
 
     <noscript>
-      <p class="trend-noscript">趋势洞察需要 JavaScript 加载静态分片；归档、标签和 RSS 仍可正常使用。</p>
+      <p class="trend-noscript"><a href="{{ "tags/" | relURL }}">浏览全部主题</a>，查看各词的 60 天变化与相关文章。</p>
     </noscript>
   </main>
 
-  <script src="{{ "js/watchlist.js" | relURL }}" defer></script>
-  <script src="{{ printf "%s?v=%s" ("js/trends.js" | relURL) $trendVersion }}" defer></script>
 </body>
 </html>

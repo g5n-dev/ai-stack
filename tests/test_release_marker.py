@@ -8,14 +8,13 @@ from pathlib import Path
 
 import pytest
 
+from scripts import release_guard
 from scripts.release_marker import (
     ReleaseMarkerError,
     build_release_marker,
     prune_unreferenced_product,
     verify_release_marker,
 )
-from scripts import release_guard
-
 
 SHA = "a" * 40
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +47,25 @@ def _public_tree(root: Path, *, include_lineage: bool = True) -> None:
         }
     )
     _write_json(root / "data/stack-trends/index.json", trends)
+
+
+def test_trend_and_lineage_clocks_must_match_for_a_refreshed_release(tmp_path: Path) -> None:
+    _public_tree(tmp_path)
+    trend_file = tmp_path / "data/stack-trends/index.json"
+    lineage_file = tmp_path / "data/lineage/index.json"
+    trends = json.loads(trend_file.read_bytes())
+    latest = "2026-07-20T09:00:00Z"
+    trends.update(refresh_as_of=latest, data_as_of=trends["generated_at"])
+    _write_json(trend_file, trends)
+    with pytest.raises(ReleaseMarkerError, match="lineage refresh"):
+        build_release_marker(tmp_path, exact_sha=SHA)
+    lineage = json.loads(lineage_file.read_bytes())
+    _write_json(lineage_file, {**lineage, "generated_at": latest})
+    marker = build_release_marker(tmp_path, exact_sha=SHA)
+    assert marker["generated_at"] == trends["data_as_of"] < latest
+    _write_json(lineage_file, {**lineage, "generated_at": "2026-07-20T09:30:00Z"})
+    with pytest.raises(ReleaseMarkerError, match="lineage refresh"):
+        build_release_marker(tmp_path, exact_sha=SHA)
 
 
 def test_release_marker_supports_the_pr1_no_lineage_rollout_state(tmp_path: Path) -> None:

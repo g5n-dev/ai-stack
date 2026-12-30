@@ -2,7 +2,7 @@
 
 > 本文件面向在本仓库内工作的 AI 协作者与维护者。以代码和 CI 契约为准；若本文与
 > `.github/workflows/` 不一致，优先修本文。
-> 最近一次重大修订：2026-11-04（INCIDENT-2026-10-05 复盘后）。
+> 最近更新于 2026-12-28，补充本地选句与技术关联的验证方式。
 
 ## 1. 项目定位
 
@@ -48,8 +48,8 @@ GitHub Pages。内容是 Markdown，关系是 Graph JSON v2，产物全部可版
 详见 `docs/operations/INCIDENT-2026-10-05.md` 与 `docs/operations/runner-pinning.md`。
 
 - 生产 `refresh` **不得**出现浏览器/Chromium 安装：5 类来源全是 HTTP/RSS/API。
-- Chromium 只允许出现在 `ci.yml` 的 PR 测试套件（`tests/e2e/test_static_site.py`、
-  图谱烟测）与可选的本地 `crawler/twitter_crawler.py`。
+- 工作流中只有 `ci.yml` 的 PR 测试套件（`tests/e2e/test_static_site.py`、图谱烟测）使用 Chromium。
+  本地截图 `scripts/capture_docs.py`、性能复测 `scripts/benchmark_graph.py` 和可选的 `crawler/twitter_crawler.py` 也会用到它。
 - 固定工具链：Python 3.11、Node.js 22、Hugo Extended 0.153.4、全部依赖锁版本。
 
 ## 5. 目录结构
@@ -86,6 +86,7 @@ python3 scripts/build_content_quality_manifest.py --content-root blog/content \
   --output /tmp/content_quality.json --fail-on-quarantine \
   --fail-on-structural-warning --fail-on-unverified-provenance
 python3 scripts/repair_historical_content.py --check
+python3 scripts/build_reading_guides.py --check
 python3 scripts/verify_lineage.py --verify-hashes
 bash scripts/rebuild_release_data.sh
 
@@ -103,6 +104,9 @@ gh workflow run monitoring.yml --repo g5n-dev/ai-stack
 
 ## 7. 数据与告警约定
 
+- 文章选句只引用已公开的段落，逐篇导读同时绑定来源和公开文字。完整刷新可用量化 GTE 在 CPU 上选句，
+  再用 Qwen3.5-0.8B 写新稿。训练与参数导出只在本地运行。CI 单批共用一个临时写作服务，结束即回收。模型准备失败时仍保留来源。离线校验与静态浏览不会下载模型。操作步骤见[使用文档](./docs/README.md#本地小模型与历史整理)。
+- 技术关联与品牌分开。调整主题规则后，重建趋势和图谱并用真实共同事件核对两期计数。
 - 趋势按稳定 `event_id` 计算 `unique_events`，只有 allowlist 认可的 `same_event` 才合并；
   必须满足 `redundant_observations = observations - unique_events`。
 - 派生 JSON（lineage / trends / tag-graph / content_quality）只能由生成器重建，
