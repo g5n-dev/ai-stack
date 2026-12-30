@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T15:06:52Z",
+  "generated_at": "2026-12-30T20:16:32Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -189,7 +189,7 @@
       "strength": 1,
       "target": "tag:Amazon Bedrock AgentCore",
       "type": "cooccurrence",
-      "weight": 80
+      "weight": 81
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Amazon Bedrock Agents",
@@ -549,7 +549,7 @@
       "strength": 1,
       "target": "tag:MCP",
       "type": "cooccurrence",
-      "weight": 117
+      "weight": 118
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:Mistral",
@@ -2325,7 +2325,7 @@
       "strength": 1,
       "target": "tag:MCP",
       "type": "cooccurrence",
-      "weight": 27
+      "weight": 28
     },
     {
       "id": "edge:cooccurrence:tag:Amazon Bedrock AgentCore->tag:Multi-Agent",
@@ -8869,7 +8869,7 @@
       "strength": 1,
       "target": "tag:模型推理",
       "type": "cooccurrence",
-      "weight": 15
+      "weight": 16
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:模型裁判",
@@ -9892,7 +9892,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1015,
+      "article_count": 1016,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9906,7 +9906,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1704.2
+      "weighted_degree": 1706.2
     },
     {
       "article_count": 34,
@@ -10011,7 +10011,7 @@
       "weighted_degree": 149
     },
     {
-      "article_count": 81,
+      "article_count": 82,
       "category": "平台",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10025,7 +10025,7 @@
       "name": "Amazon Bedrock AgentCore",
       "rank": 11,
       "related_count": 36,
-      "weighted_degree": 185
+      "weighted_degree": 187
     },
     {
       "article_count": 1,
@@ -10958,7 +10958,7 @@
       "legacy_id": "Computer Use",
       "level": 6,
       "name": "Computer Use",
-      "rank": 55,
+      "rank": 56,
       "related_count": 14,
       "weighted_degree": 29
     },
@@ -11609,7 +11609,7 @@
       "weighted_degree": 1.6
     },
     {
-      "article_count": 160,
+      "article_count": 161,
       "category": "协议",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -11623,7 +11623,7 @@
       "name": "MCP",
       "rank": 3,
       "related_count": 58,
-      "weighted_degree": 411
+      "weighted_degree": 413
     },
     {
       "article_count": 1,
@@ -12425,7 +12425,7 @@
       "weighted_degree": 245
     },
     {
-      "article_count": 900,
+      "article_count": 902,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12439,7 +12439,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1277.2
+      "weighted_degree": 1278.2
     },
     {
       "article_count": 53,
@@ -12646,7 +12646,7 @@
       "weighted_degree": 264
     },
     {
-      "article_count": 16,
+      "article_count": 17,
       "category": "方法",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12658,9 +12658,9 @@
       "legacy_id": "模型推理",
       "level": 6,
       "name": "模型推理",
-      "rank": 56,
+      "rank": 55,
       "related_count": 10,
-      "weighted_degree": 28
+      "weighted_degree": 29
     },
     {
       "article_count": 18,

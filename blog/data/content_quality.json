@@ -1,5 +1,5 @@
 {
-  "active_count": 3498,
+  "active_count": 3501,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25597,6 +25597,24 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261231-arxiv-trojan-workers-in-decentralized-llm-inference-6-0df45fd703.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-blogs_podcasts-how-senpex-built-a-logistics-mcp-server-on-amazon--0-6e70aac713.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-hacker_news-how-llms-work-an-intuitive-and-visual-guide-1-a780ffcf62.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25631,10 +25649,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2941,
-  "source_file_count": 3774,
-  "source_tree_sha256": "67da2bb8e756e60187b1da2b6089dd3e07eb5077e17cf1a103a325858d0bc7f3",
-  "verified_provenance_count": 3498,
+  "source_brief_count": 2944,
+  "source_file_count": 3777,
+  "source_tree_sha256": "79ce6b1fa5c89655800fae14ac9236320fb6c615befc0c3ddd8d73031796a405",
+  "verified_provenance_count": 3501,
   "warning_counts": {
     "source_excerpt_truncated": 861
   }
