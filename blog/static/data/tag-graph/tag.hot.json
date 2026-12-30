@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T09:32:16Z",
+  "generated_at": "2026-12-30T02:43:20Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -685,7 +685,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 327
+      "weight": 328
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:强化学习",
@@ -5021,7 +5021,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 9
+      "weight": 10
     },
     {
       "id": "edge:cooccurrence:tag:Mistral 5->tag:大语言模型",
@@ -6644,7 +6644,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1011,
+      "article_count": 1012,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -6658,7 +6658,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 83,
-      "weighted_degree": 1374.2
+      "weighted_degree": 1375.2
     },
     {
       "article_count": 36,
@@ -6860,7 +6860,7 @@
       "legacy_id": "Amazon DynamoDB",
       "level": 6,
       "name": "Amazon DynamoDB",
-      "rank": 53,
+      "rank": 54,
       "related_count": 13,
       "weighted_degree": 15
     },
@@ -8395,7 +8395,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 13,
+      "article_count": 14,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:Mistral 5",
@@ -8407,9 +8407,9 @@
       "legacy_id": "Mistral",
       "level": 6,
       "name": "Mistral",
-      "rank": 55,
+      "rank": 53,
       "related_count": 5,
-      "weighted_degree": 14
+      "weighted_degree": 15
     },
     {
       "article_count": 2,
@@ -8832,7 +8832,7 @@
       "legacy_id": "Swift",
       "level": 6,
       "name": "Swift",
-      "rank": 54,
+      "rank": 55,
       "related_count": 11,
       "weighted_degree": 14.6
     },
@@ -8871,7 +8871,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 33,
+      "article_count": 34,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -9007,7 +9007,7 @@
       "weighted_degree": 192
     },
     {
-      "article_count": 940,
+      "article_count": 942,
       "category": "article_tag",
       "color": "#f59e0b",
       "community_id": "community:tag:大语言模型",
@@ -9021,7 +9021,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 83,
-      "weighted_degree": 1205.2
+      "weighted_degree": 1207.2
     },
     {
       "article_count": 128,

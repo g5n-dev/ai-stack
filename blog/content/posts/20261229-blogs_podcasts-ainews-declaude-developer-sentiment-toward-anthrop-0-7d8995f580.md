@@ -15,7 +15,7 @@ observation_id: obs_7d8995f5808e4cfb19c2236de4d5e0f9d3d1e26e783d6c0e76614d319cb2
 event_id: evt_bdb52959dd3c5a5eb3c601be83cd37f3bb48d89887cf9626ca95cdd46ba9f2fc
 revision_id: rev_68317e7636a3f9aa6e8660afb159a65ca2fbaef9d4bf06ee983c6c2d9c2d320e
 source_published_at: 2026-12-29T06:27:20Z
-first_seen_at: 2026-12-29T09:30:49.730803Z
+first_seen_at: 2026-12-29T09:46:10Z
 timestamp_confidence: feed
 lineage_relation: original
 extractor_version: "source-contract-v1"
@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:cab2f9266385db8ffe08ac2706c53b52dbb336970b429d5a8
 description: "这是一期 AI 新闻简报，前半部分分析 Anthropic 因设备检查测试、开放性争议及多项未经证实的指控而引发的 开发者反弹，后半部分汇总近期模型与开源项目发布。"
 external_url: https://latent.space/p/ainews-declaude
 parent_observation_id: null
-last_seen_at: 2026-12-29T09:30:49.730803Z
+last_seen_at: 2026-12-30T00:00:00Z
 ---
 
 ## 基本信息
