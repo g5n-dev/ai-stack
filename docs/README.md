@@ -251,6 +251,8 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标称值。对[已核查的型号](../blog/data/model_sizes.json)优先采用发布方模型卡并链接到指定版本。主干、有效、预填充激活、解码激活等单独标明。只有激活量时不会反推总参数。评测表有独立的 Size 字段时使用榜单口径。
 
+型号中的数字有时表示训练时长、训练数据量或配套的基座。比如 [Data2Vec Audio 的 10m](https://huggingface.co/facebook/data2vec-audio-base-10m) 指十分钟语音，[FineMath 的 160B](https://huggingface.co/HuggingFaceTB/finemath-ablation-3plus-160B) 指训练词元数，该模型有 3.21B 参数。[为 Qwen 14B 训练的 AHN-DN](https://huggingface.co/ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B) 只含 51.1M 参数的组件。组件单列，按完整模型总量筛选时不会混入基座的规格。
+
 公开评测和语言模型报价也可以按规格筛选。试试 [Qwen 35B 的原榜名次](https://ai-stack.site/models/?board=arena&q=Qwen&size=35B)、[激活 37B 的 DeepSeek](https://ai-stack.site/models/?board=arena&q=DeepSeek&active=37B) 或 [Qwen3.5 35B 报价](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B)。限定型号后，前三席仍显示原榜。名称相近但版本不同的模型各自核对。模型卡有时比名称精确，例如 Qwen3-30B-A3B 的总参数为 30.5B，激活量为 3.3B。只有专家个数、训练数据规模或各模块尺寸时保留空值，避免把训练词元数计为总参数。
 
 | 数值 | 口径和来源 |

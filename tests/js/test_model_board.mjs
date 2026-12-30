@@ -75,6 +75,22 @@ test("distinguishes model size, active weights, effective size, context, and qua
     ["GLM-4-32B-0414-128K", "32B", ""],
     ["DeepSeek-V4.1-Flash-1214", "", ""],
     ["OpenELM-270M", "270M", ""],
+    ["wav2vec2-xls-r-300m", "300M", ""],
+    ["Eagle2-1B", "1B", ""],
+    ["data2vec-audio-base-10m", "", ""],
+    ["data2vec-audio-large-10m", "", ""],
+    ["metaclip-b16-400m", "", ""],
+    ["DFN2B-CLIP-ViT-L-14-39B", "", ""],
+    ["finemath-ablation-3plus-160B", "", ""],
+    ["GneissWeb.7B_ablation_model_on_350B_FineWeb.seed3", "", ""],
+    ["SAE-Res-Qwen3.5-35B-A3B-Base-W128K-L0_100", "", ""],
+    ["gemma-scope-2b-pt-res", "", ""],
+    ["Qwen3-235B-A22B-Eagle3", "", ""],
+    ["eagle3_qwen3_14b_ttt7", "", ""],
+    ["dflash_qwen3_14b_block7", "", ""],
+    ["dspark_gemma4_12b_block7", "", ""],
+    ["LTX-2-19b-IC-LoRA-Depth-Control", "", ""],
+    ["KVzap-mlp-Qwen3-32B", "", ""],
     ["Model-128K-Q4_K_M", "", ""],
     ["Flex-code-2x7B-1T", "", ""],
     ["Ling-mini-base-2.0-20T", "", ""],
@@ -95,6 +111,32 @@ test("distinguishes model size, active weights, effective size, context, and qua
   assert.equal(directory.bandOf("1T"), "1000");
   assert.equal(directory.bandOf("1550M"), "1");
   assert.notEqual(directory.normalize("Qwen3.5B"), directory.normalize("Qwen35B"));
+});
+
+test("training corpus and host size stay out of the model's parameter filters", () => {
+  const cards = require("../../blog/data/model_sizes.json");
+  const ahn = "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B";
+  const repo = { items: [ahn, "ByteDance-Seed/AHN-new-for-Qwen-14B"] };
+  const [module, unknown] = directory.flatten({ "ByteDance-Seed": repo }, cards);
+  assert.equal(directory.label(module), "组件 51.1M");
+  assert.equal(directory.label(unknown), "");
+  for (const row of [module, unknown]) {
+    assert.equal(row.band, "unknown");
+    assert.ok(!directory.accepts(row, "size:14B"));
+    assert.ok(!directory.accepts(row, "size:51.1M"));
+    assert.ok(directory.accepts(row, "size:unknown"));
+  }
+  const resolve = directory.cardIndex(cards);
+  assert.equal(resolve("finemath-ablation-3plus-160B").size, "3.21B");
+  assert.equal(resolve("GneissWeb.7B_ablation_model_on_350B_FineWeb.seed3").size, "7B");
+  assert.equal(resolve("other/finemath-ablation-3plus-160B").size, "");
+  const image = resolve("Qwen-Image-2.1");
+  assert.equal(directory.label(image), "视觉生成组件 7B");
+  assert.ok(!directory.accepts(image, "size:7B"));
+  const next = resolve("Qwen3.8-Flash-Next-FP8");
+  assert.equal(directory.label(next), "主干 125B · 激活 6B · N-gram 嵌入 51B · MTP 4B");
+  assert.ok(directory.accepts(next, "active:6B"));
+  assert.ok(!directory.accepts(next, "size:125B"));
 });
 
 test("model cards override rounded sizes and never leak to similarly named editions", () => {

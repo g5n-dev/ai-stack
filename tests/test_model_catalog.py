@@ -95,9 +95,17 @@ def test_card_annotations_are_revision_pinned_and_do_not_infer_missing_totals():
     assert sizes[model]["backbone"] == "552B"
     assert "size" not in sizes[model]
     assert (sizes[model]["prefill"], sizes[model]["decode"]) == ("8B", "16B")
+    module = "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B"
+    assert sizes[module]["component"] == "51.1M"
+    for field in ("size", "active"):
+        with pytest.raises(ValueError):
+            catalog.verify_specs({module: sizes[module] | {field: "14B"}}, today)
     for edit in (
         {"size": "552B"},
         {"decode": "16K"},
+        {"component": "1M"},
+        {"visual_generation": True},
+        {"ngram": "51B", "mtp": "4B"},
         {"revision": "main"},
         {"source": "Qwen/Test"},
         {"source": "deepseek-ai/.."},

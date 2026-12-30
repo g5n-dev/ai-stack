@@ -175,8 +175,8 @@ def verify(snapshot, today):
 def verify_specs(specs, today):
     """Reviewed card revisions are static. Never lift specs from a sibling model."""
     require(isinstance(specs, dict) and specs, "no model specifications")
-    fields = {"size", "active", "backbone", "prefill", "decode"}
-    flags = {"per_step", "approximate", "language_decoder"}
+    fields = {"size", "active", "backbone", "prefill", "decode", "component", "ngram", "mtp"}
+    flags = {"per_step", "approximate", "language_decoder", "visual_generation"}
     for model, spec in specs.items():
         for ref in (model, spec.get("source", model)):
             require(
@@ -197,9 +197,18 @@ def verify_specs(specs, today):
         quantities = fields & set(spec)
         require(
             quantities
-            in ({"size"}, {"active"}, {"size", "active"}, {"backbone", "prefill", "decode"}),
+            in (
+                {"size"},
+                {"active"},
+                {"size", "active"},
+                {"backbone", "prefill", "decode"},
+                {"backbone", "active", "ngram", "mtp"},
+                {"component"},
+            ),
             "unclear parameter counts",
         )
+        if spec.get("visual_generation"):
+            require("component" in spec, "visual generation requires a component count")
         for key in quantities:
             value = spec[key]
             require(

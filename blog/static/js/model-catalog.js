@@ -11,11 +11,18 @@
     mistralai: "Mistral", "black-forest-labs": "Black Forest Labs",
   };
   function specification(name) {
+    const unknown = { size: "", active: "" };
+    // A checkpoint may name a host model, a training duration, or data volume.
+    // Only a reviewed card can establish the weights of these artifacts.
+    if (/^(?:data2vec-audio-|metaclip-|dfn\d+b-clip-|finemath-ablation-|gneissweb\.|gemma-scope-|kvzap-|ahn-)/i.test(name)) return unknown;
+    if (/(?:^|[-_ ])(?:sae|(?:ic|a|q)?lora|adapter|dflash\d*|dspark|speculator|draft)(?=$|[-_ :])/i.test(name)) return unknown;
+    // Eagle2-1B is a standalone VLM. EAGLE suffixes and eagle3_*_ttt
+    // identifiers describe speculative decoding heads for a separate model.
+    if (/[-_ ]eagle\d*(?=$|[-_ :])|^eagle\d+_.*_ttt\d+$/i.test(name)) return unknown;
     const effective = /gemma.*-e(\d+(?:\.\d+)?b)(?=$|[-_ :])/i.exec(name);
     if (effective) return { size: "", active: "", effective: effective[1].toUpperCase() };
     // Training token counts (FlexOlmo-7x7B-1T), data sets (3M),
     // component sizes and expert counts cannot establish total parameters.
-    const unknown = { size: "", active: "" };
     if (/\d+(?:x|×|b)\d+[bm](?=$|[-_ :])|[-_ ]\d+e(?=$|[-_ :])|(?:^|[-_ ])molmoe[-_ ]/i.test(name)) return unknown;
     const sizes = [...name.matchAll(/(?:^|[-_ ])(\d+(?:\.\d+)?[bmt])(?:[-_ ]?a(\d+(?:\.\d+)?[bmt]))?(?=$|[-_ :])/ig)];
     const weights = sizes.filter(m => /b$/i.test(m[1]) || m[2]);
@@ -62,6 +69,9 @@
   }
   function label(spec) {
     if (spec.board) return "榜单规格 " + spec.size;
+    if (spec.component) return (spec.visual_generation ? "视觉生成组件 " : "组件 ") + spec.component;
+    if (spec.ngram) return "主干 " + spec.backbone + " · 激活 " + spec.active +
+      " · N-gram 嵌入 " + spec.ngram + " · MTP " + spec.mtp;
     if (spec.backbone) return "主干 " + spec.backbone + " · 预填充激活 " + spec.prefill + " · 解码激活 " + spec.decode;
     if (spec.effective) return "有效 " + spec.effective;
     const total = spec.revision ? (spec.approximate ? "总量约 " : "总量 ") : "标称 ";
@@ -132,13 +142,15 @@
     const model = elem("a", r.id);
     model.href = room.dataset.search + "?" + new URLSearchParams({ q: r.name });
     model.title = "查看 " + r.name + " 的相关文章";
-    const params = elem("div", r.backbone ? "主干 " + r.backbone : r.effective ? "有效 " + r.effective :
-      (r.approximate ? "约 " : "") + (r.size || "—"));
+    const value = r.component || r.effective ? label(r) : r.backbone ? "主干 " + r.backbone :
+      (r.approximate ? "约 " : "") + (r.size || "—");
+    const params = elem("div", value);
     if (r.active) {
       const scope = r.per_step ? "每步" : r.language_decoder ? "语言解码器" : r.revision ? "" : "标称";
       params.append(elem("small", scope + "激活 " + r.active));
     }
     if (r.prefill) params.append(elem("small", "预填充激活 " + r.prefill), elem("small", "解码激活 " + r.decode));
+    if (r.ngram) params.append(elem("small", "N-gram 嵌入 " + r.ngram), elem("small", "MTP " + r.mtp));
     if (r.revision) {
       const card = elem("a", "模型卡 ↗");
       card.href = cardLink(r);
