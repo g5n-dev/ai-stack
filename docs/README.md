@@ -267,13 +267,20 @@ LLM 与推理页面还提供 [Artificial Analysis 智能指数](https://artifici
 | --- | --- | --- |
 | 周榜 | 一周从周一开始。找不到上个自然周的可比记录时，默认打开最近两期。手动选周榜会说明缺了哪一期。 | 上升和下降卡片显示幅度最大的一项，新上榜卡片显示其中名次最高的一项。点卡片查名单，点条目看前后分值。 |
 | 最近两期 | 只比较同一任务、相同评测口径的两次发布。核验日期变了、价格更新了、同日修订了分数，都不会多算一期。 | 名次上升的卡片从下向上跃升，下降项从上方落下。前后都是第一名才举臂庆祝。冠军换人时亮出奖杯。 |
-| 年度走势 | 横轴按真实日期间隔绘制，纵轴顶部是第 1 名。每年有两期可比记录后才能作图。默认打开最近一个满足条件的年份。 | 鼠标移动、左右滑动或方向键逐期读数。Home 和 End 到首末期，Esc 回到最新记录。点当期榜首或搜索型号后按回车追踪，点图例高亮，再点恢复。 |
+| 年度走势 | 每年至少需要两期可比记录，默认打开最近一个满足条件的年份。可切换同场竞速、分数爬坡和名次曲线。 | 点角色或右侧型号锁定。拖时间轴、左右滑动或按方向键逐期读数。Home 和 End 到首末期，Esc 回到筛选结果的末期。 |
 
 **新上榜**表示本次对比的前一期没收录这条记录。它可能是新版本，也可能刚恢复参评。当多个配置同名且没有稳定标识时，不推断谁超过了谁。原榜有并列规则时保留并列。按价格、参数或升降筛选均不重新编号。
 
-年度图最多同时显示四条曲线，优先选择首期榜首、常居第一的型号、近期仍在榜的竞争者和末期榜首。选中型号后，它排在图例第一位。断线表示中间有缺测、同名歧义或相邻发布日期相隔超过 45 天。旧名称和新名称没有可靠映射时分开显示。光点在观测之间移动，名次和分值只读实际快照。图下列表始终是最新一期。
+[年榜](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)默认每期展示 20 款，可以改为 10 或 50 款。系列较多时默认开启「每系一款」，每期各系列保留原榜名次最高的型号，无法识别系列的型号单列。想同时看一个系列的多个版本，关闭「每系一款」。图下的完整列表仍代表最新一期。
 
-点「回放」重看入场或曲线展开。暂停全站动效或开启系统的减少动态效果选项，页面直接显示最终名次和完整曲线。关闭 JavaScript 后，仍可查看[全部评测分数和来源](https://ai-stack.site/models/scores/)。
+- **同场竞速**从最早一期播到最新一期。所有角色向右上方前进，只有关键人物在事件发生时放大。皇冠属于原榜当期第一。到达终点后，队形保持不变，星云继续流动。短暂停留后自动再播，后续轮次会展示其他事件。
+- **选角色**可以追踪一个系列。试选 [GLM](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM#rank-movement)，留意 8 月 19 日的接棒和其他对手。只想比较同一系列时，用「筛选」里的系列或[型号搜索](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=GLM-5&unique=0#rank-movement)。追踪和筛选都保留原榜名次。
+- **分数爬坡**按日期向右延伸。同一条倾斜网格上的点代表相同分值。**名次曲线**把第 1 名放在顶部。两种图都按真实日期间隔排布，缺测、同名歧义、移出所选范围或间隔超过 45 天时断线。移动过程用来串起画面，读数取自原始快照。
+- **关键事件**支持分类、日期和关键词搜索。「筛选」里的「回放内容」可以只播追逐、登场、升级、功能、谢幕或报道。初登场表示本年首次观测到该型号，版本接力时分数也可能回落。反超要求两期都有双方成绩，分数优劣发生对调。SOTA 只看刷新过本任务年内最佳分数的型号，首期用来建立基准。
+- **产品动态**保留原文链接和适用范围。比如[豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement)在 6 月 23 日公布，跟随 6 月 25 日的榜单展示。日期和分数仍属于各自记录。产品退场、服务交接、接口关闭分开处理，缺测不会触发停服。[查阅角色和事件依据](./model-avatars.md)。
+- **打 call**按型号记在浏览器里，周榜详情与年度回放共享，站内热度的系列另计。禁用存储时仅当前页有效。**GitHub 应援**按系列持久记录。登录后在[相应系列的固定评论](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️，每个账号每个系列计一次，公开可撤回，无须发言。返回站点或点人数旁的刷新图标可重新读数。两种互动都不影响评测。
+
+点「回放」重看入场或年榜。暂停全站动效或启用系统的减少动态效果选项，页面直接展示最后一期，可以手动选日期。关闭 JavaScript 后仍可查看[全部评测分数和来源](https://ai-stack.site/models/scores/)。
 
 ### 规格与费用
 
@@ -313,7 +320,9 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 | 页面 | 参数 | 例子 |
 | --- | --- | --- |
 | 公开评测 | `board` 选择[任务](../blog/data/model_tasks.yaml)，`q` 查找型号。可按 `size` 或 `active` 筛选。支持成本的榜单可选 `sort=price`。 | [以成本排列文生视频](https://ai-stack.site/models/?board=video&sort=price) |
-| 周榜与年度图 | `period=week`、`recent`、`year` 对应三个时段。`move` 可选 `up`、`down`、`new`、`same`。年榜可用 `year` 选年份、`track` 追踪完整型号。 | [上升项](https://ai-stack.site/models/?board=arena&period=week&move=up#rank-filters) · [追踪 gemini-3-pro](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=gemini-3-pro#rank-movement) |
+| 周榜与年度图 | `period=week`、`recent`、`year` 对应三个时段。`move` 可选 `up`、`down`、`new`、`same`。年榜可用 `year` 选年份，`chart` 可选 `race`、`score`、`rank`。 | [上升项](https://ai-stack.site/models/?board=arena&period=week&move=up#rank-filters) · [名次曲线](https://ai-stack.site/models/?board=arena&period=year&chart=rank#rank-movement) |
+| 年榜筛选 | `track` 搜型号，可用逗号分隔。用 `series` 选系列、`tier` 选版本，`top` 选 10、20 或 50。`sota=1` 看刷新过年内纪录的型号，`unique=1` 每系取一款，`unique=0` 看多个版本。 | [GLM 各版本](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=GLM-5&unique=0#rank-movement) · [每系一款](https://ai-stack.site/models/?board=arena&period=year&year=2026&chart=score&unique=1#rank-movement) |
+| 同场追踪 | `watch` 追踪系列并保留对手，`chapter` 可选 `duel`、`arrival`、`power`、`feature`、`sunset`、`report`。选中公告时 URL 还会保存 `event`。同一天同类事件有多条时，保留完整链接里的型号。 | [追踪 GLM](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM#rank-movement) · [千问实时语音](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=feature&event=2026-09-21.voice#rank-movement) |
 | 模型库 | `org` 选系列，`source=publisher` 只看发布方，`source=channel` 只看平台。可同时指定 `size` 与 `active`。 | [Qwen 的 0.8B 权重仓库](https://ai-stack.site/models/?board=catalog&source=publisher&org=Qwen&size=0.8B) |
 | 费用 | `kind` 选计费方式，`count` 和 `output` 的单位见输入框。语言模型支持参数筛选，视频的 `resolution` 表示输出分辨率。 | [10 秒 720p 视频](https://ai-stack.site/models/?board=prices&kind=video&resolution=720p&count=10) · [十万输入、三千输出](https://ai-stack.site/models/?board=prices&kind=text&q=DeepSeek&count=100000&output=3000) |
 | 站内热度 | `board=heat` 默认近 30 天，`days=7` 切换到近一周。 | [近一周的站内提及](https://ai-stack.site/models/?board=heat&days=7) |
@@ -328,6 +337,7 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 python3 scripts/model_benchmarks.py --check
 python3 -m scripts.model_prices --check
 python3 -m scripts.model_catalog --check
+python3 -m crawler.model_events --check
 ```
 
 仅在需要**联网更新**时运行以下命令。三个脚本分别写入自己的快照，输出可在 Git 中逐项检查。
@@ -343,14 +353,37 @@ git diff --stat -- blog/data/model_benchmarks.json blog/data/model_prices.json b
 
 Arena 展开列表只采纳公开结构化名单中名称、名次、模型链接一致的记录，并核对首屏分数和成本。Agent Arena 指数按 1,000 × (1 + 平均信号得分) 换算后核对首屏。来源脚本仅按 JSON 读取，构建不会执行外部代码。[价格采集](../scripts/model_prices.py)按厂商校验，[模型目录采集](../scripts/model_catalog.py)按来源校验。CI 将三份结果与当批文章、趋势和图谱一并持久化。普通代码发布不改快照。
 
+### 事件采集与 GitHub 应援
+
+榜单成绩和产品公告有不同的来源与日期。[事件采集器](../crawler/model_events/)在定时或手动刷新数据时读取厂商更新日志、产品帮助页、仓库发布记录和停服表。每个来源有独立解析规则。新公告必须能确定日期、型号或产品、范围和原文依据。单一来源无法读取时保留已核验的历史。普通构建只校验仓库快照。
+
+```bash
+# 试读一家厂商的公告，不写文件
+python3 -m crawler.model_events --refresh --source bigmodel --dry-run
+# 刷新常规来源，核对新增证据
+python3 -m crawler.model_events --refresh
+git diff -- data/model-events/feed.json
+python3 -m crawler.model_events --check
+```
+
+人工复核历史时可给刷新命令加 `--backfill`。常规刷新只读近期列表和少量新文章。构建时合并[人工核验的公告](../data/model-events/2026.json)、[采集记录](../data/model-events/feed.json)和能对应到具体产品的本站文章，按任务和型号匹配。榜上未出现的型号、晚于最后一期的公告，以及不适用的产品线不会硬塞进时间轴。同一事件有人工校对版本时优先采用。反超、卫冕和年内纪录只由原榜成绩计算。
+
+[应援登记表](../blog/data/model_cheers.json)指向 [GitHub #684](https://github.com/g5n-dev/ai-stack/issues/684)。构建前可运行 `python3 scripts/model_cheers.py`，将公开的 ❤️ 数量写入忽略提交的 `blog/data/model_cheer_counts.json`。脚本只读取数量和登记信息。读数暂不可用时，页面仍提供前往 GitHub 的链接。直接浏览榜单不会向 GitHub 发送请求。
+
+已有的[监控任务](../.github/workflows/monitoring.yml)在主分支检查新系列。只接受[候选规则](../scripts/find_cheer_series.mjs)通过且尚无登记的系列，每次最多增加 3 个固定条目。站点没有留言入口。GitHub 本身的回复区仍遵循仓库权限，回复内容不会导入站点。发现误匹配时，先核对[系列映射](../blog/static/js/model-family.js)和已有登记。
+
+### 评测与模型库快照
+
 [模型库快照](../blog/static/data/model-catalog.json)中的发布方仓库和平台路由自动刷新。[模型卡参数](../blog/data/model_sizes.json)单独维护。补充型号时，请给出完整仓库名、固定版本和核验日期，分别核实总量、激活或组件的范围。模型卡更新后，重新跑以下检查，再按[完整静态构建](#完整静态构建)预览。
 
 ```bash
-python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
+python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py tests/test_model_events.py tests/test_model_cheers.py
 node --test tests/js/test_model_board.mjs
 ```
 
 ### 榜单历史与静态构建
+
+[界面验收和性能对照](../design-qa.md#模型榜单)列出了手机端的首屏、排序、换角色和离屏绘制测试。
 
 2026 年 12 月 30 日的版本中，19 项任务有 15 项可比较最近两期，其中 10 项还可比较上周。其余任务继续显示本期分数。对话偏好和网页开发的年度曲线分别有 99 期、113 期。有些任务只有两次观测，横轴只覆盖这两次发布。
 
@@ -540,7 +573,9 @@ python3 scripts/verify_graph.py --public-dir blog/public
 ```bash
 python3 scripts/capture_docs.py --only readme/home readme/search-matrix \
   readme/model-ranks readme/model-ranks-still readme/model-lookup \
-  readme/model-sizes readme/model-prices
+  readme/model-sizes readme/model-prices readme/model-budget \
+  readme/model-year readme/model-year-still readme/model-relay readme/model-hill \
+  design-qa/model-cast design-qa/model-year-phone
 python3 -m pytest -q tests/test_v1_release_contract.py
 ```
 

@@ -25,7 +25,7 @@
   </picture>
 </a>
 
-<p align="center"><sub>榜单、模型库和报价截自 2026 年 12 月 30 日的静态构建。各项评测单独标出原榜日期，沿用旧数据时另列核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
+<p align="center"><sub>榜单、模型库和报价按 2026 年 12 月 30 日的数据构建。各项评测单独标出原榜日期，沿用旧数据时另列核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
 
 [模型榜单](https://ai-stack.site/models/)默认展示公开评测。**19 个任务独立排名**。点前三名或列表中的型号，查看分数方向、原榜、评测方法和站内文章。仅有同系列资料时，页面会标明它与所选型号的关系。
 
@@ -35,14 +35,30 @@
 
 点一张卡片就能查同方向变化的完整名单。切到[网页开发周榜](https://ai-stack.site/models/?board=webdev&period=week#rank-movement)，再换成[最近两期](https://ai-stack.site/models/?board=webdev&period=recent#rank-movement)，能看到 12 月 29 日的成绩分别和 23 日、28 日比较。换了起点，升降幅度也可能变。
 
+### 谁接过了这一棒？
+
+[打开 2026 年 Arena 对话偏好榜](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)。2 月 17 日，GPT 从 Gemini 手里夺下第一。只过了两天，Gemini 又追了回来。两次交手，双方各拿了多少分？点一下飞在前面的角色，就能停在那期看原榜。
+
+年榜会按时间播完 99 期。角色们一起从左下向右上冲，遇到反超、接力和新功能发布，主角才会放大。到了最新一期，队形定住，鲸鱼娘划水、千问展扇，星云继续流动。下一轮会挑出不同的事件。
+
 <a href="https://ai-stack.site/models/?board=arena&amp;period=year&amp;year=2026#rank-movement">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/model-year-still.webp" />
-    <img src="./docs/assets/readme/model-year.webp" width="100%" alt="2026 年对话偏好榜的 99 期记录。流光从一月向十二月依次点亮四条名次曲线，榜首和图例随发布日期更新。" />
+    <img src="./docs/assets/readme/model-year.webp" width="100%" alt="2026 年 Arena 年榜。同一片星云中，模型角色交替领跑、反超和接棒，右边显示日期、型号与成绩。" />
   </picture>
 </a>
 
-在[年度走势](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)里左右滑动，或把焦点移到图上按方向键。点「当期榜首」追踪它，点图例突出一条曲线。**越靠上，名次越高。** 断线表示缺少可比记录，图例会给出首见或末次记录。也可查看[年度静帧](./docs/assets/readme/model-year-still.webp)和[历史来源](./docs/benchmarks/model-history-20261230.json)。
+[追踪 GLM](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM#rank-movement)。2 月 10 日，GLM-5 以 1470 分排在第 8 名。4 月 7 日接棒的 GLM-5.1 拿到 1467 分，排第 14。到了 8 月 19 日，GLM-5.3 Max 拿到 1484 分，排第 15。**分数涨了，名次为什么反而退了一位？** 看看同一时期其他模型跑到了哪里。这里的日期都指该型号在这份年榜里首次出现的日子。
+
+| [只看 GLM-5 各版本](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=GLM-5#rank-movement) | [每个系列只看当期第一款](https://ai-stack.site/models/?board=arena&period=year&year=2026&chart=score&unique=1#rank-movement) |
+| --- | --- |
+| ![8 月 19 日 GLM-5.3 Max 从 GLM-5.2 接棒的记录](./docs/assets/readme/model-relay.webp) | ![沿时间向右上方延展的分数爬坡视图，同一条斜网格上分数相同](./docs/assets/readme/model-hill.webp) |
+
+同一天，两个团队也可能在做相似的事。翻到 12 月 14 日，对照 [DeepSeek 的电脑操作](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=DeepSeek&chapter=feature&event=2026-12-14.guide#rank-movement)和 [ChatGPT Skydive](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GPT&chapter=feature&event=2026-12-14.guide#rank-movement)。还可以看 [Kimi 智能体协作](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Kimi&chapter=feature&event=2026-02-09.swarm#rank-movement)、[豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement)和[千问实时语音](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=feature&event=2026-09-21.voice#rank-movement)。点「关键事件」搜产品名或日期，可以核对原公告。卡片上的发布日和榜单的观测日分开显示。
+
+点「选角色」找到[鲸鱼娘](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=DeepSeek#rank-movement)。**打 call** 会触发她和附近角色的动作，按型号记在本机。想留下公开支持，可在 [GitHub 的系列条目](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️，每个账号在每个系列只计一次，可撤回，无需留言。
+
+[角色图鉴与事件来源](./docs/model-avatars.md) · [静帧](./docs/assets/readme/model-year-still.webp) · [名次曲线](https://ai-stack.site/models/?board=arena&period=year&year=2026&chart=rank#rank-movement) · [历史记录来源](./docs/benchmarks/model-history-20261230.json) · [界面与性能实测](./design-qa.md#模型榜单)
 
 ### 哪项评测适合手上的任务？
 
@@ -73,8 +89,8 @@
 | --- | ---: | --- |
 | 评测成绩 | 2,155 | 19 项任务分开计数，同一模型可参加多项。9 项重新核验，10 项 Arena 评测沿用此前核验的成绩。 |
 | 厂商 API 费率 | 165 | 来自 8 家厂商。同一型号可能分地区、档位或时段计价。 |
-| 模型库 | 10,741 | 43 个发布方的 10,250 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
-| 有总参数规格 | 4,520 | 共 215 种规格，含型号标称值。 |
+| 模型库 | 10,743 | 43 个发布方的 10,252 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
+| 有总参数规格 | 4,521 | 共 215 种规格，含型号标称值。 |
 | 有激活参数规格 | 428 | 共 52 种规格，同一记录可同时有总量和激活量。 |
 
 当前覆盖范围以各页的来源和核验日期为准。缺席某项评测或没有公开价格的型号，仍可在模型库中按版本查找。
@@ -282,7 +298,7 @@
 [Build and Deploy](./.github/workflows/deploy.yml) 有两种入口。每小时第 17 分钟的计划任务和勾选 `refresh_data` 的手动任务会采集新数据。普通 `main` 推送和关闭刷新选项的手动任务使用仓库快照。
 
 1. **采集文章。** 从 arXiv、GitHub Trending、Hacker News、掘金和博客播客收录材料，按证据范围整理新稿。
-2. **同步公开数据。** 刷新时，在无模型密钥的校验任务中分别读取[评测成绩](./scripts/model_benchmarks.py)、[厂商报价](./scripts/model_prices.py)和[模型目录](./scripts/model_catalog.py)。若某个来源超时、字段变化或数据不完整，页面标明「沿用」及上次核验日期。没有合格快照时停止发布。[离线校验与手动刷新](./docs/README.md#评测同步)
+2. **同步公开数据。** 刷新时，在无模型密钥的校验任务中分别读取[评测成绩](./scripts/model_benchmarks.py)、[厂商报价](./scripts/model_prices.py)、[模型目录](./scripts/model_catalog.py)和[厂商公告](./crawler/model_events/)。若某个来源超时、字段变化或数据不完整，页面标明「沿用」及上次核验日期。没有合格快照时停止发布。[离线校验与手动刷新](./docs/README.md#评测同步)
 3. **构建与核对。** 校验内容、事件谱系、趋势和图谱。若有数据变化，先通过受保护的 CI 再合并数据提交。按实际发布的提交构建 Hugo 和 Pagefind。发布后可对照[版本标记](https://ai-stack.site/ai_stack_release_v1.json)、[文章归档](https://ai-stack.site/posts/)、[RSS](https://ai-stack.site/index.xml)、[图谱](https://ai-stack.site/scenarios/)和[站点地图](https://ai-stack.site/sitemap.xml)。
 4. **可选的搜索引擎通知。** 线上验证通过后，按[部署配置](./DEPLOYMENT.md#3-github-actions-secrets-与-variables)向 Google Search Console 提交站点地图、向百度和 IndexNow 提交网址。未配置的服务会跳过。提交成功也无法保证收录。
 
@@ -379,7 +395,7 @@ bash scripts/run_local.sh --serve
 ```bash
 git switch -c feature/your-change
 python3 -m pip install pytest==9.0.3
-python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
+python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py tests/test_model_events.py tests/test_model_cheers.py
 node --test tests/js/test_model_board.mjs
 npm test
 ```

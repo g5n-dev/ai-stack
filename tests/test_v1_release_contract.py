@@ -37,7 +37,7 @@ def test_documentation_images_are_reproducible_and_linked() -> None:
                 "readme/graph-day-loading": 60,
                 "readme/reading-progress": 60,
                 "readme/model-ranks": 45,
-                "readme/model-year": 72,
+                "readme/model-year": 144,
             }.get(name, 30)
             assert body.count(b"ANMF") == expected, name
             width, height = (1 + int.from_bytes(body[i:i+3], "little") for i in (24, 27))
