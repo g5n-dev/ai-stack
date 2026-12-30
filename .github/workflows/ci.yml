@@ -165,6 +165,8 @@ jobs:
             tests/test_pipeline_safety.py \
             tests/test_static_search_configuration.py \
             tests/test_pagefind_catalog.py \
+            tests/test_site_design_system.py \
+            tests/test_typography_system.py \
             tests/test_template_hardening.py \
             tests/test_secret_safe_logging.py \
             tests/test_seo_and_search_notify.py \

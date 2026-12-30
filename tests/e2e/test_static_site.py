@@ -1322,6 +1322,11 @@ def test_model_plain_html_contains_all_scores(browser: Browser, site_url: str) -
         page = context.new_page()
         page.goto(f"{site_url}/models/")
         page.get_by_role("link", name="查看全部评测分数和来源").click()
+        expect(page.locator("[data-site-header]")).to_have_count(1)
+        expect(page.locator("h1.site-page-title")).to_have_text("全部评测分数")
+        expect(page.locator('meta[name="robots"]')).to_have_attribute("content", "noindex, follow")
+        page.set_viewport_size({"width": 360, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
         for key, board in scores.items():
             items = page.locator(f"section#{key} li")
