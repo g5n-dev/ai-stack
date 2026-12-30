@@ -381,7 +381,7 @@
   overflow-wrap: anywhere;
   color: var(--pulse-text);
 }
-.rank-track, .rank-playback { display: grid; align-self: end; }
+.rank-track, .rank-playback { display: grid; align-self: end; text-wrap: balance; }
 .rank-track > span, .rank-playback span { grid-area: 1 / 1; }
 .rank-span { color: var(--pulse-copy); }
 .rank-playback span { opacity: 0; color: rgb(var(--trail)); }
@@ -832,6 +832,8 @@
 }
 @media (max-width: 759px) {
   .model-page .pulse-hero { min-height: 126px; }
+  .model-page .pulse-hero__copy { min-width: 0; }
+  .model-page .site-page-lead { padding-inline-end: 44px; text-wrap: balance; }
   .rank-task button { min-height: 25px; gap: 2px; }
   .rank-unit { font-size: var(--site-meta-size); }
   .rank-task { gap: 3px; padding: 9px 9px 1px; }
@@ -863,7 +865,7 @@
     padding: 7px 8px 2px;
   }
   .rank-task a { overflow-wrap: anywhere; }
-  .rank-task .rank-stamp { text-align: right; }
+  .rank-task .rank-stamp { text-align: right; max-inline-size: 8.5em; text-wrap: balance; }
   .rank-task .rank-stamp:not(.retained) { display: none; }
   .rank-options { gap: 6px; }
   /* Preserve the question for assistive technology. The selected task's
@@ -886,9 +888,11 @@
   .rank-winner__result b { font-size: 16px; }
 }
 @media (max-width: 359px) {
+  .model-page .particle-toggle { top: 16px; bottom: auto; }
+  .model-page .site-page-lead { padding-inline-end: 0; }
   .rank-task { padding-inline: 6px; }
   .rank-task a { grid-column: 1 / -1; }
-  .rank-task .rank-stamp.retained { grid-column: 1 / -1; text-align: left; padding-bottom: 5px; }
+  .rank-task .rank-stamp.retained { grid-column: 1 / -1; text-align: left; padding-bottom: 5px; max-inline-size: none; }
   .rank-winner__name { -webkit-line-clamp: 3; }
 }
 

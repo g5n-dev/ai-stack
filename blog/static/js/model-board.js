@@ -363,6 +363,10 @@
     image: ["张", "picture", "图像尺寸和质量"],
     video: ["条", "video", "时长、分辨率和输入素材"],
   };
+  function retainedLabel(board, compact = false) {
+    if (board.arena_export && board.cost_unit) return "成本沿用 " + board.checked;
+    return "沿用 " + board.checked + (compact ? "" : " 核验结果");
+  }
   function costLink(item, full = false) {
     const board = boards[task.key];
     const unit = costs[board.cost_unit][0];
@@ -774,7 +778,7 @@
       frame.append(button, node("p", "", choice.hint), link(choice.title + " ↗", choice.url));
       frame.querySelector("a").setAttribute("aria-label", choice.label + " · " + choice.title + " 官方榜单");
       const scores = boards[choice.key];
-      const stamp = node("span", "rank-stamp", scores.retained ? "沿用 " + scores.checked : scores.as_of);
+      const stamp = node("span", "rank-stamp", scores.retained ? retainedLabel(scores, true) : scores.as_of);
       if (scores.retained) stamp.classList.add("retained");
       frame.append(stamp);
       options.append(frame);
@@ -862,7 +866,7 @@
       const source = link(other.title + " · " + other.label + " ↗", other.url);
       header.append(source, node("span", "", other.metric + (other.lower ? " ↓" : " ↑")),
         node("span", "rank-stamp", board.as_of));
-      if (board.retained) header.append(node("span", "rank-stamp retained", "沿用 " + board.checked + " 核验结果"));
+      if (board.retained) header.append(node("span", "rank-stamp retained", retainedLabel(board)));
       if (rows.length > preview) header.append(link("查看全部 " + rows.length + " 条 →", "?" + params + "#rank-filter"));
       group.append(header);
       for (const found of previewRows(rows, term, preview)) {
@@ -1160,8 +1164,7 @@
         node("span", "", version + date), link("官方榜单 ↗", task.url));
       if (publication) caption.append(link("分数来源 ↗", publication.url));
       if (task.method) caption.append(link("评测方法 ↗", task.method));
-      if (board.retained) caption.append(node("strong", "",
-        publication && board.cost_unit ? "成本沿用 " + board.checked : "沿用 " + board.checked + " 核验结果"));
+      if (board.retained) caption.append(node("strong", "", retainedLabel(board)));
       const extra = board.datasets ? "官方筛选器选中 " + board.datasets + " 个数据集，按所选语言的可用结果统计。" : "";
       const order = sharedRanks(task.key) ? "按该指标重排，同分并列。" : "同分保留原榜顺序。";
       byId("explainer").textContent = task.description;

@@ -669,7 +669,12 @@ def _serve_scores(page: Page, site_url: str, public_dir: Path, scores: dict) -> 
 def _cost_fixture(page: Page, site_url: str, public_dir: Path) -> None:
     """Keep testing price controls on days when only the score export is available."""
     scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
-    board = scores["arena"]
+    if "cost_unit" not in scores["arena"]:
+        _with_costs(scores["arena"])
+        _serve_scores(page, site_url, public_dir, scores)
+
+
+def _with_costs(board: dict) -> None:
     if "cost_unit" in board:
         return
     board.pop("arena_export")
@@ -680,7 +685,41 @@ def _cost_fixture(page: Page, site_url: str, public_dir: Path) -> None:
         row["p50_usd"] = None if i % 8 == 0 else (i % 3 + 1) / 100
         if "record" in row:
             row["record"] = token
+
+
+def test_model_board_distinguishes_rechecked_scores_on_small_screens(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    from scripts import arena_export
+
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    _with_costs(board)
+    board["arena_export"] = arena_export.publication(
+        "arena", "d" * 40, board["as_of"], board["checked"]
+    )
+    board["retained"] = True
     _serve_scores(page, site_url, public_dir, scores)
+    page.set_viewport_size({"width": 320, "height": 740})
+    page.goto(f"{site_url}/models/?board=arena")
+    label = "成本沿用 " + board["checked"]
+    current = page.locator(".rank-task:has([aria-pressed=true]) .rank-stamp")
+    expect(current).to_have_text(label)
+    expect(page.locator("#rank-caption")).to_contain_text(label)
+    expect(page.locator("#rank-source")).to_contain_text("分数核验 " + board["checked"])
+    expect(page.locator('[data-sort="price"]')).to_be_visible()
+    # The CSS arrives in the initial page. The annual stylesheet stays lazy.
+    assert not page.locator('head link[rel="stylesheet"]').count()
+    for width in (320, 360, 390, 760):
+        page.set_viewport_size({"width": width, "height": 740})
+        assert page.evaluate("""() => {
+          const toggle = document.querySelector('.particle-toggle').getBoundingClientRect();
+          const text = new Range();
+          text.selectNodeContents(document.querySelector('.pulse-hero .site-page-lead'));
+          return document.documentElement.scrollWidth <= innerWidth &&
+            [...text.getClientRects()].every(r => r.right <= toggle.left ||
+                r.bottom <= toggle.top || r.top >= toggle.bottom);
+        }"""), width
 
 
 def test_public_export_shows_its_basis_without_old_prices(
