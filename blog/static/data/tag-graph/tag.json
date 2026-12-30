@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T09:32:16Z",
+  "generated_at": "2026-12-30T02:43:20Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -133,7 +133,7 @@
       "strength": 1,
       "target": "tag:AI 编程",
       "type": "cooccurrence",
-      "weight": 140
+      "weight": 141
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:AWS Fargate",
@@ -757,7 +757,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 284
+      "weight": 285
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:工具调用",
@@ -1501,7 +1501,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 36
+      "weight": 37
     },
     {
       "id": "edge:cooccurrence:tag:AI 编程->tag:工具调用",
@@ -6389,7 +6389,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Mistral->tag:语音识别",
@@ -9892,7 +9892,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1012,
+      "article_count": 1013,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9906,7 +9906,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1697.2
+      "weighted_degree": 1699.2
     },
     {
       "article_count": 34,
@@ -9926,7 +9926,7 @@
       "weighted_degree": 53.6
     },
     {
-      "article_count": 176,
+      "article_count": 177,
       "category": "场景",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9940,7 +9940,7 @@
       "name": "AI 编程",
       "rank": 4,
       "related_count": 58,
-      "weighted_degree": 390.6
+      "weighted_degree": 392.6
     },
     {
       "article_count": 6,
@@ -9955,7 +9955,7 @@
       "legacy_id": "Algorithms",
       "level": 6,
       "name": "Algorithms",
-      "rank": 90,
+      "rank": 91,
       "related_count": 8,
       "weighted_degree": 10
     },
@@ -10618,7 +10618,7 @@
       "legacy_id": "AWS Fargate",
       "level": 6,
       "name": "AWS Fargate",
-      "rank": 91,
+      "rank": 92,
       "related_count": 9,
       "weighted_degree": 10
     },
@@ -11264,7 +11264,7 @@
       "legacy_id": "Google Cloud",
       "level": 6,
       "name": "Google Cloud",
-      "rank": 92,
+      "rank": 93,
       "related_count": 8,
       "weighted_degree": 9.6
     },
@@ -11660,7 +11660,7 @@
       "weighted_degree": 7
     },
     {
-      "article_count": 13,
+      "article_count": 14,
       "category": "品牌",
       "color": "#f59e0b",
       "community_id": "community:tag:Mistral 5",
@@ -11672,9 +11672,9 @@
       "legacy_id": "Mistral",
       "level": 6,
       "name": "Mistral",
-      "rank": 94,
+      "rank": 90,
       "related_count": 7,
-      "weighted_degree": 9
+      "weighted_degree": 10
     },
     {
       "article_count": 2,
@@ -12187,7 +12187,7 @@
       "weighted_degree": 6
     },
     {
-      "article_count": 33,
+      "article_count": 34,
       "category": "架构",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12425,7 +12425,7 @@
       "weighted_degree": 244
     },
     {
-      "article_count": 896,
+      "article_count": 898,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12439,7 +12439,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1271.2
+      "weighted_degree": 1274.2
     },
     {
       "article_count": 53,

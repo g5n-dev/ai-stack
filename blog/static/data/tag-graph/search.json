@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-29T09:32:16Z",
+  "generated_at": "2026-12-30T02:43:20Z",
   "items": [
     {
-      "article_count": 1012,
+      "article_count": 1013,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1697.2
+      "weighted_degree": 1699.2
     },
     {
-      "article_count": 896,
+      "article_count": 898,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 108,
@@ -38,7 +38,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1271.2
+      "weighted_degree": 1274.2
     },
     {
       "article_count": 159,
@@ -54,7 +54,7 @@
       "weighted_degree": 410
     },
     {
-      "article_count": 176,
+      "article_count": 177,
       "category": "场景",
       "community_id": "community:tag:AI 编程",
       "degree": 59,
@@ -64,7 +64,7 @@
       "legacy_id": "AI 编程",
       "name": "AI 编程",
       "rank": 4,
-      "weighted_degree": 390.6
+      "weighted_degree": 392.6
     },
     {
       "article_count": 151,
@@ -808,7 +808,7 @@
       "weighted_degree": 23
     },
     {
-      "article_count": 33,
+      "article_count": 34,
       "category": "架构",
       "community_id": "community:tag:AI 编程",
       "degree": 9,
@@ -1172,6 +1172,19 @@
       "weighted_degree": 11
     },
     {
+      "article_count": 14,
+      "category": "品牌",
+      "community_id": "community:tag:Mistral 5",
+      "degree": 7,
+      "description": "此处通常指 Mistral AI 及其模型，本站记录涉及语言模型、文档识别与工具调用。",
+      "id": "tag:Mistral",
+      "layer": "tag",
+      "legacy_id": "Mistral",
+      "name": "Mistral",
+      "rank": 90,
+      "weighted_degree": 10
+    },
+    {
       "article_count": 6,
       "category": "领域",
       "community_id": "community:tag:Weather",
@@ -1181,7 +1194,7 @@
       "layer": "tag",
       "legacy_id": "Algorithms",
       "name": "Algorithms",
-      "rank": 90,
+      "rank": 91,
       "weighted_degree": 10
     },
     {
@@ -1194,7 +1207,7 @@
       "layer": "tag",
       "legacy_id": "AWS Fargate",
       "name": "AWS Fargate",
-      "rank": 91,
+      "rank": 92,
       "weighted_degree": 10
     },
     {
@@ -1207,7 +1220,7 @@
       "layer": "tag",
       "legacy_id": "Google Cloud",
       "name": "Google Cloud",
-      "rank": 92,
+      "rank": 93,
       "weighted_degree": 9.6
     },
     {
@@ -1220,21 +1233,8 @@
       "layer": "application",
       "legacy_id": "api",
       "name": "API服务",
-      "rank": 93,
-      "weighted_degree": 9.6
-    },
-    {
-      "article_count": 13,
-      "category": "品牌",
-      "community_id": "community:tag:Mistral 5",
-      "degree": 7,
-      "description": "此处通常指 Mistral AI 及其模型，本站记录涉及语言模型、文档识别与工具调用。",
-      "id": "tag:Mistral",
-      "layer": "tag",
-      "legacy_id": "Mistral",
-      "name": "Mistral",
       "rank": 94,
-      "weighted_degree": 9
+      "weighted_degree": 9.6
     },
     {
       "article_count": 4,
@@ -1302,7 +1302,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 896,
+      "article_count": 898,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1614,7 +1614,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1063,
+      "article_count": 1064,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1012,
+      "article_count": 1013,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -2303,7 +2303,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 896,
+      "article_count": 898,
       "category": "ai",
       "community_id": null,
       "degree": 3,

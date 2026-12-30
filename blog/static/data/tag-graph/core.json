@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T09:32:16Z",
+  "generated_at": "2026-12-30T02:43:20Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1012,
+      "article_count": 1013,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -643,7 +643,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 1063,
+      "article_count": 1064,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -690,7 +690,7 @@
       "legacy_id": "api",
       "level": 4,
       "name": "API服务",
-      "rank": 93,
+      "rank": 94,
       "weighted_degree": 9.6
     },
     {
@@ -1306,7 +1306,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 896,
+      "article_count": 898,
       "category": "nlp",
       "color": "#d97706",
       "community_id": null,
@@ -1323,7 +1323,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 896,
+      "article_count": 898,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
