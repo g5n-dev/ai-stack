@@ -37,7 +37,7 @@
 
 ### 谁接过了这一棒？
 
-[打开 2026 年 Arena 对话偏好榜](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)。2 月 17 日，GPT 从 Gemini 手里夺下第一。只过了两天，Gemini 又追了回来。两次交手，双方各拿了多少分？点一下飞在前面的角色，就能停在那期看原榜。
+[打开 2026 年 Arena 对话偏好榜](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)。2 月 17 日，GPT 以 1502 分超过 Gemini 的 1500 分，升到第三。两天后，Gemini 一分没涨，却拿回了第三。点一下角色，看看 GPT 这两天掉了多少分。
 
 年榜会按时间播完 99 期。角色们一起从左下向右上冲，遇到反超、接力和新功能发布，主角才会放大。到了最新一期，队形定住，鲸鱼娘划水、千问展扇，星云继续流动。下一轮会挑出不同的事件。
 
@@ -80,6 +80,8 @@
 
 试试输入完整型号 [DeepSeek-V3](https://ai-stack.site/models/?board=arena&q=DeepSeek-V3#rank-filter)。即使带后缀的版本得分更高，页面也会优先选中原型号，并在其他任务的预览中为它保留位置。筛选尺寸或按成本排序时保留原名次，前三席也保持不变。
 
+**分数和成本分别核验。** Arena 原榜暂时打不开时，点「分数来源」可以看这期成绩对应的官方数据集。若新一期只有分数，页面会收起成本列和成本排序。[查看核验规则](./docs/README.md#arena-成绩与成本的核验)
+
 另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 19 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
 
 <details>
@@ -89,7 +91,7 @@
 | --- | ---: | --- |
 | 评测成绩 | 2,155 | 19 项任务分开计数，同一模型可参加多项。9 项重新核验，10 项 Arena 评测沿用此前核验的成绩。 |
 | 厂商 API 费率 | 165 | 来自 8 家厂商。同一型号可能分地区、档位或时段计价。 |
-| 模型库 | 10,743 | 43 个发布方的 10,252 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
+| 模型库 | 10,745 | 43 个发布方的 10,254 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
 | 有总参数规格 | 4,521 | 共 215 种规格，含型号标称值。 |
 | 有激活参数规格 | 428 | 共 52 种规格，同一记录可同时有总量和激活量。 |
 

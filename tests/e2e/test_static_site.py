@@ -651,6 +651,71 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
     assert _basic_wcag_violations(page) == []
 
 
+def _serve_scores(page: Page, site_url: str, public_dir: Path, scores: dict) -> None:
+    html = (public_dir / "models/index.html").read_text()
+    fixture = re.sub(
+        r"""data-scores=(["']).*?\1""",
+        lambda _: f'data-scores="{escape(json.dumps(scores))}"',
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    page.route(
+        re.compile(rf"^{re.escape(site_url)}/models/(?:\?.*)?$"),
+        lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"),
+    )
+
+
+def _cost_fixture(page: Page, site_url: str, public_dir: Path) -> None:
+    """Keep testing price controls on days when only the score export is available."""
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    if "cost_unit" in board:
+        return
+    board.pop("arena_export")
+    board["cost_unit"] = "task"
+    for i, row in enumerate(board["rows"]):
+        token = f"fixture-{i}"
+        row["url"] = "https://arena.ai/leaderboard/chat/text/models/" + token
+        row["p50_usd"] = None if i % 8 == 0 else (i % 3 + 1) / 100
+        if "record" in row:
+            row["record"] = token
+    _serve_scores(page, site_url, public_dir, scores)
+
+
+def test_public_export_shows_its_basis_without_old_prices(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    from scripts import arena_export
+
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    board.pop("cost_unit", None)
+    board["arena_export"] = arena_export.publication(
+        "arena", "c" * 40, board["as_of"], board["checked"]
+    )
+    board["retained"] = False
+    for row in board["rows"]:
+        row.pop("url", None)
+        row.pop("p50_usd", None)
+        row.pop("preliminary", None)
+    for field in ("previous", "past_weeks"):
+        board.pop(field, None)
+    _serve_scores(page, site_url, public_dir, scores)
+    page.set_viewport_size({"width": 320, "height": 720})
+    page.goto(f"{site_url}/models/?board=arena")
+    expect(page.locator("#rank-caption")).to_contain_text("数据集发布")
+    expect(page.locator("#rank-caption a", has_text="分数来源")).to_have_attribute(
+        "href", board["arena_export"]["url"]
+    )
+    expect(page.locator(".rank-winner__name").first).to_have_text(board["rows"][0]["name"])
+    expect(page.locator('[data-sort="price"]')).to_be_hidden()
+    expect(page.locator(".rank-cost,.rank-observed")).to_have_count(0)
+    expect(page.locator(".rank-outbound a", has_text="模型资料")).to_have_count(0)
+    expect(page.locator("#rank-note")).to_contain_text("未提供逐项成本")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def _model_movement(
     page: Page, site_url: str, public_dir: Path, *, defending: bool = False
 ) -> tuple[list[dict], str]:
@@ -661,33 +726,25 @@ def _model_movement(
     rows = board["rows"]
     published = datetime.fromisoformat(board["as_of"])
     day = (published - timedelta(days=published.weekday() + 1)).date().isoformat()
-    missing = {"url": "/models/prior-only"}
+    missing = {"url": "/models/prior-only", "name": "prior-only"}
     before = (
         [rows[0], rows[2], rows[1], missing, *rows[4:]]
         if defending
         else [rows[1], rows[0], missing, *rows[3:]]
     )
     board["previous"] = {
-        "source": "snapshot",
+        "source": "snapshot" if board.get("cost_unit") else "archive",
         "edition": board["edition"],
         "as_of": day,
-        "rows": [[r["url"].rsplit("/", 1)[1], rows[i]["score"]] for i, r in enumerate(before)],
+        "rows": [
+            [r["url"].rsplit("/", 1)[1] if board.get("cost_unit") else r["name"], rows[i]["score"]]
+            for i, r in enumerate(before)
+        ],
     }
     board.pop("past_weeks", None)
     scores["asr-zh"].pop("previous", None)
     scores["asr-zh"].pop("past_weeks", None)
-    html = (public_dir / "models/index.html").read_text()
-    fixture = re.sub(
-        r"""data-scores=(["']).*?\1""",
-        lambda _: f'data-scores="{escape(json.dumps(scores))}"',
-        html,
-        count=1,
-        flags=re.DOTALL,
-    )
-    page.route(
-        f"{site_url}/models/",
-        lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"),
-    )
+    _serve_scores(page, site_url, public_dir, scores)
     return rows, day
 
 
@@ -1336,7 +1393,10 @@ def test_model_plain_html_contains_all_scores(browser: Browser, site_url: str) -
         context.close()
 
 
-def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_url: str) -> None:
+def test_model_board_pagination_cost_order_and_same_name_links(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    _cost_fixture(page, site_url, public_dir)
     page.goto(f"{site_url}/models/?board=arena")
     rows = json.loads(page.locator("#rank-board").get_attribute("data-scores") or "{}")["arena"][
         "rows"
@@ -1380,8 +1440,9 @@ def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_
 
 
 def test_model_sort_cache_releases_expanded_rows_and_preserves_page_state(
-    page: Page, site_url: str
+    page: Page, site_url: str, public_dir: Path
 ) -> None:
+    _cost_fixture(page, site_url, public_dir)
     page.goto(f"{site_url}/models/?board=arena")
     entries = page.locator("#rank-rows .rank-entry")
     expect(entries).to_have_count(25)
@@ -1518,8 +1579,9 @@ def test_model_lookup_keeps_task_metrics_and_links_outside_the_current_list(
 
 
 def test_model_lookup_prioritizes_the_complete_name_without_renumbering(
-    page: Page, site_url: str
+    page: Page, site_url: str, public_dir: Path
 ) -> None:
+    _cost_fixture(page, site_url, public_dir)
     page.goto(f"{site_url}/models/?board=arena")
     field = page.locator("#rank-filter")
     board = page.locator("#rank-board")

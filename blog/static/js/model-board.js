@@ -55,7 +55,9 @@
       return Math.floor((d + 3) / 7);
     };
     return [board.previous, board.past_weeks?.at(-1)].find(source =>
-      source && week(board.as_of) - week(source.as_of) === 1);
+      source && week(board.as_of) - week(source.as_of) === 1 &&
+      // Never compare profile ids from an older page with names from a score-only export.
+      !(board.arena_export && !board.cost_unit && source.source === "snapshot"));
   }
   function sharedRanks(key) {
     return !key || ["asr-zh", "mmmu", "arc2", "arc3", "swe"].includes(key);
@@ -1151,20 +1153,27 @@
     if (task) {
       const version = board.edition.startsWith("v") ? board.edition + " · " : "";
       const dateType = { helm: "文件更新", mmmu: "最新参评", arc2: "最新模型", arc3: "最新模型", swe: "最新提交" };
-      const date = (dateType[task.key] || (version ? "版本日期" : "榜单更新")) + " " + board.as_of;
+      const publication = board.arena_export;
+      const scoresOnly = publication && !board.cost_unit;
+      const date = (scoresOnly ? "数据集发布" : dateType[task.key] || (version ? "版本日期" : "榜单更新")) + " " + board.as_of;
       caption.replaceChildren(node("span", "rank-direction", task.metric + (task.lower ? " ↓ 越低越好" : " ↑ 越高越好")),
         node("span", "", version + date), link("官方榜单 ↗", task.url));
+      if (publication) caption.append(link("分数来源 ↗", publication.url));
       if (task.method) caption.append(link("评测方法 ↗", task.method));
-      if (board.retained) caption.append(node("strong", "", "沿用 " + board.checked + " 核验结果"));
+      if (board.retained) caption.append(node("strong", "",
+        publication && board.cost_unit ? "成本沿用 " + board.checked : "沿用 " + board.checked + " 核验结果"));
       const extra = board.datasets ? "官方筛选器选中 " + board.datasets + " 个数据集，按所选语言的可用结果统计。" : "";
       const order = sharedRanks(task.key) ? "按该指标重排，同分并列。" : "同分保留原榜顺序。";
       byId("explainer").textContent = task.description;
       const costNote = board.cost_unit ? " 成本按 Arena 显示精度保留两位小数，最低显示 $0.01。计价样本不足 100 个、覆盖率不到一半或缺测时显示「—」。" : "";
-      byId("note").textContent = extra + "收录 " + rows.length + " 条记录，" + order +
-        "条形从零起，长度表示数值。筛选和成本排序只影响下方列表，前三席保留原排名。" +
+      const evidence = !publication ? "" : scoresOnly ?
+        "本期采用 Arena 在 " + publication.as_of + " 发布的型号、名次和分数。数据集未提供逐项成本和型号链接。" :
+        "分数与 " + publication.as_of + " 发布的 Arena 数据集逐项一致。成本和型号链接来自原榜页面。";
+      byId("note").textContent = evidence + extra + "收录 " + rows.length + " 条记录，" + order +
+        "条形从零起，长度表示数值。筛选" + (board.cost_unit ? "和成本排序" : "") + "只影响下方列表，前三席保留原排名。" +
         (board.previous ? "周榜按发布日期分周，从周一算起，与前一周最后一次发布对照。新上榜表示上期未列入，未必是新发布的模型。" : "") +
         "参数优先使用原榜规格，其次取同名模型卡或型号标称值。激活量单独筛选。" + costNote;
-      source.textContent = date + " · 最近核验 " + board.checked + " · ";
+      source.textContent = date + (publication ? " · 分数核验 " + publication.checked : " · 最近核验 " + board.checked) + " · ";
       source.append(link(task.title + " ↗", task.url));
     } else {
       const date = snapshot.end ? new Date(snapshot.end * 1000).toLocaleString("zh-CN",

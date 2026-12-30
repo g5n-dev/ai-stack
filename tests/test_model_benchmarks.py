@@ -19,6 +19,258 @@ def boards():
     return json.loads(ranks.FILE.read_bytes())
 
 
+def public_arena(key="arena", *, stamp="2026-12-20"):
+    rows = [
+        {
+            "name": f"Example {i}",
+            "score": 1300 - i,
+            "url": ranks.arena_url(key) + f"/models/row-{i}",
+            "p50_usd": 0.12 if i != 1 else None,
+        }
+        for i in range(4)
+    ]
+    return dict(
+        edition=ranks.ARENAS[key][1],
+        size=4,
+        rows=rows,
+        checked=stamp,
+        as_of=stamp,
+        retained=True,
+        cost_unit=ranks.cost_unit(key),
+    )
+
+
+def test_export_confirms_scores_without_changing_page_date_cost_or_previous(boards, monkeypatch):
+    from scripts import arena_export
+
+    board = public_arena()
+    today = datetime.fromisoformat("2026-12-28").date()
+    rev = "a" * 40
+    data = {k: dict(v, retained=False) for k, v in boards.items()}
+    data.update(arena=board, agent=dict(boards["agent"], retained=True))
+    calls = []
+
+    def get(key, revision, deadline):
+        calls.append((key, revision))
+        return "2026-12-21", ranks.observation_names(board)
+
+    monkeypatch.setattr(arena_export, "revision", lambda deadline: rev)
+    monkeypatch.setattr(arena_export, "fetch", get)
+    ranks.reconcile_exports(data, today)
+    updated = data["arena"]
+    assert updated == dict(
+        board, arena_export=arena_export.publication("arena", rev, "2026-12-21", str(today))
+    )
+    assert updated["checked"] == "2026-12-20" and updated["retained"]
+    ranks.reconcile_exports(data, today)
+    assert calls == [("arena", rev)] and data["arena"] == updated
+    assert data["agent"] == dict(boards["agent"], retained=True)
+    # A stale export never restores a prior ordering or refreshes its checked date.
+    monkeypatch.setattr(arena_export, "revision", lambda deadline: "b" * 40)
+    monkeypatch.setattr(arena_export, "fetch", lambda *a: ("2026-12-18", []))
+    ranks.reconcile_exports(data, today + timedelta(days=1))
+    assert data["arena"] == updated
+
+
+def test_score_only_release_and_return_to_profiles_preserve_comparisons():
+    first = public_arena()
+    first["previous"] = ranks.ranking_snapshot("arena", public_arena(stamp="2026-12-12"))
+    today = datetime.fromisoformat("2026-12-28").date()
+    new = [["Example 2", 1500], ["New", 1491], ["Example 0", 1407], ["New", 1280]]
+    current = ranks.apply_export("arena", first, "c" * 40, "2026-12-21", new, today)
+    ranks.validate_board("arena", current, today)
+    assert current["as_of"] == "2026-12-21" and not current["retained"]
+    assert current["previous"]["rows"] == ranks.observation_names(first)
+    assert current["previous"]["source"] == current["past_weeks"][0]["source"] == "archive"
+    assert current["past_weeks"][0]["rows"] == ranks.observation_names(first)
+    assert current["rows"][1]["record"] != current["rows"][3]["record"]
+    assert "cost_unit" not in current
+    assert all("p50_usd" not in r and "url" not in r for r in current["rows"])
+    # Retrying a publication never creates a fresh comparison.
+    again = ranks.apply_export("arena", current, "d" * 40, "2026-12-21", new, today)
+    ranks.validate_board("arena", again, today)
+    assert again["rows"] == current["rows"] and again["previous"] == current["previous"]
+    # The same scores can be republished. Update the publisher reference,
+    # keep the date they first appeared, and never add a spurious title defense.
+    other = ranks.apply_export("arena", current, "e" * 40, "2026-12-25", new, today)
+    ranks.validate_board("arena", other, today)
+    assert other["arena_export"]["as_of"] == "2026-12-25"
+    assert other == dict(current, arena_export=other["arena_export"])
+    newer = public_arena(stamp="2026-12-26")
+    previous = ranks.previous_period("arena", newer, current)
+    assert previous["rows"] == new and previous["source"] == "archive"
+    assert (
+        ranks.previous_period("arena", public_arena(stamp="2026-12-21"), current)
+        == current["previous"]
+    )
+    for bad in (
+        dict(current, arena_export=dict(current["arena_export"], url="https://example.com/test")),
+        dict(current, arena_export=dict(current["arena_export"], as_of="2026-12-20")),
+        dict(current, previous=ranks.ranking_snapshot("arena", first)),
+        dict(current, cost_unit=ranks.cost_unit("arena")),
+        dict(current, rows=[first["rows"][0], *current["rows"][1:]]),
+    ):
+        with pytest.raises((KeyError, ValueError)):
+            ranks.validate_board("arena", bad, today)
+
+
+@pytest.mark.parametrize(
+    "issue", ["conflict", "future", "truncated", "different", "flat", "markup", "io"]
+)
+def test_export_failure_never_overwrites_primary_or_reports_text(
+    boards, monkeypatch, capsys, issue
+):
+    from scripts import arena_export
+
+    first = public_arena()
+    today = datetime.fromisoformat("2026-12-28").date()
+    data = {k: dict(v, retained=False) for k, v in boards.items()}
+    data["arena"] = first
+
+    def get(*_):
+        pairs = ranks.observation_names(first)
+        pairs[0][1] = 1450
+        if issue == "flat":
+            for pair in pairs:
+                pair[1] = 1450
+        if issue == "markup":
+            pairs[1][0] = "<script>"
+        if issue == "io":
+            raise requests.Timeout("publisher text")
+        if issue == "truncated":
+            pairs = pairs[:1]
+        if issue == "different":
+            pairs = [["New", 1440], ["Other", 1430], ["Unrelated", 1410]]
+        day = {"conflict": first["as_of"], "future": "2027-01-01"}.get(issue, "2026-12-26")
+        return day, pairs
+
+    monkeypatch.setattr(arena_export, "revision", lambda deadline: "c" * 40)
+    monkeypatch.setattr(arena_export, "fetch", get)
+    ranks.reconcile_exports(data, today)
+    assert data["arena"] == first and "arena_export" not in first
+    assert "publisher text" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "issue",
+    [
+        "",
+        "revision",
+        "partial",
+        "category",
+        "truncated",
+        "rank",
+        "index",
+        "day",
+        "duplicate",
+        "order",
+        "size",
+        "short",
+        "nan",
+        "timeout",
+    ],
+)
+def test_export_requires_every_page_of_same_release(monkeypatch, issue):
+    from scripts import arena_export
+
+    rev = "b" * 40
+    observed = []
+
+    def read(client, url, params, deadline):
+        assert url == arena_export.FILTER
+        assert params["config"] == "text_style_control" and params["split"] == "latest"
+        assert params["where"] == "\"category\"='chinese'"
+        offset = params["offset"]
+        observed.append(offset)
+        entries = [
+            {
+                "row_idx": 437 + i,
+                "truncated_cells": [],
+                "row": {
+                    "model_name": f"Model {i}",
+                    "category": "chinese",
+                    "rating": 1400.5 - i,
+                    "rank": i + 1,
+                    "leaderboard_publish_date": "2026-12-24",
+                },
+            }
+            for i in range(offset, min(offset + 100, 103))
+        ]
+        record = dict(rows=entries, partial=False, num_rows_total=103, num_rows_per_page=100)
+        if not offset:
+            return record, rev
+        cell = entries[-1]
+        if issue == "partial":
+            record["partial"] = True
+        if issue == "truncated":
+            cell["truncated_cells"] = ["model_name"]
+        if issue == "index":
+            cell["row_idx"] = 0
+        if issue == "duplicate":
+            entries[-1] = entries[0]
+        if issue == "size":
+            record["num_rows_total"] = 102
+        if issue == "short":
+            entries.pop()
+        for label, (field, value) in {
+            "rank": ("rank", 10),
+            "category": ("category", "overall"),
+            "day": ("leaderboard_publish_date", "2026-12-25"),
+            "nan": ("rating", float("nan")),
+            "order": ("rating", 1600),
+        }.items():
+            if label == issue:
+                cell["row"][field] = value
+        return record, rev if issue != "revision" else "c" * 40
+
+    monkeypatch.setattr(arena_export, "read_json", read)
+    if issue == "timeout":
+        monkeypatch.undo()
+        with pytest.raises(TimeoutError):
+            arena_export.fetch("arena-zh", rev, 0)
+        return
+    if issue:
+        with pytest.raises(ValueError):
+            arena_export.fetch("arena-zh", rev, 42)
+    else:
+        day, pairs = arena_export.fetch("arena-zh", rev, 42)
+        assert day == "2026-12-24" and len(pairs) == 103
+        assert pairs[0] == ["Model 0", 1401] and pairs[-1] == ["Model 102", 1299]
+    assert observed == [0, 100]
+
+
+@pytest.mark.parametrize("mode", ["retry", "late", "redirect", "oversize", "wrong_dataset"])
+def test_export_http_limits_and_retry_budget(mode, monkeypatch):
+    from scripts import arena_export
+
+    calls = []
+    sha = "e" * 40
+
+    def read(session, method, url, **kwargs):
+        assert method == "GET" and url == arena_export.CATALOG and not kwargs["allow_redirects"]
+        assert kwargs["stream"] and callable(session.auth)
+        calls.append(url)
+        if mode in ("retry", "late") and len(calls) == 1:
+            raise requests.Timeout()
+        response = requests.Response()
+        response.status_code = 302 if mode == "redirect" else 200
+        dataset = "other" if mode == "wrong_dataset" else arena_export.DATASET
+        body = json.dumps({"id": dataset, "sha": sha}).encode()
+        response._content = body + (b" " * (256 * 1024) if mode == "oversize" else b"")
+        response._content_consumed = True
+        return response
+
+    monkeypatch.setattr(requests.Session, "request", read)
+    deadline = arena_export.time.monotonic() + (5 if mode == "late" else 40)
+    if mode == "retry":
+        assert arena_export.revision(deadline) == sha
+        assert len(calls) == 2
+    else:
+        with pytest.raises(requests.Timeout if mode == "late" else ValueError):
+            arena_export.revision(deadline)
+        assert len(calls) == 1
+
+
 def test_snapshot_and_validation_are_offline(monkeypatch, boards):
     monkeypatch.setattr(
         ranks, "read", lambda *args, **kw: pytest.fail("offline test made HTTP request")
@@ -27,7 +279,10 @@ def test_snapshot_and_validation_are_offline(monkeypatch, boards):
     assert len(boards) == 19
     for key, board in boards.items():
         assert 3 <= len(board["rows"]) <= 3000
-        if key in ranks.ARENAS:
+        if ranks.exported(board):
+            assert key in ranks.arena_export.BOARDS
+            assert all("p50_usd" not in row and "url" not in row for row in board["rows"])
+        elif key in ranks.ARENAS:
             assert board["cost_unit"] == ranks.cost_unit(key)
             assert all("p50_usd" in row for row in board["rows"])
     assert {k for k in boards if k.startswith(("asr-", "tts-"))} == ranks.LOWER
@@ -35,7 +290,7 @@ def test_snapshot_and_validation_are_offline(monkeypatch, boards):
 
 def test_snapshot_advances_without_nesting_or_trusting_a_remote_previous(boards):
     today = datetime.now(UTC).date() + timedelta(days=1)
-    first = deepcopy(boards["arena"])
+    first = public_arena(stamp=today.isoformat())
     first["as_of"] = (today - timedelta(days=3)).isoformat()
     first.pop("previous", None)
     first.pop("past_weeks", None)
@@ -67,7 +322,7 @@ def test_snapshot_advances_without_nesting_or_trusting_a_remote_previous(boards)
 
 
 def test_closed_weeks_keep_final_publication_not_checks_or_daily_duplicates(boards):
-    board = boards["arena"]
+    board = public_arena()
     snapshot = ranks.ranking_snapshot("arena", board)
 
     def day(stamp):
@@ -119,7 +374,7 @@ def test_comparison_resets_on_protocol_or_dataset_change():
 
 @pytest.mark.parametrize("bad", ["date", "label", "fields", "score", "order", "origin", "nested"])
 def test_previous_is_bounded_ordered_and_only_factual(boards, bad):
-    board = boards["arena"]
+    board = public_arena()
     prior = ranks.ranking_snapshot("arena", board)
     prior["as_of"] = "2024-01-01"
     board["previous"] = prior
@@ -177,6 +432,8 @@ def test_refresh_guard_and_handoff_cover_only_the_single_score_file():
 )
 def test_one_bad_board_never_overwrites_the_last_verified_rows(boards, problem):
     today = datetime.now(UTC).date() + timedelta(days=1)
+    for key in ranks.ARENAS:
+        boards[key] = public_arena(key, stamp=today.isoformat())
 
     def failing():
         candidate = deepcopy(boards["arena"])
