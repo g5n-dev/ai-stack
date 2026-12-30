@@ -252,7 +252,7 @@ function buildFixture() {
   return fixtures;
 }
 
-function createWorkerHarness(fixtures = buildFixture()) {
+function createWorkerHarness(fixtures = buildFixture(), seed) {
   const posted = [];
   const fetched = [];
   const requested = [];
@@ -263,6 +263,7 @@ function createWorkerHarness(fixtures = buildFixture()) {
   };
   const context = vm.createContext({
     self,
+    ...(seed ? { AI_STACK_GRAPH_SEED: JSON.stringify(seed) } : {}),
     URL,
     TextDecoder,
     TextEncoder,
@@ -311,6 +312,24 @@ test("bootstrap prefers v2 metadata and fetches core only", async () => {
   assert.equal(response.data.version, 2);
   assert.equal(response.data.graph.nodes.length, 2);
   assert.deepEqual(worker.fetched, ["/graph/index.json", "/graph/core.json"]);
+});
+
+test("a matching bundled snapshot skips both cold requests without changing the graph", async () => {
+  const data = buildFixture();
+  const url = "/graph/index.json?v=build-1";
+  const seed = { url, index: data["/graph/index.json"], core: data["/graph/core.json"] };
+  const built = createWorkerHarness(data, seed);
+  const live = createWorkerHarness(data);
+  const start = async (worker) =>
+    success(await worker.request("bootstrap", { indexUrl: url }), "bootstrap").data;
+  const expected = await start(live);
+  assert.deepEqual(structuredClone(await start(built)), structuredClone(expected));
+  assert.deepEqual(built.requested, []);
+  await built.request("bootstrap", { indexUrl: "/graph/index.json?v=build-2" });
+  assert.deepEqual(built.requested, ["/graph/index.json?v=build-2", "/graph/core.json?v=build-2"]);
+  const custom = createWorkerHarness(data, seed);
+  await custom.request("bootstrap", { indexUrl: url, baseUrl: "/graph/" });
+  assert.deepEqual(custom.requested, [url, "/graph/core.json?v=build-1"]);
 });
 
 test("bootstrap stays within the first-screen request budget and pins core to the index generation", async () => {
@@ -1107,6 +1126,14 @@ test("engine exposes the workbench API and semantic mode layouts", () => {
   const scene = engine._buildOverviewScenePlan(CORE_GRAPH);
   assert.equal(scene.layers.length, 5);
   assert.equal(scene.nodes.size, 69);
+  const byId = new Map(CORE_GRAPH.nodes.map(node => [node.id, node]));
+  const leads = scene.layers.map(layer => byId.get(layer.anchorId));
+  assert.ok(leads.every(node => node.article_count > 0));
+  assert.equal(new Set(leads.map(node => node.name)).size, leads.length);
+  assert.notEqual(scene.layers.find(layer => layer.id === "scenario").anchorId, "tech:ai_ml");
+  const legend = fs.readFileSync(path.join(ROOT, "blog/static/css/graph.css"), "utf8");
+  for (const layer of scene.layers)
+    assert.ok(legend.includes(`.layer-dot--${layer.id} { --layer-color: ${layer.color};`));
   assert.equal(
     Array.from(scene.nodes.values()).filter((node) => node.role === "anchor").length,
     5

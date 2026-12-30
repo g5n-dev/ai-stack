@@ -1,5 +1,5 @@
 <div id="trend-matrix-panel" class="trend-matrix-panel">
-  <canvas id="trend-matrix" role="button" tabindex="0" aria-keyshortcuts="Enter Space" aria-describedby="trend-matrix-tooltip" aria-label="趋势拓扑矩阵。点击节点或标签查看详情，左右方向键切换主题，Enter 或空格打开选中主题。内圈颜色和辉光显示综合热度，外围圈径编码证据数量。"></canvas>
+  <canvas id="trend-matrix" role="button" tabindex="0" aria-keyshortcuts="Enter Space{{ if eq .Section "scenarios" }} Shift+Enter{{ end }}" aria-describedby="trend-matrix-tooltip" aria-label="主题关联图。左右方向键选择主题。{{ if eq .Section "scenarios" }}点击节点或按 Enter 或空格切换中心。点击连线或按 Shift 加 Enter 查看共同事件。{{ else }}点击节点或标签查看详情，Enter 或空格打开选中主题。{{ end }}内圈颜色和辉光显示综合热度，外围圈径编码证据数量。"></canvas>
   <canvas class="trend-matrix-light" aria-hidden="true"></canvas>
   <div id="trend-matrix-tooltip" class="trend-matrix-tooltip" role="tooltip" aria-hidden="true" hidden></div>
   <div class="trend-matrix-legend" role="note" aria-label="趋势热度与拓扑编码图例">
@@ -10,11 +10,11 @@
     <span data-heat="hot">高热</span>
     <span data-heat="signal">强信号</span>
     <span data-key="metric">圈径：证据量</span>
-    <span data-key="facet">节点：来源 / 场景</span>
-    <span data-key="state" title="符号：变化状态">上期 → 本期（条）</span>
-    <span>虚线表示本期共同事件</span>
+    <span data-key="facet">内圈为方法与场景</span>
+    <span data-key="state" title="符号：变化状态">{{ if eq .Section "scenarios" }}同现 / 本期总数{{ else }}上期 → 本期（条）{{ end }}</span>
+    <span>{{ if eq .Section "scenarios" }}点连线查看共同事件{{ else }}虚线表示本期共同事件{{ end }}</span>
   </div>
-  <p class="trend-matrix-note">位置用于主题分组与排名轨道，中心为固定放大展开态。内圈颜色 / 辉光：综合热度。金色外环标记中心。标签显示两期去重事件数，升降按同渠道占比判断。</p>
+  <p class="trend-matrix-note">位置用于主题分组与排名轨道，中心为固定放大展开态。内圈颜色 / 辉光：综合热度。金色外环标记中心。共现仅表示同一事件中提及两者。标签显示两期去重事件数，升降按同渠道占比判断。</p>
 </div>
 {{- $kinds := dict -}}
 {{- $subjects := slice -}}
@@ -38,6 +38,7 @@
         <button type="button" data-board="rising">快速上升</button>
         <button type="button" data-board="popular">热门</button>
         <button type="button" data-board="watch">线索</button>
+        <button type="button" data-board="brands">品牌</button>
         <button type="button" data-board="all">全部</button>
       </div>
       <p data-words-rule role="status"></p>

@@ -16,7 +16,7 @@ GLOSSARY = GROUPS.with_name("topic_glossary.yaml")
 
 
 @lru_cache(maxsize=1)
-def _glossary() -> dict[str, str]:
+def _glossary() -> dict[str, dict[str, str]]:
     """Curated definitions are also used by Hugo's catalog and keyword explorer."""
     entries = yaml.safe_load(GLOSSARY.read_text(encoding="utf-8"))
     definitions = {}
@@ -29,12 +29,21 @@ def _glossary() -> dict[str, str]:
         intro = entry["intro"]
         if not isinstance(intro, str) or not 1 <= len(intro.strip()) <= 160:
             raise ValueError(f"Invalid definition for {term}")
-        definitions[term] = intro.strip()
+        definitions[term] = {**entry, "intro": intro.strip()}
     return definitions
 
 
 def topic_intro(term: str) -> str:
-    return _glossary().get(term, "")
+    return _glossary().get(term, {}).get("intro", "")
+
+
+def topic_kind(term: str) -> str:
+    """Semantic role, independent of a publisher or discovery channel."""
+    return _glossary().get(term, {}).get("kind", "")
+
+
+def topic_scenarios(topics: list[str]) -> list[str]:
+    return [term for term in topics if topic_kind(term) == "场景"]
 
 
 @lru_cache(maxsize=1)
@@ -84,9 +93,14 @@ def topic_categories(values: Any) -> list[str]:
 
 
 @lru_cache(maxsize=1)
-def _evidence_rules() -> list[tuple[str, re.Pattern[str], bool]]:
+def _evidence_rules() -> list[tuple[str, re.Pattern[str], bool, re.Pattern[str] | None]]:
     return [
-        (rule["term"], re.compile(rule["pattern"], re.ASCII), rule.get("require_match", False))
+        (
+            rule["term"],
+            re.compile(rule["pattern"], re.ASCII),
+            rule.get("require_match", False),
+            re.compile(rule["unless"], re.ASCII) if rule.get("unless") else None,
+        )
         for rule in _config()["evidence"]
     ]
 
@@ -116,10 +130,15 @@ def evidence_subjects(
 ) -> list[str]:
     """A headline match outranks an incidental mention in a long source excerpt."""
     direct, supporting, exclude = [], [], set()
-    for term, pattern, required in _evidence_rules():
+    quote = excerpt[:1500]
+    for term, pattern, required, unless in _evidence_rules():
+        if unless and unless.search(title):
+            if required and not preserve_reviewed:
+                exclude.add(term)
+            continue
         if pattern.search(title):
             direct.append(term)
-        elif pattern.search(excerpt[:1500]):
+        elif pattern.search(quote) and not (unless and unless.search(quote)):
             supporting.append(term)
         elif required and not preserve_reviewed:
             exclude.add(term)
@@ -129,7 +148,7 @@ def evidence_subjects(
     existing = subject_tags(tags)
     if not preserve_reviewed:
         review = _confirmation_rules()
-        text = title + "\n" + excerpt[:1500]
+        text = title + "\n" + quote
         for term in existing:
             if term in review:
                 pattern, code = review[term]
@@ -139,6 +158,12 @@ def evidence_subjects(
     return subject_tags([*direct, *supporting, *existing])
 
 
+def source_quote(document: str) -> str:
+    """The only portion of an abbreviated Post that quotes the saved source."""
+    quote = re.search(_config()["quote_pattern"] + r"> ([^\n]+(?:\n>[^\n]*)*)", document)
+    return quote[1] if quote else ""
+
+
 def post_subjects(metadata: dict[str, Any], document: str) -> list[str]:
     if metadata.get("content_mode") == "evidence_backed_rewrite":
         return evidence_subjects(
@@ -146,10 +171,9 @@ def post_subjects(metadata: dict[str, Any], document: str) -> list[str]:
         )
     if metadata.get("content_mode") not in {"source_brief", "interpreted_brief"}:
         return subject_tags(metadata.get("tags"))
-    quote = re.search(_config()["quote_pattern"] + r"> ([^\n]+(?:\n>[^\n]*)*)", document)
     return evidence_subjects(
         metadata.get("tags"),
         str(metadata.get("title") or ""),
-        quote[1] if quote else "",
+        "" if metadata.get("source_capture_mode") == "metadata_only" else source_quote(document),
         preserve_reviewed=metadata.get("source") == "github_trending",
     )

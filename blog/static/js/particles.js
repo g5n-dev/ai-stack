@@ -9,8 +9,9 @@
   const focus = { x: .68, y: .5, strength: 0 };
   const target = { ...focus };
   let time = 0, width = 0, height = 0;
-  let stars, sprites, thread;
+  let stars, wisps, pixelRatio;
   const tau = Math.PI * 2;
+  const lanes = [-.76, -.12, .56];
 
   function sprite(rgb) {
     const c = document.createElement("canvas");
@@ -24,24 +25,36 @@
     ctx.fillRect(0, 0, 48, 48);
     return c;
   }
+  const sprites = ["80,244,212", "99,201,255", "186,142,255", "213,255,249", "255,191,119"].map(sprite);
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const next = window.devicePixelRatio || 1;
+    if (width === canvas.clientWidth && height === canvas.clientHeight && pixelRatio === next) return;
+    pixelRatio = next;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    if (!width || !height) return;
+    const dpr = Math.min(next, 2, Math.sqrt(570000 / (width * height)));
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     let seed = 9343;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    stars = Array.from({ length: Math.round(width * height / 215) }, () => [
+    stars = Array.from({ length: Math.min(1140, Math.round(width * height / 317)) }, () => [
       random(), random(), random(), random(), random(),
     ]);
-    sprites = ["80,244,212", "89,204,255", "147,140,255", "213,255,249"].map(sprite);
-    thread = g.createLinearGradient(width * .24, 0, width, 0);
-    thread.addColorStop(0, "#4feede00");
-    thread.addColorStop(.35, "#49f5d9");
-    thread.addColorStop(.62, "#78f5ff");
-    thread.addColorStop(1, "#968aff");
+    // Sample uneven ribbons once. Their wide edges, close cores and depth
+    // stay coherent as they drift, even when rendering at low frame rates.
+    wisps = Array.from({length: Math.min(4550, Math.round(width * 3.45))}, (_, i) => {
+      const u = random(), lane = i % lanes.length, near = random();
+      const drift = (random() + random() - 1) * (.035 + near ** 3 * .81);
+      const angle = random() * tau;
+      const spread = (random() - .5) * near ** 3 * Math.min(85, height * .44);
+      const radius = 1.4 + random() ** 2 * 3.55 + (random() > .982 ? 4.3 : 0);
+      const shade = u + lanes[lane] * .13 + random() * .22;
+      const tint = random() < .085 ? 4 : shade > .85 ? 2 : shade > .57 ? 1 : 0;
+      return [u, lanes[lane] + drift, spread, angle, radius, tint, 1 - .56 * near];
+    });
     draw();
   }
 
@@ -74,44 +87,30 @@
       g.globalAlpha = (0.32 + 0.2 * Math.cos(l * tau + t)) * (u < start ? 0.34 : 1);
       g.drawImage(sprites[z > 0.6 ? 1 : 3], x - r, y - r, r * 2, r * 2);
     }
-    const cols = Math.min(315, Math.round(w / (mobile ? 3.9 : 4.4)));
-    const bands = mobile ? 24 : 35;
-    for (let row = 0; row < bands; row++) {
-      const v = 2 * row / (bands - 1) - 1;
-      const sheen = Math.pow(Math.cos(v * 4.5 + 0.6), 6);
-      for (let col = 0; col < cols; col++) {
-        const u = (col + (row % 2) * 0.5) / cols;
-        const x = offset(u, v);
-        const y = position(u, v);
-        const noise = Math.sin(u * 84 + v * 77 - t * 2);
-        const a = (u - start * 0.4) * 3;
-        const brightness = Math.max(0, Math.min(1, a)) * (0.62 + 0.38 * Math.cos(v * 2.45));
-        const r = (2.35 + sheen * 1.65 + noise * 0.55 + .53 * lens(u)) * (mobile ? 0.82 : 1);
-        g.globalAlpha = Math.min(1, brightness * (0.4 + 0.54 * sheen + .16 * lens(u)));
-        const color = u + v * 0.11 + noise * 0.07;
-        const sprite = color > 0.79 ? 2 : color > 0.59 ? 1 : 0;
-        g.drawImage(sprites[sprite], x - r, y - r, r * 2, r * 2);
-      }
+    for (const [s, v, spread, phase, radius, tint, density] of wisps) {
+      const u = (s + t * (.008 + density * .017)) % 1;
+      const pulse = Math.sin(phase + t + u * 18);
+      const x = offset(u, v) + spread * .41 + pulse * 2;
+      const y = position(u, v) + spread + pulse * (4 - density * 3.4);
+      const r = (radius + .63 * lens(u)) * (mobile ? .84 : 1);
+      const fade = Math.min(1, u * 3.7, (1 - u) * 10);
+      g.globalAlpha = Math.min(1, fade * density * (.75 + .21 * pulse + .24 * lens(u)));
+      g.drawImage(sprites[tint], x - r, y - r, r * 2, r * 2);
     }
-    // The filaments and their travelling highlights use the same surface as
-    // the dots, so they remain attached when a pointer bends the wave.
-    g.lineCap = "round";
-    for (const [i, v] of [-.82, -.14, .56].entries()) {
+    // Draw a soft colour wash on the same path as each travelling highlight.
+    for (const [i, v] of lanes.entries()) {
       const lead = (time * (.13 + .022 * i) + .44 + i * .277) % 1.15;
-      g.strokeStyle = thread;
-      g.lineWidth = .65;
-      g.globalAlpha = .36;
-      g.beginPath();
-      for (let j = 0; j <= 144; j++) {
-        const u = j / 144;
-        g.lineTo(offset(u, v), position(u, v));
+      for (let j = 1; j < 54; j++) {
+        const u = j / 54;
+        const r = (33 + 15 * Math.sin(u * 19 + i + t)) * (mobile ? .7 : 1);
+        g.globalAlpha = .086 * Math.min(1, u * 3, (1 - u) * 7);
+        g.drawImage(sprites[i], offset(u, v) - r, position(u, v) - r * .53, 2 * r, 1.06 * r);
       }
-      g.stroke();
       if (lead < .08 || lead > 1.05) continue;
       const alpha = Math.min(1, (lead - .08) * 5);
       const headX = offset(lead, v), headY = position(lead, v);
       const size = mobile ? 11 : 18;
-      const color = lead > .8 ? 2 : lead > .6 ? 1 : 0;
+      const color = i === 0 ? 4 : i === 1 ? 0 : 2;
       for (let j = 0; j < 28; j++) {
         const u = lead - j * .0032;
         const r = size * (.26 - .005 * j);
@@ -148,14 +147,19 @@
   hero.addEventListener("pointerleave", relax);
   hero.addEventListener("pointercancel", relax);
   hero.addEventListener("pointerup", (event) => { if (event.pointerType === "touch") relax(); });
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
-  else window.addEventListener("resize", resize);
-  resize();
-  motion?.watch(canvas, (dt) => {
-    time += dt;
-    for (const key of ["x", "y", "strength"]) {
-      focus[key] += (target[key] - focus[key]) * (1 - Math.exp(-dt * 10));
-    }
-    draw();
-  });
+  function start() {
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener("resize", resize);
+    resize();
+    motion?.watch(canvas, (dt) => {
+      time += dt;
+      for (const key of ["x", "y", "strength"]) {
+        focus[key] += (target[key] - focus[key]) * (1 - Math.exp(-dt * 10));
+      }
+      draw();
+    });
+  }
+  // Let the heading and the server-rendered articles paint first.
+  if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 300 });
+  else window.requestAnimationFrame(start);
 })();

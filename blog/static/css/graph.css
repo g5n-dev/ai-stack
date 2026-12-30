@@ -74,53 +74,6 @@
   outline-offset: 2px;
 }
 
-.graph-atmosphere {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.graph-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.22;
-  background-image:
-    linear-gradient(rgba(77, 182, 172, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 182, 172, 0.09) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 60% 45%, #000 8%, transparent 72%);
-}
-
-.graph-glow {
-  position: absolute;
-  width: 48vw;
-  height: 48vw;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.1;
-}
-
-.graph-glow--teal {
-  top: 14%;
-  left: 38%;
-  background: var(--graph-teal-muted);
-}
-
-.graph-glow--amber {
-  right: -24%;
-  bottom: -34%;
-  background: var(--graph-amber);
-  opacity: 0.06;
-}
-
-.graph-scanlines {
-  position: absolute;
-  inset: 0;
-  opacity: 0.08;
-  background: repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(207, 255, 250, 0.09) 4px);
-}
-
 .graph-shell {
   position: relative;
   z-index: 1;
@@ -417,11 +370,11 @@
   box-shadow: 0 0 8px color-mix(in srgb, var(--layer-color, var(--graph-teal)) 65%, transparent);
 }
 
-.layer-dot--language { --layer-color: #4db6ac; }
-.layer-dot--framework { --layer-color: #2dd4bf; }
-.layer-dot--model { --layer-color: #d97706; }
-.layer-dot--application { --layer-color: #93c5fd; }
-.layer-dot--scenario { --layer-color: #cbd5e1; }
+.layer-dot--language { --layer-color: #37ede2; }
+.layer-dot--framework { --layer-color: #a468ff; }
+.layer-dot--model { --layer-color: #ffb145; }
+.layer-dot--application { --layer-color: #4aadff; }
+.layer-dot--scenario { --layer-color: #ff6d7c; }
 .layer-dot--tag { --layer-color: #f59e0b; }
 .layer-dot--concept { --layer-color: #67e8f9; }
 
@@ -511,13 +464,18 @@
   position: absolute;
   z-index: 0;
   inset: -6%;
-  background: url("../img/graph-starfield.webp") center / cover no-repeat;
   content: "";
   opacity: 0.32;
   pointer-events: none;
   transform: translate3d(-1.2%, -0.7%, 0) scale(1.045);
   transform-origin: center;
   animation: graph-starfield-drift 112s ease-in-out infinite alternate;
+}
+
+/* Preserve the original depth layer without competing with the archive
+   worker or the rendering library during startup. */
+.graph-workbench.is-ready[data-view="archive"] .graph-stage::before {
+  background: url("../img/graph-starfield.webp") center / cover no-repeat;
 }
 
 @keyframes graph-starfield-drift {
@@ -643,19 +601,6 @@
   font-weight: 600;
   line-height: var(--site-control-line-height, 1.5);
   cursor: pointer;
-}
-
-.graph-loader {
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgba(77, 182, 172, 0.18);
-  border-top-color: var(--graph-teal-bright);
-  border-radius: 50%;
-  animation: graph-spin 800ms linear infinite;
-}
-
-@keyframes graph-spin {
-  to { transform: rotate(1turn); }
 }
 
 .graph-stage__meta {
@@ -1463,11 +1408,6 @@
   .graph-stage::before {
     animation: none !important;
     transform: scale(1.05);
-  }
-
-  .graph-loader {
-    animation: none !important;
-    border-color: var(--graph-teal);
   }
 
   .status-led {

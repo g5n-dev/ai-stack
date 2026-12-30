@@ -20,7 +20,7 @@ jobs:
   unit-tests:
     name: PR Test Suite
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Validate exact target SHA
         env:
@@ -56,6 +56,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest==9.0.3
+
+      - name: Exercise multilingual extraction and a single Qwen writing batch on CPU
+        timeout-minutes: 5
+        env:
+          TOKENIZERS_PARALLELISM: "false"
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-reading.txt
+          trap 'rm -rf -- "$RUNNER_TEMP/ai-stack-gte"' EXIT
+          python3 scripts/prepare_reading_model.py "$RUNNER_TEMP/ai-stack-gte"
+          python3 scripts/evaluate_reading.py "$RUNNER_TEMP/ai-stack-gte" --ci
+          python3 scripts/check_writer.py "$RUNNER_TEMP/ai-stack-gte"
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -137,6 +150,10 @@ jobs:
             tests/test_crawler_dedupe_quality.py \
             tests/test_blogs_podcasts_crawler.py \
             tests/test_source_contract.py \
+            tests/test_source_interpreter.py \
+            tests/test_reading_guide.py \
+            tests/test_reading_tree.py \
+            tests/test_writer*.py \
             tests/test_juejin_full_article.py \
             tests/test_evidence_pipeline.py \
             tests/test_pipeline_cli.py \
@@ -177,6 +194,9 @@ jobs:
             --fail-on-structural-warning \
             --fail-on-unverified-provenance
           git diff --exit-code -- blog/data/content_quality.json
+
+      - name: Audit public spans, metrics and chronological reading links offline
+        run: python3 scripts/build_reading_guides.py --check
 
       - name: Verify historical repair fixed point
         env:

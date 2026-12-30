@@ -5,11 +5,12 @@
   {{- $limit = 50 -}}
 {{- end -}}
 {{- $feed := .OutputFormats.Get "RSS" -}}
+{{- /* Hugo escapes XML here. Keep the HTML entities in .Plain for RSS readers. */ -}}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{{ .Site.Title | transform.XMLEscape }}</title>
+    <title>{{ .Site.Title }}</title>
     <link>{{ .Permalink }}</link>
-    <description>{{ .Site.Params.description | transform.XMLEscape }}</description>
+    <description>{{ .Site.Params.description }}</description>
     <generator>Hugo</generator>
     <language>{{ .Site.LanguageCode }}</language>
     {{- with $feed }}
@@ -17,11 +18,11 @@
     {{- end }}
     {{- range first $limit $pages }}
     <item>
-      <title>{{ .Title | transform.XMLEscape }}</title>
+      <title>{{ .Title }}</title>
       <link>{{ .Permalink }}</link>
       <guid isPermaLink="true">{{ .Permalink }}</guid>
       <pubDate>{{ .PublishDate.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
-      <description>{{ .Plain | truncate 240 | transform.XMLEscape }}</description>
+      <description>{{ .Plain | truncate 240 }}</description>
     </item>
     {{- end }}
   </channel>

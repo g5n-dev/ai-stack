@@ -1,0 +1,22 @@
+{{- /* Display each line once. Labels refer to its role in the source,
+      never to a fresh claim by the model. */ -}}
+{{- $rewrite := .rewrite -}}
+{{- $path := .outline -}}
+{{- $already := .used -}}
+<details class="reading-proof">
+  <summary>{{ if $rewrite }}对照整理正文{{ else }}核对来源原句{{ end }}{{ with $path }} <span>{{ range $i, $item := . }}{{ if $i }} · {{ end }}{{ $item.label }}{{ end }}</span>{{ end }}</summary>
+  {{- if $path }}
+    <ol class="reading-evidence">
+      {{- range $path -}}
+        <li>
+          <span>{{ .label }}</span>
+          <blockquote>{{ .text }}</blockquote>
+        </li>
+        {{- $already = $already | append .text -}}
+      {{- end }}
+    </ol>
+  {{- end -}}
+  {{- range .evidence -}}
+    {{- if not (in $already .) }}<blockquote>{{ . }}</blockquote>{{ end -}}
+  {{- end -}}
+</details>

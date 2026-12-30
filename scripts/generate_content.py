@@ -13,6 +13,7 @@ import logging
 import argparse
 import hashlib
 import html
+import json
 import re
 import urllib.parse
 import yaml
@@ -30,6 +31,7 @@ from ai_stack.content_quality import (
     INTERPRETATION_HEADING,
     analyze_post,
     build_content_quality_manifest,
+    markdown_frontmatter,
 )
 from ai_stack.identity import canonicalize_url
 from ai_stack.lineage import (
@@ -766,10 +768,13 @@ class SuperEnhancedContentGenerator:
 
             # 3. 生成超级增强版 Markdown 文章
             logger.info("\n[3/4] Generating Markdown posts...")
-            posts_created = self._generate_posts(
-                processed_data,
-                generated_at=content_now(),
-            )
+            from processor.writer_batch import writing_batch
+
+            with writing_batch() as self._writer:
+                posts_created = self._generate_posts(
+                    processed_data,
+                    generated_at=content_now(),
+                )
             generation_stats = getattr(self, "last_generation_stats", {})
             logger.info(
                 "✓ Markdown write summary: processed=%s created=%s "
@@ -1483,6 +1488,8 @@ class SuperEnhancedContentGenerator:
 
                     logger.info(f"✓ Created post: {filename}")
                     created_count += 1
+                    if writer := getattr(self, "_writer", None):
+                        writer.record_saved(markdown_frontmatter(markdown_content))
                     item["_publication_gate"] = "passed"
                     item["_publication_payload"] = publication_payload
                     self._post_index.append(self._post_entry_from_data(filename, item))
@@ -1882,6 +1889,7 @@ class SuperEnhancedContentGenerator:
         if scenarios:
             lines.append(f'scenarios: [{scenarios_str}]')
 
+        frontmatter_end = len(lines)
         lines.append('---')
         lines.append('')
 
@@ -1905,9 +1913,44 @@ class SuperEnhancedContentGenerator:
         else:
             lines.extend(self._format_generic_super_enhanced(item))
 
-        if content_mode not in _BRIEF_MODES:
+        if content_mode not in _CONTRACT_MODES:
             related = self._find_related_posts(item, current_filename=current_filename)
             self._inject_internal_links(lines, item, related)
+        if content_mode in _CONTRACT_MODES and source_capture_mode != "metadata_only":
+            from processor.reading_guide import public_passage, reading_hint
+            from processor.reading_model import local_ranker
+            from processor.reading_tree import Article, load_history
+
+            # Only visible evidence enters the writer. Never trust a hint
+            # supplied by a crawler or republish a private capture.
+            body = "\n".join(lines[frontmatter_end + 2:])
+            ranker = local_ranker()
+            hint = reading_hint(title, content_mode, body, ranker)
+            if hint:
+                passage = public_passage(content_mode, body)
+                if getattr(self, "posts_dir", None):
+                    article = Article.from_passage(
+                        Path(current_filename or "").stem, title, url, date,
+                        passage, hint["spans"],
+                    )
+                    if article.labels:
+                        if not hasattr(self, "_reading_history"):
+                            self._reading_history = load_history(self.posts_dir, ranker)
+                        if branches := self._reading_history.branches(article):
+                            hint["branches"] = branches
+                # Read the archive once before starting the writer's batch clock.
+                # A full rewrite exposes a previous model's conclusion, not
+                # the original. An interpreted brief already has an analysis.
+                # Keep their GTE highlights and links without a second writer.
+                if content_mode == "source_brief":
+                    from processor.writer_batch import prepare_reading
+                    from processor.writing import Material
+
+                    material = Material(title, passage, hint["spans"], hint.get("outline", {}))
+                    hint.update(prepare_reading(material, ranker, getattr(self, "_writer", None)))
+                lines.insert(
+                    frontmatter_end, "reading_hint: " + json.dumps(hint, ensure_ascii=False)
+                )
         return '\n'.join(lines)
 
     def _format_evidence_backed_rewrite(self, item: dict) -> list[str]:

@@ -1,7 +1,7 @@
 /* Same-window keyword exploration. Each canonical event contributes at most once per word. */
 (function (root, factory) {
   const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) module.exports = api;
   else root.AIStackKeywords = api;
 })(globalThis, function () {
   "use strict";
@@ -40,19 +40,26 @@
 
   // All charts, matrices and keyword lists read the same ranked candidates.
   // A single observation may be a useful lead but never a new trend.
-  function ranking(items, group) {
+  const isBrand = (name, kinds) => ["机构", "品牌"].includes(kinds?.get(name));
+
+  function ranking(items, group, kinds) {
     if (group === "all") return items;
-    if (group === "popular") return [...items]
-      .sort((a, b) => b.current - a.current || b.sources - a.sources).slice(0, 20);
+    // Partition before taking the first twenty. A busy news cycle about
+    // institutions should not displace a technical term from the list.
+    items = items.filter(({ name }) => isBrand(name, kinds) === (group === "brands"));
+    if (group === "popular" || group === "brands") {
+      items.sort((a, b) => b.current - a.current || b.sources - a.sources);
+      return group === "popular" ? items.slice(0, 20) : items;
+    }
     if (group === "watch") return items.filter((item) => item.state === "watch");
     return items.filter((item) => groupFor(item.state) === group);
   }
 
-  function earlyLeads(data, group, length) {
+  function earlyLeads(data, group, length, kinds) {
     if (group !== "new" || length >= 5) return [];
     const days = data.window === "24h" ? 1 : parseInt(data.window, 10);
     const start = Date.parse(data.basis.as_of) - days * 24 * HOUR;
-    return data.discovery.filter((row) => row.state === "watch" && row.current < 3
+    return data.discovery.filter((row) => !isBrand(row.name, kinds) && row.state === "watch" && row.current < 3
       && row.previous === 0 && Date.parse(row.first) >= start).slice(0, 5 - length);
   }
 
@@ -106,13 +113,21 @@
       buckets[Math.min(buckets.length - 1, Math.floor((at - start) / size))].push(row);
     });
     const totals = buckets.map((bucket) => bucket.length);
+    // Build all exact-match series in one traversal, including empty bins.
+    // Free-text comparisons alone need a separate headline search.
+    const indexed = new Map(words.filter((name) => known.has(name)).map((name) =>
+      [name, buckets.map(() => [])]));
+    buckets.forEach((bucket, i) => {
+      for (const row of bucket) {
+        for (const name of new Set(row.terms)) indexed.get(name)?.[i].push(row);
+      }
+    });
     let maximum = 0;
     const lines = words.map((name, index) => {
       const key = norm(name);
       const custom = !known.has(name);
-      const evidence = buckets.map((bucket) => bucket.filter((row) => (
-        custom ? titleMatch(row.title, key) : row.terms.includes(name)
-      )));
+      const evidence = indexed.get(name)
+        || buckets.map((bucket) => bucket.filter((row) => titleMatch(row.title, key)));
       const counts = evidence.map((items) => items.length);
       const values = counts.map((count, i) => {
         if (!totals[i]) return null;
@@ -238,6 +253,23 @@
     const step = width / counts.length;
     const line = trace(counts, (i) => (i + .5) * step,
       (count) => height - 3 - count * (height - 6) / maximum, height - 3);
+    // A list may contain hundreds of tiny charts. Keep every sample and
+    // break, but batch the dots into one path. Save gradients, masks and
+    // individual grid lines for the larger, inspectable plots.
+    if (height <= 32) {
+      chart.classList.add("kw-mini-compact");
+      svg(chart, "path", { class: "kw-mini-area", d: line.area, fill: "currentColor", opacity: .34 });
+      svg(chart, "path", { class: "kw-mini-ink", d: line.stroke, stroke: "currentColor", fill: "none" });
+      let peaks = "";
+      for (const { cx, cy, peak, lone } of line.markers) {
+        if (!lone && !peak) continue;
+        const r = peak ? 1.6 : 1;
+        peaks += "M" + (cx - r).toFixed(2) + "," + cy.toFixed(2)
+          + "a" + r + "," + r + " 0 1 0 " + (2 * r) + ",0a" + r + "," + r + " 0 1 0 -" + (2 * r) + ",0Z";
+      }
+      if (peaks) svg(chart, "path", { d: peaks, fill: "currentColor" });
+      return;
+    }
     const id = "spark-" + ++paintId;
     const defs = svg(chart, "defs", {});
     if (height > 32) {
@@ -262,7 +294,9 @@
     }
   }
 
-  function drawTraces(group, defs, chart, axis) {
+  // Hugo defines AI_STACK_GRAPH_ONLY for /scenarios/. Drop page-specific
+  // UI at build time while keeping the same data and matrix code.
+  const drawTraces = typeof AI_STACK_GRAPH_ONLY === "undefined" && function drawTraces(group, defs, chart, axis) {
     const { left, right, top, bottom, x, y, step, prefix } = axis;
     const vertical = { gradientUnits: "userSpaceOnUse", x1: 0, x2: 0, y1: bottom, y2: top };
     // One blur pass for all four lines. Clip its output to the observed runs
@@ -317,9 +351,9 @@
           stroke: peak ? accent : "#081320", "stroke-width": peak ? .7 : 1 });
       }
     });
-  }
+  };
 
-  function renderPlot(frame, chart, metric) {
+  const renderPlot = typeof AI_STACK_GRAPH_ONLY === "undefined" && function renderPlot(frame, chart, metric) {
     const width = Math.max(220, frame.clientWidth);
     const height = frame.clientHeight || 220;
     const left = 32, right = width - 12, top = 28, bottom = height - 32;
@@ -366,15 +400,16 @@
     svg(group, "text", { x: middle + 8, y: 14, class: "kw-current" }, "本期");
     drawTraces(group, defs, chart, { left, right, top, bottom, x, y, step, prefix });
     const cursor = svg(group, "g", { class: "kw-cursor" });
-    return { left, step, x, y, top, bottom, cursor, metric };
-  }
+    return { left, step, x, y, top, bottom, cursor, metric, width, height };
+  };
 
   const boardRules = {
     new: "上期未出现，本期至少 3 条。首见优先。",
     rising: "按同渠道占比增幅排序，单位为百分点。",
-    popular: "按本期去重事件数排序，右侧为上期 → 本期。",
+    popular: "按本期去重事件数取前 20 个词，机构与品牌单列。",
     watch: "样本或覆盖不足，仅列线索。首见优先。",
-    all: "包含技术主题和标题专名。右侧为上期 → 本期去重事件数。",
+    brands: "只看机构与品牌，按本期去重事件数排序。",
+    all: "含技术主题、标题专名及品牌。右侧为上期 → 本期去重事件数。",
   };
 
   function mountMatrix(root) {
@@ -401,7 +436,7 @@
     }
 
     function render(group) {
-      const entries = ranking(data.discovery, group);
+      const entries = ranking(data.discovery, group, kinds);
       tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.board === group)));
       dialog.querySelector("[data-words-rule]").textContent = boardRules[group];
       list.replaceChildren();
@@ -427,7 +462,7 @@
         list.append(row);
       }
       entries.forEach((entry, i) => appendEntry(entry, i));
-      const leads = earlyLeads(data, group, entries.length);
+      const leads = earlyLeads(data, group, entries.length, kinds);
       if (leads.length) {
         list.append(node("li", "kw-leads", "首见线索 · 本期少于 3 条"));
         leads.forEach((entry, i) => appendEntry(entry, i, true));
@@ -444,7 +479,7 @@
         list.replaceChildren();
         return;
       }
-      signal = model.state.signal;
+      signal = model.state.brands || isBrand(ranking.center?.topic, kinds) ? "brands" : model.state.signal;
       const key = JSON.stringify([model.state.query, model.state.words]);
       if (data === next && center === ranking.center && traces === model.wordTraces && selection === key) return;
       if (dialog.open) dialog.close();
@@ -456,8 +491,8 @@
       bar.hidden = false;
       const related = model.related?.get(center?.id) || [];
       const entries = related.length ? related : ranking.candidates;
+      if (peers.childElementCount) peers.scrollLeft = 0;
       peers.replaceChildren();
-      peers.scrollLeft = 0;
       // Keep explicit comparisons visible even when a user-entered term has
       // no ranked topic. A count here is the whole period, never a co-hit.
       if (model.state.words?.length && !model.state.query) {
@@ -486,8 +521,8 @@
     }
 
     open.onclick = () => {
-      const groups = [signal, "new", "rising", "watch", "popular"].filter((g) => g !== "all" && boardRules[g]);
-      const group = groups.find((g) => ranking(data.discovery, g).length) || "all";
+      const groups = [signal, "new", "rising", "watch", "popular", "brands"].filter((g) => g !== "all" && boardRules[g]);
+      const group = groups.find((g) => ranking(data.discovery, g, kinds).length) || "all";
       const period = data.window === "24h" ? "24 小时" : parseInt(data.window, 10) + " 天";
       dialog.querySelector("[data-words-note]").textContent =
         `近 ${period} · ${data.discovery.length} 个候选词 · ${data.trends.length} 个上榜主题。`
@@ -503,9 +538,10 @@
     return { kinds, show };
   }
 
-  function mount(panel, { history, onWords, onHistory, href, formatSourceName }) {
+  const mount = typeof AI_STACK_GRAPH_ONLY === "undefined" && function mount(panel, { history, onWords, onHistory, href, formatSourceName }) {
     const get = (key) => panel.querySelector("[data-kw-" + key + "]");
     const status = get("status"), body = get("body"), plot = get("plot"), tip = get("tip");
+    const brief = panel.querySelector("[data-first-signals]");
     const input = get("input"), form = get("form"), picker = get("picker");
     const evidence = get("evidence"), note = get("note"), highlights = get("highlights");
     let version = 0, data, rows, words, suggestions, chart, axes, selected = null;
@@ -514,6 +550,7 @@
     const tabs = [...panel.querySelectorAll("[data-kw-group]")];
     const formatTime = (stamp) => day(stamp) + " " + day(stamp, true);
     const glossary = new Map(Object.entries(JSON.parse(panel.dataset.kwGlossary || "{}")));
+    const kinds = new Map([...glossary].map(([name, entry]) => [name, entry.kind]));
     const subjects = [...glossary].filter(([, entry]) => entry.slug).map(([name]) => name);
     function definition(name) {
       const entry = glossary.get(name);
@@ -555,6 +592,7 @@
     }
     function error() {
       clear();
+      brief?.remove();
       status.textContent = "暂时无法读取词趋势。请重试或切换时间窗口。";
     }
     function contextFor(line, records) {
@@ -703,7 +741,12 @@
       plot.setAttribute("aria-valuenow", String(cursor));
       plot.setAttribute("aria-valuetext", formatTime(chart.start + cursor * chart.size));
     }
-    const observer = new ResizeObserver(redraw);
+    // The initial ResizeObserver notification follows our synchronous
+    // render. A height change outside the plot does not change its axes.
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      if (!chart || !contentRect.width || !contentRect.height) return;
+      if (axes?.width !== Math.max(220, plot.clientWidth) || axes.height !== plot.clientHeight) redraw();
+    });
     observer.observe(plot);
 
     function previewLine(button, index) {
@@ -740,7 +783,7 @@
       const show = (items, label, group, value) => {
         const button = node("button", "kw-highlight");
         button.type = "button";
-        button.title = "一键对比" + (group === "new" ? "新出现" : "快速上升") + "榜前 3 个词";
+        button.title = "对比" + (group === "new" ? "新出现" : "快速上升") + "榜中靠前的技术词";
         button.append(node("span", "", label), node("b", "", items[0].name), node("small", "", value));
         button.onclick = () => {
           activeGroup = group;
@@ -750,11 +793,11 @@
       };
       if (fresh.length) show(fresh, fresh[0].state === "emerging" ? "档案首见" : "再次出现",
         "new", `0 → ${fresh[0].current} 条`);
-      if (rising.length) show(rising, "升幅领先", "rising", signed(rising[0].delta_pp) + " 个百分点");
+      if (rising.length) show(rising, "技术词升幅", "rising", signed(rising[0].delta_pp) + " 个百分点");
       if (!highlights.childElementCount) {
         const { previous, current } = data.basis;
         highlights.textContent = Math.min(previous.total, current.total) < 12
-          ? "样本不足，仅展示观测记录" : "本期暂无达到条件的新词或上升词";
+          ? "样本不足，仅展示观测记录" : "暂无达到首见、再现或上升条件的技术词";
       }
       highlights.hidden = false;
     }
@@ -763,9 +806,10 @@
       const list = get("ranking");
       list.replaceChildren();
       tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.kwGroup === activeGroup)));
-      const entries = ranking(data.discovery, activeGroup);
+      const entries = ranking(data.discovery, activeGroup, kinds);
       get("rule").textContent = boardRules[activeGroup];
-      if (!entries.length) list.append(node("li", "kw-no-results", data.basis.current.total < 12 || data.basis.previous.total < 12
+      if (!entries.length) list.append(node("li", "kw-no-results", activeGroup === "brands"
+        ? "本期没有机构或品牌词。" : data.basis.current.total < 12 || data.basis.previous.total < 12
         ? "本期或上期不足 12 个事件，暂不判断趋势。" : "该窗口没有达到条件的词。"));
       function appendItem(item, index, isLead = false) {
         const li = node("li");
@@ -798,7 +842,7 @@
         list.append(li);
       }
       entries.forEach((item, index) => appendItem(item, index));
-      const leads = earlyLeads(data, activeGroup, entries.length);
+      const leads = earlyLeads(data, activeGroup, entries.length, kinds);
       if (leads.length) {
         list.append(node("li", "kw-leads", "首见线索 · 本期少于 3 条"));
         leads.forEach((item, index) => appendItem(item, index, true));
@@ -843,12 +887,8 @@
         }
         chips.append(chip);
       });
-      const options = suggestions.filter((name) => !words.includes(name));
-      picker.replaceChildren(...options.slice(0, 160).map((name) => {
-        const option = node("option");
-        option.value = name;
-        return option;
-      }));
+      picker.replaceChildren();
+      if (document.activeElement === input) fillPicker();
       get("legend").textContent = metric === "index" ? "相对热度 · 共同峰值 100" : "去重事件数 · 条";
       const basis = data.basis;
       const active = chart.totals.slice(chart.span).filter(Boolean).length;
@@ -868,6 +908,17 @@
       renderRanking();
       updateEvidence();
     }
+
+    function fillPicker() {
+      if (!chart || picker.childElementCount) return;
+      const options = suggestions.filter((name) => !words.includes(name)).slice(0, 160);
+      picker.replaceChildren(...options.map((name) => {
+        const option = node("option");
+        option.value = name;
+        return option;
+      }));
+    }
+    input.addEventListener("focus", fillPicker);
 
     function add(term) {
       const value = term.trim();
@@ -918,22 +969,26 @@
       if (snapshot) snapshot.hidden = windowData.window !== "30d";
       const seq = version;
       if (!index.history || !windowData.basis) {
+        brief?.remove();
         status.textContent = "当前快照没有词趋势明细。";
         return;
       }
       try {
         const chunks = await history(index);
         if (seq !== version) return;
+        brief?.remove();
         data = windowData;
         if (chunks.some((chunk) => chunk.as_of !== data.basis.as_of)) throw new Error("cutoff");
         rows = chunks.flatMap((chunk) => chunk.rows);
         const items = data.discovery;
         suggestions = [...new Set([...items.map((item) => item.name), ...rows.flatMap((row) => row.terms)])];
-        const rising = ranking(items, "rising");
-        const fresh = ranking(items, "new");
-        activeGroup = fresh.length ? "new" : rising.length ? "rising" : "watch";
-        const preferred = [...fresh.slice(0, 1), ...rising.slice(0, 2), ...items];
+        const first = ranking(items, "new", kinds);
+        const growing = ranking(items, "rising", kinds);
+        activeGroup = ["new", "rising", "watch", "popular", "brands"].find((g) => ranking(items, g, kinds).length) || "watch";
+        const technical = (row) => !isBrand(row.name, kinds);
+        const preferred = [...first.slice(0, 1), ...growing.slice(0, 2), ...items.filter(technical)];
         defaults = [...new Set(preferred.map((row) => row.name))].slice(0, 3);
+        if (!defaults.length) defaults = suggestions.filter((name) => technical({ name })).slice(0, 2);
         if (!defaults.length) defaults = suggestions.slice(0, 2);
         suggestions = [...new Set([...suggestions, ...subjects])];
         words = requested?.length ? canonicalWords(requested, suggestions) : defaults;
@@ -948,13 +1003,15 @@
         note.textContent = "";
         body.hidden = false;
         status.hidden = true;
-        summarize(fresh, rising);
+        summarize(first, growing);
         render();
       } catch {
         if (seq === version) error();
       }
     }
     return { show, clear, error, definition, destroy() { version++; observer.disconnect(); } };
-  }
-  return { series, checkedTraces, countPair, ranking, relatedWords, trace, miniPlot, mount, mountMatrix };
+  };
+  if (typeof AI_STACK_HOME_ONLY !== "undefined") return { mount };
+  return { series, checkedTraces, countPair, ranking, relatedWords, trace, miniPlot, mount, mountMatrix,
+    evidenceKind: (kind) => KINDS[kind] };
 });

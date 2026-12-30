@@ -1,0 +1,57 @@
+{
+  "community_id": "community:tag:Mistral 5",
+  "generated_at": "2026-12-30T02:43:20Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Mistral->tag:Mistral 5",
+      "source": "tag:Mistral",
+      "strength": 1,
+      "target": "tag:Mistral 5",
+      "type": "cooccurrence",
+      "weight": 2
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 14,
+      "category": "品牌",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Mistral 5",
+      "degree": 7,
+      "description": "此处通常指 Mistral AI 及其模型，本站记录涉及语言模型、文档识别与工具调用。",
+      "id": "tag:Mistral",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Mistral",
+      "level": 6,
+      "name": "Mistral",
+      "rank": 90,
+      "related_count": 7,
+      "weighted_degree": 10
+    },
+    {
+      "article_count": 2,
+      "category": "版本",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Mistral 5",
+      "degree": 2,
+      "description": "本站收录的 Mistral 模型系列版本，相关记录涉及 Nano、Flash 和本地运行表现。",
+      "id": "tag:Mistral 5",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Mistral 5",
+      "level": 6,
+      "name": "Mistral 5",
+      "rank": 138,
+      "related_count": 2,
+      "weighted_degree": 4
+    }
+  ],
+  "stats": {
+    "total_links": 1,
+    "total_nodes": 2
+  },
+  "version": 2
+}

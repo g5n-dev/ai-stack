@@ -7,6 +7,77 @@ import test from "node:test";
 const require = createRequire(import.meta.url);
 const Trends = require("../../blog/static/js/trends.js");
 
+test("a sparse day preserves untagged events, both boundaries, filters and proof of coverage", () => {
+  const data = { window: "24h", trends: [], basis: {
+    as_of: "2026-12-28T00:00:00Z", current: { total: 3 },
+  } };
+  const row = (s, day, title, terms = [], source = "arxiv") =>
+    ({ at: "2026-12-" + day + "T" + s + "Z", title, terms, url: "/posts/" + title + "/", source });
+  const old = row("23:59:59", 26, "earlier");
+  const start = row("00:00:00", 27, "untagged");
+  const middle = row("04:52:30", 27, "OpenAI", ["OpenAI", "推理"]);
+  const end = row("00:00:00", 28, "RAG", ["RAG"], "community");
+  const future = row("00:00:01", 28, "later");
+  const rows = [middle, future, start, old, end];
+  const kinds = new Map([["OpenAI", "机构"]]);
+  const select = (filters) => Trends.dayEvents(data, rows, filters, kinds);
+  assert.deepEqual(select({}), [end, middle, start]);
+  assert.deepEqual(select({ query: "ｒａｇ" }), [end]);
+  assert.deepEqual(select({ query: "no-hit" }), []);
+  assert.deepEqual(select({ source: "community" }), [end]);
+  assert.deepEqual(select({ scenario: "推理" }), [middle]);
+  assert.deepEqual(select({ brands: true }), [middle]);
+  assert.equal(Trends.dayEvents(data, null), null);
+  assert.equal(Trends.dayEvents(data, [start, end]), null);
+  assert.equal(Trends.dayEvents(data, [start, end, end]), null);
+  assert.equal(Trends.dayEvents({ ...data, window: "7d" }, rows), null);
+  assert.equal(Trends.dayEvents({ ...data, trends: [{ topic: "推理" }] }, rows), null);
+  const empty = { ...data, basis: { ...data.basis, current: { total: 0 } } };
+  assert.equal(Trends.isSparseDay(empty), true);
+  assert.equal(Trends.dayEvents(empty, [old]), null);
+  assert.equal(Trends.isSparseDay({ ...data, basis: null }), false);
+});
+
+test("a brand-only day keeps the technical clock, brand matrix and history checks separate", () => {
+  const brand = { topic: "Anthropic", id: "tag:Anthropic" };
+  const data = { window: "24h", trends: [brand], basis: {
+    as_of: "2026-12-21T21:30:00Z", current: { total: 3 },
+  } };
+  const kinds = new Map([["Anthropic", "机构"]]);
+  const { subjects, brands } = require("../../blog/static/js/graph-relations.js")
+    .buildIndex(data.trends, null, kinds);
+  const rows = [21, 20, 19].map(hour => ({
+    at: "2026-12-21T" + hour + ":00:00Z", terms: ["Anthropic"], url: "/posts/" + hour + "/",
+  }));
+  assert.equal(Trends.isSparseDay(data), false);
+  assert.equal(Trends.isSparseDay(data, subjects), true);
+  assert.deepEqual(Trends.dayEvents(data, rows, {}, kinds, subjects), rows);
+  assert.equal(Trends.dayEvents(data, rows, { brands: true }, kinds, brands), null);
+  assert.equal(Trends.dayEvents(data, rows.slice(1), {}, kinds, subjects), null);
+  assert.equal(Trends.dayEvents({ ...data, window: "7d" }, rows, {}, kinds, subjects), null);
+  assert.equal(Trends.dayEvents(data, rows, { query: "absent" }, kinds, [brand]), null);
+});
+
+test("the heat matrix keeps technical ranks, explicit brands and graph projections intact", () => {
+  const company = { topic: "OpenAI", id: "tag:OpenAI" };
+  const brand = { topic: "Mistral", id: "tag:Mistral" };
+  const method = { topic: "强化学习", id: "tag:强化学习" };
+  const trends = [company, brand, method];
+  const kinds = new Map([["OpenAI", "机构"], ["Mistral", "品牌"], ["强化学习", "方法"]]);
+  const ranks = new Map(trends.map((item, index) => [item.id, index + 1]));
+  const board = { trends, ranks, center: company, preferred: [] };
+  const view = Trends.matrixSubjects(board, kinds, {});
+  assert.deepEqual(view.trends, [method]);
+  assert.equal(view.center, method);
+  assert.equal(view.ranks.get(method.id), 3);
+  assert.equal(board.trends.length, 3);
+  assert.equal(Trends.matrixSubjects(board, kinds, { topic: company.id }).center, company);
+  assert.equal(Trends.matrixSubjects(board, kinds, { query: "OpenAI" }), board);
+  assert.deepEqual(Trends.matrixSubjects({ ...board, preferred: [brand], center: brand }, kinds, {}).trends, [brand, method]);
+  const projected = { ...board, matrix: [company, method] };
+  assert.equal(Trends.matrixSubjects(projected, kinds, {}), projected);
+});
+
 
 function trend(overrides = {}) {
   return {
@@ -357,6 +428,31 @@ test("empty optional scenario facets clear stale state without hiding trends", (
     Trends.filterTrends(values, { scenario: "" }).map((item) => item.id),
     ["tag:rag", "tag:vision"],
   );
+});
+
+
+test("the dashboard, graph and keyword history share the latest successful collection", () => {
+  const root = path.resolve(import.meta.dirname, "../../blog/static/data");
+  const read = (p) => JSON.parse(readFileSync(path.join(root, "stack-trends", p), "utf8"));
+  const raw = read("index.json");
+  const index = Trends.validateIndex(raw);
+  const clock = JSON.parse(readFileSync(path.join(root, "lineage/index.json"), "utf8")).generated_at;
+  assert.equal(index.refresh_as_of, clock);
+  assert.equal(index.generated_at, index.data_as_of);
+  assert.ok(Date.parse(clock) >= Date.parse(index.data_as_of));
+  for (const name of ["24h", "7d", "30d"]) {
+    const data = read(index.windows[name].path);
+    const window = Trends.validateWindow(data, name, index);
+    assert.equal(window.basis.as_of, clock);
+    assert.equal(window.data_as_of, index.data_as_of);
+    const wrong = { ...data, basis: { ...data.basis, as_of: "2000-01-01T00:00:00Z" } };
+    assert.throws(() => Trends.validateWindow(wrong, name, index), /invalid trend data/i);
+  }
+  for (const ref of raw.history) assert.equal(read(ref.path).as_of, clock);
+  for (const stamp of ["invalid", "1999-01-01T00:00:00Z"]) {
+    assert.throws(() => Trends.validateIndex({ ...raw, refresh_as_of: stamp }), /invalid trend data/i);
+  }
+  assert.throws(() => Trends.validateIndex({ ...raw, lineage_mode: "url_fallback" }), /invalid trend data/i);
 });
 
 

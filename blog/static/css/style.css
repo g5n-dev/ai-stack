@@ -29,8 +29,9 @@
   --site-text-muted: rgba(var(--off-white), 0.64);
   --site-text-subtle: rgba(var(--off-white), 0.56);
   --site-accent-muted: rgba(var(--primary), 0.8);
-  --site-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --site-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
+  /* Prefer the installed CJK family on Linux before per-glyph fallback. */
+  --site-font-sans: ui-sans-serif, system-ui, "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --site-font-mono: ui-monospace, "Liberation Mono", "Noto Sans CJK SC", "SFMono-Regular", Menlo, Monaco, Consolas, "Courier New", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
   --site-heading-color: #edf5ff;
   --site-copy-color: #bacbdf;
   --site-meta-color: #98afc6;
@@ -1188,7 +1189,6 @@ a {
   width: 200%;
   height: 100%;
   background: radial-gradient(circle at 50% 50%, rgba(217, 119, 6, 0.05), transparent 70%);
-  filter: blur(80px);
 }
 
 .fog-grey {
@@ -1196,7 +1196,6 @@ a {
   width: 200%;
   height: 100%;
   background: radial-gradient(circle at 30% 60%, rgba(100, 116, 139, 0.08), transparent 60%);
-  filter: blur(100px);
 }
 
 .fog-teal {
@@ -1204,7 +1203,6 @@ a {
   width: 200%;
   height: 100%;
   background: radial-gradient(circle at 40% 55%, rgba(var(--muted-teal), 0.07), transparent 70%);
-  filter: blur(90px);
 }
 
 /* extra smoke layer */
@@ -1213,7 +1211,6 @@ a {
   width: 220%;
   height: 110%;
   background: radial-gradient(circle at 55% 48%, rgba(217, 119, 6, 0.055), transparent 68%);
-  filter: blur(110px);
 }
 
 @keyframes fog-drift {
@@ -2050,15 +2047,49 @@ a {
 .site-reading-progress {
   flex: none;
   position: absolute;
-  top: var(--site-header-height);
+  top: calc(var(--site-header-height) - 3px);
   left: 0;
   right: 0;
-  z-index: 50;
+  z-index: 61;
   height: 2px;
-  transform-origin: left;
-  background: linear-gradient(90deg, #4389ff, #53e4dc 76%, #cdfff8);
-  box-shadow: 0 1px 10px #41e0da85;
+  background: linear-gradient(90deg, #4389ff, #4bcced 75%, #5beddb 97%, #e0fffc);
+  box-shadow: 0 1px 8px #41e0da72;
+  clip-path: inset(-8px 0 -3px);
   pointer-events: none;
+}
+.site-reading-progress::before,
+.site-reading-progress::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -7px;
+  height: 16px;
+}
+.site-reading-progress::before {
+  width: min(110px, 100%);
+  background:
+    radial-gradient(ellipse 2px 7px at right, white, #bbfff8 42%, transparent),
+    radial-gradient(ellipse 31px 8px at right, #7cfff3be, transparent),
+    radial-gradient(circle at 93% 26%, #bbfff7 .75px, transparent 1.5px),
+    radial-gradient(circle at 86% 70%, #8dffea 1px, transparent 1.6px),
+    radial-gradient(circle at 72% 19%, #57c5fc .55px, transparent 1.3px),
+    radial-gradient(circle at 63% 74%, #91fff6 .65px, transparent 1.3px),
+    radial-gradient(circle at 44% 30%, #65ecff .7px, transparent 1.4px),
+    radial-gradient(circle at 21% 78%, #86d5ff .6px, transparent 1.3px);
+}
+.site-reading-progress::after {
+  width: min(108px, 100%);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion=on] .site-reading-progress::after {
+    animation: reading-glint 2.9s ease-out -1s infinite;
+  }
+}
+@keyframes reading-glint {
+  0% { opacity: 0; transform: translateX(-147%); }
+  22%, 58% { opacity: 1; }
+  81%, 100% { opacity: 0; transform: translateX(16%); }
 }
 @keyframes site-lift {
   from { opacity: .54; translate: 0 5px; }
@@ -2092,3 +2123,141 @@ a {
   scroll-behavior: auto !important;
   animation: none !important;
 }
+
+/* Tokens and inline trend lines shared by the home feed, discovery and graph. */
+:root {
+  --pulse-text: var(--site-heading-color);
+  --pulse-copy: var(--site-copy-color);
+  --pulse-muted: var(--site-meta-color);
+  --pulse-cyan: var(--site-accent-color);
+  --pulse-border: rgba(148, 186, 229, .155);
+  --pulse-background: #09121f;
+  --pulse-selected: linear-gradient(145deg, #2de5cf23, #1f899a0d);
+}
+.kw-mini { width: 100%; overflow: visible; color: var(--line-color, #7fb5dc); }
+.kw-mini-ink { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.12; filter: drop-shadow(0 0 1.4px currentColor); }
+.kw-mini-compact .kw-mini-area { mask-image: linear-gradient(#000 12%, #0001 88%); }
+.kw-mini-compact .kw-mini-ink { mask-image: linear-gradient(#000 12%, #000e 65%, #0008 88%); }
+.kw-leads { font-size: 12px; padding: 9px 0; color: var(--pulse-muted); }
+.kw-leads + li { border-top: none; }
+.kw-no-results { margin-top: 32px; color: var(--pulse-muted); }
+
+/* An indeterminate sweep, never a made-up percentage. The two small
+   particle patterns are painted once and only translated and faded. */
+.site-light-trail {
+  position: relative;
+  display: block;
+  width: min(180px, 100%);
+  height: 24px;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 51% 50%, #70fae558, #29afdb23 33%, transparent 69%),
+    linear-gradient(90deg, transparent, #559ffb76 22%, #5ae9dc, #81fff6 65%, transparent)
+      center / 100% 1px no-repeat;
+}
+.site-light-trail::before,
+.site-light-trail::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 28%;
+  width: 48%;
+}
+.site-reading-progress::after,
+.site-light-trail::before {
+  background:
+    radial-gradient(circle at 80% 50%, white 1px, #92fff8 1.8px, transparent 3px),
+    radial-gradient(ellipse 19% 31% at 80% 50%, #95fff6bf, transparent),
+    radial-gradient(ellipse 47% 7% at 57% 50%, white, transparent),
+    radial-gradient(circle at 67% 29%, #b4ffff .7px, transparent 1.5px),
+    radial-gradient(circle at 53% 68%, #80ebe5 .9px, transparent 1.7px),
+    radial-gradient(circle at 44% 37%, #88ccff .5px, transparent 1.3px),
+    radial-gradient(circle at 15% 63%, #8efff4 .6px, transparent 1.4px);
+}
+.site-light-trail::after {
+  inset: 0 auto 0 14%;
+  width: 60%;
+  opacity: .76;
+  background:
+    radial-gradient(circle at 10% 39%, #70dbff 1px, transparent 2px),
+    radial-gradient(ellipse 38% 9% at 33% 39%, #70dfff91, transparent),
+    radial-gradient(circle at 32% 22%, #c1fffa .6px, transparent 1.5px),
+    radial-gradient(circle at 46% 64%, #49b6ff .8px, transparent 1.6px),
+    radial-gradient(circle at 57% 77%, #8cfaff .7px, transparent 1.5px),
+    radial-gradient(circle at 72% 32%, #bdfffa .5px, transparent 1.4px),
+    radial-gradient(circle at 93% 61%, #4deada .7px, transparent 1.7px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion=on] .site-light-trail::before {
+    animation: site-trail 1.85s ease-in-out -.52s infinite;
+  }
+  :root[data-motion=on] .site-light-trail::after {
+    animation: site-trail 2.73s ease-in-out -1.82s infinite reverse;
+  }
+}
+@keyframes site-trail {
+  0% { opacity: 0; transform: translateX(-124%); }
+  31%, 62% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(102%); }
+}
+
+/* A dated snapshot occupies the chart's place while the client verifies
+   the latest history. SVG bars share a single path per series. */
+.first-signals {
+  display: none;
+  flex: 1;
+  color: #dcecff;
+  background: radial-gradient(ellipse at 16% 0, #0b333f70, transparent 62%), #0a1524;
+  padding: clamp(16px, 2.4vw, 36px);
+  border-radius: 10px;
+  border: 1px solid #29506780;
+  text-align: left;
+}
+@media (scripting: enabled) {
+  .first-signals { display: block; }
+  .kw:has(.first-signals) [data-kw-status],
+  .signal-stage:has(.first-signals) #signal-message { display: none; }
+  .kw .first-signals { min-height: 490px; }
+  .kw:has(.first-signals) .kw-snapshot { visibility: hidden; }
+  @media (max-width: 1000px) {
+    .kw .first-signals { min-height: 920px; }
+  }
+}
+.first-signals-head, .first-signals-title {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  font-size: 15px;
+}
+.first-signals-head { position: relative; }
+.first-signals-head .site-light-trail {
+  position: absolute;
+  bottom: -28px;
+  left: 0;
+  width: 100%;
+}
+.first-signals-head small { color: #94b5cb; font-size: 12px; }
+.first-signals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(16px, 2.4vw, 36px);
+  margin-top: 16px;
+}
+.first-signals-grid > div { --ink: #61dfd4; padding-top: 14px; border-top: 1px solid #27425a; }
+.first-signals-grid > div:nth-child(2) { --ink: #af96ff; }
+.first-signals-grid > div:nth-child(3) { --ink: #ffbc75; }
+.first-signals-grid > div:nth-child(4) { --ink: #79b9fc; }
+.first-signals-title span { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 13px; }
+.first-signals-title strong { overflow-wrap: anywhere; }
+.first-signals svg {
+  display: block;
+  color: var(--ink);
+  width: 100%;
+  height: 45px;
+  margin: 10px 0;
+  border-bottom: 1px solid #43728d59;
+  background: linear-gradient(to top, #467da016, transparent);
+}
+.first-signals p { font-size: 13px; color: #b6c9dd; line-height: 1.75; }

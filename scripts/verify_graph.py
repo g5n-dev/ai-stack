@@ -239,11 +239,24 @@ def _open_archive_from_matrix(page: Any, failures: list[str]) -> None:
     )
     result = page.evaluate(
         """() => {
-          const { index, windowData, points } = window.graphSignals.model;
-          const count = index.stats.windows[windowData.window].trend_count;
+          const { index, windowData, points, wordPanel, hits } = window.graphSignals.model;
+          const names = windowData.trends.filter(row =>
+            !['机构', '品牌'].includes(wordPanel.kinds.get(row.topic))).map(row => row.id);
+          const rows = [...document.querySelectorAll('#signal-list [data-topic-id]')];
+          const total = index.stats.windows[windowData.window].trend_count;
+          const brandCount = document.querySelector('[data-signal-filter=brands] span');
+          const brands = Number(brandCount.textContent);
+          const selected = points.find(point => point.isPair);
+          const proof = document.querySelectorAll('#signal-events a').length;
           return {
-            count, window: windowData.window, points: points.length,
-            rows: document.querySelectorAll('#signal-list [data-topic-id]').length,
+            count: names.length, window: windowData.window, points: points.length,
+            partitioned: brands + names.length === total &&
+              rows.every(row => names.includes(row.dataset.topicId)) &&
+              points.every(point =>
+                names.includes(point.id) && (point.isCenter || point.shared > 0)),
+            backed: !names.length || !index.history || (Boolean(hits) && proof > 0 &&
+              (!selected || proof === Math.min(5, selected.shared))),
+            rows: rows.length,
             canvas: document.querySelector('#trend-matrix').clientWidth,
             empty: !document.querySelector('#signal-message').hidden,
             worker: Boolean(window.graphEngine?.worker || window.cytoscape)
@@ -253,6 +266,8 @@ def _open_archive_from_matrix(page: Any, failures: list[str]) -> None:
     if (
         result["window"] != "30d"
         or result["worker"]
+        or not result["partitioned"]
+        or not result["backed"]
         or result["rows"] != result["count"]
         or result["empty"] != (result["count"] == 0)
         or (result["count"] and (result["canvas"] < 240 or result["points"] < 1))
@@ -320,6 +335,7 @@ def _verify_desktop_workbench(
     url: str,
     failures: list[str],
     screenshot: Path | None,
+    public_dir: Path,
 ) -> None:
     context = browser.new_context(viewport={"width": 1280, "height": 720})
     page = context.new_page()
@@ -346,15 +362,44 @@ def _verify_desktop_workbench(
         _open_archive_from_matrix(page, failures)
         _wait_for_graph(page)
 
-        expected_bootstrap = [
-            "/data/tag-graph/index.json",
-            "/data/tag-graph/core.json",
-        ]
+        folder = public_dir / GRAPH_DATA_PATH
+        index = folder / "index.json"
+        manifest = json.loads(index.read_text(encoding="utf-8"))
+        core = folder / manifest["files"]["core"]
+        bundled = (
+            core == folder / "core.json" and index.stat().st_size + core.stat().st_size <= 131_072
+        )
+        expected_bootstrap = (
+            []
+            if bundled
+            else [
+                "/data/tag-graph/index.json",
+                "/data/tag-graph/" + manifest["files"]["core"],
+            ]
+        )
         if graph_requests != expected_bootstrap:
             failures.append(
                 "desktop first-screen graph request budget mismatch: "
                 f"expected {expected_bootstrap}, got {graph_requests}"
             )
+        # A self-contained worker must still show the exact graph shipped
+        # in this artifact. Never accept an old or illustrative data set.
+        graph = json.loads(core.read_text(encoding="utf-8"))
+        expected = {
+            "generated": manifest["generated_at"],
+            "nodes": [[n["id"], n["name"], n["article_count"]] for n in graph["nodes"]],
+            "links": [[e["source"], e["target"], e["weight"]] for e in graph["links"]],
+        }
+        actual = page.evaluate("""() => {
+            const {data, coreGraph} = window.graphEngine;
+            return {
+                generated: data.generated_at,
+                nodes: coreGraph.nodes.map(n => [n.id, n.name, n.article_count]),
+                links: coreGraph.links.map(e => [e.source, e.target, e.weight])
+            };
+        }""")
+        if actual != expected:
+            failures.append("rendered graph does not match the published manifest and core data")
         overview = _runtime_snapshot(page)
         if overview["mode"] != "overview":
             failures.append(f"desktop expected overview mode, got {overview['mode']}")
@@ -487,6 +532,8 @@ def verify(public_dir: Path, screenshot: Path | None = None) -> list[str]:
     from playwright.sync_api import sync_playwright
 
     failures = verify_graph_assets(public_dir)
+    if failures:
+        return failures
     handler = functools.partial(QuietHandler, directory=str(public_dir))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -502,6 +549,7 @@ def verify(public_dir: Path, screenshot: Path | None = None) -> list[str]:
                     url,
                     failures,
                     screenshot,
+                    public_dir,
                 )
                 _verify_mobile_reduced_motion(browser, url, failures)
             finally:

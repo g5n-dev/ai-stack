@@ -433,11 +433,19 @@ def test_keyword_history_is_included_in_v2_snapshot_verification() -> None:
         return raw
 
     # The fixture clock is the snapshot's timestamp. The live CLI uses wall time.
-    at = datetime.fromisoformat(index["data_as_of"])
+    at = datetime.fromisoformat(index["refresh_as_of"])
+    if index["refresh_as_of"] > index["data_as_of"]:
+        with pytest.raises(verify_stack_trends_live.TrendMonitoringError, match="refresh clock"):
+            verify_stack_trends_live.verify_live_release(
+                base + "index.json", now=datetime.fromisoformat(index["data_as_of"]),
+                max_age_hours=12, loader=loader,
+            )
+        checked.clear()
     report = verify_stack_trends_live.verify_live_release(
         base + "index.json", now=at, max_age_hours=12, loader=loader
     )
     assert report["schema_version"] == "stack_trends_index_v2"
+    assert report["refresh_as_of"] == index["refresh_as_of"]
     assert report["asset_count"] == len(checked) - 1
     assert all(item["path"] in checked for item in index["history"])
     if index["history"]:

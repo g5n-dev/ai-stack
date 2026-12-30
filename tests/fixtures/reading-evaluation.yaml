@@ -1,0 +1,99 @@
+# Handwritten retrieval probes. Each question has one matching English
+# passage and one matching Chinese passage. Keep near-misses in the pool.
+# Columns: Chinese query, English query, Chinese evidence, English evidence.
+- - 给同一题的答案换个位置，裁判会改判吗？
+  - Can changing which candidate comes first sway an automated evaluator?
+  - 交换两份答卷的呈现顺序，观察评分模型改选另一方的比例。
+  - To measure positional bias in model judgments we reversed the two responses and counted preference flips.
+- - 哪些提示会让打分模型盲从专家？
+  - Will a judge favor a wrong answer if a celebrity endorses it?
+  - 在备选项旁加上权威人士的意见，统计裁判受背书影响的幅度。
+  - The audit tests whether an authority statement makes the scorer select an incorrect option.
+- - 机器手在虚拟场地练习，搬进厂房还能抓住零件吗？
+  - Can a policy trained in simulation control a physical arm without another lesson?
+  - 在不同物理引擎上训练后，研究人员把抓取策略零样本迁移到真实机械臂。
+  - We varied simulators and measured transfer of the learned manipulation policy to real robots.
+- - 开抽屉练得好就会整理餐具吗？
+  - Can the robot apply a manipulation skill to a different household task?
+  - 保持房间和机器人不变，把训练任务从拉门换成拾取碗筷，比较动作的复用程度。
+  - Holding the kitchen fixed, we study whether a drawer-opening demonstration helps the gripper sort forks.
+- - 记住旧工单对修复程序有帮助吗？
+  - When should a coding assistant retrieve an earlier incident?
+  - 编程智能体只在所有测试都失败后才读取一次以往的修复记录。
+  - Prior bug reports enter the code agent's context only after its own attempts fail the test suite.
+- - 代码看起来像修好了，怎么发现它顺手改坏了别的功能？
+  - How can the team spot a regression introduced by an apparently good patch?
+  - 用此前通过的单元测试重跑新补丁，检查其他模块的行为是否改变。
+  - The repair pipeline checks the rest of the repository by rerunning previously passing cases.
+- - 两个部门问同一句话，缓存怎么避免串账？
+  - Should identical questions from separate accounts share a cached response?
+  - 查询缓存的键带上租户与权限范围，防止命中其他公司的统计结果。
+  - The semantic cache isolates tenants by including the business unit and access scope in each key.
+- - 问数据库的问题写得很口语，怎样变成可执行的查询？
+  - How can a sales rep query a database without learning the syntax?
+  - 模型先匹配表名和字段，再把自然语言问题翻译成 SQL 并做语法校验。
+  - A text-to-SQL pipeline maps user intent onto the schema and validates the generated statement.
+- - 说话中途插一句，语音助手会听到吗？
+  - Can I interrupt a talking voice bot?
+  - 双工语音模型在播报过程中持续接收音频输入，识别用户插话。
+  - The full-duplex assistant listens while synthesizing speech so it can respond to barge-in.
+- - 电话里的噪声会影响字幕吗？
+  - How reliable are transcripts recorded on a noisy street?
+  - 给同一段音频叠加背景声，测量语音识别的字错率。
+  - We measured transcription errors at several levels of ambient sound during calls.
+- - 长对话为什么越来越占显存？
+  - Why do long chats consume so much GPU memory at inference?
+  - 解码器保存每轮对话的键和值，历史词元越多，缓存占用越大。
+  - During decoding the attention key and value tensors accumulate with every token of the conversation.
+- - 长文里埋着一条重要线索，模型会漏看吗？
+  - Does a clue get lost in the middle of a long document?
+  - 改变同一句证据在上下文中的位置，再比较检索准确率。
+  - The test buries one fact at varying depths in a long prompt and checks whether the model recalls it.
+- - 工具调用失败时是模型选错了，还是参数填错了？
+  - Was a tool failure caused by routing or by invalid arguments?
+  - 把函数选择与参数格式分开打分，定位智能体调用错误。
+  - We evaluate API selection independently of whether the input conforms to the function schema.
+- - 模型点错按钮，是因为界面改版了吗？
+  - Is the desktop agent following a memorized path despite a changed screen?
+  - 用两张只有控件位置不同的截图，检查助手是否根据当前界面选择坐标。
+  - Pairs of screenshots with moved controls reveal whether a GUI policy actually inspects the current pixels.
+- - 哪种办法能让知识库少返回一堆相近却没用的段落？
+  - How can retrieved passages be reordered before the answer is written?
+  - 初筛取回文档片段后，交叉编码器逐段重排候选内容。
+  - A reranker refines the top passages after first-stage vector retrieval in the answer pipeline.
+- - 怎样找出回答里没有出处的断言？
+  - Are all claims in a generated answer supported by its references?
+  - 把回答拆成独立事实，逐一对照引文，检查是否有无依据的陈述。
+  - The evaluator decomposes the response into statements and checks each one for entailment by a cited passage.
+- - 手里的小设备装不下模型，降低位宽有多大用？
+  - How does using fewer bits per weight affect deployment on a phone?
+  - 测试端侧模型量化前后的体积和精度损失。
+  - The mobile deployment study compares accuracy and storage after compressing the network to four-bit parameters.
+- - 能让小模型从大模型的输出里学吗？
+  - Can a compact student benefit from explanations produced by a teacher?
+  - 团队用大模型生成推理示例，再将这些知识蒸馏给更小的网络。
+  - Knowledge distillation transfers reasoning traces from a larger language model to a lighter one.
+- - 画不同职业时，生成器会不会总画同一类人？
+  - Are occupations depicted with demographic stereotypes?
+  - 在文生图提示中只换职业名，统计画面里不同性别的比例。
+  - An image generation audit counts gender representation across job titles under identical wording.
+- - 删掉照片里的物体，背后空出来的地方怎么填？
+  - Can I remove a subject and reconstruct the hidden background?
+  - 图像修补模型根据遮罩周边的纹理补全原来被挡住的区域。
+  - The inpainting system synthesizes plausible pixels inside the mask using surrounding textures.
+- - 同一段视频，镜头转回去怎么保持同一间屋子？
+  - Does a generated scene change when the camera returns to a familiar spot?
+  - 世界模型把场景写进空间记忆，回到旧视角时重新读取布局。
+  - A spatial map preserves room geometry across revisits in interactive video generation.
+- - 怎么给视频里移动的物体画出边界？
+  - How do we outline a moving object across frames?
+  - 视频分割算法逐帧更新前景掩码，跟踪目标轮廓。
+  - Temporal segmentation tracks the subject's silhouette and updates the pixel mask through a clip.
+- - 多个助手一起做项目，怎么防止任务落在两个人头上？
+  - What prevents duplicated work when several agents cooperate?
+  - 多智能体共享任务分配表，认领过的步骤不再分派给同伴。
+  - The team coordinates by reserving a work item in a shared queue before another agent can pick it up.
+- - 一个任务拖了好几天，助手断线后从哪接着做？
+  - Can a long-running agent resume after its session was interrupted?
+  - 每完成一个阶段就把进度写入持久化检查点，重启后从上一个成功步骤恢复。
+  - The workflow saves checkpoints so execution can restart at the last completed stage after a disconnect.

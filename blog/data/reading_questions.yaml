@@ -1,0 +1,265 @@
+# Editorial questions only. Never infer article facts from a headline.
+sha256:25c24d7345ce5f5a3ff67567cf30eb577cb4c12c9df3720fe24a577cfb299db1:
+  article: 0163a6379f2245800e87b7caec2625ed34c4e2cb9ffcfd7246b754a393cb6eb4
+  ask: 标题里的严重指控，原话究竟怎么说？
+  inspect: 先核实发言者身份、发言时间和完整对话。再找产品方的正式安全公告。只凭一条转述，无法判断软件是否受影响。
+sha256:289cdb56a7cf848027133ef9590cb654339ac6fa2784f34aaaa7edea3a8c145e:
+  article: a5149ec6197833547c6f2b9b75a9253bfa739ba0942dc161d3b2392e3c196812
+  ask: 从 1% 到 6–9%，分母是哪一块产能？
+  inspect: 回到数据图，确认统计的是设备工时、晶圆数量还是别的口径。比较两年数据前，先看区间的上下限是怎么估出来的。
+sha256:cf59622819ecb0a85ae9984f60fb85e91437314aa6d41418fe090212b1d46cb3:
+  article: 66eb3d45d10e712a76c9bab541531a579b01e50f21f274fdefe514b7ac88c811
+  ask: 一个流行词，能告诉我们多少就业变化？
+  inspect: 先查年度词由谁评选、候选词怎样征集。要判断实际有多少人受影响，还需要同一时期的就业数据。
+sha256:0a085d19738bacdcff386c4b354f4bcffa99c9df82269f73e226a9caf2df202a:
+  article: 921f8293321f637dfe602a45adf2cf227a38a43e55eace43a3b495d1fe08b9c3
+  ask: 说 AI 的控制权在自己手里，具体能控制什么？
+  inspect: 看谁能决定数据去向、模型选择和授权范围。再找一找，退出服务时能否导出记录并撤销授权。
+sha256:7cb5ec0ed21956ef5d8ee8ae0e48afd8e4bfb4819f569e898be638789870e46b:
+  article: d4ee51a346232e30d0ccacd25bd11639aff4eb4b9b1cf7a15f4d913d855a7029
+  ask: 报税表里有一项特殊抵扣，助手知道什么时候该停下来吗？
+  inspect: 看样例对应哪个地区、哪个纳税年度，有没有专业人士独立复核。切勿把个人税务资料交给未经确认的服务。
+sha256:de2728b9ee596b655b4b0a20a07e65ae132e50f699bc02310c8fb5fc402630cf:
+  article: e91362a462fbe1f93436a0ef11af8e46d93f9e5d33c527ec62340869ffab3a1c
+  ask: 笔记本上的模型追到哪条线，才算赶上了前沿？
+  inspect: 核对两端选了哪些模型、比较了哪些任务，以及电脑的内存和等待时间。再看「约 11 个月」是单个例子还是多次观察的结果。
+sha256:700eabe7a05024eecc7779e5165c90d2fb248618c1de93e3ee99471555ca0116:
+  article: c9498291903be9f78efb467751e21315c5fe7d2b38c7cdea840699645c2a5c66
+  ask: 这段智能体故事，哪句话能追到最初的记录？
+  inspect: 沿着报道找原始材料和后续更正。分清可观察到的行为、作者给它起的名字，以及转述时添上的情节。
+sha256:7a0aa2d97af402fc6a622711b585b2cf8742de4e4fe51a9edebe1d1ac9bde6c8:
+  article: c17f5d71633f2d78501408a0f40e2856a4ad1ce5e4743da5180a6bcaf2924764
+  ask: 病人一再反对，模型给出的健康建议会变吗？
+  inspect: 先看研究用的是真实问诊记录还是模拟对话，以及由谁判定建议是否安全。这条线索无法代替医生的意见。
+sha256:4bd41c3ac4f9a813dfdfaffca0c45b5c67f8ff65d77d8ca39104801d999380f3:
+  article: 7ff6bbfdbcc77566c53773a137d01f981584a6db353d362bbbf9cc7a26551091
+  ask: 榜单第一名，放到你的工作里还排第一吗？
+  inspect: 找到对应日期的榜单版本，拆开看各项任务的分数和权重。再加上单次费用与等待时间，按自己常做的任务重排一遍。
+sha256:3df6cf3d8009fe1bc6c6f9fcb377d8e9f32bfa2a654c21f3778561cffb8bc508:
+  article: 32030cbbf55721075d63c46adaaa6c16af13778aa892f36bac62b950eba798a9
+  ask: 「过度谨慎」是当事人的表述，还是转述者的评价？
+  inspect: 核对发言上下文和涉及的版本。判断这类现象有多常见，还要看多组独立样本，不能只看一段对话。
+sha256:470edf86092186b1c4368ec1446850e758fec1161743d90d08469a91f2ca2d37:
+  article: 74e3d1eafcec5fe6c3f790e7c873c60141eda9cf3cadc85699885f0772f5a775
+  ask: 加入一个推理合作组织，用户能决定哪些事？
+  inspect: 先找成员资格、投票规则和数据条款。再看设备由谁出资、每次使用如何计费，以及退出时怎么结算。
+sha256:7622d8d4880bff6d7bf8b9862ab7f8224c4396c1cc705816e55b369578d603b8:
+  article: 1e83807ae641e6c2532518c14cd1715233cd11dbc98dcac5d32909656e48a0fc
+  ask: 一次创作请求被拒绝，能代表整套产品的规则吗？
+  inspect: 区分用户报告、维护者答复和正式产品文档。留意时间、版本与适用范围，避免把一次对话概括成普遍政策。
+sha256:577c0eb6d629dab9e1dda2ad430ae1a48ba83ae9e84b3c5ab1f798876fa8b888:
+  article: dc7a8b86f05a5a05170a3f370bc13df986286c75953e8dbb6a12335c9280c7dc
+  ask: 同一段程序换个沙箱，启动时间和隔离边界会怎么变？
+  inspect: 对照两边的硬件、任务和安全配置。短任务先看冷启动，长任务再算持续运行时的内存占用与维护成本。
+sha256:b53fd3cd7e4fef1f9df89eb8a929310f4686eaa4347aaa2af7aa579522e59d8f:
+  article: d373e8715256488fada8910d8ed80957def74818b74bcd823d5c04f3f989b51c
+  ask: 围绕开源 AI 的这场政策争论，参与者各自主张什么？
+  inspect: 标出报道中的组织、公开立场和正在讨论的条款。倡议、草案和已生效规则要分开看。
+sha256:7e1b1f47054f96a5fed9e1bbc9fc0214d745ce5bcc44f324aaf3a891d4f236f2:
+  article: c644b3a26a27ca43d5ae1181747d8f8b7e92516ae2958cb5aca5d5b10ccbd298
+  ask: 同一条新闻下面的上百条评论，能算上百份独立意见吗？
+  inspect: 先看样本按帖子、评论还是用户计数，再查反讽和重复发言怎么处理。把讨论区情绪推到所有用户身上，样本还差多远？
+sha256:9c3644396d37dab5968d550eaa97e7f8303bf47e5a78520d6ddb11374da65b93:
+  article: 2c4a75ccc60e66e3db080f7cdc9d0fa09e4744d0c02e5a086d31049f074d74d9
+  ask: 95B 模型用掉的 23 GiB，指文件大小还是运行时峰值？
+  inspect: 核对设备、量化方式、上下文长度和内存峰值。再看持续输出速度，判断你的机器能否承担同样规模的任务。
+sha256:4203e86cdb362110407c487057d414637e534444a75495b8edaa54e03038e2a7:
+  article: 3f12595139edc8c9074ee7cc59104cef568f191ccbefff3378f19f2022a33193
+  ask: 由谁来评估智能体监控系统，评估覆盖了哪些环节？
+  inspect: 先核实评估方能看到哪些数据、哪些环境没有纳入。读结论时把测试范围和实际部署范围放在一起看。
+sha256:36a0339e51153a354667003b495202efb77d9a6f15e59667bc399ca5668bbabf:
+  article: 710cb658dd382254171b1bdd630369d2e4c666bbf16322cb4bd267eb838c8083
+  ask: 研究者拿到这个工具后，能独立复查每一步吗？
+  inspect: 挑一个公开示例，看数据来源、引用和计算过程能否追溯。再查开放条件与算力费用，估算复做一次的门槛。
+sha256:0649cc8d7fe1b7fb2374cd00fb339d57daf02489abde2667f01a20dea0c6abed:
+  article: 03305b0ddee20c3c2e476c4de415d21187e463b57216caec1ede5cd1f02e6ebb
+  ask: 一段关于权限的用户反馈，能说明哪些产品边界？
+  inspect: 核实使用日期、账户类型、服务条款和官方答复。实际开展安全审查前，应先明确授权与数据处理范围。
+sha256:55054156d79cb7ccb27d208e6b22e532dc8444da67458055ce140fdf5a4f2adb:
+  article: 07f7af92f62dc542aadf96f20c044a9de7cd24b05a07ea0cf6a49fa4efe895b0
+  ask: 价格变化和监管讨论之间，有什么可核对的联系？
+  inspect: 先列出调价、公开表态和政策文件各自的日期。要判断动机，还需能直接支持这一说法的材料。
+sha256:0b3130576c1d77fc2d5b401b4f304432cb2fff926124a56c162197b8402a3fdc:
+  article: 1391fa81f2947039db0d94492f3476d6165d04996f3235afe53625856cf61a93
+  ask: 这句批评针对的是哪件事？
+  inspect: 先读完整发言，核对它引用了哪些公开材料。把可查证的经过和发言者的评价分别记下来。
+sha256:f034a329b4ea353f38fc9e35e031c609dba78409ef6d68e0ad78b03a79a3a3e9:
+  article: ba2cefe3aa6f4faa68eaaa14cd13385c4bafb305d245eba32b87f178e6445422
+  ask: 一篇告别文章里，真正促使作者离开的是什么？
+  inspect: 找出作者亲自遇到的情形、使用的产品和时间。若你也在考虑迁移，先列出自己需要保留的数据和功能。
+sha256:287bd00c66bdd4c0247e5e876a6d2836820cab986d7296ceab6b6cc3114428f1:
+  article: ef3aeab0b50d4b350a60aa2c2cea565da2be72e30c92b2c711eb19898d2223e0
+  ask: 标题涉及聊天记录隐私，哪些信息已经得到确认？
+  inspect: 以正式隐私通知和处理进度为准。核实影响范围时注意区分标题与正文，避免传播任何人的聊天信息。
+sha256:9e808b9b0d00f7361931e0585f3a0237ba094a55344b3538417eb3c4e9081d7c:
+  article: ddd56865c4379321fa48af8e5a274efeba932feeb29592d231b94270e5dff293
+  ask: 站点要限制自动访问，怎样确认正常读者不受影响？
+  inspect: 先核对项目声称支持的范围、维护状态和误判处理办法。部署前应有站点所有者授权，并保留恢复服务的方案。
+sha256:c9d70f49ec62ddd773b66f2e0d0b498f79776742595a292acb8bdd4783c753ef:
+  article: 0b4aefc24c574af138132f933b9aa932617e48d824a1f3d72773b52fb2fef88d
+  ask: 一个什么都拒绝的聊天机器人，作者到底想展示什么？
+  inspect: 看看项目介绍、演示和作者自述。区分刻意设计的笑点和实际使用限制，再决定能从中借鉴什么。
+sha256:175f0ef6a0e17c06a3e34009e38d49d0202b6f8b435b79b53c1d5ec37af4ccff:
+  article: e3260613f12b08ad58e66ad216b3622f861b8d8734740bed8d5d41e2084cb1f7
+  ask: 少付一笔 API 费用，账单会在哪一行变短？
+  inspect: 先查建议是否符合服务条款，再对齐模型版本、输入输出长度、缓存和订阅额度。按完成同一件事的总价比较。
+sha256:fac713360406361f3775f942ccbbc05522ecbe73a9f9361ecaeff1a536ab7ca6:
+  article: 2e4260c7ae6d2b27fe88b75b6495b4a864e2b8701566fa77fc1ddf24102ac3dd
+  ask: 给许可证加上例外，原来的使用条件还剩哪些？
+  inspect: 逐条核对仓库当前版本的许可文件，特别留意适用对象和再分发条款。商业使用前请让熟悉许可的人员复核。
+sha256:85c1ea19723d6c5e4aadebc5a1f29b7aef56b1dcf1cc6b0c0677eb0f1c3454da:
+  article: 15db3cdebfd3fca69f5cb048178d18637e133ce38525201b32cbba4d79ece037
+  ask: 「威胁科学自由」这句评价，有哪些具体事例支撑？
+  inspect: 先分清当事人陈述、二手转述与正式政策，再核实相关机构的公开回应。不要把立场当成已确认的经过。
+sha256:28e476ab2f048a78caef380325b94547dfda38680a169dd72973f2cfb1f5202f:
+  article: 98733147ee6e6ce2e31d39def78109785bed1d3d879058db8c7c101d0999b8b6
+  ask: 研究政策更新后，哪些人的日常工作会受影响？
+  inspect: 把新旧公告并排，标出适用对象、生效日期、例外条件和申诉途径。确认自己使用的服务是否在范围内。
+sha256:70a3053db7a844a14d39c6eed27eca48d265271f60ed3aa3b449a8eb9eedd78d:
+  article: ea03fc50f1e6af1e7298fdc0f07b4caa8edd27913730275226fff38405c72f96
+  ask: 一个解析器说自己通过了验证，究竟验证了什么？
+  inspect: 区分规范、实现版本与作者报告的现象。查维护者是否确认问题、发布更正或调整了验证范围。
+sha256:267c01c972d6b7ffdccfba7baa33d301c0394542384e39e60ca0031c13e91121:
+  article: 97b171dcaea53f08fde207c842b17053ad195324b864f7fff873ff999e4ba9ec
+  ask: 单卡每秒 107.9 个词元，算的是哪一段时间？
+  inspect: 先看是否包含模型加载和提示处理，再查输入长度、输出长度、量化配置及多次运行的波动。互动应用还要看首字等待时间。
+sha256:301a6b79943bdc3bc5042740a32f3c5b53d3cc330a3b9232c6a1af274fe3212d:
+  article: 4170b2c5df1e00cdcff2ed3860065d8d888abe284da9d8571ea84d4a8c71d443
+  ask: 「Gemini Helium」这个名字具体指什么？
+  inspect: 先从原始公告确认产品定位，再查面向哪些用户、何时可用、怎样计费。名字本身透露的信息很有限。
+sha256:d61935ec8e2451cbab4f290d49ef1870a437672cca9a3fa7a9d15ed40237d3ac:
+  article: 71fa1f6392ab6b961f17191559ac14a17b0666e1a44761b2f1239c5acd2f4212
+  ask: 学一门新语言之前，先用它做什么小练习？
+  inspect: 从项目文档确认它要解决的问题，找一个带预期结果的最小示例。再看版本、许可和维护记录，估算上手成本。
+sha256:b8a4a784999376ff0e199c09fa4100e68496e345595a947860f14873bbbf07a8:
+  article: d2850efa003c0910b4bb6c0c3af0d4f481228cd5d40bb3a9adb1521b44cae36b
+  ask: 把评测题换一批，排行榜还会长得一样吗？
+  inspect: 挑出文中讨论的一项分数，查题目来源、评判规则和重复测量的波动。用自己的任务集做一次交叉检查。
+sha256:2bd7fc7c87892a0a43cbdbaa5ba86cd43eb848172dc99769cac2affb7b2ab4c8:
+  article: d9b0980e6189a74240ee1326b2f4cfabb01c177cfc73aaef96e8f2a133fb4a96
+  ask: Nano 和 Flash，哪一个更适合你手里的任务？
+  inspect: 对齐开放条件、上下文长度和价格单位。用同一批真实问题比较完成率、首字等待和每个合格答案的费用。
+sha256:9a3b08443c321f34301d76a1c0297ad74d9e83fa9365798141f5deb81952d274:
+  article: b23d11c4d319418be0a38bfed493b38da7d2c768e79b9bc7cdbf754ccfda361e
+  ask: 这里的「猜想」指哪些问题，进展到哪一步了？
+  inspect: 先读发布方对项目范围的说明，区分提出问题、给出候选答案与通过独立检查这几个阶段。
+sha256:16a238fb75667db7eab9b5b9023de6631b70e68473c1a953391c8d156c697956:
+  article: 2d9f95f14a59a8d44d33eaf75e02d8d9af8dd0072f32f70758da7cbbbf640f70
+  ask: 你的目标设备能运行这个项目吗？
+  inspect: 核对支持的处理器、系统版本和算子清单。找一个接近自己输入尺寸的示例，再看包体、峰值内存和实际耗时。
+sha256:189c4d77059d8efb674daeafc08e9d201444e3d124483b69b783bc5c3a988dde:
+  article: e9ffb1cc6e0014487335b5a52f00b209759ca283fc1037e0534a7f38ab5455a8
+  ask: 这份公开批评的争议焦点是什么？
+  inspect: 先确认发文者、时间线和引用的原始材料，再看当事各方的完整回应。这里没有足够信息判定指控是否成立。
+sha256:2d02e6b912d503affcc2f757d741392554ee1d002d7ea2bafae53d7abdd4be44:
+  article: 85f27c1eb9cf7c814afb7123f2b0b5f4e72aeeab6dd1c5eba4d56eb3e73b2a22
+  ask: 作者亲手搭的这个小天地，AI 帮上忙的是哪一环？
+  inspect: 找一个能实际体验的例子，看看作者自己做了哪些选择、工具承担了什么，以及哪些步骤仍需要人来判断。
+sha256:173a0be6131d48e715ed220d92fc75515e98382306378d514ac5520abfa55961:
+  article: bb02ff4302cc3ca334530ab4cb6eaca924a93c0d5b7ed929868d7e23acbb127c
+  ask: 对话中途插一句话，两个版本的反应会一样吗？
+  inspect: 先查版本支持哪些交互和语言，再看同环境的演示。留意停顿、打断和恢复对话时，上一句的意思有没有丢。
+sha256:db9e0d8f045652b2458eb4bbb1eb34c7295d67f26bdc03135bb01e8e931c7007:
+  article: 74aeb6ab9586d34caa4ed2fbb879c9304d25e5fa27d775ca5e820cf6f43203e1
+  ask: 报道中的「几乎持续不断」，覆盖了多长一段时间？
+  inspect: 核对正式报告中的时间范围、统计单位和归因依据。异常活动次数、确认的事件数和实际损失需要分开读。
+sha256:81e8cf24490074075b6c5690e112648c2f135ace469d266b1ae70af1d8548a2d:
+  article: 9f9d5612d01e87d090e87ec5e38c6ca34362027c11bbafc1578fb0bd8e90910c
+  ask: 给智能体接上浏览器后，哪些动作需要人确认？
+  inspect: 核对授权、敏感信息处理和操作记录的说明。评估试用成本时，把等待页面、失败重试和人工确认也算进去。
+sha256:ddd0a368283fab4197660254aa248a40d7c3e09de488cb524e377c29a3232d48:
+  article: baebf4a152a2bfb9a6c2b80365e30a034af9d3719483cc839f776b3e71e0b0fe
+  ask: 这个智能体能替你做完一件什么样的事？
+  inspect: 选一项与你有关的任务，核对所需账户权限、支持地区、完成标准和撤销方式。再看正式开放情况与试用限制。
+sha256:2c2e116bfe7458f92c3e14ea314ebc5db9a19e82af8e6b6bdfd87bed6246eb0a:
+  article: 83e6a6ed83ce65479da466730d3e2dc3e0a8686c60f56f48dd02c979cb48712f
+  ask: 年轻观众真的失去了兴趣，还是这一批内容没留住人？
+  inspect: 先看调查年龄段、样本量和比较时间。问卷里的偏好、点击率与实际看完的比例，回答的是不同问题。
+sha256:d01e01c479d716f36dc21e1b2fe206ca56c81830d64c757b545442c45b4f7a5a:
+  article: 988fd159ecd9b8c7494c97982fb6295f2d27758c18b560679ed0643876716273
+  ask: 形式化检查通过，检查的陈述和标题一致吗？
+  inspect: 先核实发布者、公开说明与独立评审状态。注意区分新闻标题、作者主张和审阅者已公开确认的范围。
+sha256:d02827e7cf2202e79ee326ec882f7bbfb9a9d796a48bd191ae1bf9cd992f3103:
+  article: 6389ce540dffc342e6abac8f92ec690f4e4ceb17bc316e5e523f0ec2846fbabf
+  ask: 先有答案再找材料，检索会漏掉什么？
+  inspect: 核对作者有没有保留完整的问题、搜索过程和相反证据。换一个不预设立场的提问，再比较引用的来源是否更全面。
+sha256:eeefbbf2fb97f4be980a1b9fab3d970508457495c1996d7ff8856e641a731444:
+  article: c98c561b1febf96544d7ccab4996d434d2d95a55fcc68fb4082b988077274b10
+  ask: 标题里的「每个实例」，有正式的范围说明吗？
+  inspect: 先核实公告、产品版本和维护者确认的影响范围。涉及生产环境的判断应以官方通知和自己的资产清单为准。
+sha256:70422f316177d04747881a507b4e7de6f569cebe917d8b6b8b1dd00b9e37d900:
+  article: 3feb7d2728e44f61b124e5bdcf4f72bf2a756dbbc03a8783ce2057f4af64ee05
+  ask: 草案离生效还有多远？
+  inspect: 查文件编号、发布日期、适用范围和当前立法阶段。尤其留意文中对开放权重、公开发布和例外条件的定义。
+sha256:02db7181f2f659f57e4fc6bcf5af053c89aa8aad03ffa4c7779b868ddd317670:
+  article: 6017bb4db5402912708612711f4ef5c9f782cc9170b232915fd4c82e0a05abdf
+  ask: 这篇数学随笔想让读者看到哪一段研究过程？
+  inspect: 把作者回忆、公开的研究记录和第三方评价分开。先看文章面向什么读者，再决定需要补哪些背景知识。
+sha256:e4f9f3f9ab7ca7a554312971864a9947c9f981f5a3f11a067cec66c24c15b912:
+  article: 52a37e16199801f1ef40d22bb2711763e1c26f424af4871291ae852a0c76a2da
+  ask: 「正在考虑」和正式生效之间，还差哪些程序？
+  inspect: 核对报道日期、引述对象和有关部门的公开文件。若涉及合规决策，请以正式条文与专业意见为准。
+sha256:048925b87d92d59603a04d60e6b6bf0941b50a1f5c2105ebc2be551d6dcc7338:
+  article: 9b2b78a069dbb9e65028618651ad9c85df10a826f8934c9f039de865fd2ab94e
+  ask: 一份网络观察笔记，能代表多大范围的情况？
+  inspect: 先确认数据收集周期、样本覆盖和隐私处理说明。读统计结论时，注意作者有没有交代重复记录与归因的不确定性。
+sha256:7b17a1ba3f1460140e2d38aa2541e06474227a7a2d4b806ffd64f29d7079602d:
+  article: 7524285976ffbb80408ae9eb7bf96276c8bb553ebe0002c84e2d00b206b06713
+  ask: 给助手留下一本越来越厚的笔记，什么时候反而会帮倒忙？
+  inspect: 看看作者怎样比较有无记忆的表现。除了做对多少次，还要核对过期记录带来的错误，以及保存和检索的代价。
+sha256:40070515eb089450164c3620b23dc86e3f112e8bcc50db23b8ed7498e1c025cd:
+  article: e65747798b19738f259ac961d6765af8ac3226ac5f70df164e8407fee1579329
+  ask: 这份联合声明里，哪些是已经公布的安排？
+  inspect: 请核对双方正式渠道中的发布时间与完整措辞。把已确认的公告、未来计划和媒体评论分别记录。
+sha256:d24092274c12a5db4ec57f282541d887b4b45feae9aa8ba65fe1501084281db5:
+  article: 6a9a679451d1d7594da101ee0fe8d597d8fd096b927612dac056c403cef1f7ef
+  ask: 一个仓库大到装不进上下文，编程助手会从哪里开始读？
+  inspect: 找规模接近自己项目的案例。留意它改动了多少文件、测试是否通过，以及审阅者最后花了多长时间。
+sha256:ec7fcfc9e4e06e10be0f9fe4d1c2fd2249bdda247c3d29a90b7c843b9b1ceeee:
+  article: 2721ad679deac2c7a4fd570e10911a924b7658caeef8206dec9cf7d9c93c70f9
+  ask: 作者说的「主动发现」，当时有怎样的上下文？
+  inspect: 看原始记录里用户曾经给过哪些授权或长期任务，发现是否经过独立核对。单个体验很难说明功能的稳定性。
+sha256:b81fd8e9a168ba34045e48afd79cc77b1a55bec46f787254fb870abf38b633d8:
+  article: ad4a08eea2bd943192941f9824fff082c34186315d1061669ac89f73bef72b54
+  ask: 旧问题今天还在吗？
+  inspect: 核对报道涉及的产品版本、测试日期与厂商回应。判断当前风险时，优先看最新安全通告和已经确认的影响范围。
+sha256:0abf4f7a19978a3e9098fc5a40c8d0fa97b18ba955030eecb98f761509391e26:
+  article: a369cb1d5c872d8cd5e8ebc60a228a98ff5710ce39d71ea9765f442635e1b5d8
+  ask: 报道中相隔多年的两件事，时间线可靠吗？
+  inspect: 查明日期各自指向公开报道、事后回忆还是有记录的正式披露。注意疑问式标题并未给出定论。
+sha256:fac76845abdfa8b9130b9b4accdeaaf1d64448972a21101e96715dc12e1026a5:
+  article: c69438e4acad7403ea205e1f96984f45b01d3d6a48ca7315f16dc597d8f299fc
+  ask: 离开大公司以后，作者的一天发生了什么变化？
+  inspect: 从个人经历中挑出可核对的时间投入、收入来源和试错周期。把自己的生活成本也列进去，再判断哪些选择可以借鉴。
+sha256:b16327ba3ee93e5cf8f2e7ac5c24866051537e867bf9bbbff218fd34a95dfe6c:
+  article: 5317e7f6b8cfc258e607b47b00d37810119f9874461e89990cce784618d48371
+  ask: 这份调查的证据来自哪里？
+  inspect: 先看调查范围、资料来源与核实标准。区分有独立来源支持的事实、当事方说法和仍待确认的细节。
+sha256:a882b8cd4d3b03db069933519858fbd5569a092e6440b52fa6312893a11ba374:
+  article: d6603c73710e5e7f2d30431ca19a9a1cf9b21ae6f6d7117f7326773c56247fc3
+  ask: 插图里的数据改了一个数，哪种做法更容易跟着改？
+  inspect: 找同一张图的制作和修改过程。比较文字准确度、复用难度以及第二次改图的时间，判断哪种方式适合长期维护。
+sha256:0aa1e010f15c1316c11cf74baeb9798172d5cde81453149165900e0f8981c69c:
+  article: ef59bc2283df8f070cc5cc9e2f18561b9cb7b32e3d3e78d1db9c7909535a91aa
+  ask: 「初步评估」中的哪些说法还可能更新？
+  inspect: 核对发布机构、文稿版本和日期，查看是否发布了勘误或后续说明。引用时保留原文对不确定性的表述。
+sha256:87defbea1cb6bb8c352c521b447eea5c456180dbfa4dcf804aa7dd0142bfe8f7:
+  article: fd6d9e65e96a48a0efeb339a3dfb7a83300d5e27aeba2241fdc5b7ce92643d8d
+  ask: 仅凭社交平台上的一条消息，能确认多少信息？
+  inspect: 先核实是否有正式公开的发布记录。标题和转述都不足以支持进一步的结论，避免传播未经证实的说法。
+sha256:0b77fd3b08d5411a7d2908924e9d0713886f5acd555861734d9f35173dc55b58:
+  article: 346a4b491350bc7484bc2a3319dee1e8f8d92d7015cab9bf3136daa528c93d6d
+  ask: 从「候选天体」到正式确认，还需要谁来复核？
+  inspect: 查观测记录、后续独立观察和相关机构的命名状态。另看作者怎样划分工具辅助与研究者本人的工作。
+sha256:6c89fae566d21d3c61e041c0b298935a6bd142ab2706acc633a6e99f77004eb6:
+  article: ce8c660b465799d6913b7795a7f8df9b641d6233033f4de3698eef46e6f9ed20
+  ask: 一次圆桌讨论能代表哪些人的意见？
+  inspect: 先核对议程、参与者和完整发言记录。区分个人判断、主持人总结与机构的正式立场。
+sha256:cf8e5285a97ee9dbe917e164a4ece63046b5aee33ca32b75a900af50fa7a37ae:
+  article: d8f5aa239593111fe5f436493c1a5e3c6380e58f82113b27dbd76d2b8cdeee5e
+  ask: 「四倍额度」是怎么比出来的？
+  inspect: 核对两个样本是否使用了同一套餐、模型版本和计费时段。再看输入、输出、缓存和后台任务分别占用了多少额度。
+sha256:2ea37996c0345b3ce7a19417b48af0b54859833035e36b107a63f477206a5231:
+  article: 1addc04f35d1fc4ffb3eebcfdf6a0e963307bd095c255f6fb37b77d0d70b5034
+  ask: 同一项编程任务，换种说法就会得到不同的修改吗？
+  inspect: 先看作者有没有固定代码版本、工具权限和验收测试。对照多次运行的结果，才好区分措辞的影响与随机波动。

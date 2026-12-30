@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html class="dark" lang="{{ .Site.LanguageCode }}">
 <head>
-    {{- $keywords := printf "%s?v=%s" ("js/keywords.js" | relURL) (md5 (readFile "static/js/keywords.js")) -}}
-    {{- $trends := printf "%s?v=%s" ("js/trends.js" | relURL) (md5 (readFile "static/js/trends.js")) -}}
+    {{- $homeJS := partial "browser-bundle.html" (dict
+      "Path" "js/home-board.js"
+      "Files" (slice "keywords.js" "trends.js" "discovery.js" "particles.js")
+      "Defines" (dict "AI_STACK_HOME_ONLY" "true")
+    ) -}}
     {{ partial "site-head.html" (dict "Page" . "Title" (printf "%s · AI 技术趋势与情报追踪" .Site.Title)
       "Styles" (slice (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css"))))
-      "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))) $keywords $trends (printf "%s?v=%s" ("js/discovery.js" | relURL) (md5 (readFile "static/js/discovery.js"))))
+      "Scripts" (slice $homeJS (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))))
     ) }}
+    {{ partialCached "trend-preloads.html" . .Site.Language.Lang }}
 </head>
 <body class="discovery-home">
     {{ $posts := (where .Site.RegularPages "Type" "posts").ByDate.Reverse }}
@@ -55,7 +59,7 @@
                 <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "01/02 15:04" }}</time>
               </div>
               <h3><a href="{{ .RelPermalink }}" data-entry-link="{{ .RelPermalink }}" data-entry-title="{{ .Title }}">{{ .Title }}</a></h3>
-              {{ with $info.summary }}<p>{{ . | truncate 190 }}</p>{{ end }}
+              {{ with $info.teaser }}<p>{{ . | truncate 190 }}</p>{{ end }}
               {{ with $info.tags }}<div class="entry-tags">{{ range first 4 . }}
                 {{ $term := index ($.Site.Data.topic_glossary | default dict) . | default dict }}
                 <a href="{{ with $term.slug }}{{ printf "trends/%s/" . | relURL }}{{ else }}{{ "trends/" | relURL }}?word={{ . | urlquery }}{{ end }}" title="{{ $term.intro | default (printf "对比 %s 的趋势" .) }}">{{ . }}</a>

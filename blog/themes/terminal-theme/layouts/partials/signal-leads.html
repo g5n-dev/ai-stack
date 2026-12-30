@@ -1,0 +1,47 @@
+{{- /* Bind display-only leads to the digest and exact row order of a verified
+      history file. The client may be serving HTML from a previous release. */ -}}
+{{- $leads := dict -}}
+{{- $site := .Site -}}
+{{- $earliest := "" -}}
+{{- with .AsOf }}{{ $earliest = (time.AsTime .).AddDate 0 0 -30 }}{{ end -}}
+{{- range .History -}}
+  {{- if not (findRE "^windows/keywords-[a-f0-9-]+\\.json$" .path 1) }}{{ continue }}{{ end -}}
+  {{- $path := printf "static/data/stack-trends/%s" .path -}}
+  {{- if not (fileExists $path) }}{{ continue }}{{ end -}}
+  {{- $raw := readFile $path -}}
+  {{- if ne (sha256 $raw) .sha256 }}{{ continue }}{{ end -}}
+  {{- $hints := slice -}}
+  {{- $hasNote := false -}}
+  {{- range $row := (transform.Unmarshal $raw).rows -}}
+    {{- $lead := "" -}}
+    {{- /* The prior window contributes to counts only. Keep its place in
+          the array, but avoid shipping reading copy nobody can open. */ -}}
+    {{- if and (findRE "^/posts/[^/?#]+/$" $row.url 1) (or (not $earliest) (ge (time.AsTime $row.at) $earliest)) -}}
+      {{- with $site.GetPage (urls.Parse $row.url).Path -}}
+        {{- if and (not .Params.archived) (eq $row.title .Title) -}}
+          {{- $reading := partialCached "reading-context.html" . .RelPermalink -}}
+          {{- if eq $row.kind "title" -}}
+            {{- with $reading.check }}{{ $lead = dict "ask" .ask }}{{ end -}}
+          {{- else if ne .Params.source_capture_mode "metadata_only" -}}
+            {{- if $reading.writer -}}
+              {{- $lead = dict "writer" $reading.note.lead -}}
+            {{- else if $reading.note -}}
+              {{- $lead = $reading.note.lead -}}
+            {{- else if and $reading.lens (not $reading.lens.general) -}}
+              {{- $lead = dict "prompt" $reading.lens.lead -}}
+            {{- else if and (eq $row.kind "analysis") $reading.interpretation -}}
+              {{- /* A short, complete sentence only. Never cut off a qualifier. */ -}}
+              {{- with findRE "^[^。？！\\n]{14,80}[。？！]" $reading.interpretation 1 -}}
+                {{- $lead = dict "intro" (index . 0) -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+          {{- if $lead }}{{ $hasNote = true }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $hints = $hints | append $lead -}}
+  {{- end -}}
+  {{- if $hasNote -}}{{- $leads = merge $leads (dict .sha256 $hints) -}}{{- end -}}
+{{- end -}}
+{{- return $leads -}}

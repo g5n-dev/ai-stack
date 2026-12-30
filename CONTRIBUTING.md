@@ -38,6 +38,12 @@ nano .env
 python3 scripts/preflight.py --require-hugo
 ```
 
+## 主题、导读和截图
+
+- 技术规则在 `blog/data/topic_groups.yaml`，类型与简介在 `blog/data/topic_glossary.yaml`。正例、反例和品牌隔离一起测。运行 `bash scripts/rebuild_release_data.sh` 后检查两个图谱相关目录。
+- [本地小模型与历史整理](./docs/README.md#本地小模型与历史整理)说明怎样更新摘句。只给有公开证据的材料写导读，核对价格、倍数和比较对象。训练与导出留在本地，仓库只提交经过评测的 LoRA 参数、清单和许可。基础模型、运行时、临时缓存和原始载荷留在工作树外。
+- 页面改版时按[界面与性能验收](./design-qa.md)更新截图。先构建完整站点和 Pagefind，再用 `python3 scripts/capture_docs.py` 取图。同步更新示例链接、时间窗口和读数。
+
 ## 测试矩阵
 
 先运行与改动范围最接近的测试，再运行稳定回归：
@@ -46,8 +52,8 @@ python3 scripts/preflight.py --require-hugo
 # 浏览器运行时、趋势、搜索与图谱契约
 npm test
 
-# Python 全量回归
-python3 -m pytest -q
+# Python 离线回归
+python3 -m pytest -q --ignore=tests/e2e
 
 # 内容质量固定点
 python3 scripts/build_content_quality_manifest.py \
@@ -60,6 +66,7 @@ cmp --silent blog/data/content_quality.json /tmp/content_quality.json
 
 # 历史修复固定点
 python3 scripts/repair_historical_content.py --check
+python3 scripts/build_reading_guides.py --check
 
 # 谱系、图谱与趋势静态资产
 python3 scripts/verify_lineage.py --verify-hashes
@@ -77,7 +84,10 @@ npm run build:css
 cd blog
 hugo --minify --cleanDestinationDir
 cd ..
+cp blog/data/content_quality.json blog/public/data/content-quality.json
 npm run build:search
+python3 -m playwright install chromium
+AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest -q tests/e2e/test_static_site.py
 ```
 
 ## Pull Request 要求

@@ -258,6 +258,10 @@ def _verify_release_semantics(
         topic_paths[topic_id] = path
 
     cutoff = None
+    if "refresh_as_of" in index:
+        if not v2 or index.get("lineage_mode") != "lineage_index_v1" or "history" not in index:
+            raise TrendMonitoringError("invalid trend refresh clock")
+        cutoff = _timestamp(index["refresh_as_of"], field="refresh_as_of")
     previous_date = None
     for raw in _array(index.get("history", []), field="history"):
         path = _safe_ref_path(_mapping(raw, field="history reference").get("path"))
@@ -358,6 +362,10 @@ def verify_live_release(
 
     generated_at = _timestamp(index.get("generated_at"), field="generated_at")
     data_as_of = _timestamp(index.get("data_as_of"), field="data_as_of")
+    if "refresh_as_of" in index:
+        refreshed = _timestamp(index["refresh_as_of"], field="refresh_as_of")
+        if refreshed > checked_now or refreshed < data_as_of:
+            raise TrendMonitoringError("invalid trend refresh clock")
     for field, timestamp in (
         ("generated_at", generated_at),
         ("data_as_of", data_as_of),
@@ -400,6 +408,7 @@ def verify_live_release(
         "schema_version": index["schema_version"],
         "generated_at": index["generated_at"],
         "data_as_of": index["data_as_of"],
+        "refresh_as_of": index.get("refresh_as_of"),
         "age_hours": round(data_age, 6),
         "asset_count": len(refs),
         "verified_bytes": verified_bytes,

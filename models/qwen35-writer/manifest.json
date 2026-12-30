@@ -1,0 +1,172 @@
+{
+  "adapter": {
+    "bytes": 3201920,
+    "file": "reader-f16.gguf",
+    "sha256": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18"
+  },
+  "base": "Qwen/Qwen3.5-0.8B",
+  "parameters": 1597440,
+  "recipe": "qwen35-reader-1",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "runtime_sha256": "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9",
+  "split_sha256": "088ce446f79541e5eadbb8c709f0429adee65d65c0233a1583f885f47f28529f",
+  "training": {
+    "batch": 4,
+    "best_epoch": 3,
+    "dev_rejections": {},
+    "epochs": 3,
+    "files": {
+      "adapter_config.json": "8abc036b63d331312d0bbea20f4a48f8a843874a12289a4431b24039c0149055",
+      "adapter_model.safetensors": "fbc2de4f3b5ae89a6ad1ee492367049c98a2f942e58f407e869d0db55009a820"
+    },
+    "history": [
+      {
+        "dev": {
+          "diagram": 2.51236,
+          "feature": 3.18333,
+          "guide": 2.99706
+        },
+        "epoch": 0
+      },
+      {
+        "dev": {
+          "diagram": 2.30315,
+          "feature": 2.9418,
+          "guide": 2.72881
+        },
+        "epoch": 1,
+        "train": 2.77932
+      },
+      {
+        "dev": {
+          "diagram": 2.28246,
+          "feature": 2.91722,
+          "guide": 2.6996
+        },
+        "epoch": 2,
+        "train": 2.44639
+      },
+      {
+        "dev": {
+          "diagram": 2.30164,
+          "feature": 2.91538,
+          "guide": 2.6887
+        },
+        "epoch": 3,
+        "train": 2.26281
+      }
+    ],
+    "lessons": {
+      "dev": {
+        "diagram": 2,
+        "feature": 4,
+        "guide": 20
+      },
+      "train": {
+        "diagram": 32,
+        "feature": 48,
+        "guide": 96
+      }
+    },
+    "model": "Qwen/Qwen3.5-0.8B",
+    "peak_lr": 0.00012,
+    "practice": {
+      "exercises_sha256": "7afcac3f47c162a3dfccc72941ca95d9962ba116fed46087a5a05592f4d03be7",
+      "inputs_sha256": "413c48db05b4f331cd124c3c39b943b26ca78f778c61ab696496cc93b5378f1e",
+      "parent": {
+        "batch": 4,
+        "best_epoch": 3,
+        "dev_rejections": {
+          "guide.number": 2
+        },
+        "epochs": 3,
+        "files": {
+          "adapter_config.json": "4fd08e938f4793cd8b12a523bdaabd726ff177697b7f0ddb823455387ae5fbcb",
+          "adapter_model.safetensors": "b1356a3a0070998e6e0c807166dc03871d1d4c3de07914d1bc62bc4f4a932949"
+        },
+        "history": [
+          {
+            "dev": {
+              "diagram": 4.3098,
+              "feature": 4.33773,
+              "guide": 4.23188
+            },
+            "epoch": 0
+          },
+          {
+            "dev": {
+              "diagram": 3.7127,
+              "feature": 3.88778,
+              "guide": 3.59993
+            },
+            "epoch": 1,
+            "train": 3.81777
+          },
+          {
+            "dev": {
+              "diagram": 3.63553,
+              "feature": 3.8545,
+              "guide": 3.51283
+            },
+            "epoch": 2,
+            "train": 3.32974
+          },
+          {
+            "dev": {
+              "diagram": 3.64361,
+              "feature": 3.86218,
+              "guide": 3.5056
+            },
+            "epoch": 3,
+            "train": 3.08252
+          }
+        ],
+        "lessons": {
+          "dev": {
+            "diagram": 4,
+            "feature": 4,
+            "guide": 15
+          },
+          "test": {
+            "diagram": 3,
+            "feature": 4,
+            "guide": 15
+          },
+          "train": {
+            "diagram": 20,
+            "feature": 21,
+            "guide": 108
+          }
+        },
+        "model": "Qwen/Qwen3.5-0.8B",
+        "peak_lr": 0.00018,
+        "recipe": "qwen35-reader-1",
+        "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+        "seed": 314159,
+        "tasks": {
+          "diagram": 19,
+          "feature": 21,
+          "guide": 96
+        },
+        "train_rejections": {
+          "diagram.diagram": 1,
+          "guide.entity": 1,
+          "guide.number": 3,
+          "guide.value": 8
+        },
+        "trainable": 1597440
+      }
+    },
+    "recipe": "qwen35-reader-1",
+    "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "seed": 314159,
+    "tasks": {
+      "diagram": 32,
+      "feature": 48,
+      "guide": 96
+    },
+    "train_rejections": {},
+    "trainable": 1597440
+  },
+  "weights_sha256": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c"
+}

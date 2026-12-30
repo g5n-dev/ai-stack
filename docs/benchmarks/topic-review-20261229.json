@@ -1,0 +1,42 @@
+{
+  "model": "onnx-community/gte-multilingual-base",
+  "revision": "2edbf5e672aab465f9ed4c154a8b61791c082c69",
+  "split": "dev",
+  "reference_sha256": "1dc79d71dd7b2921f5b4f2e66747faf003488a17ddfe183f29cbb177d6d1e5a1",
+  "advice_vs_question_and_explanation": {
+    "threshold": 0.62,
+    "matching": 12,
+    "matching_kept": 12,
+    "swapped": 132,
+    "swapped_rejected": 109
+  },
+  "question_vs_source": {
+    "threshold": 0.56,
+    "matching": 12,
+    "matching_kept": 12,
+    "swapped": 132,
+    "swapped_rejected": 89
+  },
+  "question_vs_response": {
+    "threshold": 0.6,
+    "matching": 12,
+    "matching_kept": 12,
+    "swapped": 132,
+    "swapped_rejected": 89
+  },
+  "question_requires_both": {
+    "threshold": 1.0,
+    "matching": 12,
+    "matching_kept": 12,
+    "swapped": 132,
+    "swapped_rejected": 104
+  },
+  "diagram_reference_sha256": "7be93556fe56a6f28ad0a51e7f68a5ebafea11fe648c4d96a79501ec498e2a59",
+  "diagram_point_vs_source": {
+    "threshold": 0.52,
+    "matching": 9,
+    "matching_kept": 9,
+    "swapped": 99,
+    "swapped_rejected": 27
+  }
+}

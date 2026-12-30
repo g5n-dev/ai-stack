@@ -1,6 +1,6 @@
 (function watchlistModule(root, factory) {
   const api = factory();
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
   } else {
     root.AIStackWatchlist = Object.freeze(api);

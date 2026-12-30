@@ -1,15 +1,15 @@
 (function trendsModule(root, factory) {
   const api = factory();
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
     return;
   }
 
   root.AIStackTrends = Object.freeze(api);
-  if (root.document) {
+  if (root.document && (api.initializeTrendsPage || api.initializeKeywordHome)) {
     const start = () => {
-      api.initializeTrendsPage(root.document, root);
-      api.initializeKeywordHome(root.document);
+      api.initializeTrendsPage?.(root.document, root);
+      api.initializeKeywordHome?.(root.document);
     };
     if (root.document.readyState === "loading") {
       root.document.addEventListener("DOMContentLoaded", start, { once: true });
@@ -89,25 +89,19 @@
     github_trending: "GitHub Trending",
   });
   const MAX_TOPOLOGY_CELLS = 11;
+  // Irregular clearings leave room for tall labels and the centre's
+  // captions. Coordinates are deterministic so a selected link stays put.
   const TOPOLOGY_SLOTS = Object.freeze([
-    Object.freeze([0.2, 0.18]),
-    Object.freeze([0.5, 0.15]),
-    Object.freeze([0.8, 0.18]),
-    Object.freeze([0.91, 0.41]),
-    Object.freeze([0.88, 0.68]),
-    Object.freeze([0.69, 0.85]),
-    Object.freeze([0.46, 0.88]),
-    Object.freeze([0.24, 0.84]),
-    Object.freeze([0.09, 0.66]),
-    Object.freeze([0.1, 0.406]),
-  ]);
+    [.217, .217], [.477, .147], [.753, .206], [.91, .375], [.85, .659],
+    [.704, .872], [.442, .827], [.214, .895], [.115, .646], [.087, .429],
+  ].map(Object.freeze));
   const MAX_INDEX_BYTES = 64 * 1024;
   const MAX_WINDOW_BYTES = 128 * 1024;
   const MAX_TOPIC_BYTES = 96 * 1024;
   const WINDOW_REQUEST_TIMEOUT_MS = 12 * 1000;
   const MAX_MATRIX_PIXELS = 8 * 1024 * 1024;
   const MAX_TOPICS = 100;
-  const MAX_TRENDS = 24;
+  const MAX_TRENDS = 31; // Up to 27 technical subjects and four brands per window.
   const MAX_EVIDENCE = 30;
   const MAX_FACETS = 100;
   const MAX_TEXT = 400;
@@ -366,6 +360,8 @@
     if (v2) fields.push("lineage_mode");
     const hasHistory = v2 && Object.hasOwn(value, "history");
     if (hasHistory) fields.push("history");
+    const hasRefresh = hasHistory && Object.hasOwn(value, "refresh_as_of");
+    if (hasRefresh) fields.push("refresh_as_of");
     assertExactFields(value, fields, "index");
     if (hasHistory && (!Array.isArray(value.history) || value.history.length > 100)) fail("history");
     const history = (value.history || []).map((ref) => validateRef(ref, "history", MAX_WINDOW_BYTES));
@@ -382,6 +378,10 @@
       ? canonicalText(value.lineage_mode, "index lineage mode", 40)
       : "url_fallback";
     if (v2 && !["lineage_index_v1", "url_fallback"].includes(lineageMode)) fail("index lineage mode");
+    const refreshed = hasRefresh ? timestamp(value.refresh_as_of, "refresh cutoff") : null;
+    if (refreshed && (lineageMode !== "lineage_index_v1" || Date.parse(refreshed) < Date.parse(dataAsOf))) {
+      fail("index refresh clock");
+    }
     assertExactFields(value.windows, WINDOWS, "index windows");
     const windows = Object.freeze(Object.fromEntries(
       WINDOWS.map((name) => [name, validateWindowRef(value.windows[name], `index ${name}`)]),
@@ -400,6 +400,7 @@
       schema_version: value.schema_version,
       generated_at: generatedAt,
       data_as_of: dataAsOf,
+      ...(refreshed ? { refresh_as_of: refreshed } : {}),
       realtime: false,
       lineage_mode: lineageMode,
       timezone: value.timezone,
@@ -611,7 +612,8 @@
     if (!Array.isArray(value.trends) || value.trends.length > MAX_TRENDS) fail("window trends");
     const discovery = enhanced ? validateDiscovery(value.discovery) : [];
     const basis = enhanced ? validateBasis(value.basis, value.window) : null;
-    if (basis && basis.as_of !== dataAsOf) fail("keyword cutoff");
+    if (index?.refresh_as_of && !basis) fail("missing refreshed keyword basis");
+    if (basis && basis.as_of !== (index?.refresh_as_of || dataAsOf)) fail("keyword cutoff");
     const words = new Map(discovery.map((word) => [word.name, word]));
     const trends = value.trends.map((item, position) => {
       const topic = validateTrend(item, `trend[${position}]`, v2);
@@ -1117,10 +1119,16 @@
 
   // Preserve the rank of a term in its full board even if a search hides
   // earlier rows. Discovery can also contain named terms without graph nodes.
-  function matrixRanking(data, state, keywords = globalThis.AIStackKeywords) {
+  function matrixRanking(data, state, keywords = globalThis.AIStackKeywords, kinds) {
     const trends = filterTrends(data?.trends, state);
     const byWord = ["new", "rising"].includes(state.signal) && data?.discovery?.length;
     const board = byWord ? keywords?.ranking(data.discovery, state.signal) || [] : [];
+    // New/rising word boards give every technical candidate its own rank.
+    // The full trend list keeps institutions too, grouped after those terms.
+    if (kinds && board.length) {
+      const brand = (entry) => Number(["机构", "品牌"].includes(kinds.get(entry.name)));
+      board.sort((a, b) => brand(a) - brand(b));
+    }
     const positions = new Map(board.map((entry, i) => [entry.name, i + 1]));
     const ranks = new Map();
     for (const item of data?.trends || []) {
@@ -1137,6 +1145,19 @@
     const query = normalizeCompare(state.query);
     const candidates = (data?.discovery || []).filter((item) => normalizeCompare(item.name).includes(query));
     return { trends, ranks, center, preferred, label, candidates };
+  }
+
+  // The full heat order belongs to the list. By default, reserve the
+  // diagram for technical topics, retaining their actual published ranks.
+  // Search, explicit comparisons and deep links can still request a brand.
+  function matrixSubjects(ranking, kinds, state) {
+    if (!ranking || ranking.matrix || !kinds || state.query) return ranking;
+    const visible = ranking.trends.filter((item) =>
+      !["机构", "品牌"].includes(kinds.get(item.topic))
+      || item.id === state.topic || ranking.preferred.includes(item));
+    if (!visible.length || visible.length === ranking.trends.length) return ranking;
+    const center = visible.includes(ranking.center) ? ranking.center : visible[0];
+    return { ...ranking, trends: visible, center };
   }
 
   function scoreExplanation(signal, windowName = "30d", formula = "") {
@@ -1189,8 +1210,8 @@
     const rank = String(Number(point?.rank) || 0).padStart(2, "0");
     const topic = truncateLabel(point?.topic, active ? 18 : 14);
     return Object.freeze({
-      title: `${rank}  ${topic}`,
-      status: changeLabel(point),
+      title: `${point?.showShared ? point.kind || "主题" : rank}  ${topic}`,
+      status: point?.showShared ? `同现 ${point.shared}` : changeLabel(point),
     });
   }
 
@@ -1215,8 +1236,9 @@
     const copy = matrixBadgeCopy(point, active);
     const titleSize = width >= 900 ? 13 : 12;
     const showTrace = (width >= 820 || active) && Boolean(point.trace?.length);
-    const showKind = (width >= 820 || active) && Boolean(point.kind);
-    const counts = `${point.hasPrevious === false ? "—" : point.previous} → ${point.current}`;
+    const showKind = !point.showShared && (width >= 820 || active) && Boolean(point.kind);
+    const counts = point.showShared ? `共 ${point.current} 条`
+      : `${point.hasPrevious === false ? "—" : point.previous} → ${point.current}`;
     const estimateTextWidth = (value, size) => [...String(value || "")]
       .reduce((total, character) => total + (/[\u2E80-\u9FFF\uF900-\uFAFF]/u.test(character) ? size : size * 0.62), 0);
     const badgeWidth = Math.min(
@@ -1302,18 +1324,33 @@
   function topicTraces(rows, data, keywords, kinds = new Map()) {
     const terms = data.trends.map((item) => item.topic);
     const chart = keywords.series(rows, terms, data.basis.as_of, data.window, "count", terms);
-    const traces = new Map(), related = new Map();
+    const traces = new Map(), related = new Map(), details = new Map();
+    const roles = new Set(["场景", "方法", "协议", "架构", "工艺"]);
+    const compareNames = new Intl.Collator("en").compare;
     chart.lines.forEach((line, i) => {
       const { counts, id } = data.trends[i];
       if (line.current === counts.current && line.previous === counts.previous) {
         traces.set(id, line.values.slice(chart.span));
-        related.set(id, keywords.relatedWords(line.evidence.slice(chart.span).flat(), line.name, data.discovery || [], kinds));
+        const events = line.evidence.slice(chart.span).flat();
+        related.set(id, keywords.relatedWords(events, line.name, data.discovery || [], kinds));
+        // Inner satellites describe what was done or how. Only terms from
+        // the same event qualify, even if they are too rare to rank.
+        const hits = new Map();
+        for (const event of events) {
+          for (const name of new Set(event.terms)) {
+            if (name !== line.name && roles.has(kinds.get(name))) {
+              hits.set(name, (hits.get(name) || 0) + 1);
+            }
+          }
+        }
+        details.set(id, [...hits].map(([name, count]) => ({ name, count, role: kinds.get(name) }))
+          .sort((a, b) => b.count - a.count || compareNames(a.name, b.name)));
       }
     });
-    return { traces, overlaps: topicOverlap(rows, data), related };
+    return { traces, overlaps: topicOverlap(rows, data), related, details };
   }
 
-  function layoutMatrix(trends, width, height, selectedId = "", rankById = null, overlaps = null, preferred = []) {
+  function layoutMatrix(trends, width, height, selectedId = "", rankById = null, overlaps = null, preferred = [], details = null) {
     const safeWidth = Math.round(Math.max(240, Number(width) || 0));
     const safeHeight = Math.round(Math.max(220, Number(height) || 0));
     const source = Array.isArray(trends) ? trends : [];
@@ -1335,12 +1372,13 @@
     if (!ranked.length) return [];
 
     const selected = ranked.find((item) => item.id === selectedId) || ranked[0];
-    // Reserve the middle strip for the selected topic and its source labels.
+    // Reserve the middle strip for the selected topic and its technical labels.
     // Keep every rank in the list even where the canvas has room for fewer.
     const narrow = safeWidth < 520;
     const compact = safeWidth < 680;
     const capacity = narrow ? 5 : compact ? 7 : MAX_TOPOLOGY_CELLS;
     const visible = [...new Set([selected, ...preferred, ...ranked])].slice(0, capacity);
+    const visibleNames = new Set(visible.map((item) => item.topic));
     const maxEvents = Math.max(1, ...visible.map((item) => Number(item.counts?.current) || 0));
     const maxLog = Math.log1p(maxEvents);
     const quantitativeLeft = 28;
@@ -1350,17 +1388,27 @@
     const outerCount = Math.max(0, visible.length - 1);
     const slotFor = (index) => {
       if (compact) {
-        const upper = .18, lower = .855;
-        if (outerCount === 1) return [.5, upper];
-        if (outerCount === 2) return [[.25, upper], [.75, lower]][index];
-        if (outerCount === 3) return [[.25, upper], [.75, upper], [.5, lower]][index];
-        if (outerCount === 4) return [[.25, upper], [.75, upper], [.75, lower], [.25, lower]][index];
-        if (outerCount === 5) return [[.18, upper], [.5, upper], [.82, upper], [.75, lower], [.25, lower]][index];
-        return [[.18, upper], [.5, upper], [.82, upper], [.82, lower], [.5, lower], [.18, lower]][index];
+        const short = safeHeight < 540;
+        const up = short ? .195 : .16;
+        const down = short ? .872 : .897;
+        const ul = [.245, up], ur = [.738, short ? .227 : .25];
+        const ll = [.264, short ? .829 : .793], lr = [.748, down];
+        if (outerCount === 1) return [.38, up];
+        if (outerCount === 2) return [ul, lr][index];
+        if (outerCount === 3) return [ul, ur, [.56, down]][index];
+        if (outerCount === 4) return [ul, ur, lr, ll][index];
+        const top = [[.173, .267], [.475, up], [.817, .228]];
+        if (outerCount === 5) return [...top, lr, ll][index];
+        return [...top, [.845, .776], [.516, down], [.178, .818]][index];
       }
-      if (outerCount >= 8) return TOPOLOGY_SLOTS[index] || TOPOLOGY_SLOTS[TOPOLOGY_SLOTS.length - 1];
+      if (outerCount >= 8) {
+        const [x, y] = TOPOLOGY_SLOTS[index] || TOPOLOGY_SLOTS.at(-1);
+        return [x, Math.max(y, Math.min(.205, 98 / safeHeight))];
+      }
       const angle = (-Math.PI / 2) + ((Math.PI * 2 * index) / Math.max(1, outerCount));
-      return [0.5 + (Math.cos(angle) * 0.4), 0.5 + (Math.sin(angle) * 0.35)];
+      const shift = .088 * Math.sin(1.9 + index * 7.6);
+      return [.5 + Math.cos(angle + shift) * (.38 + shift / 3),
+        .523 + Math.sin(angle + shift) * (.345 - shift / 4)];
     };
 
     return visible.map((item, index) => {
@@ -1388,22 +1436,9 @@
           safeHeight * (0.062 + (normalizedEvidence * 0.016)),
           safeWidth * 0.105,
         ));
-      const facets = [
-        ...(Array.isArray(item.sources) ? item.sources : []).map((facet) => ({
-          role: "source",
-          name: String(facet.name || ""),
-          count: Number(facet.count) || 0,
-        })),
-        ...(Array.isArray(item.scenarios) ? item.scenarios : []).map((facet) => ({
-          role: "scenario",
-          name: String(facet.name || ""),
-          count: Number(facet.count) || 0,
-        })),
-      ]
-        .filter((facet) => facet.name)
-        .sort((left, right) => right.count - left.count || left.name.localeCompare(right.name))
-        .slice(0, isCenter ? 10 : 7)
-        .map((facet) => Object.freeze(facet));
+      const facets = (details?.get(item.id) || [])
+        .filter((facet) => !visibleNames.has(facet.name))
+        .slice(0, isCenter ? 3 : 5);
       const normalizedX = Math.max(0, Math.min(1, 0.5 + (direction * 0.43)));
       const previousNormalizedX = Math.max(0, Math.min(1, 0.5 + (previousDirection * 0.43)));
       const rank = resolvedRanks.get(item.id) || (ranked.findIndex((candidate) => candidate.id === item.id) + 1);
@@ -1543,7 +1578,9 @@
     const coordinates = [];
     for (let index = 0; index < segments; index += 1) {
       const angle = (Math.PI * 2 * index) / segments;
-      const perturbation = 0.94 + (hashUnit(point.id, (seedOffset * 31) + index) * 0.12);
+      const ripple = .095 * Math.sin(3 * angle + hashUnit(point.id, 9) * 6.28)
+        + .052 * Math.cos(5 * angle - seedOffset * .4);
+      const perturbation = .92 + ripple + hashUnit(point.id, (seedOffset * 31) + index) * .13;
       coordinates.push({
         x: point.x + (Math.cos(angle) * point.cellRadiusX * scale * perturbation),
         y: point.y + (Math.sin(angle) * point.cellRadiusY * scale * perturbation),
@@ -1563,12 +1600,6 @@
   function drawStarfield(context, width, height) {
     const count = Math.max(84, Math.min(190, Math.round((width * height) / 4200)));
     context.save();
-    context.fillStyle = "rgba(129,180,221,.11)";
-    for (let x = Math.round(width / 2) % 24; x < width; x += 24) {
-      for (let y = Math.round(height / 2) % 24; y < height; y += 24) {
-        context.fillRect(x, y, 1, 1);
-      }
-    }
     for (let index = 0; index < count; index += 1) {
       const x = hashUnit("trend-star-x", index) * width;
       const y = hashUnit("trend-star-y", index) * height;
@@ -1753,10 +1784,6 @@
     context.restore();
   }
 
-  function facetLabel(facet) {
-    return facet.role === "source" ? formatSourceName(facet.name) : facet.name;
-  }
-
   function truncateLabel(value, maximum) {
     const characters = Array.from(String(value || ""));
     return characters.length <= maximum ? characters.join("") : `${characters.slice(0, maximum).join("")}…`;
@@ -1843,7 +1870,7 @@
       context.arc(node.x, node.y, Math.max(1.2, radius * 0.26), 0, Math.PI * 2);
       context.fill();
       context.restore();
-      const label = truncateLabel(facetLabel(node.facet), point.viewportWidth < 350 ? 8 : 14);
+      const label = truncateLabel(node.facet.name, point.viewportWidth < 350 ? 8 : 14);
       const deltaX = node.x - point.x;
       const centered = Math.abs(deltaX) < point.cellRadiusX * 0.14
         && (node.y < point.y || point.viewportHeight >= 460);
@@ -1897,14 +1924,14 @@
   function drawTerminalBadge(context, point, active, hovered) {
     const bounds = terminalBadgeBounds(point);
     const { left, top, width, right, height, counts } = bounds;
-    const accent = active ? "#ffc473" : "#64ebda";
+    const accent = active ? "#ffc473" : point.isPair ? "#9be5ff" : "#64ebda";
     const wide = point.viewportWidth >= 900;
     const first = top + (wide ? 16 : 15), second = top + height - 8;
     context.save();
     // Open captions share the graph's hairline accent. No border crosses
     // the starfield and the whole label remains a single hit target.
     const wash = context.createLinearGradient(left, top, right, top);
-    wash.addColorStop(0, hovered ? "#173743" : active ? "#251e16" : "#0e2031");
+    wash.addColorStop(0, hovered ? "#173743" : active ? "#251e16" : point.isPair ? "#14425c" : "#0e2031");
     wash.addColorStop(.78, "#081321dc");
     wash.addColorStop(1, "#08132120");
     context.fillStyle = wash;
@@ -1920,7 +1947,9 @@
     context.textBaseline = "alphabetic";
     context.font = canvasFont(11, 400, "mono");
     context.fillStyle = accent;
-    context.fillText(String(point.rank).padStart(2, "0"), left + 7, first);
+    const prefix = point.showShared ? point.kind || "主题" : String(point.rank).padStart(2, "0");
+    const prefixWidth = point.showShared ? Math.min(context.measureText(prefix).width, 31) : 13;
+    context.fillText(prefix, left + 7, first, prefixWidth);
     context.font = canvasFont(wide ? 13 : 12, 600, "sans");
     // Keep the distinguishing suffix of model and product names on narrow
     // screens. The optional category yields first to the full name.
@@ -1935,7 +1964,7 @@
       context.restore();
     }
     context.fillStyle = active ? "#ffd18c" : "#e5f3ff";
-    const limit = width - 32;
+    const limit = width - 19 - prefixWidth;
     if (context.measureText(title).width > limit) {
       const words = title.split(/\s+/);
       if (words.length > 2) {
@@ -1952,8 +1981,8 @@
           + letters.slice(letters.length - tail).join("").trimStart();
       } while (keep > 1 && context.measureText(title).width > limit);
     }
-    context.fillText(title, left + 26, first);
-    const status = changeLabel(point).replace("档案首见", "首见");
+    context.fillText(title, left + 13 + prefixWidth, first, limit);
+    const status = matrixBadgeCopy(point).status.replace("档案首见", "首见");
     context.font = canvasFont(11, 400, "mono");
     const statusWidth = context.measureText(status).width;
     const available = width - statusWidth - 20;
@@ -1984,7 +2013,8 @@
     tooltip.dataset.heat = point.heat?.key || heatTier(point.score);
     const header = document.createElement("div");
     header.className = "trend-matrix-tooltip__header";
-    appendText(document, header, "span", "trend-matrix-tooltip__rank", copy.rank);
+    appendText(document, header, "span", "trend-matrix-tooltip__rank",
+      point.showShared ? point.kind || "主题" : copy.rank);
     appendText(document, header, "strong", "trend-matrix-tooltip__topic", copy.topic);
     const change = [copy.status, `${point.hasPrevious === false ? "—" : point.previous} → ${copy.evidence} 条`,
       Number.isFinite(point.delta) && percentagePoints(point.delta)].filter(Boolean);
@@ -2002,8 +2032,8 @@
       metrics.append(cell);
     });
     tooltip.append(header);
-    const context = [point.kind, point.rankLabel, copy.heat,
-      point.shared !== null && `与中心共现 ${point.shared} 条`].filter(Boolean);
+    const context = [!point.showShared && point.kind, point.rankLabel, copy.heat,
+      !point.showShared && point.shared !== null && `与中心共现 ${point.shared} 条`].filter(Boolean);
     appendText(document, tooltip, "small", "trend-matrix-tooltip__heat", context.join(" · "));
     tooltip.append(metrics);
     if (point.related?.length) {
@@ -2045,8 +2075,10 @@
       Number(globalThis.devicePixelRatio) || 1,
     );
     context.clearRect(0, 0, width, height);
-    context.fillStyle = "rgb(7,14,25)";
-    context.fillRect(0, 0, width, height);
+    if (!lights) {
+      context.fillStyle = "rgb(7,14,25)";
+      context.fillRect(0, 0, width, height);
+    }
     drawStarfield(context, width, height);
 
     const center = (points || []).find((point) => point.isCenter) || points?.[0];
@@ -2055,7 +2087,8 @@
       return;
     }
     const outer = points.filter((point) => point !== center);
-    const routes = outer.map((point, index) => drawTopologyRoute(context, center, point, index)).filter(Boolean);
+    const routes = outer.map((point, index) => drawTopologyRoute(context, center, point, index,
+      point.isPair ? { width: 2, opacity: 1, dash: [] } : null)).filter(Boolean);
     outer.forEach((point) => drawOuterNetwork(context, point, point.id === hoveredId));
     const masks = [];
     drawCentralNetwork(context, center, center.id === hoveredId, masks);
@@ -2073,7 +2106,9 @@
     masks.push({ left: 10, top: height - 24, width: 8 + context.measureText(budget).width, height: 18 });
     if (width >= 500) {
       context.textAlign = "right";
-      const hint = "← → 切换主题    Enter 查看详情";
+      const hint = center.graphMode ?
+        (width >= 590 ? "← → 选点    Enter 换中心    Shift + Enter 看连线" : "← → 选点    Enter 换中心")
+        : "← → 切换主题    Enter 查看详情";
       context.fillText(hint, width - 14, height - 15);
       const span = 8 + context.measureText(hint).width;
       masks.push({ left: width - span - 10, top: height - 24, width: span, height: 18 });
@@ -2177,9 +2212,10 @@
     return new Intl.NumberFormat("zh-CN").format(Number(value) || 0);
   }
 
+  let timestampFormatter, dateFormatter;
   function formatTimestamp(value) {
     try {
-      return new Intl.DateTimeFormat("zh-CN", {
+      timestampFormatter ||= new Intl.DateTimeFormat("zh-CN", {
         timeZone: "Asia/Shanghai",
         year: "numeric",
         month: "2-digit",
@@ -2187,7 +2223,8 @@
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
-      }).format(new Date(value));
+      });
+      return timestampFormatter.format(new Date(value));
     } catch (error) {
       return value;
     }
@@ -2195,12 +2232,13 @@
 
   function formatDate(value) {
     try {
-      return new Intl.DateTimeFormat("zh-CN", {
+      dateFormatter ||= new Intl.DateTimeFormat("zh-CN", {
         timeZone: "Asia/Shanghai",
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
-      }).format(new Date(value));
+      });
+      return dateFormatter.format(new Date(value));
     } catch (error) {
       return value.slice(0, 10);
     }
@@ -2251,7 +2289,9 @@
     return value;
   }
 
-  function createTrendSelect(document, select, windowObject = globalThis) {
+  // Hugo defines AI_STACK_GRAPH_ONLY for /scenarios/. Drop page-specific
+  // UI at build time while keeping the same data and matrix code.
+  const createTrendSelect = typeof AI_STACK_HOME_ONLY === "undefined" && typeof AI_STACK_GRAPH_ONLY === "undefined" && function createTrendSelect(document, select, windowObject = globalThis) {
     const host = select?.closest?.("[data-trend-select]");
     if (!host || host.dataset.enhanced === "true" || !document.body) return null;
 
@@ -2556,7 +2596,7 @@
         else select.setAttribute("tabindex", previousTabIndex);
       },
     });
-  }
+  };
 
   class LruCache {
     constructor(limit = 8) {
@@ -2611,6 +2651,7 @@
         assertExactFields(raw, ["schema_version", "as_of", "rows"], "history");
         if (raw.schema_version !== "stack_keyword_history_v1" || !Array.isArray(raw.rows)) fail("history data");
         timestamp(raw.as_of, "history cutoff");
+        if (index.refresh_as_of && raw.as_of !== index.refresh_as_of) fail("history refresh cutoff");
         for (const row of raw.rows) {
           assertExactFields(row, ["at", "title", "url", "source", "terms", "kind"], "history row");
           if (!["title", "excerpt", "abstract", "analysis", "rewrite", "article"].includes(row.kind)) fail("evidence kind");
@@ -2643,7 +2684,7 @@
     });
   }
 
-  async function initializeKeywordHome(document, windowObject = globalThis) {
+  const initializeKeywordHome = typeof AI_STACK_GRAPH_ONLY === "undefined" && async function initializeKeywordHome(document, windowObject = globalThis) {
     const root = document.getElementById("home-dashboard");
     if (!root) return;
     const state = parseState(windowObject.location.search);
@@ -2677,9 +2718,188 @@
       update();
     }));
     await load(state.window);
+  };
+
+
+  // A sparse day can be shown without granting ranks to one-off subjects.
+  // Keep events without tags. Verify totals before any scope or query filter.
+  // The graph ranks technical topics and brands separately. Use the whole
+  // scope before search or status filters, so a failed search stays empty.
+  function isSparseDay(data, ranked = data?.trends) {
+    return data?.window === "24h" && Number.isInteger(data.basis?.current.total) && !ranked.length;
+  }
+
+  function dayEvents(data, rows, state = {}, kinds = new Map(), ranked) {
+    if (!isSparseDay(data, ranked) || !rows?.length) return null;
+    const { start, end } = windowRange(data);
+    const events = rows.filter(row => {
+      const at = Date.parse(row.at);
+      return at >= start && at <= end;
+    });
+    if (!events.length || events.length !== data.basis.current.total ||
+        new Set(events.map(row => row.url)).size !== events.length) return null;
+    const term = normalizeCompare(state.query);
+    const brands = t => ["机构", "品牌"].includes(kinds.get(t));
+    return events.filter(row => (!term || [row.title, ...row.terms].some(t => normalizeCompare(t).includes(term))) &&
+      (!state.source || row.source === state.source) && (!state.scenario || row.terms.includes(state.scenario)) &&
+      (!state.brands || row.terms.some(brands))).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  }
+
+  function eventOrbit(root, win) {
+    const panel = root.querySelector("[data-event-orbit]");
+    if (!panel) return null;
+    const dial = panel.querySelector(".orbit-dial"), preview = panel.querySelector(".orbit-preview");
+    const pins = panel.querySelector(".orbit-times"), list = panel.querySelector("ol");
+    const more = panel.querySelector("[data-orbit-more]");
+    const summary = panel.querySelector(".orbit-summary");
+    summary.querySelector("button").addEventListener("click", () => {
+      const week = root.querySelector('[data-graph-window="7d"], [data-trend-window="7d"]');
+      week?.focus();
+      week?.click();
+    });
+    const light = win.AIStackMatrixLight?.(dial.querySelector("canvas"));
+    const base = root.dataset.basePath || "/";
+    let active, buckets, entries, model, last, shown = 0, painted = 0;
+    const hour = row => formatTimestamp(row.at).slice(-5);
+    const stamp = row => formatTimestamp(row.at).slice(5);
+    const kind = row => win.AIStackKeywords.evidenceKind(row.kind);
+    const link = row => withBasePath(row.url, base);
+    const metadata = row => [stamp(row), formatSourceName(row.source), kind(row)].join(" · ");
+    function paint(changed = false) {
+      if (panel.hidden || !active) return;
+      const w = dial.clientWidth;
+      if (!w || (!changed && w === painted)) return;
+      painted = w;
+      const points = [...buckets.values()].map(({ id, x, y, rows }) => ({
+        x: x * w, y: y * w, id, heat: { rgb: "50,220,206", glow: .24 },
+        radius: 4, cellRadiusX: w * .086, cellRadiusY: w * .063,
+        isCenter: rows.includes(active),
+      }));
+      light?.show(w, w, points, [], points.find(p => p.isCenter)?.id, []);
+    }
+
+    function choose(row) {
+      if (active === row) return;
+      active = row;
+      for (const bucket of buckets.values()) {
+        bucket.pin.setAttribute("aria-pressed", String(bucket.rows.includes(row)));
+      }
+      for (const anchor of list.querySelectorAll("a")) {
+        if (anchor.getAttribute("href") === link(row)) anchor.setAttribute("aria-current", "true");
+        else anchor.removeAttribute("aria-current");
+      }
+      preview.href = link(row);
+      preview.querySelector("small").textContent = metadata(row);
+      preview.querySelector("strong").textContent = row.title;
+      const lead = model.leads?.get(row);
+      const detail = lead?.type === "writer" ? "模型导读 · " + lead.text : lead?.text || row.terms.join(" · ");
+      preview.querySelector("span").textContent = (detail ? detail + "　" : "") + "查看文章 ↗";
+      paint(true);
+    }
+
+    function append() {
+      for (const row of entries.slice(shown, shown + 12)) {
+        const li = list.ownerDocument.createElement("li");
+        const a = list.ownerDocument.createElement("a");
+        a.href = link(row);
+        if (row === active) a.setAttribute("aria-current", "true");
+        a.title = row.title;
+        appendText(list.ownerDocument, a, "small", "", metadata(row));
+        appendText(list.ownerDocument, a, "span", "", row.title);
+        for (const event of ["focus", "pointerenter"]) a.addEventListener(event, () => choose(row));
+        li.append(a);
+        list.append(li);
+        shown++;
+      }
+      more.hidden = shown >= entries.length;
+    }
+    more.addEventListener("click", () => {
+      const first = shown;
+      append();
+      list.children[first]?.firstElementChild.focus();
+    });
+    const observer = new win.ResizeObserver(() => paint());
+    observer.observe(dial);
+    function clear() {
+      if (panel.hidden) return;
+      light?.clear();
+      panel.hidden = true;
+      summary.hidden = true;
+      panel.classList.remove("is-count-only");
+      pins.replaceChildren();
+      list.replaceChildren();
+      preview.removeAttribute("href");
+      for (const text of preview.children) text.textContent = "";
+      painted = 0;
+      active = entries = last = buckets = model = null;
+    }
+    function show(next, rows, data = next.windowData, ranked) {
+      // The verified window has both counts. Never infer a time, title or
+      // article URL until the entire event history agrees with those counts.
+      // An empty *filtered* array is a search result, not a zero-event day.
+      if (isSparseDay(data, ranked) && rows == null) {
+        const { current, previous } = data.basis;
+        const notice = current.total
+          ? "本期事件明细尚未就绪，先显示两个时段的收录数。"
+          : "这个时段没有新收录，可以拉长时间范围查看近期文章。";
+        if (last !== data || entries) {
+          clear();
+          last = data;
+          panel.hidden = summary.hidden = false;
+          panel.classList.add("is-count-only");
+          panel.querySelector(".orbit-total strong").textContent = String(current.total);
+          summary.querySelector("strong").textContent = previous.total + " → " + current.total;
+          summary.querySelector("p").textContent = notice;
+          const { start, end } = windowRange(data);
+          panel.querySelector(".orbit-foot").textContent =
+            "北京时间 " + formatTimestamp(start) + " — " + formatTimestamp(end) + "，按去重事件计数。";
+        }
+        return notice;
+      }
+      if (!rows?.length) return clear();
+      if (last === next.windowData && rows.length === entries?.length && rows.every((r, i) => r === entries[i])) return;
+      clear();
+      last = next.windowData;
+      model = next;
+      entries = rows;
+      panel.hidden = false;
+      shown = 0;
+      buckets = new Map();
+      for (const row of rows) {
+        const slot = Math.floor(Number(hour(row).slice(0, 2)) / 2);
+        if (!buckets.has(slot)) {
+          const a = (slot + .5) * Math.PI / 6;
+          buckets.set(slot, { id: "time-" + slot, rows: [], x: .5 + .366 * Math.sin(a), y: .5 - .366 * Math.cos(a) });
+        }
+        buckets.get(slot).rows.push(row);
+      }
+      for (const b of buckets.values()) {
+        const pin = pins.ownerDocument.createElement("button");
+        b.pin = pin;
+        pin.type = "button";
+        pin.style.left = b.x * 100 + "%";
+        pin.style.top = b.y * 100 + "%";
+        pin.textContent = b.rows.length === 1 ? hour(b.rows[0]) : b.rows.length + " 条";
+        const label = b.rows.length > 1 ? "依次查看该时段的 " + b.rows.length + " 条事件，从 " + stamp(b.rows[0]) + " 开始"
+          : "查看 " + stamp(b.rows[0]) + " " + b.rows[0].title;
+        pin.setAttribute("aria-label", label);
+        pin.title = label;
+        pin.addEventListener("click", () => choose(b.rows[(b.rows.indexOf(active) + 1) % b.rows.length]));
+        pins.append(pin);
+      }
+      panel.querySelector(".orbit-total strong").textContent = String(rows.length);
+      const count = last.basis.current.total;
+      const kept = rows.length === count ? "" : "匹配 " + rows.length + " 条。";
+      panel.querySelector(".orbit-foot").textContent = "本期 " + count + " 条去重事件。" + kept +
+        "每个光点对应两小时内的事件，点按可切换文章。单个主题满 " + last.minimum_unique_events + " 条独立证据才参与排名。";
+      append();
+      choose(rows.find(row => row.kind !== "title") || rows[0]);
+    }
+    return { show, clear, destroy() { clear(); observer.disconnect(); } };
   }
 
   function renderTrendMatrix(elements, model, lights, ranking) {
+    ranking = matrixSubjects(ranking, model.wordPanel?.kinds, model.state);
     const center = ranking?.center;
     model.wordPanel?.show(ranking && model.windowData, ranking, model);
     if (!center || elements.matrixPanel.hidden) {
@@ -2689,17 +2909,21 @@
     }
     const rect = elements.matrix.getBoundingClientRect();
     model.points = layoutMatrix(
-      ranking.trends,
+      ranking.matrix || ranking.trends,
       rect.width || 900,
       rect.height || 620,
       center.id,
       ranking.ranks,
       model.overlaps,
       ranking.preferred,
+      model.details,
     ).map((point) => ({
       ...point,
       kind: model.wordPanel?.kinds.get(point.topic),
-      rankLabel: ranking.label,
+      rankLabel: ranking.matrix && !point.isCenter ? "技术关联" : ranking.label,
+      graphMode: Boolean(ranking.matrix),
+      isPair: ranking.pair?.target.id === point.id,
+      showShared: Boolean(ranking.matrix) && !point.isCenter,
       hasPrevious: model.windowData.basis?.previous.total !== 0,
       trace: model.traces?.get(point.id),
       related: model.related?.get(point.id),
@@ -2707,12 +2931,53 @@
     drawMatrix(elements.matrix, model.points, center.id, model.hoveredId, lights);
   }
 
-  function bindMatrixInteractions({ document, elements, listen, model, lights, isReady, onSelect }) {
+  // The paths and badges are stationary while particles travel. Keep one
+  // short polyline per visible edge until the next layout, including resizes.
+  const edgeSegments = new WeakMap();
+  function hitTestConnection(points, x, y, reach = 9) {
+    const center = points.find((p) => p.isCenter);
+    if (!center) return null;
+    if (!edgeSegments.has(points)) {
+      const segments = [];
+      points.filter((p) => p !== center).forEach((point, i) => {
+        const route = topologyRoute(center, point, i);
+        if (!route) return;
+        const { start: a, firstControl: b, secondControl: c, end: d } = route;
+        let from = a;
+        for (let step = 1; step <= 20; step++) {
+          const t = step / 20, s = 1 - t;
+          const at = (key) => s ** 3 * a[key] + 3 * s * s * t * b[key] + 3 * s * t * t * c[key] + t ** 3 * d[key];
+          const to = { x: at("x"), y: at("y") };
+          segments.push({ point, from, dx: to.x - from.x, dy: to.y - from.y });
+          from = to;
+        }
+      });
+      edgeSegments.set(points, segments);
+    }
+    let nearest = null, best = reach ** 2;
+    for (const { point, from, dx, dy } of edgeSegments.get(points)) {
+      const px = x - from.x, py = y - from.y;
+      const t = Math.min(1, Math.max(0, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+      const distance = (px - t * dx) ** 2 + (py - t * dy) ** 2;
+      if (distance < best) {
+        best = distance;
+        nearest = point;
+      }
+    }
+    return nearest;
+  }
+
+  function bindMatrixInteractions({ document, elements, listen, model, lights, isReady, onSelect, onLink }) {
     listen(elements.matrix, "click", (event) => {
       if (!isReady()) return;
       const rect = elements.matrix.getBoundingClientRect();
       const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
       if (point) onSelect(point.id);
+      else if (onLink) {
+        const link = hitTestConnection(model.points, event.clientX - rect.left, event.clientY - rect.top,
+          event.pointerType === "touch" ? 16 : 9);
+        if (link) onLink(link.id);
+      }
     });
     function highlightPoint(point, x, y) {
       const id = point?.id || "";
@@ -2764,13 +3029,16 @@
         clearHighlight();
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        onSelect(model.points[current].id);
+        const point = model.points[current];
+        if (onLink && event.shiftKey && point.shared) onLink(point.id);
+        else onSelect(point.id);
       }
     });
     listen(elements.matrix, "mousemove", (event) => {
       if (!isReady()) return;
       const rect = elements.matrix.getBoundingClientRect();
-      const point = hitTestMatrix(model.points, event.clientX - rect.left, event.clientY - rect.top);
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      const point = hitTestMatrix(model.points, x, y) || (onLink && hitTestConnection(model.points, x, y));
       model.keyboardId = "";
       elements.matrix.style.cursor = point ? "pointer" : "default";
       highlightPoint(point, event.clientX, event.clientY);
@@ -2779,7 +3047,7 @@
     listen(elements.matrix, "blur", clearHighlight);
   }
 
-  function initializeTrendsPage(document, windowObject = globalThis) {
+  const initializeTrendsPage = typeof AI_STACK_HOME_ONLY === "undefined" && typeof AI_STACK_GRAPH_ONLY === "undefined" && function initializeTrendsPage(document, windowObject = globalThis) {
     const root = document.getElementById("trend-workbench");
     if (!root || root.dataset.trendsReady === "true") return null;
     root.dataset.trendsReady = "true";
@@ -2795,6 +3063,7 @@
       status: document.getElementById("trend-status"),
       dataState: document.getElementById("trend-data-state"),
       dataAsOf: document.getElementById("trend-data-as-of"),
+      refreshed: document.getElementById("trend-refresh-as-of"),
       disclaimer: document.getElementById("trend-disclaimer"),
       statArticles: document.getElementById("trend-stat-articles"),
       statTopics: document.getElementById("trend-stat-topics"),
@@ -2893,6 +3162,7 @@
       });
       [elements.query, elements.signal, elements.clear]
         .forEach((control) => { control.disabled = !ready; });
+      if (isSparseDay(model.windowData)) elements.signal.disabled = true;
       // A valid observation window may have no source or scenario facets.
       // Disable a no-op selector instead of exposing only its "全部" option.
       elements.source.disabled = !ready || elements.source.options.length <= 1;
@@ -2952,6 +3222,8 @@
       if (!facets) return false;
       const reconciled = reconcileFacetState(model.state, facets);
       model.state = reconciled.state;
+      const clearStatus = isSparseDay(model.windowData) && model.state.signal !== "all";
+      if (clearStatus) model.state.signal = "all";
       const sourceValue = model.state.source;
       const scenarioValue = model.state.scenario;
       elements.source.replaceChildren();
@@ -2977,7 +3249,7 @@
       model.state.source = elements.source.value;
       model.state.scenario = elements.scenario.value;
       selectMenus.forEach((menu) => menu.refresh());
-      return reconciled.changed;
+      return reconciled.changed || clearStatus;
     }
 
     function clearTopicOutsideResults(trends) {
@@ -3067,7 +3339,26 @@
       });
     }
 
-    function renderMatrix(ranking = matrixRanking(model.windowData, model.state)) {
+    function currentBoard() {
+      return matrixRanking(model.windowData, model.state, windowObject.AIStackKeywords, model.wordPanel?.kinds);
+    }
+
+    const orbit = eventOrbit(root, windowObject);
+    function renderMatrix(ranking = currentBoard()) {
+      const day = dayEvents(model.windowData, model.wordRows, model.state, model.wordPanel?.kinds);
+      const notice = orbit?.show(model, day);
+      if (notice) {
+        elements.empty.hidden = true;
+        elements.resultCount.textContent = model.windowData.basis.current.total + " 条事件";
+        elements.filterSummary.textContent = "本期与前 24 小时的全部收录";
+        setStatus(notice);
+      } else if (day) {
+        elements.empty.hidden = day.length > 0;
+        elements.resultCount.textContent = day.length + " 条事件";
+        elements.filterSummary.textContent = [...filterLabels(model.state), "按北京时间查看去重事件"].join(" · ");
+        setStatus(day.length ? "本期主题未达到排名门槛，显示 " + day.length + " 条去重事件。"
+          : "未找到匹配的事件。请更换关键词或清除筛选。");
+      }
       renderTrendMatrix(elements, model, lights, model.state.view === "matrix" ? ranking : null);
     }
 
@@ -3076,14 +3367,13 @@
       model.hoveredId = "";
       model.keyboardId = "";
       renderMatrixTooltip(document, elements.matrixTooltip, null);
-      const ranking = matrixRanking(model.windowData, model.state);
+      const ranking = currentBoard();
       const { trends } = ranking;
       elements.resultCount.textContent = `${formatNumber(trends.length)} 个主题`;
       elements.empty.hidden = trends.length !== 0;
       elements.matrixPanel.hidden = trends.length === 0;
       setButtonStates();
       renderList(ranking);
-      renderMatrix(ranking);
       elements.statTopics.textContent = formatNumber(model.index.stats.windows[model.state.window].trend_count);
       elements.statSources.textContent = formatNumber(model.index.stats.windows[model.state.window].source_count);
       elements.statWindow.textContent = WINDOW_LABELS[model.state.window];
@@ -3094,11 +3384,17 @@
         : `共 ${trends.length} 个主题，按综合热度排序。`;
       const limited = trends.filter((item) => item.state === "insufficient").length;
       const coverage = limited ? `，其中 ${limited} 个样本不足，暂不判断涨跌` : "";
+      const visible = model.state.view === "matrix"
+        ? matrixSubjects(ranking, model.wordPanel?.kinds, model.state).trends.length : trends.length;
+      const guidance = visible < trends.length
+        ? `矩阵从 ${visible} 个主题中选取节点。其余 ${trends.length - visible} 个机构或品牌可在列表查看。`
+        : "点击主题查看同渠道占比和证据。";
       setStatus(
         trends.length
-          ? `已发现 ${trends.length} 个可解释趋势候选${coverage}。点击主题查看同渠道占比和证据。`
+          ? `已发现 ${trends.length} 个可解释趋势候选${coverage}。${guidance}`
           : "当前筛选没有趋势信号。",
       );
+      renderMatrix(ranking);
     }
 
     function renderDetailPlaceholder() {
@@ -3645,8 +3941,9 @@
       if (options.push !== undefined) updateHistory(Boolean(options.push));
       setButtonStates();
       model.windowData = null;
+      orbit?.clear();
       model.wordPanel?.show(null);
-      model.related = model.wordTraces = model.wordRows = null;
+      model.details = model.related = model.wordTraces = model.wordRows = null;
       model.overlaps = null;
       model.traces = null;
       model.points = [];
@@ -3701,12 +3998,18 @@
       setButtonStates();
       try {
         model.index = await source.manifest();
-        const freshness = freshnessStatus(model.index.data_as_of, Date.now());
+        const refreshed = model.index.refresh_as_of;
+        const freshness = freshnessStatus(refreshed || model.index.data_as_of, Date.now());
         elements.dataState.textContent = freshness.label;
         elements.dataState.dataset.freshness = freshness.key;
         elements.disclaimer.textContent = model.index.disclaimer;
         elements.dataAsOf.dateTime = model.index.data_as_of;
-        elements.dataAsOf.textContent = `数据截止 ${formatTimestamp(model.index.data_as_of)}`;
+        elements.dataAsOf.textContent = `事件数据截止 ${formatTimestamp(model.index.data_as_of)}`;
+        if (elements.refreshed) {
+          elements.refreshed.hidden = !refreshed;
+          elements.refreshed.dateTime = refreshed || "";
+          elements.refreshed.textContent = refreshed ? "最近采集 " + formatTimestamp(refreshed) : "";
+        }
         elements.statArticles.textContent = formatNumber(model.index.stats.eligible_articles);
         await loadWindow(model.state.window, { push: false });
       } catch (error) {
@@ -3861,6 +4164,7 @@
       invalidateTopicLoad(model);
       explorer?.destroy();
       model.resizeObserver?.disconnect();
+      orbit?.destroy();
       lights?.clear();
       selectMenus.forEach((menu) => menu.destroy());
       listenerCleanups.splice(0).forEach((cleanup) => cleanup());
@@ -3889,8 +4193,11 @@
     setLoadState("loading");
     initialise();
     return Object.freeze({ model, loadWindow, loadTopic, destroy });
-  }
+  };
 
+  // The home page needs the historical series and filters, not a second
+  // matrix engine or the full trend explorer. Hugo removes that code.
+  if (typeof AI_STACK_HOME_ONLY !== "undefined") return { initializeKeywordHome };
   return {
     TrendDataError,
     WINDOW_LABELS,
@@ -3901,6 +4208,10 @@
     traceLabel,
     trendRowText,
     windowEvidence,
+    windowRange,
+    dayEvents,
+    isSparseDay,
+    eventOrbit,
     formatTimestamp,
     adaptStateForViewport,
     appendReturnContext,
@@ -3921,6 +4232,7 @@
     heatTier,
     heatVisual,
     hitTestMatrix,
+    hitTestConnection,
     initializeKeywordHome,
     initializeTrendsPage,
     invalidateTopicLoad,
@@ -3930,6 +4242,7 @@
     canvasFont,
     matrixBadgeCopy,
     matrixRanking,
+    matrixSubjects,
     matrixTooltipCopy,
     nodeGlowVisual,
     topologyNodeVisual,

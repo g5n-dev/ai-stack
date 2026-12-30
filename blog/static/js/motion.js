@@ -90,6 +90,26 @@
   apply(preference());
   window.AIStackMotion = Object.freeze({ watch, get enabled() { return enabled; } });
 
+  // The links, disclosure controls and captions already work without JS.
+  // Leave the four-canvas decoration off the critical path of the article.
+  const tree = document.querySelector("[data-reading-tree]");
+  const runtime = document.head.querySelector("#reading-tree-runtime")?.content.querySelector("script");
+  if (tree && runtime) {
+    const enhance = () => {
+      const script = document.createElement("script");
+      script.src = runtime.src;
+      document.head.append(script);
+    };
+    if (window.IntersectionObserver) {
+      const near = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        near.disconnect();
+        enhance();
+      }, { rootMargin: "540px" });
+      near.observe(tree);
+    } else enhance();
+  }
+
   const nav = document.querySelector(".site-header__nav");
   if (nav) {
     const current = nav.querySelector("[aria-current=page]");
@@ -161,26 +181,42 @@
   document.addEventListener("scroll", clear, { capture: true, passive: true });
   window.addEventListener("blur", clear);
 
-  // Article pages scroll inside the shell. Measure the reading column, excluding
-  // the recommendations that can extend below it on narrow screens.
-  const article = document.querySelector("article .site-reading-body")?.closest("article");
+  // The source can open, and the tree below it can grow independently.
+  const body = document.querySelector("article .site-reading-body");
+  const article = body?.closest("article");
   const scroller = article?.closest("main");
   if (scroller) {
+    const end = body.closest("#source-record") || body;
     const bar = document.createElement("div");
     bar.className = "site-reading-progress";
     bar.setAttribute("aria-hidden", "true");
     scroller.before(bar);
-    const measure = () => {
-      const start = article.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-      const length = article.offsetHeight - scroller.clientHeight;
-      const ratio = length > 0 ? Math.max(0, Math.min(1, -start / length)) : 0;
-      bar.style.transform = `scaleX(${ratio})`;
+    let start = 0;
+    let length = 0;
+    let previous;
+    const update = () => {
+      const ratio = length > 0 ? Math.max(0, Math.min(1, (scroller.scrollTop - start) / length)) : 0;
+      if (ratio === previous) return;
+      previous = ratio;
+      // Slide a full-width layer. Scaling it squashes the particles at 5%.
+      bar.hidden = ratio === 0;
+      bar.style.transform = `translateX(${(ratio - 1) * 100}%)`;
     };
-    scroller.addEventListener("scroll", measure, { passive: true });
+    const measure = () => {
+      const top = article.getBoundingClientRect().top;
+      start = scroller.scrollTop + top - scroller.getBoundingClientRect().top;
+      length = end.getBoundingClientRect().bottom - top - scroller.clientHeight;
+      update();
+    };
+    scroller.addEventListener("scroll", update, { passive: true });
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(measure);
       observer.observe(article);
+      observer.observe(end);
       observer.observe(scroller);
+    } else {
+      window.addEventListener("resize", measure);
+      end.addEventListener("toggle", measure);
     }
     measure();
   }

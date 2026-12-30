@@ -99,7 +99,7 @@
                 <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "2006/01/02" }}</time>
               </div>
               <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-              {{ with $info.summary }}<p>{{ . | truncate 185 }}</p>{{ end }}
+              {{ with $info.teaser }}<p>{{ . | truncate 185 }}</p>{{ end }}
             </li>
           {{ else }}
             <li>暂无可检索的关联文章。<a href="{{ "tags/" | relURL }}">浏览其他技术主题 →</a></li>

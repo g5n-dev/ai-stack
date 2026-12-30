@@ -9,6 +9,7 @@
   {{- $description = printf "截至 %s 的 30 天内，本站收录 %d 个去重事件。%s" $date (int .current.total) $description -}}
   {{- range $snapshot.discovery -}}
     {{- $entry := index $glossary .name | default dict -}}
+    {{- if in (slice "机构" "品牌") ($entry.kind | default "") }}{{ continue }}{{ end -}}
     {{- if and (in (slice "emerging" "returning" "rising") .state) (lt (len $items) 4) -}}
       {{- $label := index (dict "emerging" "档案首见" "returning" "再次出现" "rising" "快速上升") .state -}}
       {{- $url := printf "trends/?window=30d&word=%s" (.name | urlquery) -}}

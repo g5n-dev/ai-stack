@@ -110,6 +110,7 @@ def test_only_headlines_and_source_quotes_can_promote_a_technical_subject():
         "## 来源说明\n\n> 不要根据这里的 Python 或数据库分配主题。\n"
     )
     assert post_subjects(meta, body) == ["MCP", "RAG", "多模态"]
+    assert post_subjects({**meta, "source_capture_mode": "metadata_only"}, body) == ["MCP"]
     assert post_subjects({**meta, "source": "github_trending", "tags": ["Python"]}, "") == [
         "MCP",
         "Python",
@@ -260,3 +261,79 @@ def test_developer_subjects_require_a_specific_headline_or_existing_tag():
     assert evidence_subjects([], "Google Antigravity ACP", "") == ["ACP"]
     assert evidence_subjects([], "ACP activity in soil", "Rust and Python") == []
     assert evidence_subjects([], "Python on K8s", "") == ["Python", "Kubernetes"]
+
+
+def test_ontology_covers_the_registry_and_keeps_brand_and_discovery_channels_separate():
+    from ai_stack.topic_groups import _config, _glossary, _registry, topic_kind, topic_scenarios
+
+    groups, _, _ = _registry()
+    glossary = _glossary()
+    assert all(entry.get("kind") for entry in glossary.values())
+    assert all(term in glossary for term, group in groups.items() if group)
+    assert all(groups.get(rule["term"]) for rule in _config()["evidence"])
+    assert topic_kind("Anthropic") == topic_kind("OpenAI") == "机构"
+    assert topic_kind("Mistral") == "品牌"
+    assert topic_kind("Claude Code") == "工具"
+    assert topic_kind("Claude") == "模型"
+    assert topic_kind("MCP") == "协议"
+    assert topic_scenarios(["AI 编程", "OpenAI", "Text-to-SQL", "知识蒸馏"]) == ["AI 编程", "Text-to-SQL"]
+    assert subject_tags(["掘金", "Hacker News", "博客与播客", "cs.CL", "GitHub", "arXiv"]) == []
+
+
+def test_concrete_subjects_come_from_bounded_source_evidence_only():
+    from ai_stack.topic_groups import evidence_subjects, post_subjects, topic_scenarios
+
+    text = (
+        "## 要点解读\n\n### 用在哪里\n\n数据库、代码生成、智能体评测、强化学习。\n\n"
+        "## 来源摘要/节选\n\n> We introduce stored records for coding agents.\n>\n"
+        "> We use semantic caching to reuse successful queries.\n\n"
+        "## 来源说明\n\n我们还推荐阅读多智能体和视频编辑的文章。"
+    )
+    info = {"title": "A new text-to-SQL assistant", "content_mode": "interpreted_brief", "tags": ["AI"]}
+    topics = post_subjects(info, text)
+    assert topics == ["Text-to-SQL", "AI 编程", "智能体记忆", "语义缓存", "AI Agent"]
+    assert topic_scenarios(topics) == ["Text-to-SQL", "AI 编程"]
+    assert "代码审查" not in evidence_subjects([], "", "。" * 1500 + "代码审查")
+    assert "模型裁判" in evidence_subjects([], "Auditing LLM-as-a-Judge Biases", "")
+    assert "大语言模型" not in evidence_subjects([], "Small Language Models", "")
+    assert "大语言模型" not in evidence_subjects([], "Vision-Language Models", "")
+    assert "大语言模型" in evidence_subjects([], "LLMs with Sparse Attention", "")
+    assert "模型微调" not in evidence_subjects(
+        ["模型微调"], "Without any fine-tuning", "Our baseline uses fine-tuning."
+    )
+    assert "模型微调" not in evidence_subjects(["模型微调"], "免微调的方案", "")
+    assert "模型微调" in evidence_subjects([], "Fine-tuning an LLM", "")
+    assert evidence_subjects(["数据库", "大语言模型"], "OpenAI is expanding storage", "") == ["OpenAI"]
+
+
+def test_technical_capacity_is_not_consumed_by_vendor_names():
+    from processor.stack_trends import BRAND_TREND_LIMIT, TECHNICAL_TREND_LIMIT, _window_candidates
+
+    brands = [{"topic": name} for name in ("OpenAI", "Anthropic", "Google DeepMind", "Mistral", "METR")]
+    methods = [{"topic": "方法" + str(n)} for n in range(TECHNICAL_TREND_LIMIT + 3)]
+    ordered = [brands[0], methods[0], *brands[1:], *methods[1:]]
+    result = _window_candidates(ordered)
+    assert result[:2] == ordered[:2]
+    assert [row for row in result if row in methods] == methods[:TECHNICAL_TREND_LIMIT]
+    assert [row for row in result if row in brands] == brands[:BRAND_TREND_LIMIT]
+
+
+def test_full_graph_uses_subject_types_and_names_mixed_communities_after_a_technical_topic(tmp_path):
+    from processor.tag_graph import TagGraphBuilder, build_weighted_tag_communities
+
+    builder = TagGraphBuilder(str(tmp_path), enable_content_mining=False)
+    builder._parse_article_tags(
+        tmp_path / "report.md",
+        content="## 来源摘要/节选\n\n> We study reinforcement learning.",
+        frontmatter={"content_mode": "source_brief", "title": "OpenAI model evaluation"},
+    )
+    by_name = {n["name"]: n["category"] for n in builder.get_tag_nodes()}
+    assert by_name["OpenAI"] == "机构"
+    assert by_name["强化学习"] == "方法"
+    nodes = [
+        {"id": "tag:OpenAI", "name": "OpenAI", "category": "机构", "article_count": 50},
+        {"id": "tag:强化学习", "name": "强化学习", "category": "方法", "article_count": 4},
+    ]
+    edges = [{"type": "cooccurrence", "source": nodes[0]["id"], "target": nodes[1]["id"], "weight": 2}]
+    group, = build_weighted_tag_communities(nodes, edges)["communities"]
+    assert group["name"] == "强化学习"

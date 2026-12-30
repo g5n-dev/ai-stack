@@ -35,11 +35,11 @@
         [0.76, 0.2]
     ];
     const OVERVIEW_LAYER_COLORS = {
-        language: "#58ddd2",
-        framework: "#30cdbd",
-        model: "#efad53",
-        application: "#67bfd4",
-        scenario: "#9ccbd2"
+        language: "#37ede2",
+        framework: "#a468ff",
+        model: "#ffb145",
+        application: "#4aadff",
+        scenario: "#ff6d7c"
     };
     const COMMUNITY_DETAIL_RESERVE = 306;
     const COMMUNITY_COMPACT_WIDTH = 900;
@@ -350,11 +350,12 @@
         async _bootstrapFromWorker() {
             try {
                 this._createWorker();
-                const payload = await this._request("bootstrap", {
+                const [payload, libraryError] = await Promise.all([this._request("bootstrap", {
                     indexUrl: this.options.indexUrl || DEFAULT_INDEX_URL,
                     baseUrl: this.options.baseUrl || ""
-                }, { operationKey: "bootstrap" });
+                }, { operationKey: "bootstrap" }), this.options.vendor]);
                 if (this.isDestroyed) throw createAbortError();
+                if (libraryError) throw libraryError;
 
                 const graph = normalizeGraph(payload.graph);
                 this.data = {
@@ -375,7 +376,11 @@
                     ? defaults
                     : graph.nodes.map((node) => node.layer).filter(Boolean);
                 this.visibleLayers = new Set(layers);
-                this._createCytoscape(graph);
+                // A deep link replaces the overview immediately. Keep its data
+                // for navigation and recovery, but don't build, lay out and
+                // then throw away all its child nodes in the first frame.
+                const deepLink = ["community", "focus"].includes(this.options.initialMode);
+                this._createCytoscape(graph, deepLink);
                 this._emitReady();
                 return this;
             } catch (error) {
@@ -482,31 +487,44 @@
             this._operationRequests.clear();
         }
 
-        _createCytoscape(graph) {
+        _createCytoscape(graph, deferOverview = false) {
             const cytoscapeFactory = global.cytoscape;
             if (typeof cytoscapeFactory !== "function") {
                 throw new Error("Cytoscape.js is not available");
             }
-            const style = this._getStylesheet();
+            let style = this._getStylesheet();
             if (global.AIStackGraphField) {
-                // Cytoscape keeps the full node hit areas and edge semantics.
-                // Draw crisp labels at screen size in a single collision-aware pass.
-                style.push({ selector: "node", style: {
-                    label: "", "text-opacity": 0, "overlay-opacity": 0,
-                    "background-opacity": 0.03, "border-opacity": 0, "underlay-opacity": 0
-                } });
+                // Keep the hit areas, layer visibility and edge styles. The
+                // projection already paints every visible node and label.
+                // Computing invisible text, transitions and underlays for
+                // each child makes small graphs expensive on mobile.
+                style = style.flatMap(rule => {
+                    if (!rule.selector.startsWith("node")) return [rule];
+                    const geometry = {};
+                    for (const name of ["width", "height", "display", "visibility", "events"]) {
+                        if (name in rule.style) geometry[name] = rule.style[name];
+                    }
+                    if (rule.selector === "node") {
+                        geometry["background-opacity"] = 0.03;
+                        geometry["overlay-opacity"] = 0;
+                    }
+                    return Object.keys(geometry).length ? [{ selector: rule.selector, style: geometry }] : [];
+                });
             }
             this.cy = cytoscapeFactory({
                 container: this.container,
-                elements: this._formatElements(graph),
+                elements: deferOverview ? [] : this._formatElements(graph),
                 style,
-                layout: {
+                layout: deferOverview ? { name: "preset", fit: false } : {
                     ...this._getLayoutOptions("overview"),
                     animate: false,
                     animationDuration: 0
                 },
                 minZoom: 0.12,
                 maxZoom: 4,
+                // Hit areas use CSS coordinates. The dedicated field keeps
+                // high-DPI glyphs and points on top of the edge canvas.
+                ...(global.AIStackGraphField ? { pixelRatio: Math.min(1.5, global.devicePixelRatio || 1) } : {}),
                 textureOnViewport: true,
                 hideEdgesOnViewport: graph.links.length > 1500,
                 motionBlur: false,
@@ -514,7 +532,7 @@
             });
             this._bindCytoscapeEvents();
             this._initOverlay();
-            this.cy.ready(() => this._settleInitialViewport());
+            if (!deferOverview) this.cy.ready(() => this._settleInitialViewport());
         }
 
         _settleInitialViewport() {
@@ -645,8 +663,16 @@
             );
             const nodes = new Map();
             const layers = [];
+            // A model family can appear a second time as a scenario. Keep
+            // those nodes in the map, but lead with a concrete use case.
+            const modelNames = new Set((groups.get("model") || []).map((node) => node.name));
+            const specificity = (node) => {
+                if (!(Number(node.article_count) > 0)) return 2;
+                return node.layer === "scenario" && (node.id === "tech:ai_ml" || modelNames.has(node.name)) ? 1 : 0;
+            };
             orderedLayers.forEach((layer, layerIndex) => {
                 const layerNodes = groups.get(layer).slice().sort((left, right) =>
+                    specificity(left) - specificity(right) ||
                     this._overviewNodeScore(right) - this._overviewNodeScore(left) ||
                     asNumber(left.rank, Number.MAX_SAFE_INTEGER) -
                         asNumber(right.rank, Number.MAX_SAFE_INTEGER) ||
@@ -2030,7 +2056,7 @@
         }
 
         _updateSemanticLabels(force = false) {
-            if (!this.cy || this.isDestroyed) return;
+            if (!this.cy || this.isDestroyed || this._projection) return;
             const expanded = this._labelsShouldBeExpanded();
             if (!force && expanded === this._labelsExpanded) return;
             this._labelsExpanded = expanded;
@@ -2654,6 +2680,7 @@
                 mode: this.mode,
                 previousMode,
                 visibleNodes: visible.nodes,
+                coveredNodes: visible.covered,
                 visibleEdges: visible.edges,
                 layoutFallback: this._layoutFallback,
                 expandedCommunityId: this.expandedCommunityId
@@ -2668,6 +2695,7 @@
             if (reason !== "zoom") {
                 const visible = this.getVisibleCounts();
                 detail.visibleNodes = visible.nodes;
+                detail.coveredNodes = visible.covered;
                 detail.visibleEdges = visible.edges;
             }
             this._emit("graph:viewportchange", detail);
@@ -2678,16 +2706,20 @@
             if (!this.cy) {
                 return {
                     nodes: this.currentGraph?.nodes?.length || 0,
+                    covered: this.currentGraph?.nodes?.filter((node) => node.article_count > 0).length || 0,
                     edges: this.currentGraph?.links?.length || 0
                 };
             }
             const hiddenNode = (node) =>
                 node.hasClass?.("layer-hidden") || node.hasClass?.("community-compact-hidden");
             let nodes = 0;
+            let covered = 0;
             const nodeCollection = this.cy.nodes?.();
             if (typeof nodeCollection?.forEach === "function") {
                 nodeCollection.forEach((node) => {
-                    if (!hiddenNode(node)) nodes += 1;
+                    if (hiddenNode(node)) return;
+                    nodes += 1;
+                    if (this.mode === "overview" && node.data?.("article_count") > 0) covered += 1;
                 });
             } else {
                 nodes = asNumber(nodeCollection?.length, 0);
@@ -2707,7 +2739,7 @@
             } else {
                 edges = asNumber(edgeCollection?.length, 0);
             }
-            return { nodes, edges };
+            return { nodes, edges, covered };
         }
 
         _buildLegacyCommunityGraph() {
@@ -2853,6 +2885,7 @@
                 visible: isVisible,
                 visibleLayers: Array.from(this.visibleLayers),
                 visibleNodes: visible.nodes,
+                coveredNodes: visible.covered,
                 visibleEdges: visible.edges
             });
             return isVisible;
@@ -3383,6 +3416,14 @@
             const pixelRatio = this._resolveOverlayPixelRatio(width, height);
             this._overlayWidth = width;
             this._overlayHeight = height;
+            if (this._projection) {
+                // The shared particle renderer owns its own pixel budget.
+                // Avoid growing/resampling its buffer twice on every resize.
+                this._resizeCommunityField(width, height, Math.min(pixelRatio,
+                    Math.sqrt(1800000 / (width * height))));
+                this._scheduleCommunityFieldDraw();
+                return;
+            }
             this._overlayCanvas.style.width = `${width}px`;
             this._overlayCanvas.style.height = `${height}px`;
             const targetWidth = Math.round(width * pixelRatio);
@@ -3633,6 +3674,7 @@
                 generated_at: this.data.generated_at,
                 stats: this.data.stats,
                 visibleNodes: this.currentGraph.nodes.length,
+                coveredNodes: this.currentGraph.nodes.filter((node) => node.article_count > 0).length,
                 visibleEdges: this.currentGraph.links.length
             });
         }
@@ -3667,6 +3709,8 @@
             this._detailCommunityId = null;
             this._defaultCommunityExpansion = null;
             this._activeLayout?.stop?.();
+            this._activeLayout = null;
+            this._layoutRunning = false;
             this._stopParticleLoop(true);
             this._stopCommunityFieldLoop(true);
             this._rejectPendingRequests(createAbortError("Graph engine destroyed"));

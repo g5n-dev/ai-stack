@@ -4,14 +4,16 @@ import json
 import os
 import re
 import threading
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Generator
+from contextlib import nullcontext
 from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
 import pytest
 from bs4 import BeautifulSoup
@@ -654,6 +656,27 @@ def test_touch_inputs_avoid_mobile_browser_zoom(
         context.close()
 
 
+def _technical_order(page: Page, base: Path, index: dict, data: dict) -> list[str]:
+    """Independent ranking oracle over the actual emitted canonical events."""
+    kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+    subjects = [item for item in data["trends"] if kinds.get(item["topic"]) not in {"机构", "品牌"}]
+    links = {item["topic"]: set() for item in subjects}
+    end = datetime.fromisoformat(data["basis"]["as_of"].replace("Z", "+00:00"))
+    start = end - timedelta(days={"24h": 1, "7d": 7, "30d": 30}[data["window"]])
+    for part in index["history"]:
+        for row in json.loads((base / part["path"]).read_text())["rows"]:
+            if start <= datetime.fromisoformat(row["at"].replace("Z", "+00:00")) <= end:
+                terms = set(row["terms"]).intersection(links)
+                for term in terms:
+                    links[term].update(terms - {term})
+    roles = {"架构", "方法", "工艺", "协议", "场景", "领域"}
+    subjects.sort(key=lambda row: (
+        -sum(kinds.get(term) in roles for term in links[row["topic"]]),
+        -len(links[row["topic"]]), -row["counts"]["current"],
+    ))
+    return [row["id"] for row in subjects]
+
+
 @pytest.mark.parametrize("window", ["24h", "7d", "30d"])
 def test_graph_and_trends_share_a_window_and_rendering(
     page: Page, site_url: str, public_dir: Path, window: str
@@ -665,6 +688,14 @@ def test_graph_and_trends_share_a_window_and_rendering(
     page.set_viewport_size({"width": 1440, "height": 920})
     page.goto(f"{site_url}/trends/?view=matrix&window={window}", wait_until="networkidle")
     expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
+    collected = json.loads((public_dir / "data/lineage/index.json").read_text())["generated_at"]
+    assert data["basis"]["as_of"] == index["refresh_as_of"] == collected
+    expect(page.locator("#trend-workbench")).to_have_attribute(
+        "data-snapshot-sha256", index["windows"]["30d"]["sha256"]
+    )
+    expect(page.locator("#trend-refresh-as-of")).to_have_attribute("datetime", collected)
+    expect(page.locator("#trend-data-as-of")).to_have_attribute("datetime", index["data_as_of"])
+    expect(page.locator("#trend-refresh-as-of")).to_contain_text("最近采集")
 
     def ranking(selector: str, caption: str) -> list[list[str]]:
         return page.locator(selector).evaluate_all(
@@ -679,8 +710,8 @@ def test_graph_and_trends_share_a_window_and_rendering(
 
     rows = ranking("#trend-list [data-topic-id]", ".trend-card__meta")
     assert [row[0] for row in rows] == expected
-    # With motion disabled and identical geometry the actual pixels of both
-    # layers should be identical, including the glow and shared-event links.
+    # Check actual pixels on all layers at fixed geometry. The graph now
+    # shows an evidence-filtered neighbourhood rather than the heat board.
     def matrix_images() -> list[str]:
         page.locator("#trend-matrix").evaluate(
             """canvas => {
@@ -702,27 +733,62 @@ def test_graph_and_trends_share_a_window_and_rendering(
     nav.click()
     page.wait_for_load_state("networkidle")
     expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    expect(page.locator("#signal-as-of")).to_have_attribute("datetime", collected)
+    expect(page.locator("#signal-as-of")).to_contain_text("最近采集")
     assert not page.evaluate("Boolean(window.graphEngine)")
-    assert ranking("#signal-list [data-topic-id]", "small") == rows
-    if not expected:
+    technical = _technical_order(page, base, index, data)
+    by_id = {row[0]: row for row in rows}
+    assert ranking("#signal-list [data-topic-id]", "small") == [by_id[key] for key in technical]
+    total = data.get("basis", {}).get("current", {}).get("total")
+    if window == "24h" and not technical and total is not None:
+        kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+        brands = len(expected) or sum(kinds.get(item["name"]) in {"机构", "品牌"} for item in data["discovery"])
+        expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(brands))
+        expect(page.locator("#signal-message")).to_be_hidden()
+        expect(page.locator("#trend-matrix")).to_be_hidden()
+        expect(page.locator(".orbit-total strong")).to_have_text(str(total))
+        if total:
+            expect(page.locator(".orbit-preview")).to_be_visible()
+        else:
+            expect(page.locator(".orbit-summary")).to_be_visible()
+            expect(page.locator(".orbit-times button, .orbit-preview[href]")).to_have_count(0)
+        if expected:
+            page.locator("[data-signal-filter=brands]").click()
+            expect(page.locator("[data-event-orbit]")).to_be_hidden()
+            expect(page.locator("#trend-matrix")).to_be_visible()
+            page.locator("[data-signal-filter=all]").click()
+            expect(page.locator(".orbit-total strong")).to_have_text(str(total))
+            expect(page.locator(".orbit-preview")).to_be_visible()
+        return
+    expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(len(rows) - len(technical)))
+    if not technical:
         expect(page.locator("#signal-message")).to_be_visible()
         expect(page.locator("#trend-matrix")).to_be_hidden()
         expect(page.locator("#signal-selection")).to_be_hidden()
         return
 
-    assert matrix_images() == reference
+    graph = matrix_images()
+    assert len(reference) == len(graph) == 3
+    assert all(image.startswith("data:image/png") and len(image) > 1000 for image in reference + graph)
+    assert matrix_images() == graph
+    points = page.evaluate("graphSignals.model.points")
+    assert points[0]["id"] == technical[0]
+    assert all(point["id"] in technical and point["shared"] > 0 for point in points[1:])
+    assert all(facet["role"] in {"场景", "方法", "架构", "协议", "工艺"}
+               for point in points for facet in point["facets"])
     matrix = page.locator("#trend-matrix")
     matrix.focus()
     matrix.press("ArrowRight")
     expect(page.locator("#trend-matrix-tooltip")).to_be_visible()
     matrix.press("Enter")
-    selected = data["trends"][1 % len(expected)]
+    selected_id = points[1 % len(points)]["id"]
+    selected = next(row for row in data["trends"] if row["id"] == selected_id)
     expect(page.locator("#signal-topic")).to_have_text(selected["topic"])
-    expect(page.locator("#signal-change")).to_have_text(rows[1 % len(rows)][1])
+    expect(page.locator("#signal-change")).to_have_text(by_id[selected_id][1])
     assert parse_qs(urlparse(page.url).query)["topic"] == [selected["id"]]
     page.locator("#signal-focus").click()
     expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
-    expect(page.locator("#detail-signal-summary")).to_contain_text(rows[1 % len(rows)][1])
+    expect(page.locator("#detail-signal-summary")).to_contain_text(by_id[selected_id][1])
     link = page.locator("#detail-trend-link")
     expect(link).to_be_visible()
     params = parse_qs(urlparse(link.get_attribute("href") or "").query)
@@ -755,7 +821,90 @@ def test_graph_and_trends_share_a_window_and_rendering(
     page.wait_for_selector(".graph-badges button")
     page.locator('[data-graph-mode="focus"]').click()
     expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
-    expect(page.locator("#detail-signal-summary")).to_contain_text(rows[1 % len(rows)][1])
+    expect(page.locator("#detail-signal-summary")).to_contain_text(by_id[selected_id][1])
+
+
+@pytest.mark.parametrize("route,prefix", [("scenarios", "graph"), ("trends", "trend")])
+def test_sparse_day_clock_matches_event_archive_and_clears_on_switch(
+    page: Page, site_url: str, public_dir: Path, route: str, prefix: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    manifest = json.loads((base / "index.json").read_text())
+    day = json.loads((base / manifest["windows"]["24h"]["path"]).read_text())
+    if day["trends"] or not day.get("basis", {}).get("current", {}).get("total"):
+        pytest.skip("no sparse day in the current archive")
+    end = datetime.fromisoformat(day["basis"]["as_of"].replace("Z", "+00:00"))
+    events = [
+        row for chunk in manifest["history"]
+        for row in json.loads((base / chunk["path"]).read_text())["rows"]
+        if end - timedelta(hours=24) <= datetime.fromisoformat(row["at"].replace("Z", "+00:00")) <= end
+    ]
+    events.sort(key=lambda row: datetime.fromisoformat(row["at"].replace("Z", "+00:00")), reverse=True)
+    page.set_viewport_size({"width": 393, "height": 796})
+    page.goto(site_url + f"/{route}/?window=24h&signal=rising", wait_until="networkidle")
+    orbit = page.locator("[data-event-orbit]")
+    expect(orbit).to_be_visible()
+    assert "signal" not in parse_qs(urlparse(page.url).query)
+    assert "24h" in page.url and not page.evaluate("window.innerWidth < document.documentElement.scrollWidth")
+    more = orbit.locator("[data-orbit-more]")
+    for _ in range((len(events) - 1) // 12):
+        more.click()
+    expect(more).to_be_hidden()
+    expected = page.evaluate(
+        "paths => paths.map(path => new URL(path, location.origin).href)",
+        [r["url"] for r in events],
+    )
+    assert orbit.locator("ol a").evaluate_all("links => links.map(link => link.href)") == expected
+    for url in expected:
+        path = unquote(urlparse(url).path).strip("/")
+        assert (public_dir / path / "index.html").is_file()
+    buttons = orbit.locator(".orbit-times button")
+    assert 0 < buttons.count() <= min(12, len(events))
+    buttons.first.click()
+    expect(buttons.first).to_have_attribute("aria-pressed", "true")
+    active = orbit.locator("ol a[aria-current=true]")
+    expect(active).to_have_count(1)
+    expect(orbit.locator(".orbit-preview")).to_have_attribute("href", active.get_attribute("href") or "")
+    page.locator(f'[data-{prefix}-window="7d"]').click()
+    expect(orbit).to_be_hidden()
+    expect(orbit.locator("ol a, canvas.graph-nebula, .orbit-times button")).to_have_count(0)
+    expect(orbit.locator(".orbit-preview")).not_to_have_attribute("href", re.compile(".+"))
+    expect(page.locator(f'[data-{prefix}-window="7d"]')).to_have_attribute("aria-pressed", "true")
+
+
+@pytest.mark.parametrize("route,prefix", [("scenarios", "graph"), ("trends", "trend")])
+def test_sparse_day_can_show_verified_totals_without_event_details(
+    page: Page, site_url: str, public_dir: Path, route: str, prefix: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    manifest = json.loads((base / "index.json").read_text())
+    day = json.loads((base / manifest["windows"]["24h"]["path"]).read_text())
+    if day["trends"] or not day.get("basis") or not manifest.get("history"):
+        pytest.skip("no sparse day with history")
+    current = day["basis"]["current"]["total"]
+    previous = day["basis"]["previous"]["total"]
+    page.set_viewport_size({"width": 320, "height": 740})
+    pending: list[Route] = []
+    pattern = "**/data/stack-trends/windows/keywords-*.json"
+    page.route(pattern, lambda route: pending.append(route))
+    with page.expect_request(pattern):
+        page.goto(site_url + f"/{route}/?window=24h", wait_until="domcontentloaded")
+    orbit = page.locator("[data-event-orbit]")
+    expect(orbit).to_be_visible()
+    expect(orbit.locator(".orbit-summary strong")).to_have_text(f"{previous} → {current}")
+    expect(orbit.locator(".orbit-total strong")).to_have_text(str(current))
+    expect(orbit.locator(".orbit-times button, a[href]")).to_have_count(0)
+    assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
+    assert pending
+    for request in pending:
+        request.abort()
+    page.unroute(pattern)
+    page.wait_for_load_state("networkidle")
+    expect(orbit.locator(".orbit-summary")).to_be_visible()
+    expect(orbit.locator(".orbit-times button, a[href]")).to_have_count(0)
+    orbit.get_by_role("button", name="查看近 7 天").click()
+    expect(orbit).to_be_hidden()
+    expect(page.locator(f'[data-{prefix}-window="7d"]')).to_have_attribute("aria-pressed", "true")
 
 
 def test_graph_quick_filters_share_keyword_board_ranks_and_links(
@@ -768,16 +917,15 @@ def test_graph_quick_filters_share_keyword_board_ranks_and_links(
     page.goto(f"{site_url}/scenarios/?word=Claude&word=OpenAI", wait_until="networkidle")
     buttons = page.locator("#signal-list button")
     nav = page.locator('.site-header__nav a[href*="/trends/"]')
+    technical = _technical_order(page, base, index, data)
+    kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
     for signal in ("new", "rising", "all"):
         # The word board includes title-only terms without graph nodes. Keep
         # their slots so matrix and word board always agree on a term's rank.
         states = {"new": {"emerging", "returning"}, "rising": {"rising"}, "all": set()}
-        order = {
-            word["name"]: i
-            for i, word in enumerate(
-                (row for row in data["discovery"] if row["state"] in states[signal]), 1
-            )
-        }
+        matches = [row for row in data["discovery"] if row["state"] in states[signal]]
+        matches.sort(key=lambda row: kinds.get(row["name"]) in {"机构", "品牌"})
+        order = {word["name"]: i for i, word in enumerate(matches, 1)}
         expected = []
         for item in data["trends"]:
             if signal != "all" and item.get("comparison", item)["state"] != signal:
@@ -785,6 +933,9 @@ def test_graph_quick_filters_share_keyword_board_ranks_and_links(
             rank = order.setdefault(item["topic"], len(order) + 1)
             expected.append([item["id"], f"{rank:02d}"])
         expected.sort(key=lambda row: int(row[1]))
+        all_ranks = expected
+        expected = ([[key, f"{i:02d}"] for i, key in enumerate(technical, 1)] if signal == "all"
+                    else [row for row in all_ranks if row[0] in technical])
         tab = page.locator(f'[data-signal-filter="{signal}"]')
         expect(tab.locator("span")).to_have_text(str(len(expected)))
         if not expected and signal != "all":
@@ -810,7 +961,7 @@ def test_graph_quick_filters_share_keyword_board_ranks_and_links(
             """rows => rows.map(row => [
               row.dataset.topicId, row.querySelector('.trend-card__rank').textContent
             ])"""
-        ) == expected
+        ) == all_ranks
         page.go_back()
         expect(tab).to_have_attribute("aria-pressed", "true")
         expect(buttons.last).to_have_attribute("aria-pressed", "true")
@@ -839,10 +990,15 @@ def test_graph_board_links_to_the_same_keywords_counts_and_curves(
         )
 
     groups = {}
-    for group in ("new", "rising", "popular", "watch", "all"):
+    for group in ("new", "rising", "popular", "watch", "brands", "all"):
         modal.locator(f'[data-board="{group}"]').click()
         groups[group] = board("[data-words-list] a")
     assert [row[0] for row in groups["all"]] == list(words)
+    kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+    brands = {name for name in words if kinds.get(name) in {"机构", "品牌"}}
+    assert {row[0] for row in groups["brands"]} == brands
+    for group in ("new", "rising", "popular", "watch"):
+        assert not brands.intersection(row[0] for row in groups[group])
     all_counts = modal.locator(".matrix-word-change b").all_text_contents()
     assert all_counts == [
         f"{entry['previous'] if data['basis']['previous']['total'] else '—'} → "
@@ -858,8 +1014,10 @@ def test_graph_board_links_to_the_same_keywords_counts_and_curves(
     params = parse_qs(urlparse(links.first.get_attribute("href") or "").query)
     assert params["window"] == ["30d"]
     assert params["word"][0] == first
-    if data["trends"]:
-        center = data["trends"][0]["topic"]
+    technical = _technical_order(page, base, index, data)
+    if technical:
+        selected = next(row for row in data["trends"] if row["id"] == technical[0])
+        center = selected["topic"]
         if first != center:
             assert params["word"] == [first, center]
     if page.locator("[data-matrix-peers] > span").first.inner_text() == "同现 / 本期":
@@ -867,14 +1025,14 @@ def test_graph_board_links_to_the_same_keywords_counts_and_curves(
             name = link.locator("strong").inner_text()
             common, total = map(int, link.locator("small").inner_text().split(" / "))
             assert 0 < common <= total == words[name]["current"]
-            assert common <= data["trends"][0]["counts"]["current"]
+            assert common <= selected["counts"]["current"]
     links.first.click()
     expect(page.locator("[data-kw-body]")).to_be_visible()
     expect(page.locator(".kw-focus").first).to_contain_text(first)
     expect(page.locator("[data-kw-evidence-title]")).to_contain_text(
         f"{words[first]['current']} 条"
     )
-    for group in ("new", "rising", "popular", "watch"):
+    for group in ("new", "rising", "popular", "watch", "brands"):
         page.locator(f'[data-kw-group="{group}"]').click()
         assert board(".kw-row") == groups[group]
 
@@ -936,16 +1094,111 @@ def test_graph_failure_clears_old_evidence_and_recovers(
     assert page.evaluate("graphSignals.model.windowData.window") == "7d"
 
 
+@pytest.mark.parametrize(
+    ("path", "asset", "panel"),
+    [
+        ("/scenarios/", "**/data/stack-trends/index.json*", ".signal-stage"),
+        ("/scenarios/?window=24h", "**/data/stack-trends/index.json*", "#signal-message"),
+        ("/scenarios/?mode=overview", "**/js/graph-archive.*.js", "#graph-loading"),
+        ("/trends/", "**/data/stack-trends/index.json*", ".trend-status-line"),
+    ],
+)
+def test_loading_light_respects_motion_and_finishes_with_data(
+    page: Page, site_url: str, path: str, asset: str, panel: str
+) -> None:
+    page.set_viewport_size({"width": 320, "height": 740})
+    pending: list[Route] = []
+    page.route(asset, lambda route: pending.append(route))
+    with page.expect_request(asset):
+        page.goto(site_url + path, wait_until="commit")
+    light = page.locator(panel + " .site-light-trail:visible")
+    expect(light).to_be_visible()
+    expect(light).to_have_attribute("aria-hidden", "true")
+    assert light.evaluate("el => el.getAnimations({subtree: true}).length") == 0
+    assert light.evaluate(
+        """el => {
+            const {left, right} = el.getBoundingClientRect();
+            return left >= 0 && right <= innerWidth;
+        }"""
+    )
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("html")).to_have_attribute("data-motion", "on")
+    assert light.evaluate("el => el.getAnimations({subtree: true}).length") == 2
+    page.locator("[data-motion-toggle]:visible").first.click()
+    assert light.evaluate("el => el.getAnimations({subtree: true}).length") == 0
+    assert pending
+    for route in pending:
+        route.continue_()
+    page.unroute(asset)
+    expect(light).to_be_hidden(timeout=15_000)
+
+
+@pytest.mark.parametrize("mode", ["overview", "focus"])
+def test_structure_shows_window_counts_before_slow_history(
+    page: Page, public_dir: Path, site_url: str, mode: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["7d"]["path"]).read_text())
+    if not index.get("history") or not data.get("basis") or not data["trends"]:
+        pytest.skip("snapshot lacks an active week with history")
+    selected = data["trends"][0]
+    query = {"window": "7d", "mode": mode}
+    if mode == "focus":
+        query["node"] = selected["graph_node_id"]
+    pending: list[Route] = []
+    pattern = "**/data/stack-trends/windows/keywords-*.json"
+    page.route(pattern, lambda route: pending.append(route))
+    with page.expect_request(pattern) if mode == "focus" else nullcontext():
+        page.goto(site_url + "/scenarios/?" + urlencode(query), wait_until="domcontentloaded")
+    root = page.locator("#graph-workbench")
+    expect(root).to_have_attribute("data-signal-state", "ready")
+    assert page.evaluate("graphSignals.model.windowData.window") == "7d"
+    assert not page.evaluate("graphSignals.model.hits || graphSignals.model.traces")
+    if mode == "overview":
+        expect(page.locator(".graph-badge").first).to_be_visible()
+        assert not pending
+        assert not page.evaluate(
+            """performance.getEntriesByType("resource").some(
+                entry => entry.name.includes("/windows/30d-"))"""
+        )
+        with page.expect_request(pattern):
+            page.locator('[data-graph-mode="trends"]').click()
+        expect(root).to_have_attribute("data-signal-state", "loading")
+        expect(page.locator("#signal-events a")).to_have_count(0)
+        page.locator('[data-graph-mode="overview"]').click()
+        expect(root).to_have_attribute("data-signal-state", "ready")
+        expect(page.locator(".graph-badge").first).to_be_visible()
+        page.locator('[data-graph-mode="trends"]').click()
+        expect(root).to_have_attribute("data-signal-state", "loading")
+    else:
+        expect(page.locator("#detail-name")).to_have_text(selected["topic"], timeout=15_000)
+        expect(page.locator("#detail-signal-title")).to_contain_text("7 天")
+        expect(page.locator("#detail-signal-trace svg")).to_have_count(0)
+    assert pending
+    for route in pending:
+        route.continue_()
+    page.unroute(pattern)
+    page.wait_for_function("() => graphSignals.model.traces?.size")
+    expect(root).to_have_attribute("data-signal-state", "ready")
+    if mode == "focus":
+        expect(page.locator("#detail-signal-trace svg")).to_have_count(1)
+    else:
+        assert page.evaluate("graphSignals.model.hits.size") > 0
+
+
 def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{site_url}/scenarios/", wait_until="networkidle")
     snapshot = page.locator("#graph-live-state").inner_text()
     assert snapshot in {"静态快照", "数据延迟", "数据过期"}
     toggle = page.locator("#signal-list-toggle")
+    expect(page.locator("#signal-list svg")).to_have_count(0)
     toggle.click()
     expect(page.locator("#signal-browser")).to_be_visible()
     rows = page.locator("#signal-list button")
     if rows.count():
+        expect(page.locator("#signal-list .kw-mini")).to_have_count(rows.count())
         selected = rows.last.locator("strong").text_content()
         rows.last.click()
         expect(page.locator("#signal-topic")).to_have_text(selected or "")
@@ -956,6 +1209,14 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     page.wait_for_selector(".graph-badges button")
     expect(page.locator("#graph-live-state")).to_have_text(snapshot)
     assert page.evaluate("graphEngine.reducedMotion === true")
+    expect(page.locator(".graph-nebula")).to_have_count(1)
+    expect(page.locator(".graph-nebula")).to_have_css("pointer-events", "none")
+    counts = page.evaluate("graphEngine.getVisibleCounts()")
+    expect(page.locator("#graph-capacity")).to_have_text(
+        f"全期 {counts['nodes']} 项分类 · {counts['covered']} 项有文章 · {counts['edges']} 条关联"
+    )
+    assert 0 < counts["covered"] < counts["nodes"]
+    assert page.locator('.graph-badge[data-graph-id="tech:ai_ml"]').count() == 0
     page.locator("#graph-layers-toggle").click()
     expect(page.locator(".layer-filters")).to_be_visible()
     page.locator("#graph-layers-toggle").click()
@@ -984,6 +1245,11 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
               return ok && allLayers && document.documentElement.scrollWidth <= innerWidth;
             }"""
         ), (width, height)
+    # Keep a reference to a real label before opening the detail sheet.
+    # Landscape mode can hide every label while this sheet is on top.
+    old = page.locator(".graph-badge").first.evaluate_handle(
+        "badge => ({engine: graphEngine, badge, group: badge.parentNode})"
+    )
     page.locator(".graph-badge").first.click()
     expect(page.locator("#graph-detail")).to_be_visible()
     page.set_viewport_size({"width": 667, "height": 375})
@@ -991,6 +1257,10 @@ def test_graph_touch_motion_and_archive_labels(page: Page, site_url: str) -> Non
     page.locator('[data-graph-mode="trends"]').click()
     expect(page.locator(".graph-badges")).to_have_count(0)
     expect(page.locator("#graph-detail")).to_be_hidden()
+    assert old.evaluate("""({engine, badge, group}) => !badge.parentNode && !group.childElementCount
+        && engine.isDestroyed && !engine.worker && !engine._activeLayout
+        && !engine.cy && !engine._projection""")
+    old.dispose()
 
 
 
@@ -1036,11 +1306,18 @@ def test_trend_matrix_canvas_keyboard_opens_the_first_visible_topic(
     workbench = page.locator("#trend-workbench")
     expect(page.locator("#trend-status")).to_contain_text(_STATUS_READY_OR_EMPTY, timeout=15_000)
     _skip_when_no_trend_evidence(page)
-    first_topic = page.locator("#trend-list .trend-card__button").first
-    expected_topic_id = first_topic.get_attribute("data-topic-id")
-    assert expected_topic_id
+    # The list preserves absolute heat rank. The default diagram starts at
+    # the highest ranked technical topic, falling back to all if necessary.
+    buttons = page.locator("#trend-list .trend-card__button")
+    rows = buttons.evaluate_all("els => els.map(b => b.dataset.topicId)")
+    kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+    expected_topic_id = next(
+        (key for key in rows if kinds.get(key.removeprefix("tag:")) not in {"机构", "品牌"}), rows[0]
+    )
+    first_topic = buttons.nth(rows.index(expected_topic_id))
 
     matrix = page.locator("#trend-matrix")
+    expect(matrix).to_have_attribute("aria-keyshortcuts", "Enter Space")
     expect(matrix).to_have_attribute("tabindex", "0")
     matrix.focus()
     expect(matrix).to_be_focused()
@@ -1249,13 +1526,13 @@ def test_article_outline_targets_the_same_headings_on_desktop_and_phone(
             """anchors => anchors.map(a => {
               const id = decodeURIComponent(a.hash.slice(1));
               const target = document.getElementById(id);
-              return [id, target?.matches("[data-pagefind-body] :is(h2,h3)")];
+              return [id, target?.matches("[data-pagefind-body] :is(h2,h3), .article-story :is(h2,h3), [data-reading-tree]")];
             })"""
         )
         assert headings and all(valid for _, valid in headings)
         links.append(headings)
         nav.locator("a").last.click()
-        expect(page.locator(".site-reading-body :target")).to_be_in_viewport()
+        expect(page.locator("main :target")).to_be_in_viewport()
         assert unquote(urlparse(page.url).fragment) == headings[-1][0]
     assert links[0] == links[1]
 
@@ -1281,6 +1558,44 @@ def test_pagefind_index_contains_article_body_and_facets(public_dir: Path) -> No
     assert catalog["schema_version"] == "pagefind_result_catalog_v1"
     assert catalog["record_count"] == len(catalog["records"])
     assert manifest["catalog_gzip_bytes"] <= 1024 * 1024
+
+
+def test_rss_items_match_original_titles_in_pages_and_search(public_dir: Path) -> None:
+    """An editorial headline can differ. The source title must still match everywhere."""
+    channel = ET.parse(public_dir / "index.xml").find("channel")
+    assert channel is not None and channel.findall("item")
+    home = urlparse(channel.findtext("link") or "")
+    assert home.scheme in {"http", "https"} and home.netloc
+    catalog = json.loads((public_dir / "pagefind/catalog.json").read_text(encoding="utf-8"))
+    titles = {
+        unquote(urlparse(row["url"]).path): row["title"] for row in catalog["records"].values()
+    }
+    assert len(titles) == catalog["record_count"]
+    seen: set[str] = set()
+    for item in channel.findall("item"):
+        link = item.findtext("link") or ""
+        assert item.findtext("guid") == link
+        url = urlparse(link)
+        assert (url.scheme, url.netloc) == (home.scheme, home.netloc)
+        assert not (url.query or url.params or url.fragment)
+        path = unquote(url.path, errors="strict")
+        assert re.fullmatch(r"/posts/[^/]+/", path) and path not in seen
+        seen.add(path)
+        page = public_dir / path.strip("/") / "index.html"
+        assert page.resolve().is_relative_to((public_dir / "posts").resolve())
+        soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
+        original = soup.select_one("main [data-original-title]") or soup.select_one("main h1")
+        title = " ".join((item.findtext("title") or "").split())
+        assert title and original and " ".join(original.get_text().split()) == title, path
+        if soup.select_one('meta[name="robots"][content*="noindex"]'):
+            assert path not in titles
+            continue
+        meta = soup.select_one('[data-pagefind-meta="title[content]"]')
+        assert meta and " ".join(meta["content"].split()) == title, path
+        # Pagefind normalizes text and limits result titles to 300 characters.
+        normalized = unicodedata.normalize("NFKC", title)
+        visible = "".join(c for c in normalized if not unicodedata.category(c).startswith("C"))
+        assert titles[path] == " ".join(visible.split())[:300].rstrip(), path
 
 
 def test_keyword_chart_evidence_and_comparison_links(
@@ -1341,7 +1656,11 @@ def test_early_leads_are_not_reported_as_confirmed_new_trends(
         return
     page.goto(f"{site_url}/trends/", wait_until="networkidle")
     page.locator('[data-kw-group="new"]').click()
-    expected = [i for i in data["discovery"] if i["state"] in ("emerging", "returning")]
+    kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
+    expected = [
+        i for i in data["discovery"]
+        if i["state"] in ("emerging", "returning") and kinds.get(i["name"]) not in {"机构", "品牌"}
+    ]
     actual = page.locator(".kw-row:not([data-state=watch]) .kw-name strong")
     expect(actual).to_have_text([item["name"] for item in expected])
     leads = page.locator(".kw-row[data-state=watch]")
@@ -1350,6 +1669,7 @@ def test_early_leads_are_not_reported_as_confirmed_new_trends(
         expect(item.locator(".kw-change")).to_have_text("待观察")
         label = item.locator(".kw-name strong").inner_text()
         record = next(row for row in data["discovery"] if row["name"] == label)
+        assert kinds.get(label) not in {"机构", "品牌"}
         assert record["state"] == "watch" and record["current"] < 3
         assert record["previous"] == 0
 
@@ -1437,6 +1757,27 @@ def test_graph_particle_motion_preserves_picking_and_obeys_pause(page: Page, sit
     expect(page.locator("#signal-topic")).to_have_text(point["topic"])
     page.locator(".site-header__motion").click()
     assert not _canvas_moves(page, overlay)
+
+
+def test_high_dpi_particles_have_a_separate_pixel_budget(browser: Browser, site_url: str) -> None:
+    context = browser.new_context(
+        viewport={"width": 1920, "height": 1080}, device_scale_factor=2, reduced_motion="reduce"
+    )
+    try:
+        page = context.new_page()
+        page.goto(site_url + "/scenarios/", wait_until="networkidle")
+        if not page.locator("#signal-list button").count():
+            pytest.skip("no visible topics in this window")
+        layer = page.locator(".trend-matrix-light")
+        expect(layer).to_be_visible()
+        # The rounded dimensions may each add half a device pixel.
+        assert layer.evaluate("c => c.width * c.height") <= 578_000
+        assert page.locator("#trend-matrix").evaluate("c => c.width > c.clientWidth")
+        # The overlay follows integer clientHeight, while the flex layout
+        # can allocate fractional CSS pixels to the data canvas.
+        assert layer.bounding_box() == pytest.approx(page.locator("#trend-matrix").bounding_box(), abs=0.5)
+    finally:
+        context.close()
 
 
 def test_matrix_motion_does_not_move_the_data_and_keyboard_links_to_rows(
@@ -1660,6 +2001,7 @@ def test_topics_and_trends_can_be_read_without_javascript(browser: Browser, site
         expect(page.locator(".kw-periods")).to_be_hidden()
         brief = page.locator("[data-kw-snapshot]")
         if brief.count():
+            expect(page.locator("#trend-refresh-as-of")).to_contain_text("最近采集")
             expect(page.locator("#trend-data-as-of")).to_contain_text("数据截止")
             brief.locator("summary").click()
             link = brief.locator("li a").first
@@ -1683,6 +2025,16 @@ def test_published_sitemap_and_page_metadata_are_consistent(public_dir: Path) ->
     assert f"Sitemap: {base}sitemap.xml" in (public_dir / "robots.txt").read_text()
     assert base + "search/" not in urls
     assert base + "trends/rag/" in urls
+    # Both the board and the topic histories roll even when the latest event stays put.
+    collected = json.loads((public_dir / "data/lineage/index.json").read_text())["generated_at"]
+    cutoff = datetime.fromisoformat(collected)
+    trend_dates = {
+        str(entry.findtext("{*}loc")): datetime.fromisoformat(str(entry.findtext("{*}lastmod")))
+        for entry in sitemap.findall("{*}url")
+        if str(entry.findtext("{*}loc")).startswith(base + "trends/")
+    }
+    assert trend_dates[base + "trends/"] == cutoff
+    assert all(stamp >= cutoff for stamp in trend_dates.values())
     share_card = (public_dir / "img/ai-stack-share.png").read_bytes()
     assert share_card.startswith(b"\x89PNG\r\n\x1a\n")
     assert int.from_bytes(share_card[16:20], "big") == 1200
@@ -1762,3 +2114,548 @@ def test_subject_pages_match_keyword_windows_and_search_counts(public_dir: Path)
         if name in known:
             for period, totals in counts.items():
                 assert totals[name] == known[name][period], name
+
+
+def test_graph_pair_evidence_and_brand_navigation(page: Page, site_url: str, public_dir: Path) -> None:
+    base = public_dir / "data/stack-trends"
+    index = json.loads((base / "index.json").read_text())
+    data = json.loads((base / index["windows"]["30d"]["path"]).read_text())
+    page.set_viewport_size({"width": 1490, "height": 930})
+    page.goto(site_url + "/scenarios/", wait_until="networkidle")
+    technical = _technical_order(page, base, index, data)
+    vendors = [item for item in data["trends"] if item["id"] not in technical]
+    if vendors:
+        tab = page.locator("[data-signal-filter=brands]")
+        tab.click()
+        expect(tab).to_have_attribute("aria-pressed", "true")
+        assert parse_qs(urlparse(page.url).query)["scope"] == ["brands"]
+        assert page.locator("#signal-list button").evaluate_all("els => els.map(el => el.dataset.topicId)") == [
+            item["id"] for item in vendors
+        ]
+        assert all(point["id"] in technical for point in page.evaluate("graphSignals.model.points")[1:])
+        page.reload(wait_until="networkidle")
+        expect(page.locator("#signal-topic")).to_have_text(vendors[0]["topic"])
+        page.go_back(wait_until="networkidle")
+        expect(page.locator("[data-signal-filter=all]")).to_have_attribute("aria-pressed", "true")
+        # A search unique to this scope auto-selects it, but the user can
+        # explicitly leave the scope without first clearing the search box.
+        vendor = next((item for item in vendors if not any(
+            item["topic"].casefold() in key.casefold() for key in technical
+        )), None)
+        if vendor and technical:
+            query = page.locator("#signal-query")
+            query.fill(vendor["topic"])
+            expect(tab).to_have_attribute("aria-pressed", "true")
+            page.locator("[data-signal-filter=all]").click()
+            expect(query).to_have_value("")
+            expect(page.locator("[data-signal-filter=all]")).to_have_attribute("aria-pressed", "true")
+            assert "scope" not in parse_qs(urlparse(page.url).query)
+    if not technical or not page.locator("#signal-peer option").count():
+        pytest.skip("no co-occurrence in current snapshot")
+    center = next(item for item in data["trends"] if item["id"] == technical[0])
+    matrix = page.locator("#trend-matrix")
+    expect(matrix).to_have_attribute("aria-keyshortcuts", "Enter Space Shift+Enter")
+    link = page.evaluate("""() => {
+      const [center, ...outer] = graphSignals.model.points;
+      const t = window.AIStackTrends;
+      for (const [i, point] of outer.entries()) {
+        const r = t.topologyRoute(center, point, i);
+        const mid = k => (r.start[k] + 3*r.firstControl[k] + 3*r.secondControl[k] + r.end[k]) / 8;
+        const x = mid("x"), y = mid("y");
+        if (!t.hitTestMatrix([center, ...outer], x, y)) return { x, y, id: point.id };
+      }
+    }""")
+    assert link
+    matrix.click(position={"x": link["x"], "y": link["y"]})
+    expect(page.locator("#signal-peer")).to_have_value(link["id"])
+    assert parse_qs(urlparse(page.url).query)["peer"] == [link["id"]]
+    matrix.focus()
+    matrix.press("End")
+    last_node = page.evaluate("graphSignals.model.points.at(-1).id")
+    matrix.press("Shift+Enter")
+    expect(page.locator("#signal-peer")).to_have_value(last_node)
+    expect(page.locator("#signal-topic")).to_have_text(center["topic"])
+    peer_id = page.locator("#signal-peer option").evaluate_all(
+        "els => els.map(o => o.value)[Math.min(1, els.length - 1)]"
+    )
+    peer = next(item for item in data["trends"] if item["id"] == peer_id)
+    page.locator("#signal-peer").select_option(peer_id)
+    end = datetime.fromisoformat(data["basis"]["as_of"].replace("Z", "+00:00"))
+    start = end - timedelta(days=30)
+    previous = 0
+    current = []
+    for ref in index["history"]:
+        for row in json.loads((base / ref["path"]).read_text())["rows"]:
+            if not {center["topic"], peer["topic"]}.issubset(row["terms"]):
+                continue
+            date = datetime.fromisoformat(row["at"].replace("Z", "+00:00"))
+            if start <= date <= end:
+                current.append((date, row))
+            elif start - timedelta(days=30) <= date < start:
+                previous += 1
+    current.sort(key=lambda entry: entry[0], reverse=True)
+    previous_text = f"{previous} 条" if data["basis"]["previous"]["total"] else "无数据"
+    expect(page.locator("#signal-totals")).to_have_text(f"本期 {len(current)} 条 上期 {previous_text}")
+    expected_words = [center["topic"], peer["topic"]]
+    compare = page.locator("#signal-compare").get_attribute("href") or ""
+    assert parse_qs(urlparse(compare).query)["word"] == expected_words
+    assert parse_qs(urlparse(page.url).query)["peer"] == [peer_id]
+    anchors = page.locator("#signal-events a")
+    expect(anchors).to_have_count(min(len(current), 5))
+    for _ in range(5, len(current), 5):
+        page.locator("#signal-more").click()
+    expect(page.locator("#signal-more")).to_be_hidden()
+    assert [(unquote(a), t) for a, t in anchors.evaluate_all(
+        "els => els.map(a => [a.getAttribute('href'), a.querySelector('span').textContent])"
+    )] == [(unquote(row["url"]), row["title"]) for _, row in current]
+    leads = anchors.evaluate_all("els => els.map(a => a.querySelector('strong')?.textContent)")
+    questions = anchors.evaluate_all("els => els.map(a => a.querySelector('[data-kind=ask]')?.textContent)")
+    prompts = anchors.evaluate_all("els => els.map(a => a.querySelector('[data-kind=prompt]')?.textContent)")
+    intros = anchors.evaluate_all("els => els.map(a => a.querySelector('[data-kind=intro]')?.textContent)")
+    assert all(not leads[i] for i, (_, row) in enumerate(current) if row["kind"] == "title")
+    assert all(not questions[i] for i, (_, row) in enumerate(current) if row["kind"] != "title")
+    assert all(not prompts[i] for i, (_, row) in enumerate(current) if row["kind"] == "title")
+    assert all(not intros[i] for i, (_, row) in enumerate(current) if row["kind"] != "analysis")
+    anchors.first.click()
+    original = page.locator("main [data-original-title]")
+    expect(original if original.count() else page.locator("main h1").first).to_have_text(current[0][1]["title"])
+    expect(page.locator(".article-reading")).to_be_visible()
+    if "编辑导读" in page.locator(".reading-byline").inner_text():
+        assert leads[0] == page.locator("#reading-title").inner_text()
+    else:
+        assert not leads[0]
+    if questions[0]:
+        assert questions[0] == page.locator("#reading-title").inner_text()
+        expect(page.locator(".article-reading")).to_contain_text("如何核实")
+    if prompts[0]:
+        assert prompts[0] == page.locator("#reading-title").inner_text()
+    if intros[0]:
+        expect(page.locator(".article-reading")).to_contain_text(intros[0])
+    page.go_back(wait_until="networkidle")
+    expect(page.locator("#signal-peer")).to_have_value(peer_id)
+    for width in (320, 390, 768, 1280):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        expect(page.locator("#signal-peer")).to_be_visible()
+
+
+def test_corrupt_history_hides_relationships_and_can_retry(page: Page, site_url: str) -> None:
+    pattern = "**/data/stack-trends/windows/keywords-*.json"
+    page.route(pattern, lambda route: route.fulfill(content_type="application/json", body="{}"))
+    page.goto(site_url + "/scenarios/", wait_until="networkidle")
+    if not page.locator("#signal-list button").count():
+        pytest.skip("no topics in current snapshot")
+    expect(page.locator("#signal-history-retry")).to_be_visible()
+    expect(page.locator("#signal-events a")).to_have_count(0)
+    expect(page.locator("#signal-compare")).to_be_hidden()
+    expect(page.locator("#signal-peer option")).to_have_count(0)
+    assert not page.evaluate("graphSignals.model.hits || graphSignals.model.points.length > 1")
+    page.unroute(pattern)
+    page.locator("#signal-history-retry").click()
+    expect(page.locator("#signal-events a").first).to_be_visible()
+    expect(page.locator("#signal-history-retry")).to_be_hidden()
+    assert page.evaluate("graphSignals.model.hits.size") > 0
+
+
+def test_graph_no_script_topics_and_brands_are_distinct(browser: Browser, site_url: str) -> None:
+    context = browser.new_context(java_script_enabled=False)
+    try:
+        page = context.new_page()
+        page.goto(site_url + "/scenarios/")
+        fallback = page.locator("#signal-fallback")
+        expect(fallback).to_be_visible()
+        groups = fallback.locator("ul")
+        expect(groups).to_have_count(2)
+        for title in groups.first.locator("a").all_inner_texts():
+            assert title not in {"OpenAI", "Anthropic", "Hacker News", "掘金", "博客与播客"}
+        assert not set(groups.first.locator("a").all_inner_texts()) & set(groups.last.locator("a").all_inner_texts())
+    finally:
+        context.close()
+
+
+def test_graph_native_topics_link_survives_a_failed_runtime(page: Page, site_url: str) -> None:
+    page.route("**/js/knowledge*.js", lambda route: route.abort())
+    page.goto(site_url + "/scenarios/", wait_until="networkidle")
+    page.locator(".signal-fallback-open").click()
+    expect(page.locator("#signal-fallback")).to_be_visible()
+    expect(page.locator("#signal-fallback ul")).to_have_count(2)
+
+
+@pytest.mark.parametrize("width", (393, 1440))
+def test_graph_reserves_the_control_rows_while_scripts_load(
+    page: Page, site_url: str, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 840})
+    page.route("**/js/knowledge*.js", lambda route: route.abort())
+    page.goto(site_url + "/scenarios/")
+    controls = page.locator(".mode-switcher, .graph-window")
+    expect(controls).to_have_count(2)
+    assert controls.evaluate_all("groups => groups.every(group => group.inert)")
+    stage = page.locator("#graph-signals")
+    initial = stage.bounding_box()
+    assert initial is not None
+
+    page.unroute("**/js/knowledge*.js")
+    page.reload()
+    expect(page.locator("#graph-workbench")).to_have_attribute("data-signal-state", "ready")
+    assert controls.evaluate_all("groups => groups.every(group => !group.inert)")
+    ready = stage.bounding_box()
+    assert ready is not None
+    assert abs(initial["y"] - ready["y"]) <= 1
+
+
+def test_article_meter_particles_preserve_readings_and_motion_preference(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    sample = next(
+        (
+            path.parent.name
+            for path in sorted((public_dir / "posts").glob("*/index.html"), reverse=True)
+            if path.read_text(encoding="utf-8").count("story-bar-fill") == 2
+        ),
+        None,
+    )
+    assert sample, "missing comparison chart"
+    page.set_viewport_size({"width": 393, "height": 844})
+    page.goto(f"{site_url}/posts/{sample}/#实验读数")
+    figure = page.locator("figure#实验读数")
+    expect(figure).to_be_in_viewport()
+    expect(figure.locator('.story-bar-track[aria-hidden="true"] canvas')).to_have_count(2)
+    marks = figure.locator(".story-bars dd")
+    measure = """rows => rows.map(row => [
+        parseFloat(row.innerText),
+        row.querySelector('.story-bar-fill').getBoundingClientRect().width /
+          row.querySelector('.story-bar-track').getBoundingClientRect().width * 100
+    ])"""
+    readings = marks.evaluate_all(measure)
+    for value, drawn in readings:
+        assert drawn == pytest.approx(value, abs=0.02)
+    selector = ".story-bars > div:first-child canvas"
+    expect(page.locator("html")).to_have_attribute("data-motion", "off")
+    assert not _canvas_moves(page, selector)
+    toggle = page.locator("[data-motion-toggle]:visible").first
+    toggle.click()
+    assert _canvas_moves(page, selector)
+    assert marks.evaluate_all(measure) == readings
+    toggle.click()
+    assert not _canvas_moves(page, selector)
+    assert marks.evaluate_all(measure) == readings
+
+
+def test_article_guidance_preserves_source_boundaries(page: Page, site_url: str, public_dir: Path) -> None:
+    examples = {}
+    for path in sorted((public_dir / "posts").glob("*/index.html"), reverse=True):
+        source = path.read_text(encoding="utf-8")
+        if "article-reading" not in source:
+            continue
+        if "标题线索 · 待核实" in source:
+            examples.setdefault("title", path.parent.name)
+        elif "编辑导读 ·" in source and "核对来源原句" in source:
+            examples.setdefault("editorial", path.parent.name)
+        elif "阅读提示 ·" in source and "来源原句" in source:
+            examples.setdefault("excerpt", path.parent.name)
+        elif "对照整理正文" in source:
+            examples.setdefault("rewrite", path.parent.name)
+        if len(examples) == 4:
+            break
+    assert examples, "missing article reader"
+    for mode, slug in examples.items():
+        page.goto(f"{site_url}/posts/{slug}/", wait_until="domcontentloaded")
+        reader = page.locator("section.article-reading")
+        expect(reader).to_be_visible()
+        expect(reader).to_have_attribute("data-pagefind-ignore", "all")
+        expect(reader.locator(".reading-byline a")).to_have_attribute("href", re.compile("^https?://"))
+        expect(reader.locator("h2")).not_to_be_empty()
+        if mode == "title":
+            expect(reader.locator("blockquote, details")).to_have_count(0)
+            expect(reader).not_to_contain_text("为什么值得看")
+        if mode in ("editorial", "rewrite"):
+            if reader.locator(".story-diagram").count() and "article-story" in reader.get_attribute("class"):
+                expect(reader.locator(".story-closing")).not_to_be_empty()
+                expect(reader.locator("h3")).to_have_count(2)
+                expect(reader.locator("figure figcaption")).not_to_be_empty()
+            elif mode == "editorial":
+                expect(reader).to_contain_text("为什么值得看")
+            reader.locator("summary").click()
+            expect(reader.locator("details blockquote").first).to_be_visible()
+        if mode == "excerpt":
+            expect(reader.locator("blockquote").first).not_to_be_empty()
+
+
+def _story_with_tree(public_dir: Path) -> str:
+    for path in sorted((public_dir / "posts").glob("*/index.html"), reverse=True):
+        source = path.read_text(encoding="utf-8")
+        if all(token in source for token in ("story-diagram", "data-original-title", "tree-bud", "id=source-record")):
+            return "/posts/" + path.parent.name + "/"
+    raise AssertionError("missing illustrated story with related reading and folded evidence")
+
+
+@pytest.mark.parametrize("width", [320, 1440])
+def test_reading_light_stops_at_the_source_before_the_tree(
+    page: Page, site_url: str, public_dir: Path, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 600})
+    page.goto(site_url + _story_with_tree(public_dir), wait_until="domcontentloaded")
+    beam = page.locator(".site-reading-progress")
+    expect(beam).to_be_hidden()
+    expect(beam).to_have_attribute("aria-hidden", "true")
+    # Move relative to the end of the copy. Changing the number of suggested
+    # articles must never affect the measured fraction.
+    def scroll(fraction: float) -> None:
+        page.locator("article").evaluate(
+            """(article, fraction) => {
+                const main = article.closest("main");
+                const first = article.getBoundingClientRect().top;
+                const last = article.querySelector("#source-record").getBoundingClientRect().bottom;
+                const top = main.scrollTop + first - main.getBoundingClientRect().top;
+                main.scrollTo({top: top + (last - first - main.clientHeight) * fraction,
+                    behavior: "instant"});
+            }""", fraction
+        )
+        page.wait_for_function(
+            """ratio => {
+                const bar = document.querySelector(".site-reading-progress").getBoundingClientRect();
+                return Math.abs(bar.right / innerWidth - ratio) < .01;
+            }""", arg=fraction
+        )
+
+    scroll(0.08)
+    expect(beam).to_be_visible()
+    assert beam.evaluate("el => el.getBoundingClientRect().width === innerWidth")
+    assert beam.evaluate("el => el.getAnimations({subtree:true}).length") == 0
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("html")).to_have_attribute("data-motion", "on")
+    assert beam.evaluate("el => el.getAnimations({subtree:true}).length") == 1
+    scroll(0.62)
+    page.locator("[data-motion-toggle]:visible").first.click()
+    assert beam.evaluate("el => el.getAnimations({subtree:true}).length") == 0
+    page.locator("#source-record").evaluate("el => { el.open = true; }")
+    scroll(1)
+    # Tree controls are loaded only when the reader reaches that section.
+    page.locator("[data-reading-tree]").evaluate(
+        "el => el.scrollIntoView({block: 'start', behavior: 'instant'})"
+    )
+    expect(page.locator("[data-tree-expand]")).to_be_visible()
+    page.locator("[data-tree-expand]").click()
+    expect(page.locator("[data-tree-expand]")).to_have_attribute("aria-expanded", "true")
+    assert beam.evaluate("el => Math.abs(el.getBoundingClientRect().right - innerWidth) < 2")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.locator("main").evaluate("el => el.scrollTo({top: 0, behavior: 'instant'})")
+    expect(beam).to_be_hidden()
+
+
+def test_illustrations_and_history_are_accessible_without_javascript(
+    browser: Browser, site_url: str, public_dir: Path
+) -> None:
+    context = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    try:
+        reader = context.new_page()
+        reader.goto(site_url + _story_with_tree(public_dir), wait_until="domcontentloaded")
+        expect(reader.locator("figure.story-diagram figcaption")).not_to_be_empty()
+        expect(reader.locator("[data-tree-expand]")).to_be_hidden()
+        tree = reader.locator("[data-reading-tree]")
+        expect(tree).to_have_attribute("data-pagefind-ignore", "all")
+        branch = tree.locator("details").first
+        branch.locator("summary").click()
+        bud = branch.locator("a").first
+        expect(bud).to_be_visible()
+        href = bud.get_attribute("href")
+        assert href and href.startswith("/posts/")
+        title = bud.get_attribute("title")
+        assert title
+        bud.click()
+        expect(reader).to_have_url(site_url + href)
+        original = reader.locator("[data-original-title]")
+        expect(original if original.count() else reader.locator("main h1").first).to_have_text(title)
+    finally:
+        context.close()
+
+
+def test_story_outline_tree_disclosure_and_responsive_layout(page: Page, site_url: str, public_dir: Path) -> None:
+    url = site_url + _story_with_tree(public_dir)
+    for width in (1440, 1024, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 850})
+        page.goto(url, wait_until="domcontentloaded")
+        if width == 1440:
+            nav = page.get_by_role("navigation", name="文章目录")
+            nav.locator('a[href="#story-decision"]').click()
+            expect(page.locator("#story-decision")).to_be_in_viewport()
+            nav.locator('a[data-level="2"]').nth(1).click()
+            expect(page.locator("#source-record")).to_have_attribute("open", "")
+            expect(page.locator("#source-record :target")).to_be_in_viewport()
+            nav.get_by_text("相关文章", exact=True).click()
+        else:
+            page.locator("[data-reading-tree]").evaluate(
+                "el => el.scrollIntoView({block: 'start', behavior: 'instant'})"
+            )
+        tree = page.locator("[data-reading-tree]")
+        expect(tree).to_be_in_viewport()
+        expect(tree.locator(".tree-field")).to_have_attribute("data-drawn", "")
+        expect(page.locator('[id="相关文章"]')).to_have_count(1)
+        expect(tree.locator(".tree-origin")).to_have_text(page.locator("main h1").first.inner_text())
+        expect(tree.locator(".tree-seed svg")).to_have_count(0)
+        assert tree.locator(".tree-branch").evaluate_all("""items => items.every(item =>
+          Number(item.dataset.more) === item.querySelectorAll(".tree-bud a").length
+        )""")
+        links = tree.locator("a").evaluate_all(
+            """els => els.map(el => [el.pathname, el.querySelector("time").dateTime, el.title])"""
+        )
+        assert len(links) == len({href for href, _, _ in links}) <= 24
+        assert all(href.startswith("/posts/") and title for href, _, title in links)
+        dates = tree.locator(".branch-main time").evaluate_all("els => els.map(el => el.dateTime)")
+        assert dates == sorted(dates, reverse=True)
+        expand = tree.locator("[data-tree-expand]")
+        expect(expand).to_have_attribute("aria-expanded", "false")
+        label = expand.inner_text()
+        expand.click()
+        expect(expand).to_have_attribute("aria-expanded", "true")
+        expect(tree.locator("details:not([open])")).to_have_count(0)
+        assert tree.evaluate("""el => {
+          const main = el.closest('main');
+          const {left, right} = main.getBoundingClientRect();
+          return [...el.querySelectorAll('a, summary, button, .tree-pin, canvas'), ...main.querySelectorAll('figure')]
+              .every(child => {
+                const rect = child.getBoundingClientRect();
+                return rect.width > 0 && rect.left >= left - 1 && rect.right <= right + 1;
+              }) && main.scrollWidth <= main.clientWidth + 1;
+        }""")
+        expect(tree.locator("[data-grow],[data-spark]")).to_have_count(0)
+        expand.click()
+        expect(expand).to_have_text(label)
+        first = tree.locator("details").first
+        first.locator("summary").press("Enter")
+        expect(first.locator(".tree-bud").first).to_be_visible()
+        first.locator("a").first.press("Escape")
+        expect(first.locator("summary")).to_be_focused()
+        expect(first.locator(".tree-bud").first).to_be_hidden()
+
+
+def test_tree_light_width_tracks_visible_links_and_stem_has_independent_gaps(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    # Measure actual canvas paths, leaving the real drawing implementation in place.
+    page.add_init_script("""
+      (() => {
+        const ctx = CanvasRenderingContext2D.prototype;
+        const stroke = ctx.stroke;
+        const mark = CanvasGradient.prototype.addColorStop;
+        const gaps = new WeakMap();
+        CanvasGradient.prototype.addColorStop = function (at, color) {
+          if (/^#[a-f0-9]{6}00$/i.test(color)) {
+            if (!gaps.has(this)) gaps.set(this, []);
+            gaps.get(this).push(at);
+          }
+          return mark.apply(this, arguments);
+        };
+        window.treeWidths = { bundle: [], lines: [], dashed: false };
+        ctx.stroke = function (...args) {
+          if (this.canvas.classList.contains("tree-limbs")) {
+            if (this.getLineDash().length) treeWidths.dashed = true;
+            if (gaps.has(this.strokeStyle)) {
+              treeWidths.bundle.push([this.lineWidth, gaps.get(this.strokeStyle)]);
+            } else if (typeof this.strokeStyle === "string" && this.globalAlpha >= .4) {
+              treeWidths.lines.push(this.lineWidth);
+            }
+          }
+          return stroke.apply(this, args);
+        };
+      })();
+    """)
+    url = site_url + _story_with_tree(public_dir) + "#相关文章"
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 920})
+        page.goto(url, wait_until="networkidle")
+        expect(page.locator(".tree-field")).to_have_attribute("data-drawn", "")
+        counts = page.locator(".tree-branch").evaluate_all(
+            'els => els.map(el => el.querySelectorAll(".tree-bud a").length)'
+        )
+        drawing = page.evaluate("window.treeWidths")
+        widths = drawing["lines"][-len(counts):]
+        parts = drawing["bundle"]
+        assert not drawing["dashed"]
+        assert len({tuple(stops) for _, stops in parts if len(stops) > 4}) >= 5
+        assert len(widths) == len(counts) and 0 < max(widths) < sum(w for w, _ in parts) / 3
+        for left, w in zip(counts, widths, strict=True):
+            assert all(w > v for right, v in zip(counts, widths, strict=True) if left > right)
+
+
+def test_tree_comet_respects_motion_and_leaves_text_clickable(page: Page, site_url: str, public_dir: Path) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(site_url + _story_with_tree(public_dir) + "#相关文章", wait_until="networkidle")
+    tree = page.locator("[data-reading-tree]")
+    expect(tree).to_be_in_viewport()
+    expect(tree.locator(".tree-field")).to_have_attribute("data-drawn", "")
+    assert not _canvas_moves(page, ".tree-sparks")
+    assert not _canvas_moves(page, ".tree-depth")
+    haze = tree.locator(".tree-haze")
+    assert haze.evaluate("el => el.width * el.height <= 10000")
+    assert not _canvas_moves(page, ".tree-haze")
+    tree.evaluate("""el => {
+      el.addEventListener("animationstart", event => {
+        if (event.animationName === "title-spark") event.target.dataset.litOnce = "yes";
+      });
+    }""")
+    page.locator(".site-header__motion").click()
+    branch = tree.locator(".branch-main").first
+    expect(tree.locator(".tree-field")).to_have_attribute("data-live", "")
+    assert branch.locator(".branch-caption").evaluate(
+        'el => el.getAnimations().some(a => a.animationName === "tree-float" && a.playState === "running")'
+    )
+    assert tree.locator(".tree-depth").evaluate(
+        """async el => {
+          const start = el.style.transform;
+          for (let i = 0; i < 9; i++) await new Promise(resolve => requestAnimationFrame(resolve));
+          return el.style.transform !== start;
+        }"""
+    )
+    assert _canvas_moves(page, ".tree-depth")
+    haze.scroll_into_view_if_needed()
+    # The light changes hue and shape within the canvas. A CSS translation
+    # of a static bitmap would satisfy neither condition.
+    assert haze.evaluate("""async canvas => {
+      const ctx = canvas.getContext('2d');
+      const pixels = () => ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const initial = pixels();
+      for (let i = 0; i < 28; i++) await new Promise(next => requestAnimationFrame(next));
+      const final = pixels();
+      let hue = 0, brighter = 0, dimmer = 0;
+      for (let i = 0; i < final.length; i += 4) {
+        if (final[i+3] < 12) continue;
+        if (Math.abs(final[i] - initial[i]) > 2) hue++;
+        if (final[i+3] > initial[i+3]) brighter++;
+        if (final[i+3] < initial[i+3]) dimmer++;
+      }
+      return hue > 10 && brighter > 10 && dimmer > 10;
+    }""")
+    branch.scroll_into_view_if_needed()
+    # A moving canvas alone is insufficient. Check the actual title gradient
+    # between the brief comet highlights, before any pointer interaction.
+    page.wait_for_function("""() => {
+      const branches = [...document.querySelectorAll('.tree-branch')];
+      return branches.some(item => {
+        const title = item.querySelector('.branch-main .branch-title:not([data-spark])');
+        if (!title) return false;
+        const tint = parseFloat(item.style.getPropertyValue('--mist'));
+        const gradient = getComputedStyle(title).backgroundImage;
+        if (!Number.isFinite(tint) || !gradient.startsWith('linear-gradient')) return false;
+        if (!title.dataset.gradient) title.dataset.gradient = gradient;
+        return title.dataset.gradient !== gradient;
+      });
+    }""", timeout=5000)
+    branch.hover()
+    expect(branch.locator(".branch-caption")).to_have_css("animation-play-state", "paused")
+    branch.focus()
+    expect(branch.locator("[data-lit-once]")).to_have_count(1)
+    assert _canvas_moves(page, ".tree-sparks")
+    assert not _canvas_moves(page, ".tree-limbs")
+    page.locator(".site-header__motion").click()
+    expect(branch.locator(".branch-caption")).to_have_css("animation-name", "none")
+    expect(tree.locator(".tree-depth")).to_have_css("transform", "none")
+    expect(branch.locator(".branch-title")).to_have_css("background-image", "none")
+    assert tree.locator(".tree-branch").evaluate_all("""els => els.every(el =>
+      !el.style.getPropertyValue('--mist') && !el.style.getPropertyValue('--mist-ink'))""")
+    assert not _canvas_moves(page, ".tree-depth")
+    assert not _canvas_moves(page, ".tree-haze")
+    expect(tree.locator("[data-grow],[data-spark]")).to_have_count(0)
+    assert not _canvas_moves(page, ".tree-sparks")
+    assert branch.evaluate("el => {const r=el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x+10,r.y+10))}")

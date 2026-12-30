@@ -12,7 +12,11 @@
         {{- if eq (sha256 $content) .sha256 -}}
           {{- $window := $content | transform.Unmarshal -}}
           {{- if and $window.basis (eq $window.data_as_of $manifest.data_as_of) -}}
-            {{- $data = $window -}}
+            {{- $end := $manifest.refresh_as_of | default $manifest.data_as_of -}}
+            {{- if ne $window.basis.as_of $end -}}
+              {{- errorf "Trend window does not match the collection: %s" $file -}}
+            {{- end -}}
+            {{- $data = merge $window (dict "refresh_as_of" ($manifest.refresh_as_of | default "") "snapshot_sha256" .sha256) -}}
           {{- end -}}
         {{- else -}}
           {{- errorf "Inconsistent keyword snapshot: %s" $file -}}

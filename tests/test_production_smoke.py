@@ -10,15 +10,149 @@ from scripts.production_smoke import (
     RETRY_DELAYS_SECONDS,
     ProductionSmokeError,
     _cache_url,
+    _release_clocks,
+    _TrendHeader,
+    _verify_trend_board,
+    delivery_digests,
     run_smoke,
 )
-
 
 SHA = "b" * 40
 
 
+def test_production_trend_board_and_all_windows_use_one_collection():
+    stamp = "2026-07-20T10:00:00Z"
+    event = "2026-07-20T07:00:00Z"
+    names = ("24h", "7d", "30d")
+    windows = {name: {"path": f"windows/{name}.json", "sha256": "c" * 64} for name in names}
+    index = {"refresh_as_of": stamp, "data_as_of": event, "generated_at": event, "windows": windows}
+    marker = {"generated_at": event, "lineage_hash": "a" * 64}
+    indexes = {"lineage": {"generated_at": stamp}, "stack-trends": index}
+    assert _release_clocks(marker, indexes)["refresh_as_of"] == stamp
+    indexes["lineage"]["generated_at"] = event
+    with pytest.raises(ProductionSmokeError, match="trend refresh clock"):
+        _release_clocks(marker, indexes)
+    page = _TrendHeader()
+    page.feed(
+        f'<main id="trend-workbench" data-snapshot-sha256="{"c" * 64}">'
+        f'<time id="trend-refresh-as-of" datetime="{stamp}"></time>'
+        f'<time id="trend-data-as-of" datetime="{event}"></time></main>'
+    )
+    data = {
+        "index.json": index,
+        **{
+            f"windows/{n}.json": {"basis": {"as_of": stamp}, "data_as_of": event, "window": n}
+            for n in names
+        },
+    }
+    _verify_trend_board(page, data)
+    for name in names:
+        window = data[f"windows/{name}.json"]
+        window["basis"]["as_of"] = event
+        with pytest.raises(ProductionSmokeError, match="window clock"):
+            _verify_trend_board(page, data)
+        window["basis"]["as_of"] = stamp
+    data["old.json"] = {"schema_version": "stack_keyword_history_v1", "as_of": event}
+    with pytest.raises(ProductionSmokeError, match="history clock"):
+        _verify_trend_board(page, data)
+    del data["old.json"]
+    page.values["snapshot"] = "b" * 64
+    with pytest.raises(ProductionSmokeError, match="dashboard"):
+        _verify_trend_board(page, data)
+
+
 def _json(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _delivery(payloads, tmp_path):
+    # Use the actual build's manifest format, including Unicode filenames.
+    files = []
+    for path, body in sorted(payloads.items()):
+        name = path.removeprefix("/") + ("index.html" if path.endswith("/") else "")
+        files.append({"path": name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+    proof = tmp_path / "public-tree-manifest.json"
+    proof.write_bytes(_json({
+        "schema_version": "public_tree_manifest_v1",
+        "file_count": len(files),
+        "total_bytes": sum(item["bytes"] for item in files),
+        "files": sorted(files, key=lambda f: f["path"]),
+    }))
+    return delivery_digests(str(proof))
+
+
+def _fresh_site():
+    payloads, marker = _fixture()
+    payloads["/index.xml"] = (
+        b"<rss><channel><item><link>https://example.test/posts/%E6%96%B0/</link></item>"
+        b"<item><link>https://example.test/posts/one/</link></item></channel></rss>"
+    )
+    payloads["/posts/新/"] = b"<header data-site-header></header><main>new</main>"
+    payloads["/pagefind/catalog.json"] = b'{"updated": true}'
+    return payloads, marker
+
+
+@pytest.mark.parametrize("stale", [
+    "/", "/index.xml", "/posts/新/", "/scenarios/", "/trends/", "/posts/",
+    "/assets/site.js", "/assets/site.css", "/pagefind/catalog.json",
+])
+def test_current_marker_cannot_hide_an_older_page_or_catalog(tmp_path, stale):
+    payloads, marker = _fresh_site()
+    digests = _delivery(payloads, tmp_path)
+    payloads[stale] += b" "
+    with pytest.raises(ProductionSmokeError, match="bytes differ"):
+        run_smoke(
+            "https://example.test/",
+            expected_sha=SHA,
+            expected_release_id=marker["release_id"],
+            fetch=lambda url: payloads[unquote(urlsplit(url).path)],
+            sleep=lambda _: None,
+            expected_files=digests,
+        )
+
+
+def test_checked_feed_can_converge_after_the_marker_and_includes_unlisted_posts(tmp_path):
+    payloads, marker = _fresh_site()
+    attempts = []
+
+    def fetch(url):
+        path = unquote(urlsplit(url).path)
+        if path == "/posts/新/":
+            attempts.append(url)
+            if len(attempts) == 1:
+                return b'<header data-site-header></header><main>old</main>'
+        return payloads[path]
+
+    result = run_smoke(
+        "https://example.test/",
+        expected_sha=SHA,
+        expected_release_id=marker["release_id"],
+        fetch=fetch,
+        sleep=lambda _: None,
+        expected_files=_delivery(payloads, tmp_path),
+    )
+    assert result["verified_files"] == len(payloads)
+    assert result["recent_articles"] == ["/posts/%E6%96%B0/", "/posts/one/"]
+    assert len(set(attempts)) == 2
+    assert all(marker["release_id"] in url for url in attempts)
+
+
+@pytest.mark.parametrize("body", [
+    b"<rss>", b"<rss/>", b"<rss><channel><item/></channel></rss>",
+    b"<rss><channel><item><link>https://other.test/posts/one/</link></item></channel></rss>",
+])
+def test_invalid_or_external_feed_entries_cannot_send_smoke_off_site(tmp_path, body):
+    payloads, marker = _fresh_site()
+    payloads["/index.xml"] = body
+    with pytest.raises(ProductionSmokeError, match="feed|cross-origin"):
+        run_smoke(
+            "https://example.test/",
+            expected_sha=SHA,
+            expected_release_id=marker["release_id"],
+            fetch=lambda url: payloads[unquote(urlsplit(url).path)],
+            sleep=lambda _: None,
+            expected_files=_delivery(payloads, tmp_path),
+        )
 
 
 def _rebind_marker(marker: dict[str, object], payloads: dict[str, bytes]) -> None:
@@ -55,11 +189,11 @@ def _fixture(*, include_lineage: bool = True) -> tuple[dict[str, bytes], dict[st
     quality = _json({"active_count": 2, "verified_provenance_count": 2})
     payloads: dict[str, bytes] = {
         "/": (
-            '<header data-site-header></header>'
-            '<link rel="stylesheet" href="/assets/site.css">'
-            '<script src="/assets/site.js"></script>'
-            '<a href="/posts/one/">article</a>'
-        ).encode(),
+            b'<header data-site-header></header>'
+            b'<link rel="stylesheet" href="/assets/site.css">'
+            b'<script src="/assets/site.js"></script>'
+            b'<a href="/posts/one/">article</a>'
+        ),
         "/trends/": b"<header data-site-header></header><main>trends ready</main>",
         "/posts/": b"<header data-site-header></header><main>posts ready</main>",
         "/scenarios/": b"<header data-site-header></header><main>scenarios ready</main>",

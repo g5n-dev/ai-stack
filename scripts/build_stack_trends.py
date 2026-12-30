@@ -44,8 +44,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--as-of",
         help=(
-            "optional ISO-8601 calculation cutoff; defaults to the latest eligible "
-            "Post timestamp so identical inputs produce identical bytes"
+            "optional ISO-8601 calculation cutoff; defaults to the verified collection "
+            "timestamp, or the latest eligible event for a legacy archive"
         ),
     )
     return parser

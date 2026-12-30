@@ -1,10 +1,48 @@
 from __future__ import annotations
 
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_documentation_images_are_reproducible_and_linked() -> None:
+    from scripts.capture_docs import SHOTS
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    report = (ROOT / "design-qa.md").read_text(encoding="utf-8")
+    assert "docs/assets/readme/pipeline.svg" in readme
+    pipeline = ET.parse(ROOT / "docs/assets/readme/pipeline.svg").getroot()
+    assert pipeline.findtext("{*}title") and pipeline.findtext("{*}desc")
+
+    assets = ROOT / "docs/assets"
+    referenced = set(re.findall(r"docs/assets/((?:readme|design-qa)/[\w-]+)\.webp", readme + report))
+    recorded = {
+        path.relative_to(assets).with_suffix("").as_posix()
+        for folder in ("readme", "design-qa")
+        for path in (assets / folder).glob("*.webp")
+    }
+    assert referenced == set(SHOTS) == recorded
+    for name, shot in SHOTS.items():
+        body = (assets / f"{name}.webp").read_bytes()
+        assert body[:4] == b"RIFF" and body[8:12] == b"WEBP", name
+        if shot.motion:
+            assert body[12:16] == b"VP8X" and b"ANIM" in body, name
+            expected = {
+                "readme/hero": 60,
+                "readme/tree": 84,
+                "readme/graph-day-loading": 60,
+                "readme/reading-progress": 60,
+            }.get(name, 30)
+            assert body.count(b"ANMF") == expected, name
+            width, height = (1 + int.from_bytes(body[i:i+3], "little") for i in (24, 27))
+        else:
+            assert body[12:16] == b"VP8 ", name
+            width, height = (int.from_bytes(body[i:i+2], "little") & 0x3FFF for i in (26, 28))
+        assert (width, height) == (shot.width, shot.height), name
 
 
 def test_public_setup_docs_do_not_publish_stale_or_provider_specific_examples() -> None:

@@ -242,7 +242,36 @@ def test_rendered_interpreted_brief_passes_the_quality_gate() -> None:
     # The captured evidence and the reading are both present and separated.
     assert "## 要点解读" in body
     assert "## 来源摘要/节选" in body
+    from processor.reading_guide import reading_hint
+
+    hint = metadata["reading_hint"]
+    assert hint == reading_hint(metadata["title"], metadata["content_mode"], body, None)
+    assert all(isinstance(n, int) for pair in hint["spans"] for n in pair)
     # The Tier-C promise must not be repeated on a page that carries inference.
     assert "不包含基于缺失正文的扩展推断" not in body
     # The description leads with what the work is, not with a disclaimer.
     assert str(metadata.get("description", "")).startswith("一种在对抗条件下")
+
+
+def test_metadata_only_does_not_load_a_model_or_emit_spans(monkeypatch) -> None:
+    def refuse_load():
+        raise AssertionError("no local model should be loaded")
+
+    monkeypatch.setattr("processor.reading_model.local_ranker", refuse_load)
+    generator = SuperEnhancedContentGenerator.__new__(SuperEnhancedContentGenerator)
+    item = _hacker_news()
+    item.update(tags=["AI"], categories=[], reading_hint={"digest": "forged"})
+    markdown = generator._format_super_enhanced_markdown(item, current_filename="post.md")
+    assert "reading_hint" not in markdown_frontmatter(markdown)
+
+
+@pytest.mark.parametrize("reading", [
+    _READING.replace("一种在对抗条件下校验智能体工具输出的方法，用状态机验证模型产生的事件流。", ""),
+    _READING.replace("适合需要", "强烈推荐，适合需要"),
+    _READING.replace("适合需要", "只需 12 美元，适合需要"),
+    _READING.replace("推测：工具生态越复杂的系统，这类校验的价值越高。", "推测："),
+    _READING + "\n- 推测：可以对比。\n- 推测：可以复查。",
+    "无从核对的广告。\n" + _READING,
+])
+def test_reading_requires_bounded_sections_and_supported_prices(reading: str) -> None:
+    assert SourceInterpreter(_Fake(reading)).interpret(_arxiv())["content_mode"] == "source_brief"

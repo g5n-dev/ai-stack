@@ -66,7 +66,13 @@
 {{- range (index . "Styles" | default (slice)) }}
 <link rel="stylesheet" href="{{ . }}" />
 {{- end }}
+{{- if not (index . "BundledMotion") }}
 <script src="{{ printf "%s?v=%s" ("js/motion.js" | relURL) (md5 (readFile "static/js/motion.js")) }}" defer></script>
+{{- end }}
 {{- range (index . "Scripts" | default (slice)) }}
-<script src="{{ . }}" defer></script>
+<script src="{{ . }}"{{ if index $ "PrioritizeScripts" }} fetchpriority="high"{{ end }} defer></script>
+{{- end }}
+{{- if index . "Tree" }}
+{{- $tree := partialCached "browser-bundle.html" (dict "Path" "js/history-lights.js" "Files" (slice "reading-tree.js")) "history-lights" -}}
+<template id="reading-tree-runtime"><script src="{{ $tree }}"></script></template>
 {{- end }}

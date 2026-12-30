@@ -14,7 +14,7 @@ AI Stack 是静态博客，但生产链同时处理外部内容、模型密钥�
 
 ## 触发契约
 
-- Pull Request 运行 `PR CI / Unit Tests`，只读验证测试、内容固定点和交付构建。
+- 非草稿代码 PR 由 `Protected PR Gate` 运行基线控制器，触发 `PR CI` 的 `workflow_dispatch`。测试作业以只读权限检出 PR 的精确 SHA，验证测试、内容固定点和交付构建。控制器将结论写入 `Unit Tests`。
 - `main` push 走快速发布，不采集、不调用模型。
 - `17 * * * *` 和手动 `refresh_data=true` 运行完整刷新。
 - `41 * * * *` 运行只读生产状态巡检。
@@ -28,7 +28,7 @@ refresh → validate → persist → build → deploy → production-verify → 
 
 | Job | Git / Pages 权限 | 机密 | 可产生的副作用 |
 | --- | --- | --- | --- |
-| `refresh` | `contents: read` | 完整刷新时的模型与可选搜索配置 | 只产生 refresh artifact |
+| `refresh` | `contents: read` | 完整刷新时的模型与可选搜索配置 | 刷新交付包 |
 | `validate` | `contents: read` | 无 | 只产生 validated artifact |
 | `persist` | `contents: write` | 无模型/渠道密钥 | CAS 写入 `blog`、`data` 白名单 |
 | `build` | `contents: read` | 公开 IndexNow ownership variable | Pages artifact、release marker/proof |
@@ -37,6 +37,14 @@ refresh → validate → persist → build → deploy → production-verify → 
 | `notify` | `contents: read` | 可选搜索索引配置 | 生产验证后通知搜索索引 |
 
 顶层权限为空。job 通过 `needs` 只接收必要输出，Git 写入与 Pages 写入不会同时存在。可选社交发布器在 `config/publisher.yaml` 中默认关闭，不应把搜索索引通知描述成社交渠道发布回执。
+
+### 单次任务内的模型与权限
+
+完整刷新在 `runner.temp` 中准备固定版本的 GTE 权重和分词器，用完即删。启动脚本校验每个文件的长度和 SHA-256。准备步骤没有模型接口密钥，`AI_STACK_LOCAL_READING=off` 可跳过。服务端仅在有合格新稿时使用临时目录解包校验过的 llama.cpp CPU 运行时与 Qwen Q8 权重。子进程只接收明确列出的本地环境变量，不继承采集凭据或代理配置，只监听私有目录内的 Unix 套接字。
+
+PR 与定时任务分别取得固定版本文件，不共享模型缓存。训练只在本地执行。PR 只运行公开样例，校验实际的中英文选句、跨语言检索、写作请求与进程回收。失败会中断测试。新稿的模型部分必须绑定公开材料、选句与参数标识，后续校验独立执行。摘要值可以发现陈旧或损坏的内容，无法证明文字事实无误。[评测说明](../READING_MODELS.md)记录了版本和门槛。
+
+选句以公开段落的摘要值和 Unicode 字符区间交付。关联文章只记录路径名、摘要值和共同主题。`validate` 与 `build` 离线核对选句范围、可引用性与历史链接。静态站点不接收权重、向量或原始抓取包。
 
 ## Artifact 复验
 
@@ -54,13 +62,21 @@ refresh → validate → persist → build → deploy → production-verify → 
 
 `persist` 检出当前 `main`，首先要求 HEAD 等于 `refresh` 记录的 base SHA。`git_cas_writer.py` 只允许指定根与文件模式；远端不再等于 expected base 时失败，不 rebase、reset、force push 或覆盖赢家。
 
+GitHub 接收 CI 请求后，查询接口可能短暂返回 404。`protected_branch_merge.py` 在原有超时内最多重读三次同一个运行编号，只在首次查到任务前重试。任务消失、权限错误、工作流或 SHA 不匹配都会中止。不会再次调度、寻找另一轮绿灯或重发写请求。
+
 `build` 随后检出 `persisted_sha`，重新执行确定性派生链和 CSS 构建，并要求工作树零差异。这证明“被持久化的内容”与“将要发布的静态资产”来自同一个固定点。
 
 ## Release marker、生产验证与回执
 
 Hugo 与 Pagefind 构建完成后，`release_marker.py` 创建 `ai_stack_release_v1.json`，绑定精确 SHA、release ID、内容质量、lineage、趋势与图谱摘要。`release_guard.py` 再验证公开树、路由、文件类型和体积预算，防止把意外文件或不完整代际上传到 Pages。
 
-部署后，`production_smoke.py` 等待缓存收敛并核对线上 SHA、release ID、关键页面和数据。成功才上传 `verified-release-<sha>`，保留 90 天；`notify` 依赖该 job，因此不会为未上线或烟测失败的版本发搜索通知。
+浏览器测试逐条比对 RSS 的原题、文章标注的原题和 Pagefind 目录，允许页面另设解读标题。标记为 `noindex` 的文章须从搜索结果排除。RSS 标题只做一次 XML 解析，避免重复转义后把撇号显示成字符实体。摘要保留纯文本中的 HTML 实体，确保阅读器即使按 HTML 解析也不会把代码示例当成标签。
+
+刷新时，趋势索引的 `refresh_as_of` 取自校验通过的 lineage 采集时间。24 小时、7 天、30 天的 `basis.as_of`、关键词历史和图谱联动使用同一截止时间。趋势索引的 `generated_at` 和 `data_as_of` 仍记录最新合格事件的时间。没有新事件也要移动窗口，不能把采集时间当成事件时间。仅用同一快照重建时沿用原采集时间，保证分片可以复现。
+
+部署后，`production-verify` 从同一次运行的 `release-proof-<run_id>` 取回构建清单。`production_smoke.py` 将线上版本和数据时钟与发布标记核对，再按构建清单比对所访问文件的 SHA-256。范围包括首页、文章列表、趋势、图谱、页面引用的资源和文章、Pagefind 目录、RSS 最新三篇正文，以及 lineage、图谱和趋势的全部可达分片。分片并发读取上限为四。缓存收敛期间，旧正文配上新标记仍会触发重试。
+
+摘要分别记录最近成功刷新时间与最新事件时间。成功才上传 `verified-release-<sha>` 并保留 90 天。`notify` 等待验证通过，避免为仍在更新的版本发搜索通知。
 
 这个回执只证明“精确版本曾通过生产烟测”。它不证明每小时调度都产生新文章，也不等同于 7 天 SLO 报表。静态博客的日常可靠性由小时巡检、Actions 历史和回执共同覆盖，无需常驻监控服务。
 
@@ -89,7 +105,7 @@ Hugo 与 Pagefind 构建完成后，`release_marker.py` 创建 `ai_stack_release
 workflow 文件无法单独证明 GitHub Settings 已启用。维护者仍需核对：
 
 - Actions 默认权限为只读，禁止 Actions 审批 Pull Request；
-- `main` 禁止删除与 force push，并要求 `PR CI / Unit Tests`；
+- `main` 禁止删除与 force push，并要求精确头提交上的 `Unit Tests`。
 - `github-pages`、`production-recovery` 和删除环境按风险设置审批；
 - 第三方 action 固定到已审查的完整 commit SHA；
 - 真实密钥只存在于 Secrets，不进入 Variables、artifact、日志、截图或文档。

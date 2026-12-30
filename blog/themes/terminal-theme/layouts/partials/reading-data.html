@@ -1,0 +1,82 @@
+{{- /* Resolve only the index entry bound to this title and public passage.
+      A changed or withdrawn capture cannot inherit a different article's links. */ -}}
+{{- $passage := partial "reading-passage.html" . -}}
+{{- $key := "" -}}
+{{- $spans := slice -}}
+{{- $outline := dict -}}
+{{- $branches := slice -}}
+{{- $writer := dict -}}
+{{- $article := dict -}}
+{{- if $passage -}}
+  {{- $key = sha256 (printf "%s\n%s" .Title $passage) -}}
+  {{- with .Site.Data.reading_guides -}}
+    {{- $spans = index .selections $key | default slice -}}
+    {{- $outline = index (.outlines | default dict) $key | default dict -}}
+    {{- $branches = index (.branches | default dict) $key | default slice -}}
+  {{- end -}}
+  {{- with .Params.reading_hint -}}
+    {{- if and (reflect.IsMap .) (eq .digest $key) (reflect.IsSlice .spans) -}}
+      {{- $spans = .spans -}}
+      {{- $outline = .outline | default dict -}}
+      {{- $branches = .branches | default slice -}}
+      {{- if and (eq $.Params.content_mode "source_brief") (not .writer) -}}
+        {{- with .article -}}
+          {{- /* No text comes from this metadata. Only accept the paragraph
+                layout bound to these exact source words and their offsets. */ -}}
+          {{- if and (reflect.IsMap .) (eq .version "source-article-v1") (reflect.IsSlice .spans) (reflect.IsSlice .breaks) (reflect.IsSlice .relations) -}}
+            {{- $fields := dict -}}
+            {{- range $k, $v := . -}}
+              {{- if ne $k "digest" }}{{ $fields = merge $fields (dict $k $v) }}{{ end -}}
+            {{- end -}}
+            {{- $payload := jsonify (dict "noHTMLEscape" true) (slice $key $spans $outline $fields) -}}
+            {{- if and (eq .digest (sha256 (string $payload))) (ge (len .spans) 3) (le (len .spans) 12) (ge (len .breaks) 2) -}}
+              {{- $rows := slice -}}
+              {{- $valid := true -}}
+              {{- $end := 0 -}}
+              {{- range .spans -}}
+                {{- $line := partial "reading-sentence.html" (dict "span" . "passage" $passage "article" true) -}}
+                {{- if and $line (ge (int (index . 0)) $end) -}}
+                  {{- $rows = $rows | append $line -}}
+                  {{- $end = add (int (index . 0)) (int (index . 1)) -}}
+                {{- else -}}
+                  {{- $valid = false -}}
+                {{- end -}}
+              {{- end -}}
+              {{- $cut := 0 -}}
+              {{- range .breaks -}}
+                {{- if and (findRE "^[0-9]{1,2}$" (printf "%v" .)) (gt (int .) $cut) (le (int .) (len $rows)) -}}
+                  {{- $cut = int . -}}
+                {{- else -}}{{- $valid = false -}}{{- end -}}
+              {{- end -}}
+              {{- if and $valid (eq $cut (len $rows)) -}}
+                {{- $view := "" -}}
+                {{- with .perspective -}}
+                  {{- $ref := . -}}
+                  {{- if and (reflect.IsMap .) (findRE "^[a-z_]+$" (printf "%v" .key)) -}}
+                    {{- with index ($.Site.Data.reading_perspectives | default dict) (printf "%v" .key) -}}
+                      {{- if eq (sha256 .line) $ref.digest }}{{ $view = .line }}{{ end -}}
+                    {{- end -}}
+                  {{- end -}}
+                {{- end -}}
+                {{- $article = dict "lines" $rows "breaks" .breaks "relations" .relations "model" (isset . "adapter") "perspective" $view -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- with .writer -}}
+        {{- /* Repeat the checksum in writer_review._digest so stale commentary
+              disappears even during a standalone Hugo preview. */ -}}
+        {{- if and (eq $.Params.content_mode "source_brief") (reflect.IsMap .) (eq .model "Qwen/Qwen3.5-0.8B") (eq .recipe "qwen35-reader-1") (or (reflect.IsMap .guide) (reflect.IsMap .feature)) -}}
+          {{- $values := dict -}}
+          {{- range $k, $v := . -}}
+            {{- if ne $k "digest" }}{{ $values = merge $values (dict $k $v) }}{{ end -}}
+          {{- end -}}
+          {{- $serialized := jsonify (dict "noHTMLEscape" true) (slice $key $spans $outline $values) -}}
+          {{- if eq .digest (sha256 (string $serialized)) }}{{ $writer = . }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "digest" $key "passage" $passage "spans" $spans "outline" $outline "branches" $branches "writer" $writer "article" $article) -}}

@@ -1,11 +1,12 @@
 # AI Stack 使用文档
 
-AI Stack 是“AI 情报长期档案 + 动态场景知识图谱”。它把多源采集、跨 URL 事件溯源、内容整理、趋势挖掘、图谱探索、静态检索和 GitHub Pages 发布放进一个可版本化仓库。
+想知道机器人换个房间还能不能抓住杯子？先到图谱找「机器人操作」，再看作者用了什么方法、在哪些环境里试过。本站把论文、项目、社区讨论和出处放进一份可查的静态档案。
 
 ## 导航
 
 - [60 秒启动 UI](#60-秒启动-ui)
 - [完整情报流水线](#完整情报流水线)
+- [本地小模型与历史整理](#本地小模型与历史整理)
 - [配置](#配置)
 - [内容与历史质量](#内容与历史质量)
 - [趋势洞察](#趋势洞察)
@@ -33,7 +34,7 @@ hugo server -D
 | --- | --- |
 | 寻找首次出现或重新出现的技术 | [新出现与快速上升](https://ai-stack.site/trends/) |
 | 比较两个词，查看原文 | [RAG 与 MCP 最近 30 天](https://ai-stack.site/trends/?window=30d&word=RAG&word=MCP) |
-| 找到共同出现的主题 | [动态矩阵](https://ai-stack.site/trends/?view=matrix#trend-stage-title) |
+| 找到共同出现的主题 | [AI Agent 与机器人操作](https://ai-stack.site/scenarios/?topic=tag%3AAI%20Agent&peer=tag%3A机器人操作) |
 | 查找技术解释和关联文章 | [主题分类](https://ai-stack.site/tags/) · [RAG 词条](https://ai-stack.site/trends/rag/) · [检索 RAG](https://ai-stack.site/search/?tag=RAG) |
 | 按日期回顾或浏览关系 | [归档](https://ai-stack.site/posts/) · [场景图谱](https://ai-stack.site/scenarios/) |
 
@@ -81,24 +82,63 @@ bash scripts/run_local.sh --serve
 bash scripts/run_local.sh --skip-build
 ```
 
-## 系统闭环
+## 数据从哪里来
 
-```mermaid
-flowchart LR
-  S["GitHub · HN · arXiv · 掘金 · RSS"] --> D["规范 URL 去重"]
-  D --> C["抓取与来源契约"]
-  C --> L["AI 筛选与结构化整理"]
-  L --> E["跨 URL 事件谱系"]
-  E --> M["Markdown + 质量 manifest"]
-  M --> T["趋势分片"]
-  M --> G["Graph JSON v2"]
-  M --> H["Hugo + Pagefind"]
-  T --> P["GitHub Pages"]
-  G --> P
-  H --> P
+![定时采集和快照部署两条发布路径](./assets/readme/pipeline.svg)
+
+定时任务与选择刷新数据的手动运行先采集。普通 `main` 推送和关闭刷新选项的手动运行从仓库快照开始。两条路径都检查内容、谱系、趋势与图谱，按已核实的提交构建 Hugo、Pagefind 和 GitHub Pages 产物。浏览器只读取静态文件。[查看完整系统设计](./系统设计文档.md)
+
+## 本地小模型与历史整理
+
+只浏览站点可以跳过这一节。处理新文章时，可在采集进程里加载量化版 [gte-multilingual-base](https://huggingface.co/onnx-community/gte-multilingual-base/tree/2edbf5e672aab465f9ed4c154a8b61791c082c69)。它把标题、研究问题和来源候选句转为向量，在 CPU 上按相关性选句。首次准备模型时约下载 357 MB，校验版本、两个文件的长度和 SHA-256。不要将模型放入 `blog/static`、Git 或 Pages 产物。
+
+```bash
+source venv/bin/activate
+python3 -m pip install --only-binary=:all: -r requirements-reading.txt
+export AI_STACK_READING_MODEL_DIR="$HOME/.cache/ai-stack/gte"
+python3 scripts/prepare_reading_model.py "$AI_STACK_READING_MODEL_DIR"
 ```
 
-固定基础设施保持极简：仓库保存数据，Actions 负责短时计算，Pages 提供静态发布。模型/API 用量、可选域名或自建搜索可能产生外部成本。
+- **新增文章**在上面的环境中运行 `bash scripts/run_local.sh --skip-build`。选句结果写进新文章的 `reading_hint`。新来源快报优先用连续的原文组成段落，记录句子位置、关系和分段。两种断段都可行时，由 Qwen 选择，模型不可用时沿用默认分段。篇首最多一句「编辑观点」，与原文分开。原有的全文证据转写仍使用已配置的 Messages 接口，调用可能产生费用。
+- **历史文章**用下面的第一行重排公开材料、更新 `blog/data/reading_guides.json`。这一步无需远程生成密钥，不改旧文章、不重新采集。第二行只核对现有选句，可以在未安装可选依赖的离线环境中单独运行。
+- **PR 测试**校验固定版本和文件摘要，在 CPU 上运行多语言检索、中英文各一份写作探针、分段选择和服务回收检查。整批共用一个临时服务，两份导读分别最多重试一次，分段只选一次。写作探针需要提交内的适配器和清单，缺少任何一项都会失败。测试失败时查看[模型评测与门槛](./READING_MODELS.md)。更换编码器时要重新评测、校准阈值并重建历史索引。
+- **完整刷新**默认启用本轮 GTE 与 Qwen。通过校验的适配器可用时，第一篇有两种可行分段的新稿会启动写作服务。材料不足时保留原文和已有摘句。整批只选分段，不写入 Qwen 自拟文案。设置仓库变量 `AI_STACK_WRITER=off` 可关闭本地写作，沿用已有的来源解读路径。`AI_STACK_LOCAL_READING=off` 会跳过 GTE，缺少语义核验时也会跳过本地写作。下载、校验或推理失败时仍有原文与默认分段。运行结束清理临时权重。
+- **本地试用**于 Linux x86-64 环境执行 `AI_STACK_WRITER=on bash scripts/run_local.sh --skip-build`。只想验证模型且不产生文章时，用 `python3 scripts/check_writer.py "$AI_STACK_READING_MODEL_DIR"`。如待验适配器保存在工作树外，加上 `--release "$work/release"`。参数训练和导出见[本地训练说明](./READING_MODELS.md#本地训练与参数发布)。
+
+```bash
+python3 scripts/build_reading_guides.py --model-dir "$AI_STACK_READING_MODEL_DIR"
+python3 scripts/build_reading_guides.py --check
+```
+
+如果只改变了关联主题或旧文排序规则，可在第一行加 `--relink`。它会逐条核对已有选句和结构，复用模型版本、标题与公开文字均未变的区间，对新材料重新选句，再用模型重新计算所有历史关联。改动分句、角色识别或模型本身后，需要完整重算。
+
+索引保存标题与公开段落的摘要值。主摘句最多两组，记录 Unicode 字符偏移和长度。第一句帮助定位主题，第二句还要包含可核对的量化观察。独立的结构字段记录问题、做法、结果和限制对应的句子，以及同一句中可比较的指标。只收到标题时不选句。没有完整句子时，页面保留来源入口。
+
+### 文章里的图解与历史阅读
+
+![以编程助手的记忆为线索查找旧文章](./assets/readme/tree-still.webp)
+
+在文章底部看「相关文章」。树顶显示所读文章的标题，往下是同一技术问题下更早的文章。日期旁可以看到共同主题。「再读」逐枝展开，右上角按钮一次展开或收起全部分枝。可继续读两篇的分枝比一篇的更亮、更厚。点文章标题可直接打开详情，键盘用 Tab 选择，Enter 展开，Esc 收起当前分枝。
+
+[匹配规则](../config/reading-connections.yaml)先要求双方都有公开文字和共同的技术依据，最多精排 40 个候选，保留 8 篇旧文。第二层按[邻近主题](../blog/data/reading_families.yaml)再选至多两篇并去重。来源相同或只提到同一个品牌，都不足以建立关联。没有足够证据的文章不画树。
+
+[逐篇技术解读](../blog/data/reading_stories.yaml)保留原题，给出例子、原理、图解和适用条件。[概念示例](../blog/data/reading_explainers.yaml)用于有合格原句、主题明确的文章。数值图优先，刻度和单位可回到原句。给旧文补[分枝短标题](../blog/data/reading_titles.yaml)时核对原题和公开材料，保留目标文章实际的主题与不确定性。
+
+[阅读提示](../blog/data/reading_lenses.yaml)按主题给出 97 种核对思路。优先匹配标题里的具体任务。标题只点出大方向（例如「用大模型做预测」）时，允许标记为 `evidence: true` 的规则再看第一句经过核验的来源文字。第二句可能提及对照方案，不能用来判断文章在讲什么。整理正文和自动解读也不参与这一步。
+
+[编辑导读](../blog/data/reading_notes.yaml)逐篇撰写，按来源快照和页面文字双重匹配。写导读时先核对原句，再写一个具体问题、对哪类读者有用，以及比较成本或验证结论的方法。材料一变，旧导读自动让位给阅读提示。两者都不参与趋势和图谱的标签抽取。
+
+[标题核对问题](../blog/data/reading_questions.yaml)只给缺正文的快报使用。按来源摘要值查找，再核对标题与外链。标题说「单卡每秒 107.9 个词元」，可以追问是否包含加载与输入处理时间。页面不会据此认定这张卡有这样的持续性能。
+
+没有逐条问题的新标题，可按[标题用词和出处](../blog/data/headline_checks.yaml)选择核对办法。比如「订阅降价」要核对月租、超额部分和赠送额度，项目仓库要找演示版本和依赖。域名只用于提示去哪里核对，不能据此判断文章的结论。
+
+只有调整分类、谱系或来源内容时，才需重建全部派生数据。请在有完整提交历史的工作树中执行，检查谱系元数据和生成文件的差异。
+
+```bash
+bash scripts/rebuild_release_data.sh
+```
+
+查看[历史质量报告](./HISTORICAL_CONTENT_QUALITY.md)了解本次整理的覆盖率。截取真实界面和复测加载速度的命令在[界面与性能验收](../design-qa.md)。
 
 ## 配置
 
@@ -130,7 +170,7 @@ Reddit、X/Twitter 与 SearXNG 可以在本地按配置启用。增加来源时�
 
 ### 趋势
 
-[`config/stack_trends.yaml`](../config/stack_trends.yaml) 定义观察窗口、评分权重、排除标签和分片预算。配置变化必须重建趋势数据并验证哈希。
+[`config/stack_trends.yaml`](../config/stack_trends.yaml) 记录排除标签、来源权重和经审核可合并的同事件关系。窗口、入榜门槛、分片预算和排序见 [stack_trends.py](../processor/stack_trends.py)。修改后重建趋势数据并验证哈希。
 
 ### 可选发布器
 
@@ -138,13 +178,18 @@ Reddit、X/Twitter 与 SearXNG 可以在本地按配置启用。增加来源时�
 
 ## 内容与历史质量
 
-每篇自动文章必须声明来源契约。系统区分：
+打开文章时，先看蓝绿色的收录方式和导读，必要时展开「核对来源原句」或「对照整理正文」。文章并非都能给出收益判断，尤其要留意引用的范围。
 
-- `source_brief`：来源证据有限但结构和边界明确的来源卡片。
-- `evidence_backed_rewrite`：有来源快照支持的转写。
-- `complete`：满足完整内容契约的页面。
-- `archived`：来源无法恢复，只保留透明审计记录。
-- `quarantined`：不满足公开发布条件，构建失败关闭。
+| 页面状态 | 读者能看到什么 |
+| --- | --- |
+| `source_brief` | 论文摘要、来源节选或仅有元数据的卡片。只收到标题时会标注「待核实」。 |
+| `interpreted_brief` | 可回查的来源文字和基于现有证据的要点解读。 |
+| `evidence_backed_rewrite` | 有来源快照支持的转写。导读中的摘句标明来自整理正文。 |
+| `complete` | 通过完整内容检查的页面。 |
+| `archived` | 正文缺乏足够证据，仅保留归档记录和原始入口。 |
+| `quarantined` | 存在发布阻断问题，先处理再重新构建。 |
+
+例如，比较一个语音助手时，关注用户能否及时打断、任务有没有办妥。若原文只给首段声音的等待时间，整次通话要花多少钱仍待核实。
 
 生成质量清单：
 
@@ -178,9 +223,11 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ## 趋势洞察
 
+每轮成功采集都会推进看板、关键词曲线和图谱的时间窗口。页面分别标出「最近采集」和最新事件。前者回答上次何时检查，后者回答最近收录的事件发生在什么时候。没有新事件也可能有旧事件移出窗口。只重新构建相同数据时，窗口保持不变。
+
 ### 读懂一条曲线
 
-1. 在[关键词对比](https://ai-stack.site/trends/?window=7d&word=Anthropic&word=OpenAI&word=AI%20Agent&word=Claude)中选 24 小时、7 天或 30 天。曲线把上一等长周期和本期放在同一时间轴上。24 小时窗口按小时分段，其他窗口按连续 24 小时分段，时间用北京时间显示。
+1. 在[关键词对比](https://ai-stack.site/trends/?window=30d&word=AI%20Agent&word=强化学习)中选 24 小时、7 天或 30 天。曲线把上一等长周期和本期放在同一时间轴上。24 小时窗口按小时分段，其他窗口按连续 24 小时分段，时间用北京时间显示。
 2. 最多比较四个词。已收录的技术主题和标题专名沿用词榜的事件集合，自定义词按标题匹配。悬停词名或按 Tab 聚焦可突出曲线。用鼠标、触屏或方向键读取各段数值，点按图表或按回车展开该段证据，点「返回整期」退出单段查看。
 3. 「热度」先算每段命中事件占全部去重事件的比例，再以两期所有选词的最高占比为 100。增删对比词会改变刻度。斜纹表示没有收录，曲线只连接有数据的相邻点。「事件数」显示实际命中数量。
 
@@ -189,6 +236,8 @@ python3 scripts/verify_lineage.py --verify-hashes
 ### 判断新趋势
 
 本站按 `event_id` 统计，仅合并规则允许的 `same_event` 记录。`unique_events` 表示独立事件数，额外观察记在 `redundant_observations`。数据只反映本站收录，无法推算搜索引擎查询量。
+
+词榜先把机构和品牌移到「品牌」，再选出「热门」的前 20 个词。「新出现」「快速上升」「线索」同样只列非品牌候选。图谱词榜的「全部」仍能对照完整名单。趋势列表保留综合热度的原始顺序，筛选新出现或上升时先列技术候选，再列机构与品牌。
 
 | 标记 | 如何理解 |
 | --- | --- |
@@ -201,9 +250,9 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ### 操作矩阵与动效
 
-在[矩阵](https://ai-stack.site/trends/?view=matrix#trend-stage-title)中，内圈与辉光表示综合热度，圈径反映证据量，金色外环标记中心主题。虚线连接本期有共同事件的主题，流光方向没有因果含义。左右键切换主题，回车展开证据和图谱入口。手机默认使用列表，可主动切到矩阵。分享地址保留选词、窗口和筛选条件，数据随新版本更新。
+[趋势矩阵](https://ai-stack.site/trends/?view=matrix#trend-stage-title)默认优先呈现技术主题，保留完整热度榜的编号。可搜索、对比或在列表中打开具体机构。图中内圈与辉光表示综合热度，圈径反映证据量，金色外环标记中心主题。虚线连接本期有共同事件的主题，流光方向没有因果含义。左右键切换主题，回车展开证据和图谱入口。手机默认使用列表，可主动切到矩阵。分享地址保留选词、窗口和筛选条件，数据随新版本更新。
 
-页头的粒子波响应鼠标和触屏。矩阵将动态光点与数据绘制在两个图层上。指针可以拨开星尘，节点和文字的点击位置始终与数据层一致。离开可视区域后停止逐帧更新。导航、卡片、曲线、矩阵和图谱共用「暂停动效」开关。首次访问时遵循系统的「减少动态效果」。暂停后仍可查看曲线、打开主题和筛选文章。
+页头的粒子波响应鼠标和触屏。数据和动效各占一层画布。多束粒子沿光环和连线移动，粒子的方向和亮度没有额外的统计含义。指针可以拨开星尘，节点和文字的点击位置始终与数据层一致。离开可视区域后停止逐帧更新。导航、卡片、曲线、矩阵和图谱共用「暂停动效」开关。首次访问时遵循系统的「减少动态效果」。暂停后仍可查看曲线、打开主题和筛选文章。
 
 首页的「最近归档」取最新文章时间。曲线的「趋势截止」与图谱的「数据截止」共用趋势快照的 `data_as_of`，统一按北京时间展示。文章进入归档后，需要等对应的趋势窗口重建，才可能出现在曲线和矩阵里。
 
@@ -230,41 +279,44 @@ python3 scripts/verify_stack_trends.py \
 
 ## 动态知识图谱
 
-[图谱](https://ai-stack.site/scenarios/)默认打开趋势矩阵。图谱与[趋势页](https://ai-stack.site/trends/)共用同一份趋势清单、窗口分片与矩阵渲染逻辑。点击顶部导航在两页之间切换，保留窗口、对比词和有效的主题筛选。窄屏可点「榜单」查看完整排行。
+[技术关联](https://ai-stack.site/scenarios/)按时间窗口展示同一件事里一起出现的领域、方法、场景、架构和工具。左侧选中心，中间选邻居，右侧核对两者共有的文章。
 
-| 模式 | 数据策略 | 用户目标 |
-| --- | --- | --- |
-| [趋势矩阵](https://ai-stack.site/scenarios/?window=30d&signal=new) | 所选窗口及去重事件历史，免加载图引擎 | 区分档案首见与再现，查上升主题和当期共现 |
-| [技术分层](https://ai-stack.site/scenarios/?mode=overview) | Graph JSON v2 核心图 | 按语言、框架、模型、应用、场景查看全期结构 |
-| [标签社区](https://ai-stack.site/scenarios/?mode=community&topic=tag%3AOpenAI) | 社区摘要与按需热点分片 | 找到选中标签所在的社区 |
-| [节点邻域](https://ai-stack.site/scenarios/?mode=focus&node=tag%3AOpenAI&window=7d) | 一跳强关系与同一份清单中的主题证据 | 沿关系查当前主题与原文 |
+![技术关联与可追溯的共同事件](./assets/readme/graph-matrix.webp)
 
-**如何核对读数**
+### 顺着证据读
 
-- 每个窗口与上一等长周期比较。节点标签的「上期 → 本期」显示两期的去重事件总数。涨跌使用 `comparison.state` 的同渠道占比，切换来源或场景不会改变全站基数。
-- 「综合」按热度排序。「新出现」合并档案首见与再现，首见优先。「上升」对应趋势页的「快速上升」，按可比占比增幅排序。两页使用同一份榜单序号。搜索只筛选可见主题，未成为图谱节点的词保留原名次。
-- 打开矩阵下方的「词榜」可查候选词及其类型、两期条数、来源数与曲线。词榜还包含仅从标题提取的专名，样本不足的首见线索单列。搜索到尚未上榜的候选词也能打开证据。
-- 「同现 / 本期」用所选时间窗口计算。2026 年 12 月 28 日的 30 天快照中，GPT-6.3 有 3 条独立事件，1 条也提到 OpenAI。因此 OpenAI 下方显示「GPT-6.3  1 / 3」。[点击对比](https://ai-stack.site/trends/?window=30d&word=GPT-6.3&word=OpenAI#kw-heading)后两条曲线分别计算各自的全部事件。网站更新后读数会随窗口变化。
-- 矩阵的虚线表示两个主题在所选窗口有共同事件。其他三个视图的节点、连线与已标注文章数取自全期图谱。只有能对应上榜主题的节点才显示当期排名和去重条数。
-- 节点详情以 `basis.as_of` 为截止时间，先筛选所选窗口内的证据，再显示前 6 条。换窗、加载失败或本期未上榜时清掉旧证据。跳转到趋势页可继续核对来源与对比词。
-- 结构视图的搜索索引覆盖全量节点，主线程只接收当前子图。社区和邻域均限制节点、边、粒子与 Canvas 像素数量。暂停动效或启用系统减少动态效果后，图谱仍可操作。
+1. 选 24 小时、7 天或 30 天。每个窗口都与上一等长周期对照。短窗口样本不足时切换到更长时间，不用全期数据补齐。
+2. 打开 [AI Agent 与机器人操作](https://ai-stack.site/scenarios/?window=30d&topic=tag%3AAI%20Agent&peer=tag%3A机器人操作)。在本次快照中，机器人操作的 5 条事件都提到了 AI Agent。外圈「同现 5 · 共 5 条」以机器人操作为分母，详情的 8% 来自 5 ÷ 61，以中心主题为分母。
+3. 点连线，或在「共同事件」中换成「强化学习」。对照本期、上期的交集和只有标题的条数。证据先求完整交集，再按时间从新到旧每页展示 5 条。共现不等于采用、依赖或因果，判断做法要回到原文。
+4. 点节点切换中心。键盘左右方向键选择节点，`Enter` 或空格切换中心，`Shift + Enter` 查看该边。手机点「榜单」选择中心。分享地址会保留 `window`、`topic` 和 `peer`，浏览器返回可恢复选择。
 
-验证已提交的数据与交互逻辑
+「导读」显示文章页的编辑开场。没有逐篇导读时，新文章可显示「阅读提示」或从已发布解读中取一句完整的「要点解读」。标题线索只接受标为「待核实」的问题。同一组事件里重复的提示只显示一次。所有条目都保留原题和出处，历史文件换版后，未能核对的中文开场会自动隐藏。
+
+### 榜单与结构
+
+| 视图 | 统计范围和用途 |
+| --- | --- |
+| 综合 | 当前窗口内，优先展示连接了更多不同技术概念的主题，再看关联总数和事件数。邻居优先展示多次出现的关系、方法与场景以及有摘要或正文可核对的材料。 |
+| 新出现、上升 | 与关键词榜共用判定口径和榜单编号。词榜里有些专名只来自标题，可能还没有图节点。 |
+| [品牌](https://ai-stack.site/scenarios/?scope=brands) | 机构与品牌按独立顺序显示，连向与它们同现的技术。来源渠道保留在证据和出处中。 |
+| [技术分层](https://ai-stack.site/scenarios/?mode=overview) | 全期技术结构，可开关语言、框架、模型、应用、场景等图层。 |
+| [标签社区](https://ai-stack.site/scenarios/?mode=community) | 根据文章中标签的共现关系聚合。一个社区的文章数按文章身份去重。 |
+| [节点邻域](https://ai-stack.site/scenarios/?mode=focus&node=tag%3A强化学习&window=30d) | 以节点为中心探索全期关联，右栏另列所选窗口内的主题证据，最多 6 条。 |
+
+打开技术关联时，页面先读趋势索引、时间窗口和事件历史。切到分层、社区或邻域后才加载结构图引擎与相关分片。没有 JavaScript 时仍能阅读构建时生成的主题清单并前往检索。
 
 ```bash
 python3 scripts/verify_graph.py --assets-only --public-dir blog/static
 node --test tests/js/graph-runtime.test.js tests/js/test_graph_workbench.mjs \
-  tests/js/test_graph_intelligence.mjs tests/js/test_trends.mjs
+  tests/js/test_graph_intelligence.mjs tests/js/test_graph_relations.mjs tests/js/test_trends.mjs
 ```
 
-完整静态构建后，用 Chromium 核对三个窗口的排行、曲线、两层画布、跨页筛选、空状态与节点证据
+完成[静态构建](#完整静态构建)后验证实际页面。
 
 ```bash
 python3 scripts/verify_graph.py --public-dir blog/public
 AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest tests/e2e/test_static_site.py -k test_graph_
 ```
-
-涉及图谱数据生成器时，运行 `python3 -m processor.tag_graph` 重建，再验证索引、分片哈希和确定性输出。
 
 ## 终端命令
 
@@ -272,8 +324,8 @@ AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest tests/e2e/test_static_s
 
 | 输入 | 结果 |
 | --- | --- |
-| `趋势 GPT-6.3，OpenAI` 或 `trends RAG,MCP` | 打开同一时间轴，最多四个词。中英文逗号都可以，词内保留空格。 |
-| `scenarios Claude` 或 `图谱 搜索 Claude` | 打开图谱并筛选对应主题或候选词。 |
+| `趋势 AI Agent，强化学习` 或 `trends RAG,MCP` | 打开同一时间轴，最多四个词。中英文逗号都可以，词内保留空格。 |
+| `scenarios RAG` 或 `图谱 搜索 RAG` | 打开图谱并筛选对应主题或候选词。 |
 | `search RAG` 或 `搜索 RAG` | 在全站 Pagefind 索引里查找相关文章。 |
 | `filter RAG` 或 `筛选 RAG` | 在归档当前页进一步筛选，单独输入 `filter` 清除本页关键词。原有 `/posts/?q=RAG` 链接仍有效。 |
 | `ls 5`、`open 2` | 查看本页前五条可见记录，或打开第 2 条。 |
@@ -289,6 +341,7 @@ Pagefind 在 Hugo 构建后生成浏览器端索引和受控结果 catalog：
 cd blog
 hugo --minify --cleanDestinationDir
 cd ..
+cp blog/data/content_quality.json blog/public/data/content-quality.json
 npm run build:search
 ```
 
@@ -309,7 +362,7 @@ npm test
 ### Python 全量回归
 
 ```bash
-python3 -m pytest -q
+python3 -m pytest -q --ignore=tests/e2e
 ```
 
 ### 完整静态构建
@@ -322,6 +375,7 @@ npm run build:css
 cd blog
 hugo --minify --cleanDestinationDir
 cd ..
+cp blog/data/content_quality.json blog/public/data/content-quality.json
 npm run build:search
 python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
 ```
@@ -351,7 +405,7 @@ python3 scripts/verify_graph.py --public-dir blog/public
 | `delete-post.yml` | 手动 | 内容删除 dry run、派生资产重建与部署 |
 
 1. PR 的 `Unit Tests` 必须对应当前提交。若期间主分支发生变化，先同步主分支并重新验证。
-2. 合并后打开 [Build and Deploy](https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml)，确认 `deploy` 和 `production-verify` 都成功。主分支推送使用已提交内容，定时任务才执行完整采集。
+2. 合并后打开 [Build and Deploy](https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml)，确认 `deploy` 和 `production-verify` 都成功。主分支推送沿用已提交内容。定时任务和启用 `refresh_data` 的手动任务执行完整采集。
 3. 比对[生产标记](https://ai-stack.site/ai_stack_release_v1.json)的 `exact_sha`、`release_id` 与构建记录。若持久化阶段产生数据提交，使用构建实际检出的 SHA。再实测四词对比、矩阵、词条和搜索。站点地图见 [sitemap.xml](https://ai-stack.site/sitemap.xml)。
 
 如果 `Protected PR Gate` 显示 `startup_failure` 且没有创建任何作业，先查看运行页的 Annotations。当前仓库只允许 `g5n-dev` 触发 `.github/workflows/pr-gate.yml` 的 `pull_request_target` 事件。若是公开仓库的事件限制，请按[部署指南中的 PR 检查配置](../DEPLOYMENT.md#pr-检查配置)核对触发者和路径。
@@ -367,9 +421,9 @@ python3 scripts/verify_graph.py --public-dir blog/public
 
 ### 图谱停在加载状态
 
-- 访问 `/data/tag-graph/index.json` 确认 HTTP 200。
-- 执行 `scripts/verify_graph.py` 检查每个分片 path、bytes 与 sha256。
-- 检查 Worker 脚本和固定版本 Cytoscape 依赖是否返回 200。
+- 技术关联先检查 `/data/stack-trends/index.json`，确认所选窗口和 `history` 的路径、长度、SHA-256 和截止时间一致。核对失败时，页面会移除旧证据。先排查部署是否混用了两版文件，再点重试。
+- 分层、社区、邻域再检查 `/data/tag-graph/index.json`、Worker 脚本与固定版本的 Cytoscape。运行 `python3 scripts/verify_graph.py --public-dir blog/public` 检查生成物。
+- 显示样本不足且索引完整时，切换到 7 天或 30 天。空窗口保留真实数据。
 
 ### 趋势筛选不生效
 
@@ -380,7 +434,7 @@ python3 scripts/verify_graph.py --public-dir blog/public
 ### 文章内容不完整
 
 - 检查 front matter 中的 `content_mode`、来源快照与截断说明。
-- 运行质量 manifest 和对应来源契约测试。
+- 运行 `python3 scripts/build_reading_guides.py --check`，核对来源摘要值、题名和公开段落。节选被截断或只有标题时可能没有可选句子。
 - 不用模型推测填补缺失原文；优先恢复来源或转为透明归档。
 
 ### 定时任务成功但没有新增文章
