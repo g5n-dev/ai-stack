@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { compileReadings } from "../../scripts/build_model_links.mjs";
 
 const require = createRequire(import.meta.url);
-const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows } =
+const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
 
@@ -78,6 +80,88 @@ for (const days of [7, 30]) {
     assert.equal(heat({ end, articles: [] }, days).length, 0);
   });
 }
+
+test("movement respects publisher order, tied metric ranks, lower-is-better and missing history", () => {
+  const rows = [
+    { name: "A", score: 1 }, { name: "B", score: 1 },
+    { name: "C", score: 2 }, { name: "D", score: 3 },
+  ];
+  const old = { rows: [["B", 1], ["C", 1], ["A", 1.7], ["E", 2]] };
+  const summarize = key => rankedRows(rows, key, old)
+    .map(({ position, movement: m }) => [position, m.from, m.delta, m.kind]);
+  assert.deepEqual(summarize("asr-zh"), [
+    [1, 3, 2, "up"], [1, 1, 0, "same"], [3, 1, -2, "down"], [4, 0, 0, "new"],
+  ]);
+  assert.deepEqual(summarize("asr-en"), [
+    [1, 3, 2, "up"], [2, 1, -1, "down"], [3, 2, -1, "down"], [4, 0, 0, "new"],
+  ]);
+  assert.equal(rankedRows(rows, "asr-zh", old)[0].movement.score, 1.7);
+  assert.ok(rankedRows(rows, "asr-zh").every(row => !row.movement));
+});
+
+test("distinct model profiles supersede labels only when both snapshots contain stable ids", () => {
+  const rows = ["aa", "bb", "cc"].map((id, i) => ({
+    name: i < 2 ? "Same model" : "Other", score: 4 - i,
+    p50_usd: null, url: "https://arena.ai/leaderboard/models/" + id,
+  }));
+  const snapshot = { source: "snapshot", rows: [["bb", 4], ["cc", 3], ["aa", 2]] };
+  assert.deepEqual(rankedRows(rows, "arena", snapshot).map(r => r.movement.delta), [2, -1, -1]);
+  const archive = { source: "archive", rows: [["Same model", 3], ["Other", 2], ["other", 1]] };
+  assert.ok(rankedRows(rows, "arena", archive).every(row => !row.movement));
+});
+
+test("top movers use absolute changes and best place on debut without relabelling the list", () => {
+  const names = ["A", "B", "N", "D", "F", "M", "C"];
+  const source = names.map((name, i) => ({ name, score: 10 - i }));
+  const old = { rows: ["C", "D", "F", "A", "E", "B"].map((name, i) => [name, 6 - i]) };
+  const all = rankedRows(source, "mmmu", old);
+  const groups = highlights(all);
+  assert.deepEqual(groups.up.map(r => r.position), [2, 1]);
+  assert.deepEqual(groups.down.map(r => r.position), [7, 4, 5]);
+  assert.deepEqual(groups.new.map(r => r.position), [3, 6]);
+  assert.deepEqual(all.map(r => r.item.name), names);
+});
+
+test("heat counts a departed leader in the prior period and does not fabricate an empty baseline", () => {
+  const snapshot = { end: 90 * DAY, articles: [
+    { url: "before-1", models: ["X", "A"], at: 78 * DAY },
+    { url: "before-2", models: ["X"], at: 79 * DAY },
+    { url: "current", models: ["A", "B"], at: 89 * DAY },
+  ] };
+  const now = rankedRows(heat(snapshot, 7));
+  assert.deepEqual(now.map(r => [r.position, r.movement.kind, r.movement.from]),
+    [[1, "up", 2], [1, "new", 0]]);
+  snapshot.articles.splice(0, 2);
+  assert.ok(rankedRows(heat(snapshot, 7)).every(r => !r.movement));
+});
+
+test("the build preserves article order, exact matches and continuations using only verified local records", () => {
+  const docs = Array.from({ length: 9 }, (_, i) => ({
+    url: i === 8 ? "/other/" : "/posts/doc-" + i + "/", summary: "example " + i,
+    title: (i === 7 ? "GPT-4.1" : "GPT-4") + " test " + i, source: "arxiv", date: "2026-12-0" + (i + 1),
+  }));
+  const catalog = {
+    schema_version: "pagefind_result_catalog_v1", summary_codepoints: 120,
+    source_fragment_tree_sha256: "b".repeat(64), record_count: docs.length,
+    records: Object.fromEntries(docs.map((row, i) => ["zh_111111" + i, row])),
+    basis: { basis_schema_version: "repository_build_basis_v1", code_sha: "a".repeat(40), content_sha: "b".repeat(40) },
+  };
+  const boards = { arena: { rows: ["GPT-4", "GPT-4 (original)", "GPT-4.1"].map(name => ({ name })) } };
+  const { index, pages } = compileReadings(boards, catalog);
+  for (const [hash, json] of pages) assert.equal(createHash("sha256").update(json).digest("hex"), hash);
+  const load = hash => JSON.parse(pages.get(hash));
+  const [first, directory] = index.arena;
+  const { hashes, slots } = load(directory);
+  assert.deepEqual(slots, [0, 0, 1]);
+  assert.equal(first, hashes[0]);
+  const page = load(first);
+  assert.equal(page.total, 7);
+  assert.deepEqual(page.docs, docs.slice(3, 7).reverse());
+  assert.deepEqual(load(page.more), docs.slice(0, 3).reverse());
+  assert.deepEqual(load(hashes[1]).docs, [docs[7]]);
+  assert.equal(load(hashes[1]).more, null);
+  assert.throws(() => compileReadings(boards, { ...catalog, record_count: 1 }));
+});
 
 function evidence(titles, name, key = "arena") {
   return related(titles.map(title => ({ title, match: normal(title) })), { name }, key);

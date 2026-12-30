@@ -82,7 +82,7 @@
     return name.toLowerCase().replace(/ \((?:high|medium|max|xhigh)\)$/i, "")
       .replace(/[\s-]/g, "");
   }
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = { types, money, estimate, rateDescription, matchName, covers };
     return;
   }

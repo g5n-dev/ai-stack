@@ -59,6 +59,37 @@ class Server(ThreadingHTTPServer):
 
 
 ROUTES = {
+    "models": (
+        "/models/",
+        """document.querySelector('.rank-entry[aria-pressed="true"]')?.offsetHeight &&
+        document.querySelector('#rank-outbound, .rank-outbound a') &&
+        document.querySelector('#rank-links a')?.offsetHeight &&
+        document.querySelectorAll('.rank-winner:not([hidden])').length === 3""",
+    ),
+    "model-lookup": (
+        "/models/?board=arena&q=opus5.6",
+        """document.querySelector('#rank-model')?.textContent.includes("Opus 5.6") &&
+        document.querySelector('#rank-links a')?.offsetHeight &&
+        document.querySelector('.rank-group[data-key="webdev"] a.rank-match')?.offsetHeight""",
+    ),
+    "model-heat": (
+        "/models/?board=heat",
+        """document.querySelector('#rank-links a')?.offsetHeight &&
+        document.querySelector('button.rank-entry[aria-pressed="true"]')?.offsetHeight""",
+    ),
+    "model-prices": (
+        "/models/?board=prices&kind=text",
+        """document.querySelector('#price-rows li a')?.offsetHeight""",
+    ),
+    "model-catalog": (
+        "/models/?board=catalog",
+        """document.querySelector('#catalog-list li a')?.offsetHeight""",
+    ),
+    "search": (
+        "/search/",
+        """document.querySelector('.heat-tile')?.offsetHeight &&
+        document.querySelector('#search-query')?.offsetHeight""",
+    ),
     "graph": (
         "/scenarios/",
         """window.graphSignals?.model?.overlaps &&
@@ -97,7 +128,7 @@ ROUTES = {
     ),
 }
 
-MEASURE = """(() => {
+MEASURE = r"""(() => {
   let cls = 0, blocked = 0;
   new PerformanceObserver(list => {
     for (const item of list.getEntries()) if (!item.hadRecentInput) cls += item.value;
@@ -113,7 +144,12 @@ MEASURE = """(() => {
         const entries = [...performance.getEntriesByType("navigation"),
                          ...performance.getEntriesByType("resource")];
         const sum = key => entries.reduce((total, item) => total + item[key], 0);
+        const related = /\/(?:pagefind\/catalog\.json|models\/reading\/[^/]+\.json)$/;
+        const evidence = entries.filter(item => related.test(new URL(item.name).pathname));
         const sample = {draw_ms: draw, frame_ms: ready, requests: entries.length,
+          evidence_bytes: evidence.reduce((total, item) => total + item.encodedBodySize, 0),
+          evidence_decoded: evidence.reduce((total, item) => total + item.decodedBodySize, 0),
+          rank_children: document.querySelectorAll('#rank-rows *').length,
           nodes: document.getElementsByTagName('*').length,
           ranking_svg_children: document.querySelectorAll('#signal-list svg *').length,
           svg_children: document.querySelectorAll('svg *').length,

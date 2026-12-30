@@ -11,6 +11,7 @@ from collections.abc import Generator
 from contextlib import nullcontext
 from datetime import datetime, timedelta
 from functools import partial
+from html import escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
@@ -603,6 +604,9 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
         )
         assert ("沿用" in page.locator("#rank-caption").inner_text()) == scores[key]["retained"]
         expected = scores[key]["rows"]
+        expect(page.locator(".rank-entry")).to_have_count(min(len(expected), 25))
+        if len(expected) > 25:
+            page.locator("#rank-all").click()
         actual = page.locator(".rank-entry").evaluate_all(
             """rows => rows.map(row => [row.dataset.model,
               row.querySelector('.rank-value').textContent, !!row.querySelector('small')])"""
@@ -636,9 +640,130 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
             )
         page.go_back()
         expect(page.locator("#rank-model")).to_have_text(expected[0]["name"])
-    assert requests.count(f"{site_url}/pagefind/catalog.json") == 1
+    assert f"{site_url}/pagefind/catalog.json" not in requests
+    assert any("/models/reading/" in url for url in requests)
     assert all(url.startswith(site_url + "/") for url in requests)
     assert _basic_wcag_violations(page) == []
+
+
+def test_model_movement_filters_keep_real_places_and_honor_motion(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    # Use a fixed comparison in this browser only. Future source updates may
+    # have no new entrants. Keep the published order, links and scores intact.
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    rows = board["rows"]
+    day = datetime.fromisoformat(board["as_of"]) - timedelta(days=1)
+    before = [rows[1], rows[0], {"url": "/models/prior-only"}, *rows[3:]]
+    board["previous"] = {
+        "source": "snapshot",
+        "edition": board["edition"],
+        "as_of": day.date().isoformat(),
+        "rows": [[r["url"].rsplit("/", 1)[1], rows[i]["score"]] for i, r in enumerate(before)],
+    }
+    scores["asr-zh"].pop("previous", None)
+    html = (public_dir / "models/index.html").read_text()
+    fixture = re.sub(
+        r"""data-scores=(["']).*?\1""",
+        lambda _: f'data-scores="{escape(json.dumps(scores))}"',
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    page.route(
+        f"{site_url}/models/",
+        lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"),
+    )
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.goto(f"{site_url}/models/")
+    expect(page.locator("#rank-period")).to_contain_text(day.date().isoformat())
+    lanes = page.locator(".rank-lane")
+    expect(lanes).to_have_count(3)
+    expect(page.locator("#rank-replay")).to_be_hidden()
+    for i, key in enumerate(("up", "down", "new")):
+        lane = page.locator(f'.rank-lane[data-move="{key}"]')
+        expect(lane).to_be_visible()
+        expect(lane.locator("strong")).to_have_text(rows[i]["name"])
+        lane.press("Enter")
+        expect(page.locator(".rank-entry:focus")).to_have_attribute("data-position", str(i + 1))
+        expect(page.locator("#rank-model")).to_have_text(rows[i]["name"])
+        expect(page.locator(".rank-history")).to_have_attribute("data-move", key)
+        expect(page.locator("#rank-rows .rank-entry")).to_have_count(1)
+        assert parse_qs(urlparse(page.url).query)["move"] == [key]
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    expect(page.locator(".rank-history")).to_contain_text("未上榜")
+    expect(page.locator('.rank-lane[data-move="new"]')).to_contain_text("新晋前十")
+    page.go_back()
+    expect(page.locator(".rank-history")).to_have_attribute("data-move", "down")
+    page.go_forward()
+    expect(page.locator(".rank-history")).to_have_attribute("data-move", "new")
+    page.locator("#rank-filter").fill("no-such-version-000001")
+    expect(page.locator("#rank-filter-empty")).to_be_visible()
+    page.locator("#rank-filter-clear").click()
+    assert "move" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-unmatched")).to_be_visible()
+    page.locator("#rank-filter").fill("")
+    expect(page.locator(".rank-entry")).to_have_count(25)
+    page.emulate_media(reduced_motion="no-preference")
+    replay = page.locator("#rank-replay")
+    replay.click()
+    assert page.locator("#rank-movement").evaluate(
+        "e => e.getAnimations({subtree:true}).length > 0"
+    )
+    lane = lanes.first
+    canvas = lane.locator("canvas")
+    assert canvas.evaluate("c => c.width * c.height > 0 && c.width <= 2 * c.clientWidth")
+    frame = canvas.evaluate("c => c.toDataURL()")
+    page.wait_for_function(
+        "last => document.querySelector('.rank-flight').toDataURL() !== last", arg=frame
+    )
+    page.emulate_media(reduced_motion="reduce")
+    expect(replay).to_be_hidden()
+    assert page.locator("#rank-movement").evaluate("e => !e.getAnimations({subtree:true}).length")
+    page.locator('[data-rank-group="语音"]').click()
+    page.locator('.rank-task[data-key="asr-zh"] button').click()
+    expect(page.locator("#rank-period")).to_contain_text("暂无可比")
+    expect(page.locator("#rank-lanes")).to_be_hidden()
+    expect(page.locator("#rank-filters")).to_be_hidden()
+    expect(page.locator(".rank-shift")).to_have_count(0)
+
+
+def test_model_first_load_and_reading_continuation(page: Page, site_url: str) -> None:
+    requests: list[str] = []
+    page.on("request", lambda request: requests.append(urlparse(request.url).path))
+    page.goto(f"{site_url}/models/")
+    expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    assert not any(p.startswith(("/models/reading/", "/pagefind/")) for p in requests)
+    assert "/js/search.js" not in requests
+    seed = page.locator("#rank-reading").evaluate("e=>JSON.parse(e.content.textContent)")
+    assert len(seed["index"]) == 19
+    assert len(json.dumps(seed, ensure_ascii=False).encode()) < 9000
+    expect(page.locator("#rank-links a")).to_have_count(len(seed["preview"]["docs"]))
+    assert "暂时无法读取" not in page.locator("#rank-explanation").inner_text()
+    page.goto(f"{site_url}/models/?board=mmmu")
+    expect(page.locator("#rank-links a")).to_have_count(4)
+    before = page.locator("#rank-links a").all_text_contents()
+    page.locator("#rank-more button").click()
+    expect(page.locator("#rank-links a").nth(4)).to_be_focused()
+    assert page.locator("#rank-links a").all_text_contents()[:4] == before
+    assert len([r for r in requests if r.startswith("/models/reading/")]) == 2
+    assert "/pagefind/catalog.json" not in requests
+
+
+def test_model_plain_html_contains_all_scores(browser: Browser, site_url: str) -> None:
+    context = browser.new_context(java_script_enabled=False)
+    try:
+        page = context.new_page()
+        page.goto(f"{site_url}/models/")
+        page.get_by_role("link", name="查看全部评测分数和来源").click()
+        scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+        for key, board in scores.items():
+            items = page.locator(f"section#{key} li")
+            expect(items).to_have_count(len(board["rows"]))
+            expect(items.last).to_contain_text(board["rows"][-1]["name"])
+    finally:
+        context.close()
 
 
 def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_url: str) -> None:
@@ -734,7 +859,9 @@ def test_model_lookup_from_an_empty_board_opens_the_right_configuration(
     expect(field).to_have_value("opus5.6")
     expect(page.locator(".rank-entry:focus")).to_have_attribute("data-position", str(rank))
     expect(page.locator("#rank-model")).to_have_text(target["name"])
-    assert requests.count(f"{site_url}/pagefind/catalog.json") == 1
+    expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    assert f"{site_url}/pagefind/catalog.json" not in requests
+    assert any("/models/reading/" in url for url in requests)
     assert all(url.startswith(site_url + "/") for url in requests)
     page.go_back()
     expect(board).to_have_attribute("data-mode", "asr-zh")
@@ -997,11 +1124,15 @@ def test_model_catalog_filters_specs_without_borrowing_platform_prices(
     assert all(url.startswith(site_url + "/") for url in requests)
 
 
-def test_model_board_mobile_keeps_official_information_if_catalog_fails(
-    page: Page, site_url: str
+@pytest.mark.parametrize("status", [503, 200])
+def test_model_board_mobile_keeps_official_information_if_reading_fails(
+    page: Page, site_url: str, status: int
 ) -> None:
     page.set_viewport_size({"width": 360, "height": 740})
-    page.route("**/pagefind/catalog.json", lambda route: route.fulfill(status=503, body=""))
+    page.route(
+        "**/models/reading/*.json",
+        lambda route: route.fulfill(status=status, body='{"label":"wrong version","docs":[]}'),
+    )
     page.goto(f"{site_url}/models/?board=asr-zh")
     expect(page.locator("#rank-explanation")).to_contain_text("暂时无法读取")
     row = page.locator(".rank-entry").nth(2)

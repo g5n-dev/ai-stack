@@ -121,7 +121,7 @@
     }
     return records;
   }
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = { specification, flatten, priceText, normalize, bandOf, cardIndex, cardLink, label, accepts };
     return;
   }

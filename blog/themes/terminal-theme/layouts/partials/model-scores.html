@@ -1,0 +1,29 @@
+{{- /* The full static table is always available, without paying for a second
+       copy of every name and score on each interactive visit. */ -}}
+<!doctype html>
+<html lang="{{ .Site.LanguageCode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>全部评测分数 · {{ .Site.Title }}</title>
+</head>
+<body data-pagefind-ignore="all">
+  <main>
+    <a href="{{ .RelPermalink }}">← 返回模型榜单</a>
+    <h1>全部评测分数</h1>
+    <p>以下为各榜原始顺序。相同分数的名次规则以对应榜单为准。</p>
+    <nav aria-label="跳到评测">
+      <ul>{{ range .Site.Data.model_tasks }}<li><a href="#{{ .key }}">{{ .title }} · {{ .label }}</a></li>{{ end }}</ul>
+    </nav>
+    {{- $scores := .Site.Data.model_benchmarks -}}
+    {{ range $task := .Site.Data.model_tasks }}{{ with index $scores .key }}
+      <section id="{{ $task.key }}">
+        <h2><a href="{{ $task.url }}">{{ $task.title }} · {{ $task.label }} ↗</a></h2>
+        <p>{{ $task.metric }} · {{ if $task.lower }}越低越好{{ else }}越高越好{{ end }} · {{ .as_of }}{{ if .retained }} · 沿用上次数据{{ end }}</p>
+        <ul>{{ range .rows }}<li>{{ .name }} · {{ .score }}{{ $task.unit }}{{ if .author }}（作者报分）{{ end }}</li>{{ end }}</ul>
+      </section>
+    {{ end }}{{ end }}
+  </main>
+</body>
+</html>
