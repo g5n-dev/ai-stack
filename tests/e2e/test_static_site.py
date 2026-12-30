@@ -1101,6 +1101,39 @@ def test_annual_chapters_keep_the_field_and_link_the_exact_dates(page: Page, sit
     assert "chapter" not in parse_qs(urlparse(page.url).query)
 
 
+def test_product_chapter_replays_without_changing_the_observed_day(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 320, "height": 768})
+    page.goto(
+        f"{site_url}/models/?board=arena&period=year&year=2026&watch=GPT"
+        "&chapter=feature&event=2026-12-14.guide#rank-movement"
+    )
+    expect(page.locator("#rank-event-title")).to_have_text("ChatGPT Skydive")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-12-14")
+    expect(page.locator("#rank-event-scene")).to_contain_text("产品动态")
+    expect(page.locator("#rank-event-note a")).to_have_text("官方公告 ↗")
+    expect(page.locator("#rank-year-cheer")).to_have_attribute("data-name", "GPT")
+    day = page.locator("#rank-year-day")
+    expect(day).to_have_text("2026-12-15")
+    page.locator("#rank-pilot-play").click()
+    expect(day).to_have_text("2026-12-15")
+    for _ in range(2):
+        page.locator("#rank-year-events").click()
+        page.get_by_label("筛选事件类型").select_option("reset")
+        page.get_by_label("搜索回放事件").fill("2026-09-10")
+        page.locator("#rank-event-log [data-kind=reset]").click()
+        expect(page.locator("#rank-event-kind")).to_have_text("额度重置")
+        expect(page.locator("#rank-event-note a")).to_have_text("阅读原文 ↗")
+        assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-10.reset"]
+        page.reload()
+        expect(page.locator("#rank-event-date")).to_have_text("2026-09-10")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#rank-year-presets [data-family=GLM]").click()
+    assert "event" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-year-chapters [data-chapter=feature]")).to_be_hidden()
+
+
 def test_model_github_hearts_are_opt_in_read_only_and_reversible(page: Page, site_url: str) -> None:
     base = "https://api.github.com/repos/g5n-dev/ai-stack/issues/"
     pinned = json.loads((ROOT / "blog/data/model_cheers.json").read_bytes())

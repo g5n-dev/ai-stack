@@ -97,7 +97,7 @@ function main() {
     const path = new URL("../data/model-history/2026/" + key + ".json", import.meta.url);
     const record = timeline(data, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
     if (!annual.chartYears(record).length) continue;
-    record.news = compileEvents(record, library, readings);
+    record.news = compileEvents(record, library, readings, key);
     const page = JSON.stringify(record);
     years[key] = sha(page);
     pages.set(years[key], page);

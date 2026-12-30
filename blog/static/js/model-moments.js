@@ -87,7 +87,9 @@
     const resolve = ids => ids.map(i => models.get(source.names[i].toLowerCase())).filter(Boolean);
     const news = (source.news || []).filter(([date]) => date.startsWith(year + "-") && date <= dates.at(-1))
       .map(([date, kind, model, note, url, ids, to = []]) =>
-        ({ date, kind, model, note, url, rows: resolve(ids), to: resolve(to) }));
+        ({ date, kind, model, note, url, product: typeof ids === "string" ? ids : "",
+          rows: typeof ids === "string" ? all.filter(row => row.family === ids) : resolve(ids),
+          to: resolve(to) }));
     return { dates, all, frames, leaders, records, lower, better, families: available, tiers, news };
   }
 
@@ -122,10 +124,11 @@
   // A public announcement has its own calendar date. The playhead uses
   // the next measured snapshot (or the last one in a filtered range).
   // This never adds a row, interpolates a score or infers a shutdown.
-  function datedEvents(stats, included, first, end) {
+  function datedEvents(stats, included, first, end, allowProducts) {
     const events = [];
     for (const info of stats.news) {
-      const { date, kind, model, note, url } = info;
+      const { date, kind, model, note, url, product } = info;
+      if (product && !allowProducts) continue;
       const rows = info.rows.filter(row => included.has(row));
       if (!rows.length) continue;
       let tick = first;
@@ -143,7 +146,7 @@
       const receiver = info.to.length && stats.frames[tick].find(e => included.has(e.row) && info.to.includes(e.row));
       const weight = kind === "report" ? 45 : ["launch", "open", "price"].includes(kind) ? 85 : 80;
       events.push({ kind, weight, tick, date, entry: receiver || entry,
-        donor: receiver ? entry.row : null, model, url, note });
+        donor: receiver ? entry.row : null, model, url, note, product });
     }
     return events;
   }
@@ -261,7 +264,9 @@
         seen.add(e.kind);
       }
     }
-    const external = datedEvents(stats, included, first, end);
+    // A product-wide change must not be attributed to a specific version.
+    const allowProducts = !terms.length && !tier && !sota && (!follow || stats.families.includes(follow));
+    const external = datedEvents(stats, included, first, end, allowProducts);
     events.push(...external);
     highlights.push(...external);
     const calendar = e => e.date || stats.dates[e.tick];
@@ -308,13 +313,14 @@
     duel: ["pass", "lead", "defend", "record", "rise", "fall"],
     arrival: ["debut", "relay", "launch", "preview"],
     power: ["boost", "open", "price"],
+    feature: ["guide", "reset", "voice", "portrait"],
     sunset: ["sunset", "transfer", "retire", "shutdown"],
     report: ["report"],
   };
   function scenes(race, track, lap) {
     if (!track && lap === 1) return race.featured;
     const kinds = chapters[track] || ["launch", "boost", "transfer", "pass", "open", "defend",
-      "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview"];
+      "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview", ...chapters.feature];
     // Rotate through real events on later laps. Prefer different kinds
     // and families. Shared dates stay separate in the searchable archive.
     const eligible = race.events.filter(e => kinds.includes(e.kind));

@@ -5,7 +5,8 @@ import family from "../blog/static/js/model-family.js";
 
 const folder = new URL("../data/model-events/", import.meta.url);
 const day = /^\d{4}-\d\d-\d\d$/;
-const kinds = new Set(["launch", "preview", "boost", "open", "price", "sunset",
+const productKinds = new Set(["reset", "guide", "voice", "portrait"]);
+const kinds = new Set([...productKinds, "launch", "preview", "boost", "open", "price", "sunset",
   "retire", "shutdown", "transfer"]);
 const plain = (s, max) => typeof s === "string" && s.length && s.length <= max &&
   s === s.trim() && !/[\x00-\x1f\x7f<>]/u.test(s);
@@ -38,9 +39,10 @@ export function validateEvents({ sources, events }, year) {
     if (link.protocol !== "https:" || link.username || link.password ||
         !plain(url, 420)) throw Error("Expected an HTTPS source");
   }
-  return events.map(({ date, kind, model, note, source, match = [model], to }) => {
+  return events.map(({ date, kind, model, note, source, match = [model], to, family: product }) => {
     const id = JSON.stringify([date, kind, model]);
-    if (!validDate(date) || date.slice(0, 4) !== year || seen.has(id) ||
+    if (!validDate(date) || (year && date.slice(0, 4) !== year) || seen.has(id) ||
+        (productKinds.has(kind) ? !plain(product, 37) : product !== undefined) ||
         !kinds.has(kind) || !Object.hasOwn(sources, source) ||
         !plain(model, 85) || !plain(note, 160) || !Array.isArray(match) ||
         !match.length || !match.every(name => plain(name, 90)) ||
@@ -48,14 +50,17 @@ export function validateEvents({ sources, events }, year) {
       throw Error("Incomplete or duplicate model event " + id);
     }
     seen.add(id);
-    return { date, kind, model, note, url: sources[source], labels: match.map(signature),
+    return { date, kind, model, note, url: sources[source], labels: match.map(signature), product,
       to: to && signature(to) };
   });
 }
 
 export function eventLibrary() {
-  return readdirSync(folder).filter(file => /^\d{4}\.json$/.test(file)).sort().flatMap(file =>
+  const curated = readdirSync(folder).filter(file => /^\d{4}\.json$/.test(file)).sort().flatMap(file =>
     validateEvents(JSON.parse(readFileSync(new URL(file, folder), "utf8")), file.slice(0, 4)));
+  const feed = JSON.parse(readFileSync(new URL("feed.json", folder), "utf8"));
+  if (feed.schema !== 1) throw Error("Unknown model feed");
+  return curated.concat(validateEvents(feed).map(e => ({ ...e, automatic: true })));
 }
 
 // A dated local article can be discovered without inventing a launch.
@@ -76,7 +81,7 @@ export function coverage(records) {
   return news.sort((a, b) => a.url.length - b.url.length || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
 }
 
-export function compileEvents(record, library, readings = []) {
+export function compileEvents(record, library, readings = [], board = "") {
   const years = new Set(record.frames.map(([d]) => d.slice(0, 4)));
   const names = record.names.map(key);
   const matches = labels => {
@@ -89,11 +94,24 @@ export function compileEvents(record, library, readings = []) {
     }
     return ids;
   };
-  const reports = new Set(), result = [];
+  const reports = new Set(), result = [], covered = new Set();
+  const products = ["arena", "arena-zh", "swe", "webdev"].includes(board) ?
+    new Set(record.names.map(family.familyOf)) : new Set();
   for (const item of [...library, ...readings]) {
     if (!years.has(item.date.slice(0, 4))) continue;
-    const ids = matches(item.labels);
+    // A consumer feature affects a product, not a particular benchmark row.
+    // Carry only the family name in the wire format, never a guessed model.
+    if (item.product && !products.has(item.product)) continue;
+    const ids = item.product || [...new Set(matches(item.labels))];
     if (!ids.length) continue;
+    if (item.kind !== "report") {
+      const group = ["preview", "open", "launch"].includes(item.kind) ? "release" : item.kind;
+      const slots = item.product ? [item.model] : [key(item.model), ...ids];
+      const claims = slots.map(id => item.date + ":" + group + ":" + id);
+      // Reviewed aliases and scope take precedence over a matching notice.
+      if (item.automatic && claims.some(k => covered.has(k))) continue;
+      for (const claim of claims) covered.add(claim);
+    }
     if (item.kind === "report") {
       const key = item.date + ":" + ids.join(",");
       if (reports.has(key)) continue;

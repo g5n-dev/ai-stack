@@ -283,6 +283,30 @@ test("chapters rotate dated highlights, stay chronological and never isolate a r
   assert.equal(race.events.length, 37);
 });
 
+test("a product feature uses the family pilot and never adds a score or a dated sample", () => {
+  const board = {
+    names: ["GPT-6.3 Astra (Max)", "GLM-5.1"],
+    frames: [["2026-12-11", [0, 83, 1, 81]], ["2026-12-15", [1, 86, 0, 84]]],
+  };
+  const library = eventLibrary();
+  const news = compileEvents(board, library, [], "arena");
+  const stats = seriesFor({ ...board, news }, "2026", false);
+  const projection = raceFor(stats, {follow: "GPT"});
+  const feature = projection.events.find(e => e.kind === "guide");
+  assert.equal(feature.date, "2026-12-14");
+  assert.equal(feature.product, "GPT");
+  assert.equal(feature.model, "ChatGPT Skydive");
+  assert.equal(feature.entry.rank, 2);
+  assert.equal(stats.dates[feature.tick], "2026-12-15");
+  assert.deepEqual(projection.frames.map(f => f.map(e => e.score)), [[83, 81], [86, 84]]);
+  assert.equal(scenes(projection, "feature", 1).some(e => e.kind === "guide"), true);
+  assert.equal(news.filter(e => e[1] === "launch" && e[0] === "2026-12-11").length, 1);
+  assert.equal(compileEvents(board, library, [], "image").some(e => e[1] === "guide"), false);
+  for (const filters of [{ query: "GPT-6.3" }, { series: "GLM" }, { tier: "Max" }]) {
+    assert.equal(raceFor(stats, filters).events.some(e => e.product), false);
+  }
+});
+
 test("going missing is not retirement; a provider's different product and API dates survive", () => {
   const data = {
     names: ["chatgpt-4o-latest-20250326", "gpt-4o", "Claude Opus 4.1", "new"],

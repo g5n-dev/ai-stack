@@ -426,7 +426,7 @@
     });
     return chartSheet;
   }
-  const yearParams = ["track", "year", "series", "tier", "top", "sota", "chart", "unique", "watch", "chapter"];
+  const yearParams = ["track", "year", "series", "tier", "top", "sota", "chart", "unique", "watch", "chapter", "event"];
   async function openChart(params) {
     const hash = reading?.years?.[task.key];
     const token = ++chartToken;

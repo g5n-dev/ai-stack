@@ -422,6 +422,7 @@
 #rank-year-chapters [data-chapter=duel] { --accent: #ffb266; }
 #rank-year-chapters [data-chapter=arrival] { --accent: #deb9ff; }
 #rank-year-chapters [data-chapter=power] { --accent: #a8ed9b; }
+#rank-year-chapters [data-chapter=feature] { --accent: #ffdb83; }
 #rank-year-chapters [data-chapter=sunset] { --accent: #ff99bb; }
 #rank-year-chapters [data-chapter=report] { --accent: #75bcff; }
 #rank-year-chapters button::before {
@@ -528,6 +529,7 @@
 @media (max-width: 355px) {
   #rank-year-event { min-height: 219px; grid-template-columns: 52px minmax(0,1fr); }
   .year-tabs button { font-size: 12px; }
+  #rank-year-chapters button { padding-inline: 3px; }
   #rank-year-unit, #rank-year-position { font-size: 11px; }
   .year-transport { gap: 1px; }
 }

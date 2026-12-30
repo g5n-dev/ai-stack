@@ -8,6 +8,7 @@
     lead: "登顶", defend: "卫冕", record: "刷新纪录", rise: "上升", fall: "回落",
     launch: "正式发布", preview: "抢先预览", open: "开放权重", boost: "能力升级",
     price: "价格下调", report: "站内报道", sunset: "迁移预告",
+    reset: "额度重置", guide: "桌面引导", voice: "实时语音", portrait: "图像编辑",
     retire: "产品退场", shutdown: "接口关闭", transfer: "服务交接",
     focus: "正在追踪", now: "当期成绩", cheer: "打 call",
   };
@@ -104,7 +105,7 @@
       ctx.clearRect(0, 0, art.width, art.height);
       const kind = state.event?.kind;
       const pose = kind === "fall" ? "react" : ["defend", "lead", "record", "cheer"].includes(kind) ?
-        "win" : ["pass", "debut", "rise", "relay", "launch", "open", "boost", "price"].includes(kind) ? "cast" : "";
+        "win" : ["pass", "debut", "rise", "relay", "launch", "open", "boost", "price", "guide", "portrait", "voice"].includes(kind) ? "cast" : "";
       const tile = active() && racers.get(active(), art.width, pose);
       if (tile) ctx.drawImage(tile, 0, 0, art.width, art.height);
     }
@@ -156,13 +157,14 @@
       support.hidden = true;
       if (!event) return;
       if (event.url) {
-        const link = node("a", event.kind === "report" ? "阅读原文 ↗" : "官方公告 ↗");
+        const report = event.kind === "report" || event.url.startsWith("https://latent.space/");
+        const link = node("a", report ? "阅读原文 ↗" : "官方公告 ↗");
         link.href = event.url;
         link.target = "_blank";
         link.rel = "noopener";
         note.append(" ", link);
-        if (event.date !== stats.dates[event.tick]) {
-          sceneNote.textContent = "榜单对照期 " + stats.dates[event.tick];
+        if (event.product || event.date !== stats.dates[event.tick]) {
+          sceneNote.textContent = (event.product ? "产品动态 · " : "") + "榜单对照期 " + stats.dates[event.tick];
           sceneNote.hidden = false;
         }
       }
@@ -171,12 +173,15 @@
       headline(event, color, ability);
       const role = racers.suit(row).role;
       avatar.dataset.role = role;
-      avatar.lastElementChild.textContent = ability;
-      avatar.title = "播放 " + row.name + (role ? " · " + role : "") + " 的动作「" + ability + "」";
+      avatar.lastElementChild.textContent = event.product ? "重演" : ability;
+      avatar.title = event.product ? "重演 " + event.model + " · " + kinds[event.kind] :
+        "播放 " + row.name + (role ? " · " + role : "") + " 的动作「" + ability + "」";
       avatar.setAttribute("aria-label", avatar.title);
       portrait();
-      root.AIStackCheers.bind(cheer, row.name, () => activate(row, true));
-      root.AIStackCheers.support(support, row.name);
+      if (event.product) {
+        root.AIStackCheers.bind(cheer, event.product, () => visit(event.tick, event), "series");
+      } else root.AIStackCheers.bind(cheer, row.name, () => activate(row, true));
+      root.AIStackCheers.support(support, event.product || row.name);
       if (state.age === 0 && card.animate) {
         card.animate([{ transform: "translateY(4px)", opacity: .75 }, { transform: "translateY(-2px)", opacity: 1 },
           { transform: "translateY(0)" }], { duration: 390, easing: "ease-out" });
@@ -442,6 +447,12 @@
           item.append(node("time", dateOf(e, stats)), node("b", kinds[e.kind]),
             node("strong", e.model || e.entry.name), node("span", explain(e, format)));
           item.onclick = () => {
+            if (e.product || new URLSearchParams(location.search).has("event")) {
+              const url = new URL(location.href);
+              if (e.product) url.searchParams.set("event", e.date + "." + e.kind);
+              else url.searchParams.delete("event");
+              history.replaceState(null, "", url);
+            }
             visit(e.tick, e);
             canvas.focus({ preventScroll: true });
             canvas.scrollIntoView({ block: "center" });
@@ -582,6 +593,7 @@
     }
     function save() {
       const url = new URL(location.href);
+      url.searchParams.delete("event");
       const opt = settings();
       const values = { series: opt.series, tier: opt.tier, top: opt.limit === 20 ? "" : opt.limit,
         unique: opt.unique ? "1" : mixed ? "0" : "", watch: opt.follow,
@@ -640,7 +652,12 @@
       state.event = null;
       resetFocus();
       layout(false); // start and visit draw the selected frame immediately.
-      if (preserve >= 0) {
+      const cue = !remember && params.get("event");
+      const moment = cue && playlist.find(e => e.product && e.date + "." + e.kind === cue);
+      if (moment) {
+        markScenes();
+        visit(moment.tick, moment);
+      } else if (preserve >= 0) {
         markScenes();
         visit(clamp(preserve, first, end), null, false);
       }
@@ -764,6 +781,7 @@
     on(byId("key-all"), "click", () => { expandedKey = !expandedKey; standings(); });
     on(byId("release"), "click", () => visit(state.tick, null, false));
     on(byId("pilot-play"), "click", () => {
+      if (state.event?.product) { visit(state.event.tick, state.event); return; }
       const row = active();
       if (row) {
         state.focus = null;

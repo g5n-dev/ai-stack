@@ -1,0 +1,1850 @@
+{
+  "events": [
+    {
+      "date": "2026-01-14",
+      "kind": "launch",
+      "model": "GLM-Image",
+      "note": "智谱在模型发布页公布了这一版本。",
+      "proof": "GLM-Image",
+      "source": "glm"
+    },
+    {
+      "date": "2026-01-22",
+      "kind": "open",
+      "model": "Qwen3-TTS",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🎉🎉🎉 We have released Qwen3-TTS series (0.6B/1.7B) based on Qwen3-TTS-Tokenizer-12Hz. Please check our blog!",
+      "source": "qwen3-tts"
+    },
+    {
+      "date": "2026-01-27",
+      "kind": "launch",
+      "model": "Kimi K2.5",
+      "note": "月之暗面发布了该版本的技术介绍。",
+      "proof": "Kimi K2.5",
+      "source": "kimi"
+    },
+    {
+      "date": "2026-01-29",
+      "kind": "open",
+      "model": "Qwen3-ASR",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🎉🎉🎉 We have released the Qwen3-ASR series (0.6B/1.7B) and the Qwen3-ForcedAligner-0.6B model. Please check out our blog!",
+      "source": "qwen3-asr"
+    },
+    {
+      "date": "2026-02-05",
+      "kind": "launch",
+      "model": "Claude Opus 4.6",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Opus 4.6, our most intelligent model for complex agentic tasks and long-horizon work. For Opus 4.6, we recommend adaptive thinking (thinking: {type: \"adaptive\"}); manual thinking (type: \"enabled\" with budget_tokens) is deprecated. Opus 4.",
+      "source": "claude"
+    },
+    {
+      "date": "2026-02-10",
+      "kind": "launch",
+      "model": "Qwen-Image-2.0",
+      "note": "发布方在项目更新记录中宣布了新版本。",
+      "proof": "We are launching Qwen-Image-2.0, a next-generation foundational image generation model. The key highlights of Qwen-Image-2.0 include:",
+      "source": "qwen-image"
+    },
+    {
+      "date": "2026-02-10",
+      "kind": "open",
+      "model": "MOSS-TTS",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🎉🎉🎉 We have released MOSS-TTS Family. Check our Website for more details! Our Huggingface Space is here: MOSS-TTS, MOSS-TTSD-v1.0, MOSS-VoiceGenerator.",
+      "source": "moss-tts"
+    },
+    {
+      "date": "2026-02-12",
+      "kind": "launch",
+      "model": "GLM-5",
+      "note": "智谱在模型发布页公布了这一版本。",
+      "proof": "GLM-5",
+      "source": "glm"
+    },
+    {
+      "date": "2026-02-12",
+      "kind": "launch",
+      "model": "Seedance 2.0",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "Seedance 2.0 Official Launch",
+      "source": "seed:724cb3e9025c287d"
+    },
+    {
+      "date": "2026-02-12",
+      "kind": "shutdown",
+      "model": "codex-mini-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Feb 12, 2026 | codex-mini-latest | gpt-5-codex-mini | Nov 17, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-02-13",
+      "kind": "launch",
+      "model": "Seedream 5.0 Lite",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "Deeper Thinking, More Accurate Generation Introducing Seedream 5.0 Lite",
+      "source": "seed:38a46264aa70693f"
+    },
+    {
+      "date": "2026-02-13",
+      "kind": "retire",
+      "model": "GPT-4o",
+      "note": "这个型号从 ChatGPT 退场。API 的退役时间请另查接口公告。",
+      "proof": "GPT-4o and additional models were deprecated in ChatGPT on February 13, 2026. These models will continue to be available in the API.",
+      "source": "chatgpt-products"
+    },
+    {
+      "date": "2026-02-14",
+      "kind": "launch",
+      "model": "Seed 2.0",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "Seed 2.0 Official Launch",
+      "source": "seed:90620ce33a88f519"
+    },
+    {
+      "date": "2026-02-16",
+      "kind": "launch",
+      "model": "Qwen3.5",
+      "note": "发布方在项目更新记录中宣布了新版本。",
+      "proof": "We release Qwen3.5. The first release includes a 397B-A17B MoE model. Read more on our release blog. More sizes are coming & Happy Chinese New Year!",
+      "source": "qwen3.5"
+    },
+    {
+      "date": "2026-02-17",
+      "kind": "launch",
+      "model": "Claude Sonnet 4.6",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Sonnet 4.6, our latest balanced model combining speed and intelligence for everyday tasks. Sonnet 4.6 delivers improved agentic search performance while consuming fewer tokens. Sonnet 4.6 supports extended thinking and a 1M token context",
+      "source": "claude"
+    },
+    {
+      "date": "2026-02-17",
+      "kind": "shutdown",
+      "model": "chatgpt-4o-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Feb 17, 2026 | chatgpt-4o-latest | gpt-5.1-chat-latest | Nov 18, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-02-19",
+      "kind": "shutdown",
+      "model": "claude-3-5-haiku-20241022",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-3-5-haiku-20241022 | Retired | December 19, 2025 | February 19, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-02-19",
+      "kind": "shutdown",
+      "model": "claude-3-7-sonnet-20250219",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-3-7-sonnet-20250219 | Retired | October 28, 2025 | February 19, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-02-19",
+      "kind": "sunset",
+      "model": "claude-3-haiku-20240307",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-3-haiku-20240307 | Retired | February 19, 2026 | April 20, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-03-10",
+      "kind": "preview",
+      "model": "gemini-embedding-2-preview",
+      "note": "Google 开放模型预览，接口或能力还可能调整。",
+      "proof": "Released gemini-embedding-2-preview, our first multimodal embedding model. It supports text, image, video, audio, and PDF inputs, mapping all modalities into a unified embedding space. To learn more, see Embeddings.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-03-18",
+      "kind": "launch",
+      "model": "MiniMax M2.7",
+      "note": "MiniMax 在开放平台公布了这个版本。",
+      "proof": "[card] MiniMax M2.7 全新语言模型 MiniMax-M2.7 系列模型 MiniMax-M2.7 / M2.7-highspeed 正式发布，开启模型的自我迭代。 ## 2026 年 3 月 [card] Music-2.5+ 最新音乐模型发布，解锁纯音乐，突破风格边界。 ## 2026 年 2 月 [card] MiniMax M2.5 全新语言模型 MiniMax-M2.5 系列模型 MiniMax-M2.5 / M2.5-highspeed 正式发布，在编程、工具调用和搜索、办公等生产力场景",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-03-26",
+      "kind": "preview",
+      "model": "gemini-3.1-flash-live-preview",
+      "note": "Google 开放模型预览，接口或能力还可能调整。",
+      "proof": "Released gemini-3.1-flash-live-preview, the latest audio-to-audio (A2A) model designed for real-time dialogue and voice-first AI applications. Read the Live API docs to get started.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-03-26",
+      "kind": "shutdown",
+      "model": "gpt-4-0125-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Mar 26, 2026 | gpt-4-0125-preview (including gpt-4-turbo-preview and gpt-4-turbo-preview-completions, which point to this snapshot) | gpt-5, or gpt-4.1 for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-03-26",
+      "kind": "shutdown",
+      "model": "gpt-4-0314",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Mar 26, 2026 | gpt-4-0314 | gpt-5, or gpt-4.1 for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-03-26",
+      "kind": "shutdown",
+      "model": "gpt-4-turbo-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Mar 26, 2026 | gpt-4-0125-preview (including gpt-4-turbo-preview and gpt-4-turbo-preview-completions, which point to this snapshot) | gpt-5, or gpt-4.1 for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-03-26",
+      "kind": "shutdown",
+      "model": "gpt-4-turbo-preview-completions",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Mar 26, 2026 | gpt-4-0125-preview (including gpt-4-turbo-preview and gpt-4-turbo-preview-completions, which point to this snapshot) | gpt-5, or gpt-4.1 for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-04-02",
+      "kind": "launch",
+      "model": "gemma-4-26b-a4b-it",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Released gemma-4-26b-a4b-it and gemma-4-31b-it, available on AI Studio and through the Gemini API, as part of the Gemma 4 launch.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-04-07",
+      "kind": "launch",
+      "model": "GLM-5.1",
+      "note": "智谱在模型发布页公布了这一版本。",
+      "proof": "GLM-5.1",
+      "source": "glm"
+    },
+    {
+      "date": "2026-04-14",
+      "kind": "preview",
+      "model": "gemini-robotics-er-1.6-preview",
+      "note": "Google 开放模型预览，接口或能力还可能调整。",
+      "proof": "Released gemini-robotics-er-1.6-preview, our updated robotics model. It now has new capabilities like instrument reading, improved spatial and physical reasoning capabilities. To learn more, see Gemini Robotics-ER page and the blog.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-04-14",
+      "kind": "sunset",
+      "model": "claude-opus-4-20250514",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-opus-4-20250514 | Retired | April 14, 2026 | June 15, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-04-14",
+      "kind": "sunset",
+      "model": "claude-sonnet-4-20250514",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-sonnet-4-20250514 | Retired | April 14, 2026 | June 15, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-04-16",
+      "kind": "launch",
+      "model": "Claude Opus 4.7",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Opus 4.7, our most capable model for complex reasoning and agentic coding, at the same $5 / $25 USD per MTok pricing as Claude Opus 4.6. See Claude Opus 4.7 for its specifications. Opus 4.7 includes an updated tokenizer and API breaking c",
+      "source": "claude"
+    },
+    {
+      "date": "2026-04-16",
+      "kind": "open",
+      "model": "Qwen3.6-35B-A3B",
+      "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
+      "proof": "Qwen3.6-35B-A3B is now available on Hugging Face Hub and ModelScope. Read more on our release blog!",
+      "source": "qwen3.5"
+    },
+    {
+      "date": "2026-04-20",
+      "kind": "launch",
+      "model": "Kimi K2.6",
+      "note": "月之暗面发布了该版本的技术介绍。",
+      "proof": "Kimi K2.6",
+      "source": "kimi"
+    },
+    {
+      "date": "2026-04-20",
+      "kind": "shutdown",
+      "model": "claude-3-haiku-20240307",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-3-haiku-20240307 | Retired | February 19, 2026 | April 20, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-04-22",
+      "kind": "launch",
+      "model": "gemini-embedding-2",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Released gemini-embedding-2 as generally available (GA). To learn more, see the Embeddings page.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-04-22",
+      "kind": "open",
+      "model": "Qwen3.6-27B",
+      "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
+      "proof": "Qwen3.6-27B is now available on Hugging Face Hub and ModelScope. Read more on our release blog!",
+      "source": "qwen3.5"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "launch",
+      "model": "gemini-3.1-flash-lite",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Released gemini-3.1-flash-lite, the generally available (GA) version of Gemini 3.1 Flash-Lite, optimized for speed, scale, and cost efficiency.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "shutdown",
+      "model": "gpt-4o-audio-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| May 7, 2026 | gpt-4o-audio-preview | gpt-audio-1.5 | Sep 15, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "shutdown",
+      "model": "gpt-4o-mini-audio-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| May 7, 2026 | gpt-4o-mini-audio-preview | gpt-audio-mini | Sep 15, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "shutdown",
+      "model": "gpt-4o-mini-realtime-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| May 7, 2026 | gpt-4o-mini-realtime-preview | gpt-realtime-mini | Sep 15, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "shutdown",
+      "model": "gpt-4o-realtime-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| May 7, 2026 | gpt-4o-realtime-preview | gpt-realtime-1.5 | Sep 15, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "shutdown",
+      "model": "gpt-4o-realtime-preview-2024-12-17",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| May 7, 2026 | gpt-4o-realtime-preview-2024-12-17 | gpt-realtime-1.5 | Sep 15, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-05-07",
+      "kind": "shutdown",
+      "model": "gpt-4o-realtime-preview-2025-06-03",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| May 7, 2026 | gpt-4o-realtime-preview-2025-06-03 | gpt-realtime-1.5 | Sep 15, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-05-19",
+      "kind": "launch",
+      "model": "gemini-3.5-flash",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Released gemini-3.5-flash, the generally available (GA) version of Gemini 3.5 Flash, our most intelligent model for sustained frontier performance on agentic and coding tasks.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-05-26",
+      "kind": "open",
+      "model": "MOSS-SoundEffect-v2.0",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🚀 Released MOSS-SoundEffect-v2.0, a new text-to-audio model using a DiT backbone with the Flow Matching objective, generating 48 kHz bilingual sound effects up to 30 seconds — see moss_soundeffect_v2/.",
+      "source": "moss-tts"
+    },
+    {
+      "date": "2026-05-26",
+      "kind": "open",
+      "model": "MOSS-TTS-v1.5",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🚀 Released MOSS-TTS-v1.5, with stronger multilingual synthesis when language tags are provided, more stable voice cloning, better long-reference short-text cloning, punctuation-following prosody, and explicit pause control via [pause X.Ys].",
+      "source": "moss-tts"
+    },
+    {
+      "date": "2026-05-28",
+      "kind": "launch",
+      "model": "Claude Opus 4.8",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Opus 4.8 (claude-opus-4-8), our most capable model. Claude Opus 4.8 supports a 1M token context window by default on the Claude API, Amazon Bedrock, Google Cloud, and Microsoft Foundry, 128k max output tokens, and the same set of tools an",
+      "source": "claude"
+    },
+    {
+      "date": "2026-05-28",
+      "kind": "launch",
+      "model": "gemini-3.1-flash-image",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Released gemini-3.1-flash-image (Nano Banana 2) and gemini-3-pro-image (Nano Banana Pro), the generally available (GA) versions of our native visual models, Gemini 3.1 Flash Image and Gemini 3 Pro Image.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-06-01",
+      "kind": "launch",
+      "model": "MiniMax M3",
+      "note": "MiniMax 在开放平台公布了这个版本。",
+      "proof": "[card] MiniMax M3 全新语言模型 MiniMax-M3 正式发布，面向 Agent 推理、工具调用、代码、多模态 Chat 输入和长上下文任务。 ## 2026 年 4 月 [card] Music-2.6 以声传情：翻唱入心，器乐入魂。",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-06-05",
+      "kind": "sunset",
+      "model": "claude-opus-4-1-20250805",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-opus-4-1-20250805 | Retired | June 5, 2026 | August 5, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-06-07",
+      "kind": "open",
+      "model": "MOSS-Audio-Tokenizer-v2",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🚀 Released MOSS-Audio-Tokenizer-v2, natively supporting 48 kHz stereo input and output. Check out the MOSS-Audio-Tokenizer repository for more details!",
+      "source": "moss-tts"
+    },
+    {
+      "date": "2026-06-09",
+      "kind": "launch",
+      "model": "Claude Fable 5",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Fable 5 (claude-fable-5), our most capable model open to all customers, alongside Claude Mythos 5 (claude-mythos-5) for Project Glasswing participants. Both models support a 1M token context window by default, 128k max output tokens, and",
+      "source": "claude"
+    },
+    {
+      "date": "2026-06-09",
+      "kind": "sunset",
+      "model": "claude-mythos-preview",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-mythos-preview | Deprecated | June 9, 2026 | To be announced |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-06-11",
+      "family": "GPT",
+      "kind": "reset",
+      "model": "Codex",
+      "note": "符合条件的 Plus、Pro 用户可储存额度重置机会。上线时赠送一次，使用后回补额度。",
+      "proof": "Eligible Plus and Pro users now have rate-limit reset banking, including one free reset at launch and the ability to send referral invitations from within the Codex app. When an eligible recipient sends their first Codex message, both people receive a banked r",
+      "source": "chatgpt"
+    },
+    {
+      "date": "2026-06-15",
+      "kind": "shutdown",
+      "model": "claude-opus-4-20250514",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-opus-4-20250514 | Retired | April 14, 2026 | June 15, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-06-15",
+      "kind": "shutdown",
+      "model": "claude-sonnet-4-20250514",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-sonnet-4-20250514 | Retired | April 14, 2026 | June 15, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-06-16",
+      "kind": "launch",
+      "model": "GLM-5.2",
+      "note": "智谱在模型发布页公布了这一版本。",
+      "proof": "GLM-5.2",
+      "source": "glm"
+    },
+    {
+      "date": "2026-06-18",
+      "kind": "open",
+      "model": "MOSS-TTS-Local-Transformer-v1.5",
+      "note": "项目仓库公布新权重和获取方式。",
+      "proof": "🚀 Released MOSS-TTS-Local-Transformer-v1.5, a 4B MossTTSLocal checkpoint that inherits all v1.5 features (language tags, stable cloning, explicit pause control, etc.), scales the backbone from Qwen3-1.7B to Qwen3-4B, and uses MOSS-Audio-Tokenizer-v2 for native",
+      "source": "moss-tts"
+    },
+    {
+      "date": "2026-06-23",
+      "kind": "launch",
+      "model": "Seed 2.1",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "Seed2.1 Officially Released: Advancing AI Productivity",
+      "source": "seed:3dca707bb39947f4"
+    },
+    {
+      "date": "2026-06-30",
+      "kind": "launch",
+      "model": "Claude Sonnet 5",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Sonnet 5 (claude-sonnet-5), the next generation of our Sonnet model family, at introductory pricing of $2 / $10 USD per MTok (made the standard price on August 10, 2026). Claude Sonnet 5 supports a 1M token context window, 128k max output",
+      "source": "claude"
+    },
+    {
+      "date": "2026-06-30",
+      "kind": "launch",
+      "model": "gemini-3.1-flash-lite-image",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Released gemini-3.1-flash-lite-image (Nano Banana 2 Lite) to general availability (GA), our built-in multimodal model optimized for ultra-low latency and cost-effective image generation and editing. See the Gemini 3.1 Flash Lite Image model card and the Image",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-06-30",
+      "kind": "preview",
+      "model": "gemini-omni-flash-preview",
+      "note": "Google 开放模型预览，接口或能力还可能调整。",
+      "proof": "Gemini Omni Flash in public preview: Released gemini-omni-flash-preview, a high-performance multimodal model designed for high-speed video generation and conversational video editing. Using the Interactions API, you can generate 3–10 second videos at 720p from",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-07-08",
+      "kind": "launch",
+      "model": "Seedream 5.0 Pro",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "Beyond Generation, It Understands Design | Introducing Seedream 5.0 Pro",
+      "source": "seed:fbaad63d3a07d36c"
+    },
+    {
+      "date": "2026-07-16",
+      "kind": "launch",
+      "model": "Kimi K3",
+      "note": "月之暗面发布了该版本的技术介绍。",
+      "proof": "Kimi K3",
+      "source": "kimi"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-4o-audio",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-4o-audio | Deprecated | gpt-audio-1.5 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-audio",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-4o-mini-audio | Deprecated | gpt-audio-1.5 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-realtime",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-4o-mini-realtime | Deprecated | gpt-realtime-2.1-mini | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-transcribe-2025-03-20",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-4o-mini-transcribe-2025-03-20 | Deprecated | gpt-4o-mini-transcribe-2025-12-15 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-4o-realtime",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-4o-realtime | Deprecated | gpt-realtime-2.1 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-audio",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-audio, gpt-audio-2025-08-28 | Deprecated | gpt-audio-1.5 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-audio-2025-08-28",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-audio, gpt-audio-2025-08-28 | Deprecated | gpt-audio-1.5 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-audio-mini",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-audio-mini, gpt-audio-mini-2025-12-15 | Deprecated | gpt-audio-1.5 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-audio-mini-2025-12-15",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-audio-mini, gpt-audio-mini-2025-12-15 | Deprecated | gpt-audio-1.5 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-realtime",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-realtime, gpt-realtime-2025-08-28 | Deprecated | gpt-realtime-2.1 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-realtime-2025-08-28",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-realtime, gpt-realtime-2025-08-28 | Deprecated | gpt-realtime-2.1 | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-realtime-mini",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-realtime-mini, gpt-realtime-mini-2025-12-15 | Deprecated | gpt-realtime-2.1-mini | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-20",
+      "kind": "sunset",
+      "model": "gpt-realtime-mini-2025-12-15",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 20, 2027 | gpt-realtime-mini, gpt-realtime-mini-2025-12-15 | Deprecated | gpt-realtime-2.1-mini | Jul 20, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-4o-mini-search-preview-2025-03-11",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-4o-mini-search-preview-2025-03-11 | gpt-5.6-terra | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-4o-search-preview-2025-03-11",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-4o-search-preview-2025-03-11 | gpt-5.6-terra | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5.1-chat-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5.1-chat-latest | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5.1-codex",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5.1-codex | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5.1-codex-max",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5.1-codex-max | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5.1-codex-mini",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5.1-codex-mini | gpt-5.6-terra | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5.2-codex",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5.2-codex | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5-chat-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5-chat-latest | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-5-codex",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-5-codex | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-audio-mini-2025-10-06",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-audio-mini-2025-10-06 | gpt-audio-1.5 | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "gpt-realtime-mini-2025-10-06",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | gpt-realtime-mini-2025-10-06 | gpt-realtime-2.1-mini | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "o3-deep-research",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | o3-deep-research-2025-06-26, o3-deep-research | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-23",
+      "kind": "shutdown",
+      "model": "o3-deep-research-2025-06-26",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Jul 23, 2026 | o3-deep-research-2025-06-26, o3-deep-research | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-07-24",
+      "kind": "launch",
+      "model": "Claude Opus 5",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Opus 5 (claude-opus-5), a step-change improvement over Claude Opus 4.8. Claude Opus 5 supports a 1M token context window (both the default and the maximum), 128k max output tokens, and thinking on by default, at $5 / $25 USD per MTok, the",
+      "source": "claude"
+    },
+    {
+      "date": "2026-07-30",
+      "kind": "price",
+      "model": "gpt-5.6-luna",
+      "note": "OpenAI 公布该型号的调用价格下调 80%。",
+      "proof": "Starting July 30, GPT-5.6 Luna costs 80% less, while GPT-5.6 Terra costs 20% less. See pricing details.",
+      "source": "openai"
+    },
+    {
+      "date": "2026-07-30",
+      "kind": "price",
+      "model": "gpt-5.6-terra",
+      "note": "OpenAI 公布该型号的调用价格下调 20%。",
+      "proof": "Starting July 30, GPT-5.6 Luna costs 80% less, while GPT-5.6 Terra costs 20% less. See pricing details.",
+      "source": "openai"
+    },
+    {
+      "date": "2026-07-31",
+      "kind": "boost",
+      "model": "DeepSeek-V4-Flash",
+      "note": "这个版本有新变化，用法与兼容性详见 DeepSeek 更新日志。",
+      "proof": "DeepSeek-V4-Flash 更新",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-07-31",
+      "kind": "launch",
+      "model": "MiniMax H3",
+      "note": "MiniMax 在开放平台公布了这个版本。",
+      "proof": "[card] MiniMax H3 新一代开放通用多模态视频模型，面向由文本、图片、视频与声音共同构成的多模态上下文，统一理解创作意图，完成更加自然、连贯的生成与表达。",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-07-31",
+      "kind": "launch",
+      "model": "Seedance 2.5",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "One-take Creation, Flexible Referencing Introducing Seedance 2.5",
+      "source": "seed:78d1ddb7f4572678"
+    },
+    {
+      "date": "2026-08-05",
+      "kind": "shutdown",
+      "model": "claude-opus-4-1-20250805",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-opus-4-1-20250805 | Retired | June 5, 2026 | August 5, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-08-10",
+      "kind": "shutdown",
+      "model": "gpt-5.2-chat-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Aug 10, 2026 | gpt-5.2-chat-latest | gpt-5.6-sol | May 8, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-10",
+      "kind": "shutdown",
+      "model": "gpt-5.3-chat-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Aug 10, 2026 | gpt-5.3-chat-latest | gpt-5.6-sol | May 8, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-12",
+      "kind": "open",
+      "model": "Qwen3.8-2.4T-A95B",
+      "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
+      "proof": "Qwen3.8-2.4T-A95B is now available on Hugging Face Hub and ModelScope. Read more on the model card.",
+      "source": "qwen3.5"
+    },
+    {
+      "date": "2026-08-13",
+      "kind": "boost",
+      "model": "DeepSeek-V4-Pro",
+      "note": "这个版本有新变化，用法与兼容性详见 DeepSeek 更新日志。",
+      "proof": "DeepSeek-V4-Pro 更新",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-08-14",
+      "kind": "open",
+      "model": "Qwen3.8-27B",
+      "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
+      "proof": "Qwen3.8-27B is now available on Hugging Face Hub and ModelScope. Read more on the model card.",
+      "source": "qwen3.5"
+    },
+    {
+      "date": "2026-08-18",
+      "kind": "launch",
+      "model": "GLM-5.3",
+      "note": "智谱在模型发布页公布了这一版本。",
+      "proof": "GLM-5.3",
+      "source": "glm"
+    },
+    {
+      "date": "2026-08-21",
+      "kind": "launch",
+      "model": "DeepSeek-V4-Flash-Vision-Exp",
+      "note": "DeepSeek 发布了这个版本，可查阅官方列出的适用任务。",
+      "proof": "DeepSeek-V4-Flash-Vision-Exp 发布",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-08-26",
+      "kind": "launch",
+      "model": "GLM-5.3-Flash",
+      "note": "智谱在模型发布页公布了这一版本。",
+      "proof": "GLM-5.3-Flash",
+      "source": "glm"
+    },
+    {
+      "date": "2026-08-26",
+      "kind": "launch",
+      "model": "Qwen3.8-Flash-Next",
+      "note": "发布方在项目更新记录中宣布了新版本。",
+      "proof": "We release Qwen3.8-Flash-Next. Read more on our blog.",
+      "source": "qwen4"
+    },
+    {
+      "date": "2026-08-26",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-transcribe",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 26, 2027 | gpt-4o-mini-transcribe, gpt-4o-mini-transcribe-2025-12-15 | Deprecated | gpt-live-transcribe or gpt-transcribe | Aug 26, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-26",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-transcribe-2025-12-15",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 26, 2027 | gpt-4o-mini-transcribe, gpt-4o-mini-transcribe-2025-12-15 | Deprecated | gpt-live-transcribe or gpt-transcribe | Aug 26, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-26",
+      "kind": "sunset",
+      "model": "gpt-4o-transcribe",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 26, 2027 | gpt-4o-transcribe | Deprecated | gpt-live-transcribe or gpt-transcribe | Aug 26, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-26",
+      "kind": "sunset",
+      "model": "gpt-4o-transcribe-diarize",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 26, 2027 | gpt-4o-transcribe-diarize | Deprecated | gpt-live-transcribe or gpt-transcribe | Aug 26, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-27",
+      "kind": "launch",
+      "model": "gemini-omni-1.1-flash",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Omni Flash generally available (GA): Released gemini-omni-1.1-flash, the GA version of our fast, conversational video generation and editing model. This release includes significant new capabilities:",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-09-01",
+      "kind": "launch",
+      "model": "Claude Fable 5.1",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Fable 5.1 (claude-fable-5-1), the successor to Claude Fable 5 for long-running agentic coding, knowledge work, and research. For Project Glasswing participants, we’ve also launched Claude Mythos 5.1 (claude-mythos-5-1). Both models suppor",
+      "source": "claude"
+    },
+    {
+      "date": "2026-09-02",
+      "kind": "launch",
+      "model": "gemini-3.8-flash",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini 3.8 Flash generally available (GA): Released gemini-3.8-flash, our most intelligent Flash model, engineered for long-horizon software engineering, autonomous agents, and complex enterprise workflows.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-09-10",
+      "kind": "launch",
+      "model": "DeepSeek-V4.1-Flash",
+      "note": "DeepSeek 发布了这个版本，可查阅官方列出的适用任务。",
+      "proof": "DeepSeek-V4.1-Flash 发布",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-09-10",
+      "kind": "price",
+      "model": "DeepSeek-V4.1-Flash",
+      "note": "新版本上线，API 价格同步下调。",
+      "proof": "随着 DeepSeek-V4.1-Flash 上线，API 价格同步下调。详细价格请参考模型与价格。",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-09-10",
+      "family": "GPT",
+      "kind": "reset",
+      "model": "ChatGPT / Codex",
+      "note": "据 AINews 报道，部分储备重置次数和用量显示异常。OpenAI 表示将为受影响用户补发重置机会。",
+      "proof": "Operationally, OpenAI had a visible usage-reset incident affecting ChatGPT Work/Codex banked resets and some usage meters. The company investigated, rolled back, and said affected users would get replacement resets and apology emails ( reach_vb , recovery upda",
+      "source": "usage-recovery"
+    },
+    {
+      "date": "2026-09-22",
+      "kind": "launch",
+      "model": "Claude Opus 5.5",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Opus 5.5 (claude-opus-5-5), a model for long-running agentic coding and knowledge work. It has a 1M token context window, 128k max output tokens, and always-on adaptive thinking, at $4 / $20 USD per MTok (Claude Opus 5 is $5 / $25 USD). C",
+      "source": "claude"
+    },
+    {
+      "date": "2026-09-24",
+      "kind": "shutdown",
+      "model": "sora-2",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 24, 2026 | sora-2 | No one-to-one replacement | Mar 24, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-24",
+      "kind": "shutdown",
+      "model": "sora-2-2025-10-06",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 24, 2026 | sora-2-2025-10-06 | No one-to-one replacement | Mar 24, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-24",
+      "kind": "shutdown",
+      "model": "sora-2-2025-12-08",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 24, 2026 | sora-2-2025-12-08 | No one-to-one replacement | Mar 24, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-24",
+      "kind": "shutdown",
+      "model": "sora-2-pro",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 24, 2026 | sora-2-pro | No one-to-one replacement | Mar 24, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-24",
+      "kind": "shutdown",
+      "model": "sora-2-pro-2025-10-06",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 24, 2026 | sora-2-pro-2025-10-06 | No one-to-one replacement | Mar 24, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-28",
+      "kind": "launch",
+      "model": "Claude Sonnet 5.5",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Sonnet 5.5 (claude-sonnet-5-5). It’s available on the Claude API, Claude in Amazon Bedrock, Claude Platform on AWS, Claude Models on Google Cloud (Google managed), and Claude in Microsoft Foundry. For its context window, output limits, an",
+      "source": "claude"
+    },
+    {
+      "date": "2026-09-28",
+      "kind": "shutdown",
+      "model": "gpt-3.5-turbo-1106",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 28, 2026 | gpt-3.5-turbo-1106 | gpt-5.6-terra | Sep 26, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-28",
+      "kind": "shutdown",
+      "model": "gpt-3.5-turbo-instruct",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Sep 28, 2026 | gpt-3.5-turbo-instruct | gpt-5.6-terra | Sep 26, 2025 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-09-30",
+      "kind": "sunset",
+      "model": "claude-sonnet-4-5-20250929",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-sonnet-4-5-20250929 | Retired | September 30, 2026 | November 30, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "shutdown",
+      "model": "gpt-5.4-cyber",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 1, 2026 | gpt-5.4-cyber | The most capable cyber model available to you. | Sep 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-tts",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 6, 2027 | gpt-4o-mini-tts, gpt-4o-mini-tts-2025-03-20, gpt-4o-mini-tts-2025-12-15 | Deprecated | gpt-realtime-2.1-mini | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-tts-2025-03-20",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 6, 2027 | gpt-4o-mini-tts, gpt-4o-mini-tts-2025-03-20, gpt-4o-mini-tts-2025-12-15 | Deprecated | gpt-realtime-2.1-mini | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-tts-2025-12-15",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 6, 2027 | gpt-4o-mini-tts, gpt-4o-mini-tts-2025-03-20, gpt-4o-mini-tts-2025-12-15 | Deprecated | gpt-realtime-2.1-mini | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-5.1",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Apr 1, 2027 | gpt-5.1, gpt-5.1-2025-11-13 | Deprecated | gpt-6.2-sol | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-5.1-2025-11-13",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Apr 1, 2027 | gpt-5.1, gpt-5.1-2025-11-13 | Deprecated | gpt-6.2-sol | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-5.3-codex",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Apr 1, 2027 | gpt-5.3-codex | Deprecated | gpt-6.2-sol | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-5.4-nano",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Apr 1, 2027 | gpt-5.4-nano, gpt-5.4-nano-2026-03-17 | Deprecated | gpt-6-luna | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-01",
+      "kind": "sunset",
+      "model": "gpt-5.4-nano-2026-03-17",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Apr 1, 2027 | gpt-5.4-nano, gpt-5.4-nano-2026-03-17 | Deprecated | gpt-6-luna | Oct 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-06",
+      "kind": "launch",
+      "model": "gemini-nano-banana-2.1",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Nano Banana 2.1 generally available (GA): Released Gemini Nano Banana 2.1 (gemini-nano-banana-2.1), the latest high-efficiency image generation and conversational editing model. An update to Nano Banana 2 (gemini-3.1-flash-image), it maintains Flash-lev",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-10-07",
+      "kind": "launch",
+      "model": "Claude Haiku 5.5",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Haiku 5.5 (claude-haiku-5-5), our most capable model tuned for high-volume and latency-sensitive work. It has a 1M token context window, 128k max output tokens, and adaptive thinking with the effort parameter. It’s available on the Claude",
+      "source": "claude"
+    },
+    {
+      "date": "2026-10-13",
+      "kind": "launch",
+      "model": "gemini-4-argon",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini 4 Argon (gemini-4-argon) generally available (GA): Released Gemini 4 Argon (gemini-4-argon), our most capable model built for complex coding, agentic, math, and science tasks.",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4.1",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4.1, gpt-4.1-2025-04-14 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4.1-2025-04-14",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4.1, gpt-4.1-2025-04-14 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4.1-mini",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4.1-mini, gpt-4.1-mini-2025-04-14 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4.1-mini, gpt-4.1-mini-2025-04-14 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4o",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4o-2024-08-06",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4o-2024-11-20",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4o, gpt-4o-2024-08-06, gpt-4o-2024-11-20 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4o-mini",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4o-mini, gpt-4o-mini-2024-07-18 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-14",
+      "kind": "sunset",
+      "model": "gpt-4o-mini-2024-07-18",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jan 14, 2027 | gpt-4o-mini, gpt-4o-mini-2024-07-18 | Deprecated | gpt-6-luna | Oct 14, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-17",
+      "kind": "boost",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "note": "这个版本有新变化，用法与兼容性详见 DeepSeek 更新日志。",
+      "proof": "DeepSeek-V4.1-Flash-1017 更新",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-10-19",
+      "kind": "launch",
+      "model": "MiniMax M3.1 Flash",
+      "note": "MiniMax 在开放平台公布了这个版本。",
+      "proof": "[card] MiniMax M3.1 Flash 一个面向真实工作的日常高效主力模型。",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-3.5-turbo",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-3.5-turbo-0125, gpt-3.5-turbo, gpt-3.5-turbo-completions | gpt-5.6-terra | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-3.5-turbo-0125",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-3.5-turbo-0125, gpt-3.5-turbo, gpt-3.5-turbo-completions | gpt-5.6-terra | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-3.5-turbo-completions",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-3.5-turbo-0125, gpt-3.5-turbo, gpt-3.5-turbo-completions | gpt-5.6-terra | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-0613, gpt-4, gpt-4-0613-completions, gpt-4-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4.1-nano",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4.1-nano, gpt-4.1-nano-2025-04-14 | gpt-5.6-luna | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4.1-nano-2025-04-14",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4.1-nano, gpt-4.1-nano-2025-04-14 | gpt-5.6-luna | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-0613",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-0613, gpt-4, gpt-4-0613-completions, gpt-4-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-0613-completions",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-0613, gpt-4, gpt-4-0613-completions, gpt-4-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-1106-preview",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-1106-preview | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-completions",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-0613, gpt-4, gpt-4-0613-completions, gpt-4-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4o-2024-05-13",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4o-2024-05-13 | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-turbo",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-turbo, gpt-4-turbo-2024-04-09, gpt-4-turbo-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-turbo-2024-04-09",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-turbo, gpt-4-turbo-2024-04-09, gpt-4-turbo-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-4-turbo-completions",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-4-turbo, gpt-4-turbo-2024-04-09, gpt-4-turbo-completions | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "gpt-image-1",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | gpt-image-1 | gpt-image-2.5-sunburst or gpt-image-2.5-flare | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "o1-2024-12-17",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | o1-2024-12-17, o1 | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "o1-pro",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | o1-pro-2025-03-19, o1-pro | gpt-5.6-sol (reasoning.mode: pro) | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "o1-pro-2025-03-19",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | o1-pro-2025-03-19, o1-pro | gpt-5.6-sol (reasoning.mode: pro) | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "o3-mini",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | o3-mini-2025-01-31, o3-mini | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "shutdown",
+      "model": "o3-mini-2025-01-31",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Oct 23, 2026 | o3-mini-2025-01-31, o3-mini | gpt-5.6-sol | Apr 22, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-10-24",
+      "kind": "launch",
+      "model": "Kimi K3.1 Pro",
+      "note": "月之暗面发布了该版本的技术介绍。",
+      "proof": "Kimi K3.1 Pro",
+      "source": "kimi"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "launch",
+      "model": "gemini-api",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini API CLI (gemini-api) beta: Released the Gemini API CLI (gemini-api), a stateless, zero-dependency command-line client for AI coding agents, scripts, and CI pipelines. Use gemini-api on the Interactions API to generate text and media, analyze files, and",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-11-04",
+      "family": "GPT",
+      "kind": "portrait",
+      "model": "ChatGPT Images 2.6",
+      "note": "画完再改，人物还像原来的自己吗？新版改进了多轮编辑时的细节保留。",
+      "proof": "Our new image generation model creates images faster and is better at preserving details across edits, like a character’s outfit when you change the background. We’re also introducing two new features in ChatGPT.",
+      "source": "chatgpt"
+    },
+    {
+      "date": "2026-11-05",
+      "kind": "launch",
+      "model": "gemini-omni-1.2-flash",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Omni 1.2 Flash generally available (GA): Released Gemini Omni 1.2 Flash (gemini-omni-1.2-flash), featuring up to 15-second video generation and conversational editing (3 to 10 seconds for first and last frame interpolation, and 3 to 10 seconds per-turn",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-11-05",
+      "kind": "sunset",
+      "model": "gpt-5.5-cyber-preview",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 1, 2027 | gpt-5.5-cyber-preview | Deprecated | The most capable cyber model available to you. | Nov 5, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-11-09",
+      "kind": "launch",
+      "model": "Claude Fable 5.2",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Fable 5.2 (claude-fable-5-2) and Claude Mythos 5.2 (claude-mythos-5-2), built for demanding reasoning and long-horizon agentic work. Claude Mythos 5.2 is available only to organizations verified through Anthropic’s verification programs,",
+      "source": "claude"
+    },
+    {
+      "date": "2026-11-09",
+      "kind": "launch",
+      "model": "Seedream 5.5",
+      "note": "字节 Seed 团队公布了新版本与适用场景。",
+      "proof": "More Realistic Images, More Stable Editing Across 100 Rounds | Introducing Seedream 5.5",
+      "source": "seed:3d7aaab50d151840"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "launch",
+      "model": "gemini-4-carbon",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Carbon (gemini-4-carbon) generally available (GA): Released Gemini Carbon (gemini-4-carbon), our most capable reasoning model built for sustained agentic coding, multimodal knowledge work, scientific reasoning, and cybersecurity defense, available at in",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "open",
+      "model": "MiniMax H3 Image",
+      "note": "MiniMax 公布开源版本，权重和许可请查看发布页。",
+      "proof": "[card] MiniMax H3 Image MiniMax 最智能的开源图片模型，理解复杂构想，构建视觉世界。",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "sunset",
+      "model": "gpt-image-2",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 10, 2027 | gpt-image-2, gpt-image-2-2026-04-21 | Deprecated | gpt-image-2.6-sunburst or gpt-image-2.6-flare | Nov 10, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "sunset",
+      "model": "gpt-image-2-2026-04-21",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Feb 10, 2027 | gpt-image-2, gpt-image-2-2026-04-21 | Deprecated | gpt-image-2.6-sunburst or gpt-image-2.6-flare | Nov 10, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-11-11",
+      "kind": "launch",
+      "model": "gemini-decision-1",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Decision 1 and the Decisions API: Released Gemini Decision 1 (gemini-decision-1) and the Decisions API for fast, calibrated binary, categorical, and rubric decisions across text, images, audio, video, and PDFs with zero output tokens. View pricing and r",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-11-12",
+      "kind": "launch",
+      "model": "gemini-4-hydrogen",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Hydrogen (gemini-4-hydrogen) generally available (GA): Released Gemini Hydrogen (gemini-4-hydrogen), bringing cutting-edge intelligence to everyone, with speed and efficiency for everyday coding and agentic workflows. Available on the free tier and at p",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-11-18",
+      "kind": "launch",
+      "model": "gemini-4-neon",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Neon (gemini-4-neon) generally available (GA): Released Gemini Neon (gemini-4-neon), bringing frontier-level intelligence with fast end-to-end task completion across complex software engineering, knowledge work, and science workflows. Available on the p",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-11-19",
+      "kind": "shutdown",
+      "model": "grok-build-0.1",
+      "note": "该型号已结束在 xAI 接口的服务。",
+      "proof": "grok-build-0.1 reached end of life on November 19, 2026 and is no longer served on the API.",
+      "source": "grok-endpoints"
+    },
+    {
+      "date": "2026-11-23",
+      "kind": "sunset",
+      "model": "claude-opus-4-5-20251101",
+      "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
+      "proof": "| claude-opus-4-5-20251101 | Deprecated | November 23, 2026 | January 22, 2027 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "shutdown",
+      "model": "claude-sonnet-4-5-20250929",
+      "note": "此版本在 Claude API 的服务已结束。",
+      "proof": "| claude-sonnet-4-5-20250929 | Retired | September 30, 2026 | November 30, 2026 |",
+      "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "shutdown",
+      "model": "chatgpt-image-latest",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 1, 2026 | chatgpt-image-latest | gpt-image-2.6-sunburst or gpt-image-2.6-flare | Jun 2, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "shutdown",
+      "model": "gpt-image-1.5",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 1, 2026 | gpt-image-1.5, gpt-image-1.5-2025-12-16 | gpt-image-2.6-sunburst or gpt-image-2.6-flare | Jun 2, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "shutdown",
+      "model": "gpt-image-1.5-2025-12-16",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 1, 2026 | gpt-image-1.5, gpt-image-1.5-2025-12-16 | gpt-image-2.6-sunburst or gpt-image-2.6-flare | Jun 2, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "shutdown",
+      "model": "gpt-image-1-mini",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 1, 2026 | gpt-image-1-mini | gpt-image-2.6-sunburst or gpt-image-2.6-flare | Jun 2, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "sunset",
+      "model": "gpt-live-1",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jun 1, 2027 | gpt-live-1 | Deprecated | gpt-live-1.1 | Dec 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "sunset",
+      "model": "gpt-realtime-2",
+      "note": "OpenAI 已发布此接口的迁移通知，请核对最新期限。",
+      "proof": "| Jun 1, 2027 | gpt-realtime-2 | Deprecated | gpt-realtime-2.1 | Dec 1, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "launch",
+      "model": "gemini-4-live",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini 4 Live (gemini-4-live): Released Gemini 4 Live (gemini-4-live) on the Gemini Live API. It unifies fast default dialogue and deeper background reasoning on one endpoint. Omit thinking_level (or set MINIMAL) for over 3x faster Time to First Audio than Gem",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "launch",
+      "model": "gemini-4-live-translate",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini 4 Live Translate (gemini-4-live-translate): Released Gemini 4 Live Translate (gemini-4-live-translate) on the Gemini Live API for real-time speech-to-speech translation across more than 70 languages (4,900+ language pairs). Initial wait time drops rough",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "open",
+      "model": "MiniMax M4",
+      "note": "MiniMax 公布开源版本，权重和许可请查看发布页。",
+      "proof": "[card] MiniMax M4 MiniMax 全新开源旗舰模型，算力约束下扩展超大模型的智能前沿。",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-12-04",
+      "kind": "open",
+      "model": "Qwen4-35B-A3B",
+      "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
+      "proof": "Qwen4-35B-A3B is now available on Hugging Face Hub and ModelScope. Read more on the model card.",
+      "source": "qwen4"
+    },
+    {
+      "date": "2026-12-08",
+      "kind": "launch",
+      "model": "gemini-nano-banana-3",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Nano Banana 3 (gemini-nano-banana-3) generally available (GA): Released Gemini Nano Banana 3 (gemini-nano-banana-3) on the paid tier (no Free tier) for image generation and editing with the Interactions API and generateContent. Key additions include:",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "launch",
+      "model": "gemini-transcribe-1",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Transcribe 1 (gemini-transcribe-1): Released Gemini Transcribe 1 on the Interactions API and generateContent API as a drop-in upgrade from gemini-3.5-transcribe. Supports up to 8 hours of audio and word-level timestamps, 8-speaker diarization (up to 15",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "launch",
+      "model": "gemini-transcribe-live-1",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Transcribe Live 1 (gemini-transcribe-live-1): Released Gemini Transcribe Live 1 on the Gemini Live API as a drop-in upgrade from gemini-3.5-transcribe-live. Delivers lower turn-taking latency, improved 8 kHz (audio/pcm;rate=8000) and 16 kHz (audio/pcm;r",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "launch",
+      "model": "gpt-6.3-astra",
+      "note": "OpenAI 开放该型号的 API 调用，支持范围见发布说明。",
+      "proof": "GPT-6.3 Astra is available in the Responses API and Chat Completions for complex coding, visual design, and research. In the Responses API, you can send audio directly and ask about speech or other sounds without transcribing the recording first.",
+      "source": "openai"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "launch",
+      "model": "MiniMax-Internal-Model",
+      "note": "MiniMax 在开放平台公布了这个版本。",
+      "proof": "[card] MiniMax-Internal-Model 保留了部分领域最前沿能力的内部模型",
+      "source": "minimax"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | gpt-6.2-sol | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-2025-08-07",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5, gpt-5-2025-08-07 | gpt-6.2-sol | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-mini",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5-mini, gpt-5-mini-2025-08-07 | gpt-6.1-terra | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-mini-2025-08-07",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5-mini, gpt-5-mini-2025-08-07 | gpt-6.1-terra | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-nano",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5-nano, gpt-5-nano-2025-08-07 | gpt-6-luna | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-nano-2025-08-07",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5-nano, gpt-5-nano-2025-08-07 | gpt-6-luna | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-pro",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5-pro, gpt-5-pro-2025-10-06 | gpt-6.2-sol (reasoning.mode: pro) in the Responses API | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "gpt-5-pro-2025-10-06",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | gpt-5-pro, gpt-5-pro-2025-10-06 | gpt-6.2-sol (reasoning.mode: pro) in the Responses API | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "o3-2025-04-16",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | o3, o3-2025-04-16 | gpt-6.2-sol | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "o3-pro",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | o3-pro, o3-pro-2025-06-10 | gpt-6.2-sol (reasoning.mode: pro) in the Responses API | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "shutdown",
+      "model": "o3-pro-2025-06-10",
+      "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
+      "proof": "| Dec 11, 2026 | o3-pro, o3-pro-2025-06-10 | gpt-6.2-sol (reasoning.mode: pro) in the Responses API | Jun 11, 2026 |",
+      "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-12-12",
+      "family": "GPT",
+      "kind": "reset",
+      "model": "ChatGPT / Codex",
+      "note": "AINews 引述 OpenAI 消息称使用限额已重置。这里记录报道日期，个人额度请查看账户。",
+      "proof": "Usage limits were reset by 8pm PST ( @thsottiaux ).",
+      "source": "usage-reset"
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "boost",
+      "model": "DeepSeek-V4.1-Flash-1214",
+      "note": "这个版本有新变化，用法与兼容性详见 DeepSeek 更新日志。",
+      "proof": "DeepSeek-V4.1-Flash-1214 更新",
+      "source": "deepseek"
+    },
+    {
+      "date": "2026-12-14",
+      "family": "GPT",
+      "kind": "guide",
+      "model": "ChatGPT Skydive",
+      "note": "在 Mac 上问一句“图表怎么改？”，它会指给你看。授权后，还能听你指挥直接动手。分批开放。",
+      "proof": "With Skydive, you can ask ChatGPT to show you how to do something on your Mac or do it for you. For example, while you’re working on a presentation, you can ask “How do I change this chart?” and Skydive can point to the right controls. Then say “Make it a bar",
+      "source": "chatgpt"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "launch",
+      "model": "gemini-decision-2",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Decision 2 (gemini-decision-2): Released Gemini Decision 2 alongside Gemini Decision 1 on the Decisions API (v1beta). Gemini Decision 2 evaluates text, images, video, audio, and PDFs with zero output tokens, returning yes/no (noul) probabilities across",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "launch",
+      "model": "lyria-4",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Lyria 4 (lyria-4) generally available (GA): Released Lyria 4 (lyria-4) on the paid tier (no free tier) at $0.10 per request, including each edit turn. Lyria 4 generates 48 kHz stereo full-length songs (roughly 45 seconds to 5 minutes) with default MP3 output a",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-15",
+      "kind": "transfer",
+      "model": "gemini-4-argon",
+      "note": "存量项目的调用改由 gemini-4-carbon 处理。新项目请先查看适用范围。",
+      "proof": "Effective December 15, 2026, API requests to gemini-4-argon from existing projects automatically route to gemini-4-carbon",
+      "source": "gemini-routing",
+      "to": "gemini-4-carbon"
+    },
+    {
+      "date": "2026-12-16",
+      "kind": "launch",
+      "model": "gemini-live-1",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Live 1 (gemini-live-1) generally available (GA): Released Gemini Live 1, our production real-time conversational audio and video model on both the Free and Paid tiers. Serves on both the Live Interactions API (WebRTC and WebSocket) and BidiGenerateConte",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-16",
+      "kind": "launch",
+      "model": "gemini-live-duplex-1",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Live Duplex 1 (gemini-live-duplex-1): Released Gemini Live Duplex 1 on v1beta via the Live Interactions API (WebRTC and WebSocket only; available on both the Free and Paid tiers with tiered concurrent-session caps, not for always-on applications). Liste",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-18",
+      "kind": "launch",
+      "model": "gemini-helium",
+      "note": "该版本出现在 Gemini API 的发布记录中。",
+      "proof": "Gemini Helium (gemini-helium) generally available (GA): Released Gemini Helium (gemini-helium) on both the free and paid tiers in Google AI Studio and the Gemini API (across both the Interactions API and generateContent). Succeeding gemini-4-hydrogen, Helium d",
+      "source": "gemini"
+    },
+    {
+      "date": "2026-12-18",
+      "family": "GPT",
+      "kind": "voice",
+      "model": "ChatGPT Voice / Live 1.2",
+      "note": "新版实时语音开始推送。语音、视频和屏幕共享的开放范围取决于套餐。",
+      "proof": "We’re rolling out Live 1.2 in ChatGPT Voice. On Free and Go, you can use it for audio-only conversations in ChatGPT on the web, on desktop, and in the iOS and Android apps. On Plus and all Pro plans, Live 1.2 also powers audio in Work. On Plus and Pro, you can",
+      "source": "chatgpt"
+    },
+    {
+      "date": "2026-12-21",
+      "kind": "launch",
+      "model": "Claude Opus 5.6",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Opus 5.6 (claude-opus-5-6), built for long-running agentic coding and knowledge work. It costs $4 USD per MTok of input and $20 USD per MTok of output. The model is available on the Claude API, Amazon Bedrock (bedrock-runtime), Claude Pla",
+      "source": "claude"
+    },
+    {
+      "date": "2026-12-21",
+      "kind": "launch",
+      "model": "Claude Sonnet 5.6",
+      "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
+      "proof": "We’ve launched Claude Sonnet 5.6 (claude-sonnet-5-6), built for well-scoped coding, agent, and enterprise workloads. It costs $2 USD per MTok of input and $10 USD per MTok of output. The model is available on the Claude API, Amazon Bedrock (bedrock-runtime), C",
+      "source": "claude"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "launch",
+      "model": "Kimi K3.2 Flash",
+      "note": "月之暗面发布了该版本的技术介绍。",
+      "proof": "Kimi K3.2 Flash",
+      "source": "kimi"
+    }
+  ],
+  "schema": 1,
+  "sources": {
+    "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+    "chatgpt-products": "https://help.openai.com/en/articles/20001051-retiring-gpt-4o-and-other-chatgpt-models",
+    "claude": "https://platform.claude.com/docs/en/release-notes/overview",
+    "claude-endpoints": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "deepseek": "https://api-docs.deepseek.com/zh-cn/updates/",
+    "gemini": "https://aistudio.google.com/docs/changelog",
+    "gemini-routing": "https://aistudio.google.com/docs/deprecations",
+    "glm": "https://docs.z.ai/release-notes/new-released",
+    "grok-endpoints": "https://docs.grok.com/developers/release-notes",
+    "kimi": "https://www.kimi.com/blog/",
+    "minimax": "https://platform.minimax.cn/docs/release-notes/models",
+    "moss-tts": "https://github.com/OpenMOSS/MOSS-TTS#news",
+    "openai": "https://developers.openai.com/api/docs/changelog",
+    "openai-endpoints": "https://developers.openai.com/api/docs/deprecations/",
+    "qwen-image": "https://github.com/QwenLM/Qwen-Image#news",
+    "qwen3-asr": "https://github.com/QwenLM/Qwen3-ASR#news",
+    "qwen3-tts": "https://github.com/QwenLM/Qwen3-TTS#news",
+    "qwen3.5": "https://github.com/QwenLM/Qwen3.5#news",
+    "qwen4": "https://github.com/QwenLM/Qwen4#news",
+    "seed:38a46264aa70693f": "https://seed.bytedance.com/en/blog/deeper-thinking-more-accurate-generation-introducing-seedream-5-0-lite",
+    "seed:3d7aaab50d151840": "https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5",
+    "seed:3dca707bb39947f4": "https://seed.bytedance.com/en/blog/seed2-1-officially-released-advancing-ai-productivity",
+    "seed:724cb3e9025c287d": "https://seed.bytedance.com/en/blog/seedance-2-0-official-launch",
+    "seed:78d1ddb7f4572678": "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+    "seed:90620ce33a88f519": "https://seed.bytedance.com/en/blog/seed-2-0-official-launch",
+    "seed:fbaad63d3a07d36c": "https://seed.bytedance.com/en/blog/beyond-generation-it-understands-design-introducing-seedream-5-0-pro",
+    "usage-recovery": "https://latent.space/p/ainews-not-much-happened-today-d3b/",
+    "usage-reset": "https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07/"
+  }
+}

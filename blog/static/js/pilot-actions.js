@@ -308,6 +308,129 @@
       }
       c.restore();
     }
+    function waveform(x, y, s, t, color, n) {
+      c.strokeStyle = color;
+      c.lineWidth = max(1, s * .055);
+      c.beginPath();
+      for (let i = 0; i < n; ++i) {
+        const f = i / (n - 1);
+        const dy = s * (.035 + .16 * sin(PI * f) * abs(sin(t * 23 + f * 9)));
+        const px = x + (f - .5) * s * 1.2;
+        c.moveTo(px, y - dy);
+        c.lineTo(px, y + dy);
+      }
+      c.stroke();
+    }
+    // The desktop is a small illustration of a spoken command. The bars
+    // are decorative; never draw an invented point into a score path.
+    function guide(p, t, width, height) {
+      const { x, y, size: s } = p;
+      const edge = x < width * .5 ? 1 : -1;
+      const w = s * 1.85, h = s * 1.32, dx = x + edge * (w * .5 + s * .86);
+      const dy = max(32 + h / 2, min(height - 38 - h / 2, y - s * .5));
+      p.panel = { x: dx - w / 2, y: dy - h / 2, w, h };
+      glow(dx, dy, w, "#6be0ff", .51);
+      c.save();
+      c.translate(dx, dy);
+      const appear = .6 + .4 * min(1, t * 5);
+      c.scale(appear, appear);
+      c.fillStyle = "#07182ef6";
+      c.strokeStyle = "#95eeff";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(-w * .5, -h * .5, w, h, 5);
+      c.fill(); c.stroke();
+      for (let i = 0; i < 3; i++) {
+        c.fillStyle = ["#ff9ab2", gold, "#88ffdd"][i];
+        c.fillRect(w * (i * .096 - .4), -h * .39, w * .052, w * .052);
+      }
+      const click = clamp((t - .44) * 3.9);
+      if (click < 1) {
+        c.save();
+        c.globalAlpha *= 1 - click;
+        waveform(0, h * .06, w * .65, t, "#90fbff", 11);
+        c.restore();
+      }
+      for (let i = 0; i < 4; i++) {
+        const rise = clamp((t - .44 - .041 * i) * 4.7);
+        c.fillStyle = i === 3 ? gold : "#6bf8dd";
+        c.fillRect(w * (-.38 + i * .203), h * .34, w * .12, -h * [.21, .45, .32, .58][i] * rise);
+      }
+      const hit = clamp((t - .42) * 4.4);
+      const tx = w * .26, ty = -h * .3;
+      ring(tx, ty, 2.2 + hit * w * .23, "#66ffd8", 1.3 * (1 - hit) + .1);
+      if (hit && hit < 1) sparks(tx, ty, s * .82, hit, gold, 9);
+      c.translate(tx + (x - dx - tx) * (1 - clamp(t / .44)) ** 2, ty + h * .6 * (1 - sin(PI * t)));
+      c.rotate(-.39);
+      c.fillStyle = ice; c.strokeStyle = "#26658d"; c.lineWidth = .9;
+      c.beginPath();
+      c.moveTo(0, 0); c.lineTo(-s * .18, s * .48); c.lineTo(0, s * .36); c.lineTo(s * .18, s * .48);
+      c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
+
+    function feature(p, kind, t, width, height) {
+      const s = p.size, f = pulse(t);
+      const r = s * .87;
+      p.y += f * (max(42 + r, min(height - 41 - r, p.y - r * .55)) - p.y);
+      p.x += f * (max(r, min(width - r, p.x)) - p.x);
+      const { x, y, color } = p;
+      c.save();
+      c.globalAlpha = min(1, f * 4);
+      c.lineJoin = "round";
+      glow(x, y, s * 1.7, color, f * .58);
+      if (kind === "guide") {
+        p.tilt = (x < width / 2 ? .17 : -.17) * sin(tau * t);
+        guide(p, t, width, height);
+      } else if (kind === "reset") {
+        const fill = clamp((t - .28) * 1.9);
+        p.pose = t < .36 ? "react" : "win";
+        p.y -= .22 * s * pulse(fill);
+        ring(x, y, r, "#122c4f", 5);
+        ring(x, y, r, "#94aacc", .8);
+        for (let i = 0; i < 16; ++i) {
+          const a = -PI / 2 + tau * i / 16;
+          ring(x, y, r, i < fill * 16 ? "#78ffec" : "#4c658c", 3, 1, 0, a, a + .285);
+          const radius = r * (2.2 - 1.22 * clamp(t / .38));
+          if (t < .38) star(x + radius * cos(a + 5*t), y + radius * sin(a + 5*t), 2.2, gold);
+        }
+        const a = tau * fill - PI / 2;
+        star(x + r * cos(a), y + r * sin(a), 5.4, ice);
+        if (t > .77) sparks(x, y, s * 2, (t - .77) / .23, "#71ffe1", 22);
+      } else if (kind === "voice") {
+        for (const side of [-1, 1]) {
+          const a = side > 0 ? 0 : PI;
+          for (let i = 0; i < 3; ++i) {
+            const v = (2 * t + i / 3) % 1;
+            ring(x, y, r * (.68 + .8 * v), i === 1 ? ice : color, 2.4 - v * 2,
+              1, 0, a - .58, a + .58);
+          }
+        }
+        waveform(x, y + .87 * s, s, t, "#64ffdd", 13);
+      } else if (kind === "portrait") {
+        // A crop frame, quick cheek squeeze and change of expression.
+        // The real sprite is redrawn at full resolution, never deformed.
+        p.pose = t < .28 ? "cast" : t < .56 ? "react" : "win";
+        p.tilt = .12 * sin(t * 5 * PI);
+        const side = r * (.88 - .12 * pulse(t * 1.7));
+        for (const u of [-1, 1]) for (const v of [-1, 1]) {
+          c.strokeStyle = v > 0 ? "#84ffe3" : "#ffb9ff";
+          c.lineWidth = 1.9;
+          c.beginPath();
+          c.moveTo(x + u * side * .53, y + v * side);
+          c.lineTo(x + u * side, y + v * side);
+          c.lineTo(x + u * side, y + v * side * .53);
+          c.stroke();
+        }
+        for (const d of [-1, 1]) {
+          const finger = x + d * s * (.6 - .23 * pulse((t - .17) * 2));
+          glow(finger, y - s * .07, 9, "#ff90bd", .9);
+          star(finger, y - s * .07, 3.2, "#ffd1e6");
+        }
+        if (t > .55) sparks(x, y, 1.65 * s, (t - .55) / .45, "#ffc0d9", 21);
+      }
+      c.restore();
+    }
     function scene(p, kind, t, gap) {
       const { x, y, color, size } = p;
       const f = pulse(t);
@@ -437,7 +560,10 @@
       const jump = 4 * t * (1 - t);
       c.save();
       c.lineCap = "round";
-      if (kind === "shutdown") {
+      if (event.product) {
+        p.dot = false;
+        feature(p, kind, t, width, height);
+      } else if (kind === "shutdown") {
         // A named API stops answering. The actual historical point is
         // unchanged; the model will be visible again on the next sample.
         const decay = clamp((t - .3) / .64);
@@ -530,7 +656,14 @@
         const a = closest[i], d = Math.sqrt(distances[i]);
         const arrive = (t - .1 - .27 * min(1, d / (width * .5))) / .59;
         if (arrive <= 0 || arrive >= 1) continue;
-        if (kind === "open" || kind === "price") {
+        if (event.product) {
+          const response = pulse(arrive);
+          a.tilt = .32 * (a.x < p.x ? 1 : -1) * response;
+          a.y -= 8 * response;
+          if (!a.dot && arrive > .23 && arrive < .87) a.pose = kind === "portrait" ? "win" : "react";
+          if (!i && kind === "voice") waveform(a.x, a.y - a.size, a.size, arrive, a.color, 7);
+          if (kind === "reset" && arrive > .26) star(a.x, a.y - a.size * .7, response * 4, "#81ffec");
+        } else if (kind === "open" || kind === "price") {
           share(p, a, arrive, kind === "open");
         } else if (["retire", "shutdown", "defend", "record", "fall", "sunset"].includes(kind)) {
           reaction(a, p, arrive, 1 + i % 2);

@@ -528,6 +528,7 @@
       if (rival > 1) sorted.splice(1, 0, ...sorted.splice(rival, 1));
       const obstacles = actors.filter(a => !a.dot).map(a =>
         ({ x: a.x - a.size * .39, y: a.y - a.size * .4, w: a.size * .78, h: a.size * .8 }));
+      for (const p of actors) if (p.panel) obstacles.push(p.panel);
       for (const p of sorted) {
         if (labels.length >= limit) break;
         if (p.ghost || p.alpha < .3 || (p.dot && !p.spotlight)) continue;
