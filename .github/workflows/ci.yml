@@ -122,6 +122,8 @@ jobs:
             tests/test_trends_page.py \
             tests/test_stack_trends.py \
             tests/test_model_benchmarks.py \
+            tests/test_model_events.py \
+            tests/test_model_cheers.py \
             tests/test_model_prices.py \
             tests/test_model_catalog.py \
             tests/test_topic_signals.py \

@@ -8,6 +8,7 @@ export PYTHONPATH="${PYTHONPATH:-$(pwd)}"
 # consume previously captured evidence, but it must never mutate or re-fetch
 # historical Posts while producing deterministic derived assets.
 python3 scripts/repair_historical_content.py --check
+python3 -m crawler.model_events --check
 python3 scripts/model_benchmarks.py --check
 python3 -m scripts.model_prices --check
 python3 -m scripts.model_catalog --check

@@ -226,6 +226,11 @@ jobs:
           python3 -m scripts.model_prices --refresh
           python3 -m scripts.model_catalog --refresh
 
+      - name: Collect dated model and product events
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data) }}
+        timeout-minutes: 3
+        run: python3 -m crawler.model_events --refresh
+
       - name: Rebuild and validate derived release data without secrets
         run: bash scripts/rebuild_release_data.sh
 
@@ -241,6 +246,8 @@ jobs:
           rsync -a --prune-empty-dirs --include='*/' --include='*.md' --exclude='*' \
             blog/content/posts/ "$root/blog/content/posts/"
           cp blog/data/content_quality.json "$root/blog/data/content_quality.json"
+          mkdir -p "$root/data/model-events"
+          cp data/model-events/feed.json "$root/data/model-events/feed.json"
           cp blog/data/model_benchmarks.json "$root/blog/data/model_benchmarks.json"
           cp blog/data/model_prices.json "$root/blog/data/model_prices.json"
           cp blog/static/data/model-catalog.json "$root/blog/static/data/model-catalog.json"
@@ -326,6 +333,7 @@ jobs:
           done
           mkdir -p blog/data
           cp /tmp/persist-input/blog/data/content_quality.json blog/data/content_quality.json
+          cp /tmp/persist-input/data/model-events/feed.json data/model-events/feed.json
           cp /tmp/persist-input/blog/data/model_benchmarks.json blog/data/model_benchmarks.json
           cp /tmp/persist-input/blog/data/model_prices.json blog/data/model_prices.json
           cp /tmp/persist-input/blog/static/data/model-catalog.json blog/static/data/model-catalog.json
@@ -355,6 +363,7 @@ jobs:
             --allowed-root data \
             --allowed-path 'blog/content/posts/*.md' \
             --allowed-path 'blog/data/content_quality.json' \
+            --allowed-path 'data/model-events/feed.json' \
             --allowed-path 'blog/data/model_benchmarks.json' \
             --allowed-path 'blog/data/model_prices.json' \
             --allowed-path 'blog/static/data/model-catalog.json' \
@@ -448,6 +457,7 @@ jobs:
           git diff --exit-code
           test -z "$(git status --porcelain --untracked-files=all -- \
             data/lineage \
+            data/model-events/feed.json \
             blog/content/posts \
             blog/data/content_quality.json \
             blog/data/model_benchmarks.json \
