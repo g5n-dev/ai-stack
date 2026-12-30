@@ -8,6 +8,7 @@
     lead: "登顶", defend: "卫冕", record: "刷新纪录", rise: "上升", fall: "回落",
     launch: "正式发布", access: "平台上架", preview: "抢先预览", open: "开放权重", boost: "能力升级",
     price: "价格下调", report: "站内报道", sunset: "迁移预告",
+    tempo: "语速控制", fade: "淡入淡出", pronounce: "读法转换",
     reset: "额度重置", guide: "桌面操作", voice: "语音交互", portrait: "图像编辑",
     search: "联网检索", swarm: "多智能体协作", steer: "运行中引导",
     vision: "视觉理解", memory: "记忆接续", motion: "视频创作",

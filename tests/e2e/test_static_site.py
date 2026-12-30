@@ -1323,6 +1323,39 @@ def test_shared_event_keeps_the_right_family_when_another_vendor_ships_the_same_
     expect(page.locator("#rank-chart-key button")).to_have_count(5)
 
 
+def test_speech_features_keep_the_release_date_and_the_measured_error_rate(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    page.set_viewport_size({"width": 320, "height": 768})
+    page.emulate_media(reduced_motion="reduce")
+    base = f"{site_url}/models/?board=tts-zh&period=year&year=2026&chapter=feature"
+    for family, kind, stamp, model, role in (
+        ("OmniVoice", "fade", "2026-07-06", "OmniVoice 0.2.0", "金羽凤凰"),
+        ("OmniVoice", "pronounce", "2026-07-16", "OmniVoice 0.2.1", "金羽凤凰"),
+        ("IndexTTS", "tempo", "2026-08-10", "IndexTTS-2.5", "节拍歌手"),
+    ):
+        page.goto(base + f"&watch={family}&event={stamp}.{kind}#rank-movement")
+        expect(page.locator("#rank-year-event")).to_have_attribute("data-kind", kind)
+        expect(page.locator("#rank-event-date")).to_have_text(stamp)
+        expect(page.locator("#rank-event-title")).to_have_text(model)
+        expect(page.locator("#rank-pilot-play")).to_have_attribute("data-role", role)
+        expect(page.locator("#rank-year-cheer")).to_have_attribute("data-name", family)
+        # The first available observation can change as the rolling archive advances.
+        digest = page.locator("#rank-reading").evaluate(
+            "e => JSON.parse(e.content.textContent).years['tts-zh']"
+        )
+        assert re.fullmatch(r"[0-9a-f]{64}", digest)
+        chart = json.loads((public_dir / "models" / "reading" / f"{digest}.json").read_bytes())
+        date, values = next(frame for frame in chart["frames"] if frame[0] >= stamp)
+        expect(page.locator("#rank-year-day")).to_have_text(date)
+        expect(page.locator("#rank-event-scene")).to_contain_text(f"榜单对照期 {date}")
+        expect(page.locator("#rank-chart-key button").first).to_contain_text(f"{values[1]:g}%")
+        assert page.locator("#rank-pilot-play span").evaluate(
+            "s => s.clientHeight < 2 * parseFloat(getComputedStyle(s).lineHeight)"
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def test_model_replay_links_restore_the_source_and_not_just_the_chapter(
     page: Page, site_url: str
 ) -> None:

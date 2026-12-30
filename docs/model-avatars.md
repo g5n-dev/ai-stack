@@ -47,9 +47,14 @@
 | [2 月 9 日 · Kimi Agent Swarm](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Kimi&chapter=feature&event=2026-02-09.swarm#rank-movement) | 三个小分身散开处理任务，再带着光点汇合 | 分身不占榜单名额 |
 | [6 月 11 日 · Codex 额度重置](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GPT&chapter=feature&event=2026-06-11.reset#rank-movement) | 充能环重新亮起 | 面向符合条件的 Plus、Pro 用户，需看公告适用范围 |
 | [6 月 23 日 · 豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement) | 镜头对焦，扫描光上下扫过 | 事件属于 Seed 2.1。榜单日期是 6 月 25 日 |
+| [7 月 6 日 · OmniVoice 0.2.0](https://ai-stack.site/models/?board=tts-zh&period=year&year=2026&watch=OmniVoice&chapter=feature&event=2026-07-06.fade#rank-movement) | 金色波峰扫过羽翼，尾音化作星点 | 可调整音频的淡入淡出和静音时长 |
+| [7 月 16 日 · OmniVoice 0.2.1](https://ai-stack.site/models/?board=tts-zh&period=year&year=2026&watch=OmniVoice&chapter=feature&event=2026-07-16.pronounce#rank-movement) | 金额符号和数字依次跳起，落回声波 | 金额用来示范数字的读法，与榜单分数和报价无关 |
+| [8 月 10 日 · IndexTTS-2.5](https://ai-stack.site/models/?board=tts-zh&period=year&year=2026&watch=IndexTTS&chapter=feature&event=2026-08-10.tempo#rank-movement) | 节拍器越摆越快，波形向中间收紧 | 朗读时长可调到原来的 0.5 至 2 倍 |
 | [9 月 21 日 · 千问实时语音](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=feature&event=2026-09-21.voice#rank-movement) | 一圈声波跟着角色起伏 | 仅演示功能，页面不会启用麦克风 |
 | [11 月 23 日 · GLM 运行中引导](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM&chapter=feature&event=2026-11-23.steer#rank-movement) | 接到新要求后，光点在半途改道 | 任务可追加要求，动效不会改变原榜名次 |
 | [12 月 14 日 · DeepSeek Computer Use](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=DeepSeek&chapter=feature&event=2026-12-14.guide#rank-movement) 和 [ChatGPT Skydive](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GPT&chapter=feature&event=2026-12-14.guide#rank-movement) | 小窗口展开，指针移动并点亮目标 | 两条原文各有自己的链接，均对应 12 月 15 日的快照 |
+
+语音合成榜的第一期快照在 12 月 29 日。7 月和 8 月的三次更新都与它对照。选「功能」之后，几轮回放会轮流展示同一期的不同公告。点卡片可以查原文。金色羽翼是 OmniVoice，粉色耳机是 IndexTTS。
 
 ## 哪些变化算退场
 

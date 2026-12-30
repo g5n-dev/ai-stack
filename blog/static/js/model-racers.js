@@ -16,11 +16,11 @@
     ["Seedance", "#ff847a", "飞花", "bloom"], ["Kling", "#ff7488", "风切", "blink"],
     ["Wan", "#56dfff", "潮汐", "wave"], ["Sora", "#a8cdff", "云翼", "fan"],
     ["Veo", "#ed8aff", "镜头闪光", "twin"], ["Whisper", "#d6baff", "余音", "music"],
-    ["TTS", "#ff85ce", "高音", "music"], ["OmniASR", "#ffcf68", "声波", "ring"],
+    ["IndexTTS", "#ff85ce", "变速节拍", "music", "节拍歌手"], ["OmniASR", "#ffcf68", "声波", "ring"],
     ["Recraft", "#aff197", "泼彩", "wave"], ["Step", "#ffd169", "登峰", "bounce"],
     ["Nemotron", "#b7ff64", "闪击", "blink"], ["Nova", "#70acff", "星航", "moon"],
     ["Phi", "#be98ff", "蝶翼", "fan"], ["Granite", "#ffa1c3", "星笔", "blink"],
-    ["Command", "#58e9e5", "蓄力", "ring"], ["Phoenix", "#ffb967", "焰羽", "dragon"],
+    ["Command", "#58e9e5", "蓄力", "ring"], ["OmniVoice", "#ffb967", "声羽", "dragon", "金羽凤凰"],
     ["LongCat", "#fb8cf1", "猫步", "bounce"], ["OLMo", "#b8e989", "绿野", "bloom"],
     ["QwQ", "#b894ff", "拨珠", "abacus"], ["Ling", "#92ef89", "叶舞", "bloom"],
     ["Ring", "#fe587d", "金环", "ring"], ["Ming", "#ffbd56", "莺歌", "music"],
@@ -33,6 +33,9 @@
     ["OpenAI o", "#e1dfff", "星轨", "twin"], ["Stable Diffusion", "#cb83ff", "幻彩", "prism"],
   ];
   const index = new Map(pilots.map(([family], i) => [family, i]));
+  // Keep the headphone and phoenix costumes distinct in speech synthesis.
+  // Unclassified voices share the already decoded guest sheet.
+  const voiceGuests = [27, 28, 29, 30, 31, 32, 34, 35];
   // A stable guest from the same discipline for unclassified families.
   // Never infer a vendor, version or transition from a costume.
   function slotFor(row, task, seed) {
@@ -44,7 +47,7 @@
       for (const ch of row.family) familySeed = (Math.imul(familySeed, 31) + ch.codePointAt(0)) >>> 0;
       return 27 + familySeed % 9;
     }
-    if (task.startsWith("tts-")) return (seed % 4) ? 27 + seed % 9 : 24;
+    if (task.startsWith("tts-")) return voiceGuests[seed % voiceGuests.length];
     if (task.startsWith("asr-")) return (seed % 4) ? 27 + seed % 9 : 25;
     if (task.startsWith("image")) return (seed % 4) ? 27 + seed % 9 : 26;
     return 27 + seed % 9;

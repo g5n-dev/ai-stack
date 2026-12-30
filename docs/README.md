@@ -377,6 +377,8 @@ python3 -m crawler.model_events --check
 
 人工复核历史时可给刷新命令加 `--backfill`。常规刷新只读近期列表和少量新文章。构建时合并[人工核验的公告](../data/model-events/2026.json)、[采集记录](../data/model-events/feed.json)和能对应到具体产品的本站文章，按任务和型号匹配。榜上未出现的型号、晚于最后一期的公告，以及不适用的产品线不会硬塞进时间轴。同一事件有人工校对版本时优先采用。反超、卫冕和年内纪录只由原榜成绩计算。
 
+[语音合成事件](../crawler/model_events/speech.py)只进入中文、英文语音合成榜。IndexTTS 读发布说明中的日期和功能，避免把事后补打的标签当成首次发布。OmniVoice 读取正式版本的公开变更记录，忽略草稿和预发布版。多条更新对应同一期成绩时，后续轮次会换一条演示。验收可以单独运行 `python3 -m crawler.model_events --refresh --source indextts --source omnivoice --dry-run`。
+
 事件链接把榜单、年份和筛选条件与 `event=日期.类别.型号` 一起保存。页面只从当前回放列表读取原文、日期和角色，忽略找不到的记录。已有的产品动态短链接仍可用。自动播放逐帧绘制时不改地址。
 
 [应援登记表](../blog/data/model_cheers.json)指向 [GitHub #684](https://github.com/g5n-dev/ai-stack/issues/684)。构建前可运行 `python3 scripts/model_cheers.py`，将公开的 ❤️ 数量写入忽略提交的 `blog/data/model_cheer_counts.json`。脚本只读取数量和登记信息。读数暂不可用时，页面仍提供前往 GitHub 的链接。直接浏览榜单不会向 GitHub 发送请求。
