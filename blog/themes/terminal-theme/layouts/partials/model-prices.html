@@ -32,6 +32,22 @@
     <div id="price-quick" role="group" aria-label="常用模型"></div>
     <a href="?board=catalog&amp;source=channel">OpenRouter 平台价格 ↗</a>
   </div>
+  <div id="price-budget" class="price-budget" hidden>
+    <div class="price-readout">
+      <label for="price-ceiling">本次预算</label>
+      <strong id="price-limit"></strong>
+      <span id="price-in-range"></span>
+      <button id="price-unlimited" type="button">重置</button>
+    </div>
+    <div class="price-scale">
+      <svg viewBox="0 0 1000 38" preserveAspectRatio="none" aria-hidden="true">
+        <path id="price-bars"/><path id="price-lit"/>
+      </svg>
+      <input id="price-ceiling" type="range" min="0" step="1"
+             aria-describedby="price-stops" aria-controls="price-rows">
+    </div>
+    <div id="price-stops"><span id="price-low"></span><span>按估算价位筛选 · 柱高表示费率条数</span><span id="price-high"></span></div>
+  </div>
   <p id="price-legend" role="status" aria-live="polite"></p>
   <div class="price-labels" aria-hidden="true">
     <span>模型与规格</span><span>官方计费口径</span><span>费用估算 · USD</span><span>来源与核验日期</span>

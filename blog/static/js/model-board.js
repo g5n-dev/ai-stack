@@ -168,7 +168,7 @@
   const panel = document.getElementById("rank-board");
   if (!panel) return;
   const byId = name => document.getElementById("rank-" + name);
-  const snapshot = JSON.parse(panel.dataset.window);
+  let snapshot;
   const seed = byId("reading").content.textContent.trim();
   const reading = seed.startsWith("{") ? JSON.parse(seed) : null;
   const readingIndex = reading?.index;
@@ -177,8 +177,9 @@
   const boards = JSON.parse(panel.dataset.scores);
   const tasks = JSON.parse(panel.dataset.tasks);
   const controls = [...document.querySelectorAll("[data-rank-group]")];
-  const options = byId("options"), list = byId("rows"), detail = byId("detail");
-  const models = { 7: heat(snapshot, 7), 30: heat(snapshot, 30) };
+  const options = byId("options"), detail = byId("detail");
+  let list = byId("rows");
+  const models = {};
   const sources = { arxiv: "arXiv", hacker_news: "Hacker News", blogs_podcasts: "博客与播客",
     juejin: "掘金", github_trending: "GitHub" };
   const winners = [...byId("podium").querySelectorAll(".rank-winner")];
@@ -414,7 +415,7 @@
       const topTen = latest && place <= 10 && indexed.length >= 10;
       const amount = latest ? "第 " + place + " 名" : movementText(top, true) + " 名";
       const path = latest ? "上期未上榜" : "第 " + top.movement.from + " → 第 " + place + " 名";
-      lane.querySelector(".rank-kind").textContent = directions[key] + " " + groups[key].length + " 项";
+      lane.querySelector(".rank-kind").textContent = groups[key].length + " 项" + directions[key];
       const playback = lane.querySelector(".rank-playback");
       playback.firstElementChild.textContent = latest ? "上期未上榜" : "上期第 " + top.movement.from + " 名";
       playback.lastElementChild.textContent = "本期第 " + place + " 名";
@@ -740,10 +741,18 @@
     movement = !byId("lanes").hidden && Object.hasOwn(groups, requestedMove) &&
       groups[requestedMove].length ? requestedMove : "";
     const filters = byId("filters"), lanes = byId("lanes");
-    let shown = [];
-    // Keep the active page plus a small back buffer for re-sorts. Expanding is
-    // explicit: collapsed pages have no hidden buttons or detached row trees.
-    const pool = new Map();
+    let matched, priced, shown;
+    // Reuse two bounded pages (e.g. rank and price). A filter change drops
+    // both. An expanded list is never retained after collapse.
+    const recent = new Map();
+    function orderRows() {
+      if (order === "price") {
+        priced ||= matched.slice().sort((a, b) =>
+          (a.item.p50_usd ?? Infinity) - (b.item.p50_usd ?? Infinity) || a.position - b.position);
+      }
+      shown = order === "price" ? priced : matched;
+      for (const button of sort.children) button.setAttribute("aria-pressed", String(button.dataset.sort === order));
+    }
     function paginate(move = false) {
       const count = shown.length, pages = Math.ceil(count / limit);
       byId("pages").hidden = count <= limit;
@@ -752,14 +761,23 @@
       byId("all").textContent = expanded ? "分页显示" : "展开全部";
       byId("page").textContent = expanded ? "共 " + count + " 条" : (page + 1) + " / " + pages;
       const first = page * limit;
-      const visible = expanded ? shown : shown.slice(first, first + limit);
-      list.replaceChildren(...visible.map(record => {
-        const element = pool.get(record) || row(record, max);
-        pool.delete(record);
-        pool.set(record, element);
-        return element;
-      }));
-      while (pool.size > limit * 2) pool.delete(pool.keys().next().value);
+      const key = order + ":" + page;
+      let next = expanded ? null : recent.get(key);
+      if (!next) {
+        const visible = expanded ? shown : shown.slice(first, first + limit);
+        next = list.cloneNode(false);
+        next.toggleAttribute("data-reveal", !!movement && movement !== "same");
+        next.append(...visible.map(record => row(record, max)));
+      }
+      if (!expanded) {
+        recent.delete(key);
+        recent.set(key, next);
+        if (recent.size > 2) recent.delete(recent.keys().next().value);
+      }
+      if (next !== list) {
+        list.replaceWith(next);
+        list = next;
+      }
       markSelected();
       if (move) {
         list.querySelector("button")?.focus({ preventScroll: true });
@@ -771,10 +789,11 @@
       const term = compact(filter.value);
       const accepts = item => !size.value || directory.accepts(dimensions(item), size.value);
       const base = movement ? groups[movement] : indexed;
-      shown = matchingRows(base, term, accepts);
+      recent.clear();
+      matched = term || size.value ? matchingRows(base, term, accepts) : base;
+      priced = null;
+      orderRows();
       otherResults(term, accepts);
-      if (order === "price") shown.sort((a, b) =>
-        (a.item.p50_usd ?? Infinity) - (b.item.p50_usd ?? Infinity) || a.position - b.position);
       byId("total").textContent = (movement || term || size.value ? shown.length + " / " : "共 ") + indexed.length + " 项";
       for (const b of picks.children) b.setAttribute("aria-pressed", String(compact(b.textContent) === term));
       for (const el of [filters, lanes]) {
@@ -787,7 +806,6 @@
       else if (size.value) lookup.set(...size.value.split(":"));
       byId("catalog-link").href = "?" + lookup;
       byId("labels").hidden = !shown.length;
-      for (const button of sort.children) button.setAttribute("aria-pressed", String(button.dataset.sort === order));
       sort.firstElementChild.textContent = movement === "up" ? "升幅优先" :
         movement === "down" ? "降幅优先" : "评测名次";
       const requested = initial ? params.get("model") : selected;
@@ -849,7 +867,15 @@
     filter.oninput = event => { if (!event.isComposing) resetPage(); };
     filter.oncompositionend = resetPage;
     size.onchange = resetPage;
-    for (const button of sort.children) button.onclick = () => { order = button.dataset.sort; resetPage(); };
+    for (const button of sort.children) button.onclick = () => {
+      if (button.dataset.sort === order) return;
+      order = button.dataset.sort;
+      orderRows();
+      const exact = previousTerm ? shown.findIndex(r => r.match === previousTerm) : -1;
+      page = exact > 0 ? Math.floor(exact / limit) : 0;
+      paginate();
+      address(true);
+    };
     byId("prev").onclick = () => { page--; paginate(true); };
     byId("next").onclick = () => { page++; paginate(true); };
     byId("all").onclick = () => {
@@ -896,6 +922,10 @@
       return;
     }
     const board = task && boards[task.key];
+    if (!task && !models[days]) {
+      snapshot ||= JSON.parse(panel.dataset.window);
+      models[days] = heat(snapshot, days);
+    }
     const rows = task ? board.rows : models[days];
     panel.dataset.mode = task ? task.key : "heat";
     panel.dataset.group = task?.group || "站内热度";

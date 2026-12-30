@@ -1019,6 +1019,40 @@ def test_model_prices_keep_parameter_and_resolution_filters_separate(
     expect(rows).to_have_count(0)
 
 
+def test_model_price_budget_keeps_ties_and_the_same_dollar_limit(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.goto(f"{site_url}/models/?board=prices&kind=video")
+    slider = page.locator("#price-ceiling")
+    rows = page.locator("#price-rows li")
+    costs = rows.locator("strong").all_text_contents()
+    expect(slider).to_be_visible()
+    assert len(set(costs)) > 1
+    slider.press("Home")
+    visible = page.locator("#price-rows li:visible")
+    expect(visible).to_have_count(costs.count(costs[0]))
+    assert set(visible.locator("strong").all_text_contents()) == {costs[0]}
+    amount = costs[0].split("$")[1].replace(",", "")
+    assert float(parse_qs(urlparse(page.url).query)["budget"][0]) == float(amount)
+    page.reload()
+    expect(visible).to_have_count(costs.count(costs[0]))
+    expect(slider).to_have_attribute("aria-valuetext", re.compile("≤"))
+    page.locator("#price-count").fill("15")
+    assert float(parse_qs(urlparse(page.url).query)["budget"][0]) == float(amount)
+    for text in visible.locator("strong").all_text_contents():
+        assert float(text.split("$")[1].replace(",", "")) <= float(amount)
+    if not visible.count():
+        expect(page.locator("#price-legend")).to_contain_text("当前预算内没有")
+    page.locator("#price-unlimited").click()
+    expect(visible).to_have_count(len(costs))
+    assert "budget" not in parse_qs(urlparse(page.url).query)
+    page.locator("#price-count").fill("")
+    expect(slider).to_be_hidden()
+    expect(visible.first.locator("strong")).to_have_text("—")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
 def test_model_prices_have_sources_context_and_units(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 840})
     page.goto(f"{site_url}/models/?board=prices")

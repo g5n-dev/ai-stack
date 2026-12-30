@@ -760,6 +760,88 @@
 #price-legend, #catalog-status { min-height: 20px; }
 .catalog-tools { display: grid; grid-template-columns: 2fr 1.35fr 1.45fr 1fr 1fr auto; align-items: end; }
 .catalog-tools button { min-height: 40px; }
+.price-budget {
+  margin-block: 12px;
+  padding: 6px 16px 10px;
+  border: 1px solid #26465b;
+  border-radius: 8px;
+  font: var(--site-caption-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--pulse-copy);
+  background: radial-gradient(ellipse at var(--level) 70%, #12646436, transparent 64%), #0a1828;
+}
+.price-readout, #price-stops { display: flex; align-items: center; gap: 5px 12px; flex-wrap: wrap; }
+.price-readout label { font: var(--site-control-font); color: var(--pulse-text); }
+#price-limit { color: var(--pulse-cyan); font: var(--site-item-font); text-shadow: 0 0 11px #26fae83d; }
+#price-unlimited { min-height: 36px; margin-left: auto; padding: 0 6px; color: var(--pulse-cyan); }
+#price-unlimited:disabled { color: var(--pulse-muted); }
+.price-scale { position: relative; margin: -2px 0 0; }
+.price-scale svg {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 8px;
+  height: 38px;
+  width: calc(100% - 16px);
+  overflow: visible;
+  stroke: #284055;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#price-lit { stroke: #64dddf; filter: drop-shadow(0 0 3px #44d3db66); }
+#price-room #price-ceiling {
+  display: block;
+  position: relative;
+  appearance: none;
+  height: 57px;
+  border: none;
+  padding: 28px 0 0;
+  margin: 0;
+  cursor: ew-resize;
+  accent-color: var(--pulse-cyan);
+  background: linear-gradient(90deg, #6685cf, var(--pulse-cyan) var(--level), #24435e var(--level)) 50% 42px / calc(100% - 16px) 2px no-repeat;
+}
+#price-ceiling::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ecffff 15%, #56f7dc 29%, #194058 43%, #071526 55%, #65edd8 60%);
+  box-shadow: 0 0 12px #3bffe9bc;
+}
+#price-ceiling::-moz-range-thumb {
+  border: 2px solid var(--pulse-cyan);
+  background: white;
+  box-shadow: 0 0 12px #3bffe9bc;
+}
+#price-room #price-ceiling:focus:not(:focus-visible) { box-shadow: none; }
+#price-stops { justify-content: space-between; color: var(--pulse-muted); }
+@media (max-width: 720px) {
+  .price-budget { padding-inline: 11px; }
+  #price-stops { font-size: var(--site-meta-size); }
+  #price-stops :nth-child(2) { order: 2; flex-basis: 100%; }
+  .price-readout { gap: 4px 8px; }
+}
+:root[data-motion=on] :is(.catalog-bands button, .rank-task, .price-types a) {
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+:root[data-motion=on] :is(.catalog-bands, #price-rows) i { transition: width .28s ease-out; }
+:root[data-motion=on] .catalog-bands button:hover:enabled { transform: translateY(-2px); }
+:root[data-motion=on] :is(.catalog-bands button:enabled, .rank-task, .price-types a):active { transform: scale(.982); }
+:root[data-motion=on] :is(#catalog-list, #price-rows, .rank-rows) li:is(:hover, :focus-within) {
+  box-shadow: inset 2px 0 var(--pulse-cyan);
+}
+:root[data-motion=on] :is(.catalog-bands button, #price-rows li, .rank-entry):is(:hover, :focus-within) i {
+  box-shadow: 0 0 11px #41efdf73;
+}
+:root[data-motion=on] .rank-rows[data-reveal] li:nth-child(-n+5) .rank-shift {
+  animation: rank-reveal .6s ease-out;
+}
+@keyframes rank-reveal {
+  0% { transform: translateY(3px); text-shadow: 0 0 12px currentColor; }
+  65% { transform: translateY(-2px); text-shadow: 0 0 7px currentColor; }
+  100% { transform: none; text-shadow: none; }
+}
 .catalog-bands {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -855,7 +937,7 @@
   .price-filter > a { margin-left: 0; }
   .catalog-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .catalog-bands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .catalog-bands button { display: flex; align-items: center; justify-content: space-between; }
+  .catalog-bands button { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 }
 @media (max-width: 800px) {
   .catalog-tools { grid-template-columns: 1fr 1fr; }

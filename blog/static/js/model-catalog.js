@@ -42,10 +42,11 @@
     const value = billions(size);
     return bands.find(([, , end]) => value < end)[0];
   }
+  const usd = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
   function priceText(row) {
     if (row.request != null) return "$" + row.request + " / 次";
     if (row.input == null || row.output == null) return "按实际路由计价";
-    const money = value => "$" + value.toLocaleString("en-US", { maximumFractionDigits: 8 });
+    const money = value => "$" + usd.format(value);
     return "入 " + money(row.input) + " · 出 " + money(row.output);
   }
   function normalize(text) {
@@ -185,6 +186,8 @@
       button.setAttribute("aria-pressed", String(band === key));
       button.disabled = !n && band !== key;
       button.querySelector("b").textContent = n;
+      button.title = button.firstElementChild.textContent + " · " + n + " 项" +
+        (subset.length ? " · 占筛选结果 " + (100 * n / subset.length).toFixed(1) + "%" : "");
       button.querySelector("i").style.width = 100 * n / peak + "%";
     }
     const results = subset.filter(row => (!size.value || row.size === size.value) && (!band || row.band === band));

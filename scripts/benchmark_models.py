@@ -26,7 +26,6 @@ else:
 
 SORT = r"""async runs => {
   const controls = document.getElementById('rank-sort');
-  const list = document.getElementById('rank-rows');
   const scores = JSON.parse(document.getElementById('rank-board').dataset.scores).arena.rows;
   const price = scores.map((r, i) => [r.p50_usd ?? Infinity, i + 1]);
   price.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -45,7 +44,7 @@ SORT = r"""async runs => {
       await frame();
       // Click inside a frame, then observe the next frame boundary.
       const elapsed = performance.now() - start;
-      const first = list.querySelector('li:not([hidden]) button');
+      const first = document.querySelector('#rank-rows li:not([hidden]) button');
       if (Number(first?.dataset.position) !== expected || first.offsetHeight < 10
           || button.getAttribute("aria-pressed") !== "true") throw Error("sort did not apply");
       if (i > 0) measured.push({sort:key, handler_ms:handler, next_frame_ms:elapsed});
