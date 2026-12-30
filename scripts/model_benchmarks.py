@@ -499,8 +499,99 @@ def fetch_tts(key="tts-en", config=None):
     return speech_scores(frame, "Average ER ⬇️", key, release(config), datasets=len(datasets))
 
 
+def ranking_snapshot(key, board):
+    """One previous period only. Arena profile ids distinguish same-name runs."""
+    return {
+        "as_of": board["as_of"],
+        "edition": board["edition"],
+        "source": "snapshot",
+        "rows": [
+            [r["url"].rsplit("/", 1)[1] if key in ARENAS else r["name"], r["score"]]
+            for r in board["rows"]
+        ],
+    }
+
+
+def previous_period(key, board, last):
+    # A retry, a newer check time, or a changed price isn't a new ranking.
+    # A corrected table on the same date still compares to the original baseline.
+    if last.get("datasets") != board.get("datasets"):
+        return None
+    if last["edition"] != board["edition"]:
+        # HF minor versions may change the scoring protocol or corpus. Patch
+        # releases preserve it. A new HELM release needs a fresh baseline.
+        if (
+            key not in LOWER
+            or last["edition"].rsplit(".", 1)[0] != board["edition"].rsplit(".", 1)[0]
+        ):
+            return None
+    if last["as_of"] == board["as_of"]:
+        return last.get("previous")
+    return ranking_snapshot(key, last)
+
+
+def validate_previous(key, board):
+    """Validate the bounded numeric history, never consume upstream HTML/links."""
+    old = board["previous"]
+    require(
+        isinstance(old, dict) and set(old) == {"source", "edition", "as_of", "rows"},
+        "invalid comparison",
+    )
+    stamp = old["as_of"]
+    require(
+        date.fromisoformat(stamp).isoformat() == stamp and stamp < board["as_of"],
+        "invalid comparison date",
+    )
+    archive = old["source"] == "archive"
+    require(archive or old["source"] == "snapshot", "unknown comparison source")
+    if key in LOWER or key == "helm":
+        require(re.fullmatch(VERSION, old["edition"]), "invalid comparison version")
+        require(
+            tuple(map(int, old["edition"][1:].split(".")))
+            <= tuple(map(int, board["edition"][1:].split("."))),
+            "reversed comparison version",
+        )
+    else:
+        require(old["edition"] == board["edition"], "wrong comparison metric")
+    rows = old["rows"]
+    require(
+        isinstance(rows, list) and (3 if key in ARENAS else LIMIT) <= len(rows) <= 3000,
+        "invalid comparison size",
+    )
+    seen = set()
+    last = None
+    for row in rows:
+        require(isinstance(row, list) and len(row) == 2, "invalid comparison result")
+        name, value = row
+        require(
+            isinstance(name, str)
+            and name
+            and name == name.strip()
+            and name.isprintable()
+            and len(name) <= 180
+            and "://" not in name
+            and not any(c in name for c in "<>{}"),
+            "invalid comparison model",
+        )
+        if key in ARENAS:
+            require(archive or PROFILE.fullmatch(name), "invalid comparison profile")
+            require(type(value) is int and value >= 100, "invalid comparison rating")
+        # Publisher archives only have names. Ambiguous labels are excluded
+        # from movement in the browser, not paired by row order.
+        require((archive and key in ARENAS) or name.casefold() not in seen, "duplicate comparison")
+        seen.add(name.casefold())
+        score = number(value, 4000 if key in ARENAS else 100)
+        if last is not None:
+            require(last <= score if key in LOWER else last >= score, "unsorted comparison")
+        last = score
+    require(rows[0][1] != rows[-1][1], "flat comparison")
+
+
 def validate_board(key, board, today):
     fields = {"edition", "as_of", "checked", "rows", "retained"}
+    if "previous" in board:
+        fields.add("previous")
+        validate_previous(key, board)
     if key in ARENAS:
         fields.update(("cost_unit", "size"))
         require(board["cost_unit"] == cost_unit(key), "wrong cost denominator")
@@ -620,6 +711,8 @@ def refresh(previous, today, sources):
     for key, fetch in sources:
         try:
             board = dict(fetch(), checked=today.isoformat(), retained=False)
+            # Only our last validated snapshot can supply a comparison.
+            board.pop("previous", None)
             validate_board(key, board, today)
             if key in previous:
                 last = previous[key]
@@ -631,6 +724,9 @@ def refresh(previous, today, sources):
                         return tuple(map(int, data["edition"][1:].split(".")))
 
                     require(release_number(board) >= release_number(last), "older upstream version")
+                baseline = previous_period(key, board, last)
+                if baseline is not None:
+                    board["previous"] = baseline
             print(
                 f"Model board {key}: {len(board['rows'])} rows {board['edition']} {board['as_of']}"
             )
