@@ -95,6 +95,32 @@ test("glowing strokes break at missing bins, preserve isolated dots and flat top
   assert.equal(draw([0, 0]).markers.some((m) => m.peak), false);
 });
 
+test("light trails follow the plotted cubic without crossing gaps or moving isolated points", () => {
+  const values = [null, 0, 0, null, 7, null, 0, 12, 0, null, 8, 8];
+  const x = i => i * 9, y = value => 12 - value;
+  const trails = [];
+  const path = Words.trace(values, x, y, 12, trails);
+  assert.deepEqual(path, Words.trace(values, x, y, 12));
+  assert.equal(trails.length, 2);
+  const [hill, flat] = trails;
+  assert.deepEqual(hill[0], [54, 12]);
+  assert.deepEqual(hill.at(-1), [72, 12]);
+  assert.deepEqual(hill[10], [63, 0]);
+  assert.equal(hill.length, 21);
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10, u = 1 - t;
+    // First cubic uses y control points 12, 8, 0, 0. The second is its mirror.
+    const expected = 12 * u ** 3 + 24 * t * u ** 2;
+    assert.ok(Math.abs(hill[i][0] - (54 + t * 9)) < 1e-8);
+    assert.ok(Math.abs(hill[i][1] - expected) < 1e-8);
+    assert.ok(Math.abs(hill[20 - i][1] - expected) < 1e-8);
+  }
+  assert.ok(flat.every(([cx, cy]) => cx >= 90 && cx <= 99 && Math.abs(cy - 4) < 1e-8));
+  const none = [];
+  Words.trace([null, 0, 0, null, 5, null], x, y, 12, none);
+  assert.deepEqual(none, []);
+});
+
 test("curve handles stay inside their two real samples for every turning direction", () => {
   const values = [0, 1, 2, 9, 100];
   for (const a of values) for (const b of values) for (const c of values) {

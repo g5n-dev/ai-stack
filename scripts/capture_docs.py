@@ -32,6 +32,7 @@ HEADLINE = (
 )
 RELATION = "/scenarios/?window=30d&topic=tag%3AAI%20Agent&peer=tag%3A机器人操作"
 TRENDS = "/trends/?window=30d&word=AI%20Agent&word=强化学习"
+CURVES = "/trends/?window=30d&word=Opus%205.6&word=计算机视觉&word=Claude"
 MATRIX = TRENDS + "&view=matrix#trend-stage-title"
 RANKS = "/models/"
 LOOKUP = "/models/?board=arena&q=opus5.6#rank-filter"
@@ -68,6 +69,8 @@ SHOTS = {
     "readme/graph-focus": Shot(FOCUS),
     "readme/graph-brands": Shot("/scenarios/?scope=brands"),
     "readme/trends-overview": Shot(TRENDS),
+    "readme/trends-flow": Shot(CURVES, 946, 468, motion=True),
+    "readme/trends-flow-still": Shot(CURVES, 946, 468),
     "readme/trends-matrix-still": Shot(MATRIX),
     "readme/trends-matrix": Shot(MATRIX, motion=True),
     "readme/article-detail": Shot(ARTICLE, 1440, 1060),
@@ -155,8 +158,13 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
                 expect(page.locator('[data-signal-filter="brands"]')).to_have_attribute(
                     "aria-pressed", "true"
                 )
-    elif shot.route in (MATRIX, TRENDS):
+    elif shot.route in (MATRIX, TRENDS, CURVES):
         expect(page.locator("#trend-workbench")).to_have_attribute("data-load-state", "ready")
+        if shot.route == CURVES:
+            expect(page.locator(".kw-plot .kw-ink")).to_have_count(3)
+            page.locator(".kw-chart").evaluate(
+                "el => el.scrollIntoView({block:'center', behavior:'instant'})"
+            )
         if shot.route == MATRIX:
             page.locator(".trend-stage").evaluate(
                 "el => el.scrollIntoView({block:'start', behavior:'instant'})"
@@ -317,7 +325,8 @@ def show_loading(page: Page, base: str, shot: Shot, work: Path) -> None:
 
 
 def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path) -> None:
-    viewport = (1440, 960) if shot.illustration else (shot.width, shot.height)
+    desktop = shot.illustration or shot.route == CURVES
+    viewport = (1440, 960) if desktop else (shot.width, shot.height)
     page = browser.new_page(
         locale="zh-CN",
         viewport={"width": viewport[0], "height": viewport[1]},
@@ -341,6 +350,17 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                 show_loading(page, base, shot, work)
             else:
                 prepare(page, base, name, shot)
+            clip = None
+            if shot.route == CURVES:
+                # Only the real keyword chart, with a small margin around its title and axes.
+                heading = page.locator(".kw-heading").bounding_box()
+                assert heading
+                clip = {
+                    "x": round(heading["x"]) - 12,
+                    "y": round(heading["y"]) - 14,
+                    "width": shot.width,
+                    "height": shot.height,
+                }
             command = ["ffmpeg", "-loglevel", "error", "-y", "-threads", "2"]
             if shot.illustration:
                 paint_flow(page, work, shot.motion)
@@ -395,7 +415,7 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                         expect(page.locator(".story-bar-fill canvas")).to_have_count(2)
                     if reading and index == 59:
                         expect(page.locator("[data-reading-tree]")).to_be_in_viewport()
-                    page.screenshot(path=work / f"{index:03d}.png", caret="hide")
+                    page.screenshot(path=work / f"{index:03d}.png", caret="hide", clip=clip)
                 command += [
                     "-framerate",
                     str(fps),
@@ -409,7 +429,7 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                     "0",
                 ]
             else:
-                page.screenshot(path=work / "frame.png", caret="hide")
+                page.screenshot(path=work / "frame.png", caret="hide", clip=clip)
                 command += [
                     "-i",
                     str(work / "frame.png"),

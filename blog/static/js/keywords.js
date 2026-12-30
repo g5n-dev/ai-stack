@@ -190,7 +190,7 @@
 
   // Monotone Hermite interpolation for uniformly spaced bins. Slopes vanish at
   // a turn or plateau. The Bézier handles never leave the two samples' range.
-  function curvePath(points) {
+  function curvePath(points, trail) {
     if (!points.length) return "";
     const slope = points.slice(1).map((p, i) => p[1] - points[i][1]);
     const tangent = points.map((_, i) => {
@@ -201,17 +201,27 @@
     });
     const pos = (x, y) => Math.round(x * 1000) / 1000 + "," + Math.round(y * 1000) / 1000;
     let d = "M" + pos(...points[0]);
+    if (trail) trail.push(points[0].slice(0, 2));
     for (let i = 1; i < points.length; i++) {
       const [x0, y0] = points[i - 1], [x1, y1] = points[i];
       const dx = (x1 - x0) / 3;
+      const a = y0 + tangent[i - 1] / 3, b = y1 - tangent[i] / 3;
       if (y0 === y1) d += " L" + pos(x1, y1);
-      else d += " C" + pos(x0 + dx, y0 + tangent[i - 1] / 3) + " "
-        + pos(x1 - dx, y1 - tangent[i] / 3) + " " + pos(x1, y1);
+      else d += " C" + pos(x0 + dx, a) + " " + pos(x1 - dx, b) + " " + pos(x1, y1);
+      // Cache the same cubic for the light trails. Uniform x handles make x(t)
+      // linear. No SVG geometry queries or layout reads on the frame clock.
+      if (!trail) continue;
+      const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.5));
+      for (let k = 1; k <= steps; k++) {
+        const t = k / steps, u = 1 - t;
+        const y = u ** 3 * y0 + 3 * u * t * (u * a + t * b) + t ** 3 * y1;
+        trail.push([x0 + (x1 - x0) * t, y]);
+      }
     }
     return d;
   }
 
-  function trace(values, x, y, floor) {
+  function trace(values, x, y, floor, trails) {
     const runs = [];
     values.forEach((v, i) => {
       if (v === null) return;
@@ -222,7 +232,9 @@
     const markers = [];
     const max = Math.max(0, ...values);
     for (const run of runs) {
-      const d = curvePath(run);
+      const trail = trails && run.length > 1 && run.some(([, cy]) => cy < floor) ? [] : null;
+      const d = curvePath(run, trail);
+      if (trail) trails.push(trail);
       if (run.length > 1) {
         stroke += d;
         area += d + ` L${run.at(-1)[0]},${floor} L${run[0][0]},${floor} Z`;
@@ -295,6 +307,28 @@
     }
   }
 
+  // A shared peak or cursor value gets one ring split between its series,
+  // instead of the last word hiding the others at exactly the same point.
+  function addPoint(points, cx, cy, index) {
+    const key = cx + "," + cy;
+    if (!points.has(key)) points.set(key, { cx, cy, indices: [] });
+    points.get(key).indices.push(index);
+  }
+
+  function ring(parent, { cx, cy, indices }, radius) {
+    const count = indices.length;
+    const mark = svg(parent, "g", { class: "kw-ring", transform: `translate(${cx} ${cy})` });
+    svg(mark, "circle", { r: radius, fill: "#071322", "fill-opacity": .9 });
+    indices.forEach((index, i) => {
+      const arc = count === 1 ? {} : { pathLength: count, "stroke-dasharray": `.93 ${count - .93}`,
+        transform: `rotate(${i * 360 / count - 90})` };
+      svg(mark, "circle", { ...arc, "data-curve": index, r: radius, fill: "none",
+        stroke: COLORS[index], "stroke-width": count > 1 ? 2.5 : 1.4 });
+    });
+    svg(mark, "circle", { r: radius * .44, fill: "#fff",
+      stroke: count === 1 ? COLORS[indices[0]] : "#c5e9ff", "stroke-width": 1 });
+  }
+
   // Hugo defines AI_STACK_GRAPH_ONLY for /scenarios/. Drop page-specific
   // UI at build time while keeping the same data and matrix code.
   const drawTraces = typeof AI_STACK_GRAPH_ONLY === "undefined" && function drawTraces(group, defs, chart, axis) {
@@ -305,53 +339,191 @@
     const filter = svg(defs, "filter", { id: prefix + "-blur", filterUnits: "userSpaceOnUse",
       x: left - 12, y: top - 16, width: right - left + 24, height: bottom - top + 32,
       "color-interpolation-filters": "sRGB" });
-    svg(filter, "feGaussianBlur", { stdDeviation: "3.6" });
+    svg(filter, "feGaussianBlur", { stdDeviation: "4.6" });
     const clip = svg(defs, "clipPath", { id: prefix + "-observed" });
+    const bands = [];
     for (let i = 0; i < chart.totals.length; i++) {
       if (!chart.totals[i]) continue;
       const first = i;
       while (chart.totals[i + 1]) i++;
       svg(clip, "rect", { x: x(first) - step / 2, width: (i - first + 1) * step,
-        y: top - 16, height: bottom - top + 32 });
+        y: top - 24, height: bottom - top + 38 });
+      bands.push([x(first) - step / 2, (i - first + 1) * step]);
     }
-    const areas = svg(group, "g", { class: "kw-areas" });
     const cut = svg(group, "g", { "clip-path": `url(#${prefix}-observed)` });
+    const areas = svg(cut, "g", { class: "kw-areas" });
     const glow = svg(cut, "g", { class: "kw-bloom", filter: `url(#${prefix}-blur)` });
     const lines = svg(group, "g", { class: "kw-lines" });
+    const flares = svg(group, "g", { "clip-path": `url(#${prefix}-observed)` });
     const markers = svg(group, "g", { class: "kw-markers" });
+    const layers = [], peakPoints = new Map();
+    const compact = right - left < 480;
+    const radius = compact ? 5 : 6.5;
     chart.lines.forEach((line, j) => {
       const id = prefix + "-" + j;
       const [base, accent, light] = INKS[j];
-      const path = trace(line.values, x, y, bottom);
+      const trails = [];
+      const path = trace(line.values, x, y, bottom, trails);
       const stroke = ramp(defs, id + "-ink", vertical,
-        [[0, base, .25], [.045, base, .84], [.36, accent], [.8, accent], [1, light]]);
+        [[0, base, .14], [.055, base, .93], [.28, accent], [.86, accent], [1, light]]);
       const fill = ramp(defs, id + "-wash", vertical,
-        [[0, base, .012], [.27, base, .095], [.71, accent, .2], [1, accent, .34]]);
+        [[0, base, .02], [.16, base, .16], [.52, base, .31], [.88, accent, .42], [1, light, .55]]);
+      const grain = svg(defs, "pattern", { id: id + "-grain", width: 4, height: 5, patternUnits: "userSpaceOnUse" });
+      svg(grain, "path", { d: "M2 0V5", stroke: accent, "stroke-width": .65, opacity: .31 });
+      svg(grain, "circle", { cx: 2, cy: 2, r: .58, fill: light, opacity: .45 });
       const lightPool = svg(defs, "radialGradient", { id: id + "-peak" });
-      svg(lightPool, "stop", { offset: 0, "stop-color": accent, "stop-opacity": .75 });
-      svg(lightPool, "stop", { offset: .42, "stop-color": accent, "stop-opacity": .23 });
+      svg(lightPool, "stop", { offset: 0, "stop-color": light });
+      svg(lightPool, "stop", { offset: .26, "stop-color": accent, "stop-opacity": .46 });
       svg(lightPool, "stop", { offset: 1, "stop-color": base, "stop-opacity": 0 });
       const series = { "data-curve": j };
-      svg(areas, "path", { ...series, d: path.area, fill });
-      svg(defs, "path", { id, d: path.stroke, fill: "none", pathLength: 1 });
+      const area = svg(areas, "g", series);
+      svg(area, "path", { d: path.area, fill });
+      svg(area, "path", { d: path.area, fill: `url(#${id}-grain)`, opacity: compact ? .32 : .56 });
+      svg(defs, "path", { id, d: path.stroke, fill: "none" });
       const attrs = { ...series, href: "#" + id, stroke };
       svg(glow, "use", attrs);
       const ink = svg(lines, "g", series);
       svg(ink, "use", { href: "#" + id, stroke, class: "kw-rim" });
       svg(ink, "use", { href: "#" + id, stroke, class: "kw-ink" });
       const shine = ramp(defs, id + "-shine", vertical,
-        [[0, base, 0], [.08, light, .64], [.5, light, .97], [1, "#fff"]]);
+        [[0, base, 0], [.08, light, .32], [.28, light, .76], [.76, "#fff", .94], [1, "#fff"]]);
       svg(ink, "use", { href: "#" + id, stroke: shine, class: "kw-flow" });
+      const halos = svg(flares, "g", series);
       const dots = svg(markers, "g", series);
+      const peaks = path.markers.filter(p => p.peak);
+      layers.push({ trails, peaks, ink, accent, light });
       for (const { cx, cy, peak, lone } of path.markers) {
         if (peak) {
-          svg(dots, "circle", { cx, cy, r: 14, fill: `url(#${id}-peak)`, class: "kw-pulse" });
-          svg(dots, "circle", { cx, cy, r: 5.1, fill: "#091524", "fill-opacity": .72, stroke: accent, "stroke-opacity": .84, "stroke-width": .8 });
+          addPoint(peakPoints, cx, cy, j);
+          const [start, size] = bands.find(([x, w]) => x <= cx && cx <= x + w);
+          const edge = Math.min(cx - start, start + size - cx);
+          const beam = { cx, cy, fill: `url(#${id}-peak)` };
+          svg(area, "ellipse", { ...beam, cy: (cy + bottom) / 2, rx: Math.min(edge, radius * 14),
+            ry: (bottom - cy) / 2 + 10, opacity: .21 });
+          svg(area, "ellipse", { ...beam, cy: bottom, rx: Math.min(edge, radius * 9), ry: 9, opacity: .45 });
+          svg(halos, "ellipse", { ...beam, rx: Math.min(edge, radius * 4.4), ry: radius * 3.4, opacity: .84 });
+          svg(halos, "ellipse", { ...beam, rx: Math.min(edge, radius * 8), ry: 2.1 });
+          svg(halos, "ellipse", { ...beam, rx: 1.6, ry: radius * 3.6 });
+          continue;
         }
-        svg(dots, "circle", { cx, cy, r: peak ? 2.35 : lone ? 1.95 : 2.1, fill: peak ? "#f5ffff" : accent,
-          stroke: peak ? accent : "#081320", "stroke-width": peak ? .7 : 1 });
+        svg(dots, "circle", { cx, cy, r: lone ? 1.95 : 2.1, fill: accent, stroke: "#081320", "stroke-width": 1 });
       }
     });
+    for (const point of peakPoints.values()) ring(markers, point, radius);
+    return { layers, bands, peakPoints, radius, compact };
+  };
+
+  // Only the moving light is rasterised. The chart, hover and keyboard targets
+  // remain SVG/HTML and don't depend on canvas support or the animation clock.
+  const animateTraces = typeof AI_STACK_GRAPH_ONLY === "undefined" && function animateTraces(frame, scene, axis) {
+    const motion = window.AIStackMotion;
+    if (!motion || !scene.peakPoints.size) return;
+    const { width, height, top, bottom } = axis;
+    const canvas = node("canvas", "kw-sparks");
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const c = canvas.getContext("2d");
+    if (!c) return;
+    canvas.setAttribute("aria-hidden", "true");
+    frame.append(canvas);
+    c.scale(canvas.width / width, canvas.height / height);
+    c.beginPath();
+    for (const [x, w] of scene.bands) c.rect(x, top - 21, w, bottom - top + 21);
+    c.clip();
+    c.lineCap = "round";
+    const stride = scene.compact ? 220 : 197;
+    const tail = scene.compact ? 19 : 27;
+    const haloSize = scene.compact ? 9 : 13;
+
+    function spark(x, y, radius, color) {
+      c.beginPath();
+      c.arc(x, y, radius, 0, Math.PI * 2);
+      c.fillStyle = color;
+      c.fill();
+    }
+    function streak(track, head, layer, brightness) {
+      const i = Math.floor(head);
+      const a = track[i], b = track[i + 1] || a;
+      if (a[1] >= bottom - 1) return;
+      const x = a[0] + (b[0] - a[0]) * (head - i);
+      const y = a[1] + (b[1] - a[1]) * (head - i);
+      const power = brightness * Math.min(1, (bottom - y) / 15, head / 6, (track.length - head) / 6);
+      if (power <= 0) return;
+      let px = x, py = y;
+      c.strokeStyle = layer.light;
+      for (let n = 0; n < tail && i >= n; n++) {
+        const [tx, ty] = track[i - n];
+        if (ty >= bottom - 1) break;
+        const fade = 1 - n / tail;
+        c.globalAlpha = power * fade * fade;
+        c.lineWidth = .5 + (scene.compact ? 1.35 : 2.1) * fade;
+        c.beginPath();
+        c.moveTo(px, py);
+        c.lineTo(tx, ty);
+        c.stroke();
+        if (n % 4 === 2) {
+          const spread = Math.sin(head * .18 + n) * (2 + .33 * n);
+          spark(tx + spread, ty + Math.cos(n) * 5, .6 + .55 * fade, layer.light);
+        }
+        px = tx;
+        py = ty;
+      }
+      const halo = c.createRadialGradient(x, y, 0, x, y, haloSize);
+      halo.addColorStop(0, layer.light);
+      halo.addColorStop(.3, layer.accent + "85");
+      halo.addColorStop(1, layer.accent + "00");
+      c.globalAlpha = power;
+      spark(x, y, haloSize, halo);
+      spark(x, y, scene.compact ? 1.45 : 2.05, "#fff");
+    }
+    let time = 0;
+    const stop = motion.watch(canvas, dt => {
+      time += dt;
+      c.clearRect(0, 0, width, height);
+      c.globalCompositeOperation = "lighter";
+      scene.layers.forEach((layer, j) => {
+        if (layer.ink.classList.contains("is-muted")) return;
+        const lit = layer.ink.classList.contains("is-lit");
+        layer.trails.forEach((track, k) => {
+          // Lift a few particles through the area under each trace.
+          for (let i = 9; i < track.length; i += scene.compact ? 17 : 11) {
+            const [x, y] = track[i];
+            if (bottom - y < 9) continue;
+            const seed = i * 1.71 + k * 5 + j * .57;
+            const phase = (time * (.28 + .1 * Math.sin(seed)) + seed) % 1;
+            c.globalAlpha = Math.sin(phase * Math.PI) * (lit ? .96 : .63);
+            spark(x, bottom - phase * (bottom - y), .85 + .32 * Math.sin(seed * 7), layer.light);
+          }
+          const offset = (time * (57 + j * 5) + 37 + 46 * j + 97 * k) % stride;
+          for (let at = offset; at < track.length; at += stride) {
+            streak(track, at, layer, lit ? 1 : scene.compact ? .58 : .77);
+          }
+        });
+        layer.peaks.forEach(({ cx, cy }, k) => {
+          const phase = (time / 2.4 + .17 * j + .31 * k) % 1;
+          c.globalAlpha = (1 - phase) ** 2 * .9;
+          c.strokeStyle = layer.accent;
+          c.lineWidth = 1;
+          c.beginPath();
+          c.arc(cx, cy, scene.radius * (1 + 1.9 * phase), 0, Math.PI * 2);
+          c.stroke();
+          const motes = scene.compact ? 7 : 11;
+          for (let i = 0; i < motes; i++) {
+            const t = (phase + i * .38) % 1;
+            const angle = i * 2.4 + j * 1.53 + t * .45;
+            const r = scene.radius * (1.45 + t * 3.4);
+            c.globalAlpha = Math.sin(t * Math.PI) * .86;
+            spark(cx + r * Math.cos(angle), cy + .68 * r * Math.sin(angle), 1.03 - .5 * t, layer.light);
+          }
+        });
+      });
+      // Keep the ring segments legible as a light passes the summit.
+      c.globalCompositeOperation = "destination-out";
+      c.globalAlpha = 1;
+      for (const { cx, cy } of scene.peakPoints.values()) spark(cx, cy, scene.radius + 1, "#000");
+    });
+    return () => { stop(); canvas.remove(); };
   };
 
   const renderPlot = typeof AI_STACK_GRAPH_ONLY === "undefined" && function renderPlot(frame, chart, metric) {
@@ -369,8 +541,11 @@
     const hatch = svg(defs, "pattern", { id: prefix + "-gap", width: 6, height: 6, patternUnits: "userSpaceOnUse" });
     svg(hatch, "path", { d: "M0,6 L6,0", stroke: "#91b1cb", "stroke-width": .7, opacity: .21 });
     const middle = x(chart.span - .5);
+    const dots = svg(defs, "pattern", { id: prefix + "-dots", width: 12, height: 12, patternUnits: "userSpaceOnUse" });
+    svg(dots, "circle", { cx: 6, cy: 6, r: .65, fill: "#87b6e4", opacity: .22 });
+    svg(group, "rect", { x: left, y: top, width: right - left, height: bottom - top, fill: `url(#${prefix}-dots)` });
     const wash = ramp(defs, prefix + "-band", { x1: 0, x2: 0, y1: 0, y2: 1 },
-      [[0, "#30edce", .055], [1, "#497cf8", .018]]);
+      [[0, "#30edce", .076], [.55, "#3085ed", .028], [1, "#497cf8", .06]]);
     svg(group, "rect", { x: middle, y: top, width: right - middle, height: bottom - top, fill: wash });
     chart.totals.forEach((volume, i) => {
       if (!volume) svg(group, "rect", {
@@ -391,6 +566,11 @@
         x1: px, x2: px, y1: top, y2: bottom, class: "kw-grid-x",
       });
       svg(group, "line", { x1: px, x2: px, y1: bottom + 1, y2: bottom + 5, class: "kw-tick" });
+      if (i > 0 && i < ticks) {
+        for (let j = 1; j <= 4; j++) {
+          svg(group, "circle", { cx: px, cy: y(j * chart.ceiling / 4), r: 1, fill: "#90caff", opacity: .34 });
+        }
+      }
       svg(group, "text", { x: px, y: height - 8,
         "text-anchor": i === ticks ? "end" : i ? "middle" : "start" },
       day(chart.start + index * chart.size, chart.hourly));
@@ -399,9 +579,12 @@
     svg(group, "path", { d: `M${middle - 3},${top - 8}h6l-3,4Z`, fill: "#60e2cf" });
     svg(group, "text", { x: left, y: 14 }, "上期");
     svg(group, "text", { x: middle + 8, y: 14, class: "kw-current" }, "本期");
-    drawTraces(group, defs, chart, { left, right, top, bottom, x, y, step, prefix });
+    const scene = drawTraces(group, defs, chart, { left, right, top, bottom, x, y, step, prefix });
     const cursor = svg(group, "g", { class: "kw-cursor" });
-    return { left, step, x, y, top, bottom, cursor, metric, width, height };
+    const beam = ramp(defs, prefix + "-guide", { x1: 0, x2: 1, y1: 0, y2: 0 },
+      [[0, "#54ffe5", .02], [.5, "#83ffeb", .23], [1, "#54ffe5", .02]]);
+    const stop = animateTraces(frame, scene, { width, height, top, bottom });
+    return { left, step, x, y, top, bottom, cursor, metric, width, height, stop, beam };
   };
 
   const boardRules = {
@@ -582,6 +765,8 @@
 
     function clear() {
       version++;
+      axes?.stop?.();
+      axes = null;
       chart = null;
       selected = null;
       tip.hidden = true;
@@ -672,28 +857,30 @@
       const n = chart.totals[cursor];
       const pos = axes.x(cursor);
       axes.cursor.replaceChildren();
-      const width = Math.min(axes.step, 26);
+      const width = Math.min(axes.step, 36);
       svg(axes.cursor, "rect", {
-        x: pos - width / 2, y: axes.top, width, height: axes.bottom - axes.top, fill: "#8ef8ed", opacity: .045,
+        x: pos - width / 2, y: axes.top, width, height: axes.bottom - axes.top, fill: axes.beam,
       });
+      for (const y of [axes.top, axes.bottom]) {
+        svg(axes.cursor, "path", { d: `M${pos - width / 2},${y}h${width}`, stroke: "#9fffe9", "stroke-width": 1.5 });
+      }
       svg(axes.cursor, "line", {
         x1: pos, x2: pos, y1: axes.top - 3, y2: axes.bottom, stroke: "#ccf9ff", opacity: .78,
-        "stroke-width": .85, "stroke-dasharray": "3 3",
+        "stroke-width": 1, "stroke-dasharray": "2 3",
       });
       tip.replaceChildren(node("b", "", formatTime(when) + " – " + formatTime(when + chart.size)));
       tip.append(node("small", "", n ? `收录 ${n} 个事件${n < 5 ? " · 小样本" : ""}` : "无收录记录"));
-      if (n) chart.lines.forEach((line) => {
+      const points = new Map();
+      if (n) chart.lines.forEach((line, index) => {
         const value = line.values[cursor];
         const row = node("div", "kw-tip-line");
         row.style.color = line.color;
         row.append(node("span", "", line.name), node("strong", "", metric === "count"
           ? value + " 条" : value + " · " + line.counts[cursor] + " 条"));
         tip.append(row);
-        const point = { cx: pos, cy: axes.y(value) };
-        svg(axes.cursor, "circle", { ...point, r: 8, fill: line.color, opacity: .18 });
-        svg(axes.cursor, "circle", { ...point, r: 4.6, fill: "#081323", stroke: line.color, "stroke-width": 1.25 });
-        svg(axes.cursor, "circle", { ...point, r: 2, fill: line.color });
+        addPoint(points, pos, axes.y(value), index);
       });
+      for (const point of points.values()) ring(axes.cursor, point, 5.25);
       tip.hidden = false;
       tip.style.left = Math.max(0, Math.min(plot.clientWidth - tip.offsetWidth,
         pos > plot.clientWidth / 2 ? pos - tip.offsetWidth - 12 : pos + 12)) + "px";
@@ -738,6 +925,7 @@
     function redraw() {
       if (!chart) return;
       endInspect();
+      axes?.stop?.();
       axes = renderPlot(plot, chart, metric);
       plot.setAttribute("aria-valuemax", String(chart.totals.length - 1));
       plot.setAttribute("aria-valuenow", String(cursor));
@@ -1012,7 +1200,7 @@
         if (seq === version) error();
       }
     }
-    return { show, clear, error, definition, destroy() { version++; observer.disconnect(); } };
+    return { show, clear, error, definition, destroy() { version++; axes?.stop?.(); observer.disconnect(); } };
   };
   if (typeof AI_STACK_HOME_ONLY !== "undefined") return { mount };
   return { series, checkedTraces, countPair, ranking, relatedWords, trace, miniPlot, mount, mountMatrix,
