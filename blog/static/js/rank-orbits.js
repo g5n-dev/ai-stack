@@ -36,7 +36,9 @@
       tilt: random() * 2 - 1, speed: .31 + random() * .6, size: 2.4 + random() * 5.4,
     }));
     let w = 0, h = 0, x, y, radius, spread, seconds = lane * 2.5;
-    let light, ink;
+    let light, ink, cheer = 0;
+    card.addEventListener("salute", () => { cheer = 1.55; });
+    window.addEventListener("ai-stack:motion", () => { cheer = 0; });
 
     function glow(px, py, size, alpha = 1) {
       ctx.globalAlpha = alpha;
@@ -110,6 +112,15 @@
           } else if (i % 2 === 0) glow(px, py, 15, alpha * .26);
         }
       }
+      if (cheer) {
+        const t = 1 - cheer / 1.55;
+        for (let i = 0; i < 36; i++) {
+          const a = i * 2.4, distance = r + (1 - (1 - t) ** 3) * (28 + (i * 13 % 49));
+          const px = x + Math.cos(a) * distance;
+          const py = y + Math.sin(a) * distance * .62 + 19 * t * t;
+          glow(px, py, i % 4 ? 6 : 14, Math.sin(Math.PI * t) * .96);
+        }
+      }
       // A soft glint travels along the outer rim, away from the score text.
       const edgeX = (w - 10) * (.5 + .5 * Math.sin(t * .71 + lane)) + 5;
       ctx.save();
@@ -134,7 +145,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       x = w / 2;
       radius = medal.offsetHeight / 2;
-      y = medal.offsetTop + radius;
+      y = medal.parentElement.offsetTop + radius;
       spread = Math.min(w * .39, 149);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -151,14 +162,17 @@
       requestAnimationFrame(layout);
       document.getElementById("rank-movement")?.addEventListener("boardchange", () => requestAnimationFrame(layout));
     }
-    motion?.watch(canvas, dt => { seconds += dt; draw(); });
+    motion?.watch(canvas, dt => {
+      seconds += dt;
+      cheer = Math.max(0, cheer - dt);
+      draw();
+    });
   }
   // Each trail joins two observations. No intermediate ranks are implied.
   // Bake the coloured dust and filament once; the shared 30 fps clock only
   // composites them and advances two sparks when their lane is in view.
   const movement = document.getElementById("rank-movement");
   if (!movement) return;
-  const replay = document.getElementById("rank-replay");
   const trails = [];
   const paintColors = { up: "#54f6d3", down: "#ff967d", new: "#cca3ff" };
   for (const canvas of movement.querySelectorAll(".rank-flight")) {
@@ -268,36 +282,5 @@
     }
     motion?.watch(canvas, draw);
   }
-  // Replay just the two observed ranks. Do not interpolate fictional places.
-  let playing = [];
-  function stop() {
-    for (const animation of playing) animation.cancel();
-    playing = [];
-  }
-  function sweep() {
-    stop();
-    trails.forEach(start => start());
-  }
-  movement.addEventListener("boardchange", sweep);
-  window.addEventListener("ai-stack:motion", stop);
-  replay.addEventListener("click", () => {
-    if (!motion?.enabled) return;
-    sweep();
-    if (!replay.animate) return;
-    const flash = [
-      { opacity: 0, transform: "translateY(3px)" },
-      { opacity: 1, transform: "none", offset: .14 },
-      { opacity: 1, transform: "none", offset: .86 },
-      { opacity: 0, transform: "translateY(-3px)" },
-    ];
-    for (const lane of movement.querySelectorAll(".rank-lane:not([hidden])")) {
-      const [former, current] = lane.querySelectorAll(".rank-playback span");
-      playing.push(lane.querySelector(".rank-span").animate(
-        { opacity: [1, 0, 0, 1], offset: [0, .04, .95, 1] }, 2300),
-        former.animate(flash, { duration: 1100, delay: 50 }),
-        current.animate(flash, { duration: 1130, delay: 1120 }),
-        lane.querySelector("b").animate({ transform: ["none", "translateY(-3px)", "none"] },
-          { duration: 420, delay: 1120, easing: "ease-out" }));
-    }
-  });
+  movement.addEventListener("launch", () => trails.forEach(start => start()));
 })();

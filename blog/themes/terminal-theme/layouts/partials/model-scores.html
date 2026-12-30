@@ -6,20 +6,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'">
+  <link rel="stylesheet" href="{{ printf "%s?v=%s" ("css/style.css" | relURL) (md5 (readFile "static/css/style.css")) }}">
+  <style>
+    main { max-width: 1050px; margin: 36px auto; padding-inline: var(--site-page-gutter); }
+    a { color: #5af3dd; text-underline-offset: 3px; }
+    ul { list-style: none; padding: 0; }
+    nav ul { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    nav a { display: inline-block; padding-block: 6px; }
+    section { margin-top: 28px; scroll-margin: 20px; border-top: 1px solid var(--site-border-color); }
+    section ul { counter-reset: entry; font-variant-numeric: tabular-nums; }
+    section li { padding: 8px 10px; overflow-wrap: anywhere; }
+    section li:nth-child(odd) { background: #0d1b2b; }
+    section li::before { counter-increment: entry; content: counter(entry, decimal-leading-zero); display: inline-block; min-width: 4ch; margin-right: 12px; font: var(--site-caption-font); color: #95afc6; }
+    @media print { body, a, section li::before { color: #111; background: white; } }
+  </style>
   <title>全部评测分数 · {{ .Site.Title }}</title>
 </head>
 <body data-pagefind-ignore="all">
   <main>
     <a href="{{ .RelPermalink }}">← 返回模型榜单</a>
-    <h1>全部评测分数</h1>
-    <p>以下为各榜原始顺序。相同分数的名次规则以对应榜单为准。</p>
+    <h1 class="site-page-title">全部评测分数</h1>
+    <p>序号按原榜顺序排列。分数相同时，名次以各榜的并列规则为准。</p>
     <nav aria-label="跳到评测">
       <ul>{{ range .Site.Data.model_tasks }}<li><a href="#{{ .key }}">{{ .title }} · {{ .label }}</a></li>{{ end }}</ul>
     </nav>
     {{- $scores := .Site.Data.model_benchmarks -}}
     {{ range $task := .Site.Data.model_tasks }}{{ with index $scores .key }}
       <section id="{{ $task.key }}">
-        <h2><a href="{{ $task.url }}">{{ $task.title }} · {{ $task.label }} ↗</a></h2>
+        <h2 class="site-section-title"><a href="{{ $task.url }}">{{ $task.title }} · {{ $task.label }} ↗</a></h2>
         <p>{{ $task.metric }} · {{ if $task.lower }}越低越好{{ else }}越高越好{{ end }} · {{ .as_of }}{{ if .retained }} · 沿用上次数据{{ end }}</p>
         <ul>{{ range .rows }}<li>{{ .name }} · {{ .score }}{{ $task.unit }}{{ if .author }}（作者报分）{{ end }}</li>{{ end }}</ul>
       </section>

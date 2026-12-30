@@ -585,6 +585,9 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
     )
     assert _basic_wcag_violations(page) == []
     scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    for data in scores.values():
+        if "past_weeks" in data:
+            data["past_weeks"] = data["past_weeks"][-1:]
     assert json.loads(panel.get_attribute("data-scores") or "{}") == scores
     tasks = json.loads(panel.get_attribute("data-tasks") or "[]")
     assert {t["key"] for t in tasks} == set(scores)
@@ -646,23 +649,31 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
     assert _basic_wcag_violations(page) == []
 
 
-def test_model_movement_filters_keep_real_places_and_honor_motion(
-    page: Page, site_url: str, public_dir: Path
-) -> None:
+def _model_movement(
+    page: Page, site_url: str, public_dir: Path, *, defending: bool = False
+) -> tuple[list[dict], str]:
     # Use a fixed comparison in this browser only. Future source updates may
     # have no new entrants. Keep the published order, links and scores intact.
     scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
     board = scores["arena"]
     rows = board["rows"]
-    day = datetime.fromisoformat(board["as_of"]) - timedelta(days=1)
-    before = [rows[1], rows[0], {"url": "/models/prior-only"}, *rows[3:]]
+    published = datetime.fromisoformat(board["as_of"])
+    day = (published - timedelta(days=published.weekday() + 1)).date().isoformat()
+    missing = {"url": "/models/prior-only"}
+    before = (
+        [rows[0], rows[2], rows[1], missing, *rows[4:]]
+        if defending
+        else [rows[1], rows[0], missing, *rows[3:]]
+    )
     board["previous"] = {
         "source": "snapshot",
         "edition": board["edition"],
-        "as_of": day.date().isoformat(),
+        "as_of": day,
         "rows": [[r["url"].rsplit("/", 1)[1], rows[i]["score"]] for i, r in enumerate(before)],
     }
+    board.pop("past_weeks", None)
     scores["asr-zh"].pop("previous", None)
+    scores["asr-zh"].pop("past_weeks", None)
     html = (public_dir / "models/index.html").read_text()
     fixture = re.sub(
         r"""data-scores=(["']).*?\1""",
@@ -675,9 +686,18 @@ def test_model_movement_filters_keep_real_places_and_honor_motion(
         f"{site_url}/models/",
         lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"),
     )
+    return rows, day
+
+
+def test_model_movement_filters_keep_real_places_and_honor_motion(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    rows, day = _model_movement(page, site_url, public_dir)
     page.set_viewport_size({"width": 360, "height": 780})
     page.goto(f"{site_url}/models/")
-    expect(page.locator("#rank-period")).to_contain_text(day.date().isoformat())
+    expect(page.locator("#rank-period")).to_contain_text(day)
+    expect(page.locator('.rank-winner[data-win="crown"] .rank-badge')).to_have_text("登顶")
+    expect(page.locator(".rank-arm:visible")).to_have_count(0)
     lanes = page.locator(".rank-lane")
     expect(lanes).to_have_count(3)
     expect(page.locator("#rank-replay")).to_be_hidden()
@@ -729,12 +749,122 @@ def test_model_movement_filters_keep_real_places_and_honor_motion(
     expect(page.locator(".rank-shift")).to_have_count(0)
 
 
+def test_model_cards_and_names_fly_on_entry_and_only_a_defender_flexes(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    _model_movement(page, site_url, public_dir, defending=True)
+    page.set_viewport_size({"width": 1280, "height": 920})
+    page.emulate_media(reduced_motion="no-preference")
+    # Inspect native keyframes on the actual visible nodes. Avoid taking a
+    # screenshot at a prescribed millisecond on a shared CI runner.
+    page.add_init_script("""
+        const original = Element.prototype.animate;
+        window.flights = [];
+        Element.prototype.animate = function (...args) {
+          const animation = original.apply(this, args);
+          const frames = animation.effect.getKeyframes();
+          const lane = this.closest('.rank-lane');
+          const node = this.matches('.rank-lane') ? 'lane'
+            : this.matches('.rank-lane strong') ? 'name'
+            : this.matches('.rank-arm') ? 'arm'
+            : this.matches('.rank-trophy') ? 'cup'
+            : this.matches('#rank-rows li') ? 'row' : '';
+          if (node) window.flights.push({
+            node, direction: lane?.dataset.move || this.dataset.direction,
+            poses: frames.map(f => f.transform || ''),
+          });
+          return animation;
+        };
+    """)
+    page.goto(f"{site_url}/models/")
+    expect(page.locator('#rank-periods [aria-pressed="true"]')).to_have_text("周榜")
+    expect(page.locator('.rank-winner[data-win="defend"] .rank-badge')).to_have_text("卫冕")
+    page.locator("#rank-podium").scroll_into_view_if_needed()
+    page.wait_for_function("() => window.flights.filter(f => f.node === 'arm').length === 2")
+    flights = page.evaluate("flights")
+    for node in ("lane", "name"):
+        paths = {f["direction"]: f["poses"] for f in flights if f["node"] == node}
+        assert re.match(r"translateY\([1-9]", paths["up"][0])
+        assert re.match(r"translateY\(-", paths["down"][0])
+        assert re.match(r"translateY\([1-9]", paths["new"][0])
+        assert all(path[-1] == "none" for path in paths.values())
+    arms = [f["poses"] for f in flights if f["node"] == "arm"]
+    assert arms[0][0] != arms[1][0] and all(len(set(poses)) >= 5 for poses in arms)
+    assert sum(f["node"] == "cup" for f in flights) == 1
+    page.locator("#rank-rows li").nth(2).scroll_into_view_if_needed()
+    page.wait_for_function(
+        "() => window.flights.some(f => f.node === 'row' && f.direction === 'down')"
+    )
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("#rank-replay")).to_be_hidden()
+    expect(page.locator("#rank-rows .is-flying")).to_have_count(0)
+
+
+def test_model_year_draws_real_points_can_be_scrubbed_replayed_and_paused(
+    page: Page, site_url: str
+) -> None:
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026")
+    panel = page.locator("#rank-chart")
+    expect(panel).to_have_attribute("data-phase", "ready")
+    expect(page.locator("#rank-podium")).to_be_hidden()
+    expect(page.locator("#rank-lanes")).to_be_hidden()
+    canvas = page.locator("#rank-curve")
+    dates = page.locator("#rank-year-day")
+    last = dates.inner_text()
+    assert int(canvas.get_attribute("aria-valuemax") or "0") >= 90
+    assert canvas.evaluate("c => c.width <= 2*c.clientWidth && c.width > 0")
+    canvas.press("Home")
+    expect(dates).to_have_text("2026-01-09")
+    expect(canvas).to_have_attribute("aria-valuenow", "1")
+    expect(page.locator("#rank-year-leader strong")).to_have_text("gemini-3-pro")
+    page.locator("#rank-year-leader").click()
+    expect(dates).to_have_text("2026-01-09")
+    assert parse_qs(urlparse(page.url).query)["track"] == ["gemini-3-pro"]
+    canvas.press("ArrowRight")
+    expect(canvas).to_have_attribute("aria-valuenow", "2")
+    canvas.press("End")
+    expect(dates).to_have_text(last)
+    button = page.locator("#rank-chart-key button").first
+    button.click()
+    expect(button).to_have_attribute("aria-pressed", "true")
+    button.click()
+    expect(button).to_have_attribute("aria-pressed", "false")
+    picker = page.locator("#rank-year-pick")
+    picker.fill("opus4.6")
+    picker.press("Enter")
+    expect(button.locator("strong")).to_contain_text(re.compile("opus", re.IGNORECASE))
+    assert parse_qs(urlparse(page.url).query)["track"] == [picker.input_value()]
+    assert page.locator("#rank-year-hints option").count() <= 12
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator("#rank-replay").click()
+    expect(panel).to_have_attribute("data-phase", "drawing")
+    frame = canvas.evaluate("c => c.toDataURL()")
+    page.wait_for_function(
+        "s => document.querySelector('#rank-curve').toDataURL() !== s", arg=frame
+    )
+    page.emulate_media(reduced_motion="reduce")
+    expect(panel).to_have_attribute("data-phase", "ready")
+    expect(dates).to_have_text(last)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('[data-period="week"]').click()
+    expect(page.locator("#rank-annual")).to_be_hidden()
+    expect(page.locator("#rank-podium")).to_be_visible()
+    assert "track" not in parse_qs(urlparse(page.url).query)
+    page.locator('[data-period="recent"]').click()
+    expect(page.locator("#rank-movement")).to_have_attribute("data-cadence", "recent")
+    assert errors == []
+
+
 def test_model_first_load_and_reading_continuation(page: Page, site_url: str) -> None:
     requests: list[str] = []
     page.on("request", lambda request: requests.append(urlparse(request.url).path))
     page.goto(f"{site_url}/models/")
     expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
     assert not any(p.startswith(("/models/reading/", "/pagefind/")) for p in requests)
+    assert not any("annual-chart" in path for path in requests)
     assert "/js/search.js" not in requests
     seed = page.locator("#rank-reading").evaluate("e=>JSON.parse(e.content.textContent)")
     assert len(seed["index"]) == 19

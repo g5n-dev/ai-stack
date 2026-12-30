@@ -1,11 +1,29 @@
 <!doctype html>
 <html lang="{{ .Site.LanguageCode }}" class="dark">
 <head>
-  {{- $scores := .Site.Data.model_benchmarks | default dict -}}
+  {{- /* Keep the complete annual archive out of the initial HTML. */ -}}
+  {{- $visible := newScratch -}}
+  {{- range $key, $board := .Site.Data.model_benchmarks -}}
+    {{- if gt (len ($board.past_weeks | default slice)) 1 -}}
+      {{- $short := newScratch -}}
+      {{- range $k, $v := $board -}}
+        {{- if eq $k "past_weeks" -}}
+          {{- $short.SetInMap "board" $k (last 1 $v) -}}
+        {{- else -}}
+          {{- $short.SetInMap "board" $k $v -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $visible.SetInMap "scores" $key ($short.Get "board") -}}
+    {{- else -}}
+      {{- $visible.SetInMap "scores" $key $board -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $scores := $visible.Get "scores" | default dict -}}
   {{- $tasks := .Site.Data.model_tasks | default slice -}}
   {{- $window := partialCached "model-window.html" .Site .Site.Language.Lang -}}
+  {{- $annual := partial "browser-bundle.html" (dict "Path" "js/annual-chart.js" "Files" (slice "model-year.js")) -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
-    "Files" (slice "particles.js" "rank-orbits.js" "model-catalog.js" "model-prices.js" "model-board.js")) -}}
+    "Files" (slice "particles.js" "rank-orbits.js" "rank-entrance.js" "model-catalog.js" "model-prices.js" "model-board.js")) -}}
   {{- $css := print (readFile "static/css/discovery.css") "\n" (readFile "static/css/model-board.css") -}}
   {{- $sheet := resources.FromString "css/leaderboards.css" $css | minify | fingerprint -}}
   {{ partial "site-head.html" (dict "Page" . "Description" .Description "Styles" (slice $sheet.RelPermalink)
@@ -22,7 +40,7 @@
       <div class="pulse-hero__copy">
         <p class="site-page-kicker">MODEL LEADERBOARDS</p>
         <h1 class="site-page-title">{{ .Title }}</h1>
-        <p class="site-page-lead">{{ len $tasks }} 项公开评测，追踪名次变化，比较规格与价格。</p>
+        <p class="site-page-lead">{{ len $tasks }} 项公开评测，看升降、查规格、比价格。</p>
       </div>
     </header>
     <nav id="rank-controls" class="rank-controls" aria-label="模型榜单分类">
@@ -44,8 +62,10 @@
     </nav>
     {{- /* The Pagefind step inserts content hashes and the default article preview here. */ -}}
     <template id="rank-reading">__AI_STACK_MODEL_READING__{{ sha256 (readFile "data/model_benchmarks.json") }}</template>
+    {{ partial "rank-awards.html" . }}
     <div id="rank-board" data-scores="{{ $scores | jsonify }}"
          data-catalog-runtime="{{ "js/search.js" | relURL }}?v={{ md5 (readFile "static/js/search.js") }}"
+         data-year-runtime="{{ $annual }}"
          data-reading-root="{{ "models/reading/" | relURL }}"
          data-window="{{ $window | jsonify }}" data-tasks="{{ $tasks | jsonify }}"
          data-search="{{ "search/" | relURL }}" data-trends="{{ "trends/" | relURL }}" hidden>
@@ -65,6 +85,11 @@
       <section id="rank-movement" class="rank-movement" aria-labelledby="rank-movement-title" hidden>
         <div class="rank-period">
           <h3 id="rank-movement-title">名次变化</h3>
+          <div id="rank-periods" role="group" aria-label="比较时段">
+            <button type="button" data-period="week" title="对比上个自然周最后一次发布">周榜</button>
+            <button type="button" data-period="recent">最近两期</button>
+            <button type="button" data-period="year" title="回看年内名次轨迹">年度走势</button>
+          </div>
           <span id="rank-period"></span>
           <a id="rank-archive" hidden>上期来源 ↗</a>
           <button id="rank-replay" type="button" hidden>
@@ -73,12 +98,39 @@
             </svg>回放
           </button>
         </div>
+        <div id="rank-annual" class="rank-annual" hidden>
+          <p id="rank-year-status" role="status"></p>
+          <div id="rank-chart" hidden>
+            <div class="rank-chart-head">
+              <strong id="rank-year-title"></strong>
+              <select id="rank-year-date" aria-label="选择年份"></select>
+              <input id="rank-year-pick" type="search" list="rank-year-hints" placeholder="添加关注的型号"
+                     aria-label="选择追踪型号，按回车确认" maxlength="180" autocomplete="off">
+              <datalist id="rank-year-hints"></datalist>
+              <button id="rank-year-leader" type="button">
+                <svg aria-hidden="true" width="19" height="19"><use href="#rank-cup"></use></svg>
+                当期榜首<strong></strong>
+              </button>
+              <span id="rank-year-day"></span>
+            </div>
+            <canvas id="rank-curve" role="slider" tabindex="0" aria-label="按发布日期查看历史名次"
+                    aria-describedby="rank-year-help" aria-valuemin="1"></canvas>
+            <div class="rank-chart-key" id="rank-chart-key" role="group" aria-label="突出显示某条轨迹"></div>
+            <p id="rank-year-help">左右滑动或按方向键逐期查看。点榜首追踪，点图例高亮。仅连接同名、相邻的记录，缺榜或间隔超过 45 天时断开。下方列表保留最新名次。</p>
+          </div>
+        </div>
         <div id="rank-lanes" class="rank-lanes" role="group" aria-label="按名次变化筛选，查看本期完整列表">
           {{- range slice "up" "down" "new" -}}
             <button type="button" class="rank-lane" data-move="{{ . }}" aria-controls="rank-rows"
                     aria-label="{{ index (dict "up" "查看上升项" "down" "查看下降项" "new" "查看新上榜项") . }}" hidden>
               <canvas class="rank-flight" aria-hidden="true"></canvas>
-              <span class="rank-kind"></span><b></b>
+              <span class="rank-kind"></span>
+              <span class="rank-impact">
+                <b></b>
+                <svg width="21" height="21" aria-hidden="true" viewBox="0 0 32 32">
+                  <use href="{{ index (dict "up" "#rank-cup" "down" "#rank-fall" "new" "#rank-nova") . }}"/>
+                </svg>
+              </span>
               <strong></strong>
               <span class="rank-track">
                 <span class="rank-span"></span>
@@ -87,14 +139,22 @@
             </button>
           {{- end -}}
         </div>
-        <p id="rank-quiet" hidden></p>
+        <div class="rank-foot">
+          <p id="rank-quiet" hidden></p>
+          <span>点选轨迹查看名单 ↓</span>
+        </div>
       </section>
       <section id="rank-podium" aria-label="榜单前三席" class="rank-podium">
         {{- range seq 3 -}}
           <button type="button" class="rank-winner" data-place="{{ . }}" aria-controls="rank-detail"
                   aria-label="查看榜单第 {{ . }} 席" hidden>
             <canvas class="rank-orbit" aria-hidden="true"></canvas>
-            <span class="rank-medal" aria-hidden="true"></span>
+            <span class="rank-emblem" aria-hidden="true">
+              <svg class="rank-arm left" viewBox="0 0 48 48"><use href="#rank-arm"/></svg>
+              <span class="rank-medal"></span>
+              <svg class="rank-arm right" viewBox="0 0 48 48"><use href="#rank-arm" transform="translate(48 0) scale(-1 1)"/></svg>
+              <svg class="rank-trophy" viewBox="0 0 32 32"><use href="#rank-cup"/></svg>
+            </span>
             <strong class="rank-winner__name"></strong>
             <span class="rank-winner__result"></span>
           </button>

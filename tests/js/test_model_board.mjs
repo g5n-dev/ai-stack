@@ -2,12 +2,65 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { compileReadings } from "../../scripts/build_model_links.mjs";
+import { compileReadings, timeline } from "../../scripts/build_model_links.mjs";
 
 const require = createRequire(import.meta.url);
-const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights } =
+const { seriesFor } = require("../../blog/static/js/model-year.js");
+const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
+
+test("week view compares the last release of the previous Monday–Sunday week", () => {
+  const past = { as_of: "2026-12-27" };
+  const recent = { as_of: "2026-12-31" };
+  const board = { as_of: "2027-01-01", previous: recent, past_weeks: [past] };
+  assert.equal(previousWeek(board), past);
+  assert.equal(previousWeek({ ...board, as_of: "2027-01-04" }), recent);
+  assert.equal(previousWeek({ ...board, as_of: "2027-01-11" }), undefined);
+  assert.equal(previousWeek({ ...board, past_weeks: [] }), undefined);
+  assert.equal(previousWeek({ as_of: "2026-12-28", previous: past }), past);
+});
+
+test("annual builds prefer a verified release over a seed on the same day", () => {
+  const seed = { names: ["B"], frames: [["2025-12-28", [0, 9]], ["2026-01-02", [0, 7]]] };
+  const data = {
+    as_of: "2026-01-07",
+    rows: [{ name: "A", url: "https://arena.ai/model/a-1", score: 8, p50_usd: 0 }],
+    previous: { as_of: "2026-01-02", source: "snapshot", rows: [["a-1", 6], ["retired", 3]] },
+    past_weeks: [{ as_of: "2026-01-01", source: "archive", rows: [["B", 8]] }],
+  };
+  const record = timeline(data, seed);
+  assert.deepEqual(record.names, ["B", "A", "retired"]);
+  assert.deepEqual(record.frames, [
+    ["2025-12-28", [0, 9]], ["2026-01-01", [0, 8]],
+    ["2026-01-02", [1, 6, 2, 3]], ["2026-01-07", [1, 8]],
+  ]);
+  assert.equal(seriesFor(record, "2026").dates.length, 3);
+  assert.equal(seriesFor(record, "2025").dates.length, 1);
+  assert.throws(() => timeline(data, { ...seed, frames: [["2026-02-01", [0, 1]]] }), /date/);
+  assert.throws(() => timeline(data, { ...seed, frames: [["2025-01-02", [8, 1]]] }), /model/);
+  assert.throws(() => timeline(data, { ...seed, frames: [["2025-01-02", [0]]] }), /observation/);
+});
+
+test("annual rankings retain gaps, skip ambiguous names and follow each source's tie policy", () => {
+  const record = {
+    names: ["A", "B", "A", "C"],
+    frames: [
+      ["2026-02-20", [0, 8, 1, 8, 3, 7]],
+      ["2026-04-30", [0, 8, 2, 7, 3, 5]],
+      ["2026-05-02", [3, 9, 1, 8, 0, 7]],
+    ],
+  };
+  const { dates, all, picks, leaders } = seriesFor(record, "2026", true);
+  assert.equal(dates.length, 3);
+  assert.equal(new Set(picks).size, 3);
+  assert.deepEqual(leaders.map(r => r?.name), ["A", undefined, "C"]);
+  const points = name => all.find(r => r.name === name).points.map(p => [p.tick, p.rank]);
+  assert.deepEqual(points("A"), [[0, 1], [2, 3]]);
+  assert.deepEqual(points("B"), [[0, 1], [2, 2]]);
+  assert.deepEqual(points("C"), [[0, 3], [1, 3], [2, 1]]);
+  assert.equal(seriesFor(record, "2026", false).all.find(r => r.name === "B").points[0].rank, 2);
+});
 
 test("model lookup keeps source order, original positions and the exact configuration", () => {
   const rows = [

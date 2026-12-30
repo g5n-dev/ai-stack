@@ -47,6 +47,16 @@
   function compact(text) {
     return normal(text).replace(/\s/g, "");
   }
+  function previousWeek(board) {
+    if (!board) return;
+    const week = stamp => {
+      const d = Date.parse(stamp) / 86400000;
+      // 1970-01-01 was a Thursday. Weeks begin on Monday, including across years.
+      return Math.floor((d + 3) / 7);
+    };
+    return [board.previous, board.past_weeks?.at(-1)].find(source =>
+      source && week(board.as_of) - week(source.as_of) === 1);
+  }
   function sharedRanks(key) {
     return !key || ["asr-zh", "mmmu", "arc2", "arc3", "swe"].includes(key);
   }
@@ -161,7 +171,7 @@
   }
 
   if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
-    module.exports = { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights };
+    module.exports = { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek };
     return;
   }
 
@@ -188,11 +198,16 @@
   const specs = new WeakMap();
   const indexes = new WeakMap();
   let catalog, selected, days, task, featured, movement, generation = 0;
-  let currentRows = new Map();
+  let cadence, currentRows = new Map();
 
+  function comparison(key) {
+    if (!key || cadence === "year") return;
+    return cadence === "week" ? previousWeek(boards[key]) : boards[key].previous;
+  }
   function indexFor(rows, key) {
-    if (!indexes.has(rows)) indexes.set(rows, rankedRows(rows, key, boards[key]?.previous));
-    return indexes.get(rows);
+    const prev = comparison(key), token = prev || rows;
+    if (!indexes.has(token)) indexes.set(token, rankedRows(rows, key, prev));
+    return indexes.get(token);
   }
 
   function node(tag, style, text) {
@@ -367,14 +382,14 @@
   function movementDetail(summary, row) {
     const move = row?.movement;
     if (!move) {
-      if (task && boards[task.key].previous) {
+      if (comparison(task?.key)) {
         summary.append(node("p", "rank-subtitle", "历史记录中存在同名配置，无法可靠比较名次。"));
       }
       return;
     }
     const box = node("div", "rank-history");
     box.dataset.move = move.kind;
-    const prev = task && boards[task.key].previous;
+    const prev = comparison(task?.key);
     const before = task ? prev.as_of : "前 " + days + " 天";
     const after = task ? boards[task.key].as_of : "近 " + days + " 天";
     const was = move.from ? "第 " + move.from + " 名" : "未上榜";
@@ -387,23 +402,77 @@
     summary.append(box);
   }
 
-  function showMovement(indexed, groups) {
+  let ownChart, chartToken = 0;
+  async function openChart(params) {
+    const hash = reading?.years?.[task.key];
+    const token = ++chartToken;
+    const status = byId("year-status");
+    status.hidden = false;
+    byId("chart").hidden = true;
+    status.textContent = "正在载入年度名次…";
+    if (!hash) {
+      status.textContent = "本榜尚未积累两期可比数据，暂时无法绘制年度走势。";
+      return;
+    }
+    try {
+      const [source] = await Promise.all([readingPage(hash), import(panel.dataset.yearRuntime)]);
+      if (token !== chartToken) return;
+      status.hidden = true;
+      byId("chart").hidden = false;
+      ownChart = root.AIStackYear.mount({
+        source, byId, params, ties: sharedRanks(task.key),
+        format: score => displayScore({ score }, task),
+      });
+    } catch {
+      if (token !== chartToken) return;
+      byId("chart").hidden = true;
+      status.hidden = false;
+      status.textContent = "年度记录暂时不可用。可以重试年度走势，或先查看下方的原榜分数。";
+    }
+  }
+  function choosePeriod(mode) {
+    const url = new URL(location.href);
+    url.searchParams.set("period", mode);
+    for (const key of ["move", "track", "year"]) url.searchParams.delete(key);
+    if (url.href !== location.href) history.pushState(null, "", url);
+    render(url.searchParams);
+    const selected = byId("periods").querySelector('[aria-pressed="true"]');
+    selected?.focus({ preventScroll: true });
+    if (mode === "year") byId("movement").scrollIntoView({ block: "start" });
+  }
+  for (const b of byId("periods").children) b.onclick = () => choosePeriod(b.dataset.period);
+
+  function showMovement(indexed, groups, params) {
     const section = byId("movement"), archive = byId("archive");
-    const prev = task && boards[task.key].previous;
+    const prev = comparison(task?.key);
+    const annual = cadence === "year";
+    byId("periods").hidden = !task;
+    byId("movement-title").classList.toggle("sr-only", !!task);
+    for (const b of byId("periods").children) {
+      b.setAttribute("aria-pressed", String(b.dataset.period === cadence));
+    }
+    byId("annual").hidden = !annual;
+    if (annual) openChart(params);
     const period = byId("period"), quiet = byId("quiet"), lanes = byId("lanes");
     const hasSource = task ? Boolean(prev) : indexed.some(row => row.movement);
     const changed = groups.up.length + groups.down.length + groups.new.length;
     const uncertain = indexed.length - changed - groups.same.length;
     section.hidden = !indexed.length;
     section.dataset.state = !hasSource ? "pending" : changed ? "active" : "quiet";
-    period.textContent = !hasSource ? "暂无可比的上期记录" :
+    const source = annual ? boards[task.key].previous : prev;
+    section.dataset.cadence = cadence;
+    period.textContent = annual ? "按发布日期" : !hasSource ?
+      (cadence === "week" ? "暂无可比的上周记录" : "暂无可比的上期记录") :
       task ? prev.as_of + " → " + boards[task.key].as_of : "前 " + days + " 天 → 近 " + days + " 天";
-    archive.hidden = !prev;
-    if (prev) {
-      archive.href = prev.source === "archive" ? task.archive :
-        "https://github.com/g5n-dev/ai-stack/commits/main/blog/data/model_benchmarks.json";
-      archive.textContent = (prev.source === "archive" ? "历史来源" : "站内存档") + " ↗";
-      archive.title = prev.edition + " · " + prev.as_of + " · " + prev.rows.length + " 项";
+    const repo = "https://github.com/g5n-dev/ai-stack/";
+    archive.hidden = !source;
+    if (source) {
+      archive.href = annual && task.archive ? repo + "blob/main/docs/benchmarks/model-history-20261230.json" :
+        source.source === "archive" ? task.archive :
+          repo + "commits/main/blog/data/model_benchmarks.json";
+      archive.textContent = (annual || source.source === "archive" ? "历史来源" : "站内存档") + " ↗";
+      archive.title = annual ? "历史快照与来源" :
+        source.edition + " · " + source.as_of + " · " + source.rows.length + " 项";
     }
     let visible = 0;
     for (const lane of lanes.children) {
@@ -428,10 +497,10 @@
     }
     lanes.hidden = !visible;
     lanes.style.setProperty("--lanes", String(visible || 1));
-    quiet.hidden = !hasSource || (changed && !uncertain);
-    quiet.textContent = (changed ? "" : groups.same.length + " 项名次持平。") +
-      (uncertain ? uncertain + " 条同名配置未计入变化。" : "");
-    byId("replay").hidden = !visible;
+    quiet.hidden = !hasSource || (!groups.same.length && !uncertain);
+    quiet.textContent = [groups.same.length ? groups.same.length + " 项持平" : "",
+      uncertain ? uncertain + " 条同名配置未比较" : ""].filter(Boolean).join(" · ");
+    byId("replay").hidden = !indexed.length || (annual && !reading?.years?.[task.key]);
     section.dispatchEvent(new Event("boardchange"));
   }
 
@@ -519,6 +588,10 @@
     button.dataset.model = item.name;
     button.dataset.identity = identity(item);
     button.dataset.position = String(position);
+    if (record.movement) {
+      entry.dataset.direction = record.movement.kind;
+      entry.dataset.from = String(record.movement.from);
+    }
     button.setAttribute("aria-controls", "rank-detail");
     const value = task ? [task.metric + " " + displayScore(item), annotation(item), sizeLabel(item),
       item.record].filter(Boolean).join("，") :
@@ -571,6 +644,13 @@
     const url = new URL(location.pathname, location.href);
     url.searchParams.set("board", task ? task.key : "heat");
     if (featured) url.searchParams.set("view", "featured");
+    if (task) {
+      const current = new URLSearchParams(location.search);
+      if (current.has("period")) url.searchParams.set("period", cadence);
+      if (cadence === "year") for (const k of ["track", "year"]) {
+        if (current.has(k)) url.searchParams.set(k, current.get(k));
+      }
+    }
     if (movement) url.searchParams.set("move", movement);
     if (!task && days === 7) url.searchParams.set("days", "7");
     if (filter.value) url.searchParams.set("q", filter.value);
@@ -601,6 +681,7 @@
         if (active) return;
         const next = new URLSearchParams({ board: task ? choice.key : "heat" });
         if (featured) next.set("view", "featured");
+        if (task && new URLSearchParams(location.search).has("period")) next.set("period", cadence);
         if (!task) {
           next.set("days", String(choice.key));
           if (selected) next.set("model", selected);
@@ -630,7 +711,7 @@
   }
 
   function showPodium(rows, indexed) {
-    byId("podium").hidden = rows.length === 0;
+    byId("podium").hidden = rows.length === 0 || cadence === "year";
     winners.forEach((button, index) => {
       const item = rows[index];
       button.hidden = !item;
@@ -650,19 +731,27 @@
       result.append(node("span", "", note));
       const signal = movementText(indexed[index]);
       const move = indexed[index].movement;
-      if (move && move.kind !== "same") {
+      const defending = place === 1 && move?.from === 1;
+      const title = place !== 1 || !move ? "" : defending ? "卫冕" :
+        move.kind === "new" ? "空降榜首" : "登顶";
+      button.dataset.direction = move?.kind || "none";
+      button.dataset.from = String(move?.from || 0);
+      button.dataset.win = defending ? "defend" : title ? "crown" : "";
+      if (title) result.append(node("span", "rank-badge", title));
+      if (move && move.kind !== "same" && place !== 1) {
         const token = node("span", "rank-shift", movementText(indexed[index], true));
         token.dataset.move = move.kind;
         token.title = signal;
         result.append(token);
       }
       button.setAttribute("aria-label", "第 " + place + " 名，" + item.name + "，" +
-        displayScore(item) + "，" + note + (signal ? "，" + signal : "") + "，查看资料和文章");
+        displayScore(item) + "，" + note + (title ? "，" + title : "") + (signal ? "，" + signal : "") + "，查看资料和文章");
       button.onclick = () => {
         if (!list.querySelector('button[data-identity="' + CSS.escape(identity(item)) + '"]')) {
           const params = new URLSearchParams({ board: task?.key || "heat", model: identity(item) });
           if (!task) params.set("days", String(days));
           if (featured) params.set("view", "featured");
+          if (task) params.set("period", cadence);
           history.pushState(null, "", "?" + params);
           render(params);
         } else {
@@ -736,7 +825,7 @@
     sort.hidden = !hasCost;
     let order = hasCost && params.get("sort") === "price" ? "price" : "score", page = 0, expanded = false;
     const groups = highlights(indexed);
-    showMovement(indexed, groups);
+    showMovement(indexed, groups, params);
     const requestedMove = params.get("move");
     movement = !byId("lanes").hidden && Object.hasOwn(groups, requestedMove) &&
       groups[requestedMove].length ? requestedMove : "";
@@ -766,7 +855,6 @@
       if (!next) {
         const visible = expanded ? shown : shown.slice(first, first + limit);
         next = list.cloneNode(false);
-        next.toggleAttribute("data-reveal", !!movement && movement !== "same");
         next.append(...visible.map(record => row(record, max)));
       }
       if (!expanded) {
@@ -779,6 +867,10 @@
         list = next;
       }
       markSelected();
+      byId("movement").dispatchEvent(new CustomEvent("tablepaint", {
+        detail: { natural: !movement && !filter.value && !size.value && order === "score",
+          animate: !filter.value && !size.value && order === "score" && !expanded },
+      }));
       if (move) {
         list.querySelector("button")?.focus({ preventScroll: true });
         filter.scrollIntoView({ block: "start" });
@@ -900,6 +992,9 @@
   }
 
   function render(params) {
+    ++chartToken;
+    ownChart?.destroy();
+    ownChart = null;
     const requested = params.get("board");
     const view = requested === "prices" ? "API 价格" : requested === "catalog" ? "模型库" : "";
     panel.hidden = !!view;
@@ -922,6 +1017,9 @@
       return;
     }
     const board = task && boards[task.key];
+    const mode = params.get("period");
+    cadence = !task ? "heat" : ["week", "recent", "year"].includes(mode) ?
+      mode : previousWeek(board) ? "week" : "recent";
     if (!task && !models[days]) {
       snapshot ||= JSON.parse(panel.dataset.window);
       models[days] = heat(snapshot, days);
@@ -960,7 +1058,7 @@
       const costNote = board.cost_unit ? " 成本按 Arena 显示精度保留两位小数，最低显示 $0.01。计价样本不足 100 个、覆盖率不到一半或缺测时显示「—」。" : "";
       byId("note").textContent = extra + "收录 " + rows.length + " 条记录，" + order +
         "条形从零起，长度表示数值。筛选和成本排序只影响下方列表，前三席保留原排名。" +
-        (board.previous ? "升降按两期完整榜单计算。新上榜表示上期未列入，未必是新发布的模型。" : "") +
+        (board.previous ? "周榜按发布日期分周，从周一算起，与前一周最后一次发布对照。新上榜表示上期未列入，未必是新发布的模型。" : "") +
         "参数优先使用原榜规格，其次取同名模型卡或型号标称值。激活量单独筛选。" + costNote;
       source.textContent = date + " · 最近核验 " + board.checked + " · ";
       source.append(link(task.title + " ↗", task.url));
