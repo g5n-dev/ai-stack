@@ -530,25 +530,27 @@ def previous_period(key, board, last):
     return ranking_snapshot(key, last)
 
 
-def monday(stamp):
+def archive_week(stamp):
+    """Group by calendar year, then Monday. Retain the last December release
+    even when its week ends in January.
+    """
     day = date.fromisoformat(stamp)
-    return day - timedelta(days=day.weekday())
+    return day.year, day - timedelta(days=day.weekday())
 
 
 def closed_weeks(last, current, baseline):
     """Retain the last published result per closed calendar week.
 
-    Keep the ongoing year and the preceding week at a year boundary.
+    Keep the ongoing and previous calendar years for the annual chart.
     The immediate comparison is already stored in previous, never duplicate it.
     """
-    week = monday(current["as_of"])
-    floor = min(
-        date.fromisoformat(current["as_of"]).replace(month=1, day=1), week - timedelta(days=7)
-    )
+    week = archive_week(current["as_of"])
     latest = {}
     for item in [*last.get("past_weeks", []), last.get("previous"), baseline]:
-        if item and floor <= date.fromisoformat(item["as_of"]) < week:
-            latest[monday(item["as_of"])] = item
+        if item:
+            bucket = archive_week(item["as_of"])
+            if bucket[0] >= week[0] - 1 and bucket < week:
+                latest[bucket] = item
     return [v for v in latest.values() if v != baseline]
 
 
@@ -618,13 +620,13 @@ def validate_board(key, board, today):
     if "past_weeks" in board:
         fields.add("past_weeks")
         history = board["past_weeks"]
-        require(isinstance(history, list) and 1 <= len(history) <= 54, "invalid weekly history")
+        require(isinstance(history, list) and 1 <= len(history) <= 108, "invalid weekly history")
         require("previous" in board, "missing recent comparison")
-        latest = monday(board["previous"]["as_of"])
+        latest = archive_week(board["previous"]["as_of"])
         for point in reversed(history):
             require(isinstance(point, dict), "invalid weekly observation")
             validate_previous(key, board, point)
-            week = monday(point["as_of"])
+            week = archive_week(point["as_of"])
             require(week < latest, "duplicate or unsorted week")
             latest = week
     if key in ARENAS:

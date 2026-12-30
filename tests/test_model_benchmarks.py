@@ -80,8 +80,16 @@ def test_closed_weeks_keep_final_publication_not_checks_or_daily_duplicates(boar
     last = dict(first, previous=latest)
     # Tuesday's comparison still has access to the previous week's Thursday.
     assert ranks.closed_weeks(last, day("2026-12-29"), current) == [day("2026-12-18"), latest]
-    assert ranks.closed_weeks(last, day("2027-01-01"), current) == [latest]
-    assert ranks.closed_weeks(last, day("2027-01-04"), current) == []
+    december = [day("2026-12-18"), latest]
+    assert ranks.closed_weeks(last, day("2027-01-01"), current) == december
+    # Friday and Thursday belong to the same week but different years.
+    split = dict(previous=day("2026-12-31"), past_weeks=december)
+    assert ranks.closed_weeks(split, day("2027-01-02"), day("2027-01-01")) == [
+        *december,
+        day("2026-12-31"),
+    ]
+    assert ranks.closed_weeks(last, day("2027-01-04"), current) == december
+    assert ranks.closed_weeks(last, day("2028-01-04"), current) == []
     history = dict(
         board, as_of="2026-12-29", checked="2026-12-30", previous=current, past_weeks=[latest]
     )

@@ -4,6 +4,14 @@
 
   const day = 86400000;
   const colors = ["#56f5d2", "#ffc05c", "#b99aff", "#68bcff"];
+  function chartYears(source) {
+    const counts = new Map();
+    for (const [stamp] of source.frames) {
+      const year = stamp.slice(0, 4);
+      counts.set(year, (counts.get(year) || 0) + 1);
+    }
+    return [...counts.keys()].filter(year => counts.get(year) > 1).sort().reverse();
+  }
   function seriesFor(source, year, ties) {
     const dates = [], leaders = [], models = new Map();
     for (const [date, frame] of source.frames) {
@@ -43,7 +51,7 @@
     return { dates, all, picks, leaders };
   }
   if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
-    module.exports = { seriesFor };
+    module.exports = { seriesFor, chartYears };
     return;
   }
 
@@ -54,7 +62,7 @@
     const key = byId("chart-key"), motion = root.AIStackMotion;
     const panel = byId("chart"), controller = new AbortController();
     const on = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal });
-    const years = [...new Set(source.frames.map(([s]) => s.slice(0, 4)))].reverse();
+    const years = chartYears(source);
     year.replaceChildren(...years.map(y => new Option(y + " 年", y)));
     year.hidden = years.length < 2;
     if (years.includes(params.get("year"))) year.value = params.get("year");
@@ -67,6 +75,32 @@
       for (const [s, c] of [[0, "#fff"], [.09, "#fff"], [.19, color], [.36, color + "78"], [1, color + "00"]]) glow.addColorStop(s, c);
       g.fillStyle = glow;
       g.fillRect(0, 0, 64, 64);
+      return img;
+    });
+    // Render the mist and its dust once per colour. The frame loop scales the
+    // same small sprite with the pulse, without per-particle DOM or blur.
+    const mist = colors.map((color, i) => {
+      const img = document.createElement("canvas");
+      img.width = 176;
+      img.height = 88;
+      const g = img.getContext("2d");
+      g.save();
+      g.scale(2, 1);
+      const halo = g.createRadialGradient(44, 44, 0, 44, 44, 44);
+      halo.addColorStop(0, color + "62");
+      halo.addColorStop(.45, color + "24");
+      halo.addColorStop(1, color + "00");
+      g.fillStyle = halo;
+      g.fillRect(0, 0, 88, 88);
+      g.restore();
+      for (let j = 0; j < 52; j++) {
+        const t = (j * .618033 + .13 * i) % 1;
+        const x = 100 - Math.sin(j * 74.83) * t * 78;
+        const y = 44 + Math.cos(j * 17.1 + i) * t * 33;
+        const r = j % 9 === 0 ? 6 : 2 + (j % 5) * .5;
+        g.globalAlpha = 1 - t * .84;
+        g.drawImage(dots[i], x - r, y - r, 2 * r, 2 * r);
+      }
       return img;
     });
 
@@ -238,15 +272,26 @@
       for (const [i, layer] of layers.entries()) {
         if (focus >= 0 && focus !== i) continue;
         const { samples } = layer;
-        let last = samples.length - 1;
-        while (last > 0 && samples[last].x > cut) last--;
-        if (samples[last].x > cut) continue;
+        if (samples[0].x > cut) continue;
+        let last = samples.length - 1, lo = 0;
+        if (samples[last].x > cut) {
+          while (lo < last) {
+            const mid = (lo + last + 1) >> 1;
+            if (samples[mid].x > cut) last = mid - 1;
+            else lo = mid;
+          }
+        }
         const dot = dots[i];
         const head = cursor ? layer.points.get(current) : samples[last];
         if (head && (done || cut - head.x < 12)) {
           const live = cursor || cut - head.x < 12;
           const pulse = Math.sin(clock * 2.6 + i) * 1.8;
           const radius = live ? (width < 600 ? 12 : 17) + pulse : 9;
+          if (live) {
+            const w = (width < 600 ? 74 : 122) + pulse * 4;
+            ctx.globalAlpha = done && !cursor ? .44 : .8;
+            ctx.drawImage(mist[i], head.x - w * .57, head.y - w * .25, w, w * .5);
+          }
           ctx.globalAlpha = live ? .8 : .53;
           ctx.drawImage(dot, head.x - radius, head.y - radius, radius * 2, radius * 2);
           ctx.drawImage(dot, head.x - radius * 1.35, head.y - 1.7, radius * 2.7, 3.4);
@@ -255,9 +300,10 @@
         for (let s = 0; s < total; s++) {
           const t = (s * .618 + clock * .066 * (1 + i * .12)) % 1;
           const pos = samples[Math.floor(t * last)], star = s % 7 === 0;
-          const size = star ? 13 : 4;
+          const size = star ? 15 : 5;
           const y = pos.y + (star ? 0 : Math.sin(s * 41 + clock * 1.8) * (3 + s % 8));
-          ctx.globalAlpha = (star ? .74 : .52) * Math.sin(Math.PI * t);
+          ctx.globalAlpha = (star ? .8 : .68) * Math.sin(Math.PI * t);
+          if (s === 0 && width > 500) ctx.drawImage(mist[i], pos.x - 50, y - 22, 88, 44);
           ctx.drawImage(dot, pos.x - size / 2, y - size / 2, size, size);
           if (star) ctx.drawImage(dot, pos.x - 15, y - 1.4, 30, 2.8);
         }
@@ -357,6 +403,7 @@
       }
     });
     function inspect(index) {
+      if (cursor && index === current) return;
       progress = 1;
       cursor = true;
       read(Math.min(positions.length - 1, Math.max(0, index)));
@@ -376,10 +423,15 @@
     on(canvas, "pointermove", event => {
       if (event.buttons || (event.pointerType === "mouse" && progress === 1)) point(event);
     });
-    on(canvas, "pointerleave", event => {
-      if (event.pointerType === "mouse") { cursor = false; draw(); }
-    });
+    // Retain the inspected date when crossing from the plot to the leader
+    // button. Otherwise that click would always track the latest champion.
     on(canvas, "keydown", event => {
+      if (event.key === "Escape") {
+        cursor = false;
+        progress = 1;
+        draw();
+        return;
+      }
       const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: positions.length - 1 };
       if (Object.hasOwn(target, event.key)) {
         event.preventDefault();

@@ -204,6 +204,11 @@
   margin: 10px 0 16px;
 }
 #rank-year-status { padding: 35px 5px; color: var(--pulse-copy); font: var(--site-item-font); }
+.rank-annual[aria-busy=true] {
+  min-height: calc(clamp(230px, 24vw, 345px) + 186px);
+  display: grid;
+  place-items: center;
+}
 #rank-year-title { font: var(--site-item-font); color: var(--pulse-text); }
 .rank-chart-head { gap: 8px 14px; }
 #rank-year-day { margin-left: auto; color: var(--pulse-cyan); font: 600 14px var(--site-font-mono); }
@@ -279,6 +284,7 @@
   .rank-chart-key { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .rank-chart-key button { padding: 8px 9px; grid-template-columns: minmax(0, 1fr); }
   .rank-annual { padding: 12px 10px; }
+  .rank-annual[aria-busy=true] { min-height: 550px; }
   #rank-year-pick { order: 2; flex: 1 1 100%; font-size: 16px; }
   #rank-year-leader { order: 3; flex: 1 1 100%; }
   .rank-chart-head { row-gap: 5px; }
@@ -629,6 +635,15 @@
 .rank-labels :nth-child(n+4), .rank-value, .rank-delta { text-align: right; font-variant-numeric: tabular-nums; }
 .rank-rows, .rank-links { list-style: none; margin: 0; padding: 0; }
 .rank-rows li, .rank-links li + li { border-top: 1px solid var(--pulse-border); }
+/* Avoid layout and paint for distant rows while retaining native find,
+   tab order and the complete expanded list. Restore measured heights on return. */
+.rank-rows > li:nth-child(n+10), #price-rows > li:nth-child(n+10) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 72px;
+}
+@media (max-width: 760px) {
+  #price-rows > li:nth-child(n+10) { contain-intrinsic-block-size: auto 152px; }
+}
 .rank-entry {
   position: relative;
   min-height: 58px;

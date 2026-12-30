@@ -77,6 +77,12 @@ ROUTES = {
         """document.querySelector('#rank-links a')?.offsetHeight &&
         document.querySelector('button.rank-entry[aria-pressed="true"]')?.offsetHeight""",
     ),
+    "model-year": (
+        "/models/?board=arena&period=year#rank-movement",
+        """document.querySelector('#rank-chart[data-phase] #rank-curve')?.offsetHeight &&
+        document.querySelector('#rank-year-day')?.textContent &&
+        document.querySelector('#rank-chart-key strong')?.textContent""",
+    ),
     "model-prices": (
         "/models/?board=prices&kind=text",
         """document.querySelector('#price-rows li a')?.offsetHeight""",

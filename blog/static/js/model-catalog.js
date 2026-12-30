@@ -174,12 +174,22 @@
   function update(save = true) {
     if (!rows) return;
     const { q, org, source, size, active } = inputs;
-    const term = normalize(q.value);
-    const subset = rows.filter(row => (!org.value || row.org === org.value) &&
-      (!source.value || row.source === source.value) && (!active.value || row.active === active.value) &&
-      (!term || row.match.includes(term)));
+    // Read the controls once. A scan of 10k releases must not cross the DOM
+    // boundary several times for every record or allocate two filtered lists.
+    const term = normalize(q.value), vendor = org.value, origin = source.value;
+    const activeSize = active.value, totalSize = size.value;
     const counts = new Map();
-    for (const r of subset) counts.set(r.band, (counts.get(r.band) || 0) + 1);
+    const results = [];
+    let matches = 0, offers = 0;
+    for (const row of rows) {
+      if ((vendor && row.org !== vendor) || (origin && row.source !== origin) ||
+          (activeSize && row.active !== activeSize) || (term && !row.match.includes(term))) continue;
+      matches++;
+      counts.set(row.band, (counts.get(row.band) || 0) + 1);
+      if ((totalSize && row.size !== totalSize) || (band && row.band !== band)) continue;
+      results.push(row);
+      if (row.offer) offers++;
+    }
     const peak = Math.max(1, ...counts.values());
     for (const button of get("bands").children) {
       const key = button.dataset.band, n = counts.get(key) || 0;
@@ -187,21 +197,19 @@
       button.disabled = !n && band !== key;
       button.querySelector("b").textContent = n;
       button.title = button.firstElementChild.textContent + " · " + n + " 项" +
-        (subset.length ? " · 占筛选结果 " + (100 * n / subset.length).toFixed(1) + "%" : "");
+        (matches ? " · 占筛选结果 " + (100 * n / matches).toFixed(1) + "%" : "");
       button.querySelector("i").style.width = 100 * n / peak + "%";
     }
-    const results = subset.filter(row => (!size.value || row.size === size.value) && (!band || row.band === band));
-    const n = results.filter(row => row.offer).length;
     const pages = Math.max(1, Math.ceil(results.length / limit));
     page = Math.min(pages, page);
-    get("status").textContent = results.length ? "发布方仓库 " + (results.length - n) +
-      " 条 · OpenRouter " + n + " 条。两类来源可能包含同一模型。" : "没有匹配的模型，可清除筛选或缩短型号。";
+    get("status").textContent = results.length ? "发布方仓库 " + (results.length - offers) +
+      " 条 · OpenRouter " + offers + " 条。两类来源可能包含同一模型。" : "没有匹配的模型，可清除筛选或缩短型号。";
     get("list").replaceChildren(...results.slice((page - 1) * limit, page * limit).map(entry));
     get("page").textContent = page + " / " + pages;
     get("prev").disabled = page === 1;
     get("next").disabled = page === pages;
     get("view").hidden = !results.length;
-    for (const b of quick.children) b.setAttribute("aria-pressed", String(b.textContent === org.value));
+    for (const b of quick.children) b.setAttribute("aria-pressed", String(b.textContent === vendor));
     if (save) {
       const params = new URLSearchParams({ board: "catalog" });
       if (band) params.set("band", band);

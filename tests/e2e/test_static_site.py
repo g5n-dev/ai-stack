@@ -586,8 +586,10 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
     assert _basic_wcag_violations(page) == []
     scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
     for data in scores.values():
-        if "past_weeks" in data:
-            data["past_weeks"] = data["past_weeks"][-1:]
+        if len(data.get("past_weeks", [])) > 1:
+            published = datetime.fromisoformat(data["as_of"])
+            monday = (published - timedelta(days=published.weekday())).date().isoformat()
+            data["past_weeks"] = [p for p in data["past_weeks"] if p["as_of"] < monday][-1:]
     assert json.loads(panel.get_attribute("data-scores") or "{}") == scores
     tasks = json.loads(panel.get_attribute("data-tasks") or "[]")
     assert {t["key"] for t in tasks} == set(scores)
@@ -820,11 +822,15 @@ def test_model_year_draws_real_points_can_be_scrubbed_replayed_and_paused(
     expect(dates).to_have_text("2026-01-09")
     expect(canvas).to_have_attribute("aria-valuenow", "1")
     expect(page.locator("#rank-year-leader strong")).to_have_text("gemini-3-pro")
+    canvas.hover(position={"x": 37, "y": 82})
     page.locator("#rank-year-leader").click()
     expect(dates).to_have_text("2026-01-09")
     assert parse_qs(urlparse(page.url).query)["track"] == ["gemini-3-pro"]
     canvas.press("ArrowRight")
     expect(canvas).to_have_attribute("aria-valuenow", "2")
+    canvas.press("Escape")
+    expect(dates).to_have_text(last)
+    canvas.press("Home")
     canvas.press("End")
     expect(dates).to_have_text(last)
     button = page.locator("#rank-chart-key button").first

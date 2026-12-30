@@ -409,9 +409,13 @@
     const status = byId("year-status");
     status.hidden = false;
     byId("chart").hidden = true;
+    byId("chart").removeAttribute("data-phase");
+    byId("annual").setAttribute("aria-busy", String(!!hash));
     status.textContent = "正在载入年度名次…";
     if (!hash) {
-      status.textContent = "本榜尚未积累两期可比数据，暂时无法绘制年度走势。";
+      status.textContent = reading ?
+        "同一年内至少需要两期可比记录才能绘制走势。下方可查看本期成绩。" :
+        "尚无年度索引。下方可查看本期成绩。";
       return;
     }
     try {
@@ -427,7 +431,10 @@
       if (token !== chartToken) return;
       byId("chart").hidden = true;
       status.hidden = false;
+      byId("replay").hidden = true;
       status.textContent = "年度记录暂时不可用。可以重试年度走势，或先查看下方的原榜分数。";
+    } finally {
+      if (token === chartToken) byId("annual").setAttribute("aria-busy", "false");
     }
   }
   function choosePeriod(mode) {
@@ -842,7 +849,7 @@
       shown = order === "price" ? priced : matched;
       for (const button of sort.children) button.setAttribute("aria-pressed", String(button.dataset.sort === order));
     }
-    function paginate(move = false) {
+    function paginate(move = false, entrance = false) {
       const count = shown.length, pages = Math.ceil(count / limit);
       byId("pages").hidden = count <= limit;
       byId("prev").disabled = expanded || page === 0;
@@ -869,7 +876,7 @@
       markSelected();
       byId("movement").dispatchEvent(new CustomEvent("tablepaint", {
         detail: { natural: !movement && !filter.value && !size.value && order === "score",
-          animate: !filter.value && !size.value && order === "score" && !expanded },
+          animate: entrance && !filter.value && !size.value && order === "score" && !expanded },
       }));
       if (move) {
         list.querySelector("button")?.focus({ preventScroll: true });
@@ -908,7 +915,7 @@
       previousTerm = term;
       if (index >= 0 && (initial || index === exact)) page = Math.floor(index / limit);
       const target = shown[index]?.item || shown[0]?.item;
-      paginate();
+      paginate(false, initial || push);
       if (target) {
         if (initial || identity(target) !== selected) select(target, false);
       } else {

@@ -5,7 +5,7 @@ import test from "node:test";
 import { compileReadings, timeline } from "../../scripts/build_model_links.mjs";
 
 const require = createRequire(import.meta.url);
-const { seriesFor } = require("../../blog/static/js/model-year.js");
+const { seriesFor, chartYears } = require("../../blog/static/js/model-year.js");
 const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
@@ -37,6 +37,10 @@ test("annual builds prefer a verified release over a seed on the same day", () =
   ]);
   assert.equal(seriesFor(record, "2026").dates.length, 3);
   assert.equal(seriesFor(record, "2025").dates.length, 1);
+  assert.deepEqual(chartYears(record), ["2026"]);
+  assert.deepEqual(chartYears({ frames: [...record.frames, ["2027-01-01"]] }), ["2026"]);
+  assert.deepEqual(chartYears({ frames: [...record.frames, ["2027-01-01"], ["2027-01-02"]] }),
+    ["2027", "2026"]);
   assert.throws(() => timeline(data, { ...seed, frames: [["2026-02-01", [0, 1]]] }), /date/);
   assert.throws(() => timeline(data, { ...seed, frames: [["2025-01-02", [8, 1]]] }), /model/);
   assert.throws(() => timeline(data, { ...seed, frames: [["2025-01-02", [0]]] }), /observation/);

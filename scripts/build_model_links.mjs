@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import board from "../blog/static/js/model-board.js";
+import annual from "../blog/static/js/model-year.js";
 import search from "../blog/static/js/search.js";
 
 const sha = data => createHash("sha256").update(data).digest("hex");
@@ -93,7 +94,7 @@ function main() {
   for (const [key, data] of Object.entries(boards)) {
     const path = new URL("../data/model-history/2026/" + key + ".json", import.meta.url);
     const record = timeline(data, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
-    if (record.frames.length < 2) continue;
+    if (!annual.chartYears(record).length) continue;
     const page = JSON.stringify(record);
     years[key] = sha(page);
     pages.set(years[key], page);
