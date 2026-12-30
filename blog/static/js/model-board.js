@@ -33,6 +33,36 @@
     return text.normalize("NFKC").toLowerCase().replace(/[‐‑‒–—−]/g, "-")
       .replace(/([a-z])[- ](?=\d)/g, "$1").replace(/[^a-z0-9.\u4e00-\u9fff]+/g, " ").trim();
   }
+  function compact(text) {
+    return normal(text).replace(/\s/g, "");
+  }
+  function sharedRanks(key) {
+    return !key || ["asr-zh", "mmmu", "arc2", "arc3", "swe"].includes(key);
+  }
+  // Compute positions once, before filtering. Equal scores can have distinct
+  // positions on publisher-ordered boards, even at the same displayed precision.
+  function rankedRows(rows, key) {
+    const metric = key ? "score" : "count", ties = sharedRanks(key);
+    let position = 0;
+    return rows.map((item, i) => {
+      if (!i || !ties || item[metric] !== rows[i - 1][metric]) position = i + 1;
+      return { item, position, match: compact(item.name) };
+    });
+  }
+  function matchingRows(rows, term, accepts) {
+    return rows.filter(r => r.match.includes(term) && accepts(r.item));
+  }
+  // A base model can rank below many variants. Reserve preview places for
+  // complete names, then show the chosen configurations in benchmark order.
+  function previewRows(rows, term, limit) {
+    if (rows.length <= limit) return rows;
+    const chosen = new Set(rows.filter(r => r.match === term).slice(0, limit));
+    for (const row of rows) {
+      if (chosen.size === limit) break;
+      chosen.add(row);
+    }
+    return rows.filter(row => chosen.has(row));
+  }
   const categories = {
     "asr-zh": /\b(asr|speech (recognition|to text)|transcrib\w*|transcript\w*|whisper\w*)\b|语音识别|语音转写/i,
     agent: /\b(agentic|ai agents?|computer use|tool use|tool calling)\b|智能体|工具调用/i,
@@ -78,7 +108,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { heat, normal, related, modelQuery };
+    module.exports = { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows };
     return;
   }
 
@@ -97,7 +127,13 @@
   const directory = root.AIStackCatalog;
   const filter = byId("filter"), size = byId("size");
   const specs = new WeakMap();
+  const indexes = new WeakMap();
   let catalog, selected, days, task, featured, generation = 0;
+
+  function indexFor(rows, key) {
+    if (!indexes.has(rows)) indexes.set(rows, rankedRows(rows, key));
+    return indexes.get(rows);
+  }
 
   function node(tag, style, text) {
     const el = document.createElement(tag);
@@ -163,10 +199,10 @@
     more.prepend(next);
     append();
   }
-  function displayScore(item) {
-    if (!task) return item.count + " 篇";
-    const digits = !task.unit ? 0 : ["mmmu", "swe", "arc2", "arc3"].includes(task.key) ? 1 : 2;
-    return item.score.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: 6 }) + task.unit;
+  function displayScore(item, measure = task) {
+    if (!measure) return item.count + " 篇";
+    const digits = !measure.unit ? 0 : ["mmmu", "swe", "arc2", "arc3"].includes(measure.key) ? 1 : 2;
+    return item.score.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: 6 }) + measure.unit;
   }
   function identity(item) {
     // A publisher can list several configurations with identical display names.
@@ -417,15 +453,64 @@
     });
   }
 
-  function filterBoard(rows, positions, max, hasCost, params) {
+  function otherResults(term, accepts) {
+    const groups = byId("groups"), section = byId("matches"), jump = byId("jump");
+    groups.replaceChildren();
+    section.hidden = jump.hidden = true;
+    byId("scope").hidden = !task || !term;
+    if (!task || !term) return;
+    byId("current").replaceChildren(link(task.title + " · " + task.label + " ↗", task.url));
+    let count = 0;
+    const preview = 3;
+    for (const other of tasks) {
+      if (other.key === task.key) continue;
+      const board = boards[other.key];
+      const rows = matchingRows(indexFor(board.rows, other.key), term, accepts);
+      if (!rows.length) continue;
+      count += rows.length;
+      const params = new URLSearchParams({ board: other.key, q: filter.value });
+      if (size.value) params.set(...size.value.split(":"));
+      const group = node("div", "rank-group");
+      group.dataset.group = other.group;
+      group.dataset.key = other.key;
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", other.title + " · " + other.label + " · " + other.metric);
+      const header = node("div", "rank-group-heading");
+      const source = link(other.title + " · " + other.label + " ↗", other.url);
+      header.append(source, node("span", "", other.metric + (other.lower ? " ↓" : " ↑")),
+        node("span", "rank-stamp", board.as_of));
+      if (board.retained) header.append(node("span", "rank-stamp retained", "沿用 " + board.checked + " 核验结果"));
+      if (rows.length > preview) header.append(link("查看全部 " + rows.length + " 条 →", "?" + params + "#rank-filter"));
+      group.append(header);
+      for (const { item, position, match } of previewRows(rows, term, preview)) {
+        params.set("model", identity(item));
+        const entry = link("", "?" + params + "#rank-filter");
+        entry.className = "rank-match";
+        const name = node("span", "", item.name);
+        const exact = rows.length > preview && match === term ? "完整型号匹配" : "";
+        const tag = [exact, annotation(item), item.record].filter(Boolean).join(" · ");
+        if (tag) name.append(node("small", "", tag));
+        entry.append(node("span", "", "第 " + position + " 名"), name,
+          node("b", "", displayScore(item, other)), node("span", "", "→"));
+        group.append(entry);
+      }
+      groups.append(group);
+    }
+    if (!count) return;
+    section.hidden = jump.hidden = false;
+    jump.textContent = "另有 " + groups.childElementCount + " 项评测 · " + count + " 条记录 ↓";
+    byId("other-title").textContent = "其他评测中的「" + filter.value.trim() + "」";
+  }
+
+  function filterBoard(indexed, max, hasCost, params) {
     const sort = byId("sort");
     const picks = byId("picks"), limit = 25;
-    filter.value = task ? (params.get("q") || "").slice(0, 80) : "";
-    directory.sizeOptions(size, task ? rows.map(dimensions) : [], params);
+    byId("query-label").textContent = task ? "跨评测查找模型" : "在热度榜中筛选系列";
+    filter.placeholder = task ? "搜索型号，如 opus5.6" : "查找模型系列";
+    filter.value = task ? (params.get("q") || "").slice(0, filter.maxLength) : "";
+    directory.sizeOptions(size, task ? indexed.map(r => dimensions(r.item)) : [], params);
     sort.hidden = !hasCost;
     let order = hasCost && params.get("sort") === "price" ? "price" : "score", page = 0, expanded = false;
-    const normalize = text => normal(text).replace(/\s/g, "");
-    const indexed = rows.map((item, i) => ({ item, position: positions[i], match: normalize(item.name) }));
     function paginate(move = false) {
       const count = list.children.length, pages = Math.ceil(count / limit);
       byId("pages").hidden = count <= limit;
@@ -441,15 +526,17 @@
         filter.scrollIntoView({ block: "start" });
       }
     }
+    let previousTerm = "";
     function paint(initial = false) {
-      const term = normalize(filter.value);
-      const shown = indexed.filter(r => (!term || r.match.includes(term)) &&
-        (!size.value || directory.accepts(dimensions(r.item), size.value)));
+      const term = compact(filter.value);
+      const accepts = item => !size.value || directory.accepts(dimensions(item), size.value);
+      const shown = matchingRows(indexed, term, accepts);
+      otherResults(term, accepts);
       if (order === "price") shown.sort((a, b) =>
         (a.item.p50_usd ?? Infinity) - (b.item.p50_usd ?? Infinity) || a.position - b.position);
-      byId("total").textContent = (term || size.value ? shown.length + " / " : "共 ") + rows.length + " 项";
-      for (const b of picks.children) b.setAttribute("aria-pressed", String(normalize(b.textContent) === term));
-      byId("unmatched").hidden = !!shown.length || !rows.length;
+      byId("total").textContent = (term || size.value ? shown.length + " / " : "共 ") + indexed.length + " 项";
+      for (const b of picks.children) b.setAttribute("aria-pressed", String(compact(b.textContent) === term));
+      byId("unmatched").hidden = !!shown.length || !indexed.length;
       const lookup = new URLSearchParams({ board: "catalog", q: filter.value });
       if (size.value === "size:unknown") lookup.set("band", "unknown");
       else if (size.value) lookup.set(...size.value.split(":"));
@@ -462,8 +549,13 @@
         return entry;
       }));
       const requested = initial ? params.get("model") : selected;
-      const index = shown.findIndex(r => identity(r.item) === requested);
-      if (initial && index >= 0) page = Math.floor(index / limit);
+      const requestedIndex = shown.findIndex(r => identity(r.item) === requested);
+      const exact = task && term ? shown.findIndex(r => r.match === term) : -1;
+      // Keep an explicit selection on reload and when the user changes sort.
+      const preferExact = exact >= 0 && (requestedIndex < 0 || (!initial && term !== previousTerm));
+      const index = preferExact ? exact : requestedIndex;
+      previousTerm = term;
+      if (index >= 0 && (initial || index === exact)) page = Math.floor(index / limit);
       paginate();
       const target = shown[index]?.item || shown[0]?.item;
       if (target) {
@@ -485,9 +577,9 @@
     byId("next").onclick = () => { page++; paginate(true); };
     byId("all").onclick = () => { expanded = !expanded; page = 0; paginate(true); };
     picks.replaceChildren();
-    const families = ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "Gemini", "Claude", "GPT", "Wan", "Kling", "Seedance", "Veo", "Whisper"];
+    const families = ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "Gemini", "Claude", "Opus", "Fable", "GPT", "Wan", "Kling", "Seedance", "Veo", "Whisper"];
     if (task) for (const family of families) {
-      if (!indexed.some(r => r.match.includes(normalize(family)))) continue;
+      if (!indexed.some(r => r.match.includes(compact(family)))) continue;
       const b = node("button", "", family);
       b.type = "button";
       b.onclick = () => {
@@ -542,7 +634,6 @@
         " 按美元 / " + unit + " 显示，受" + factors + "影响。另见",
         link("厂商 API 价目表 ↗", subpage(location.pathname, { board: "prices", kind })));
     }
-    const localOrder = task && ["asr-zh", "mmmu", "arc2", "arc3", "swe"].includes(task.key);
     if (task) {
       const version = board.edition.startsWith("v") ? board.edition + " · " : "";
       const dateType = { helm: "文件更新", mmmu: "最新参评", arc2: "最新模型", arc3: "最新模型", swe: "最新提交" };
@@ -552,7 +643,7 @@
       if (task.method) caption.append(link("评测方法 ↗", task.method));
       if (board.retained) caption.append(node("strong", "", "沿用 " + board.checked + " 核验结果"));
       const extra = board.datasets ? "官方筛选器选中 " + board.datasets + " 个数据集，按所选语言的可用结果统计。" : "";
-      const order = localOrder ? "按该指标重排，同分并列。" : "同分保留原榜顺序。";
+      const order = sharedRanks(task.key) ? "按该指标重排，同分并列。" : "同分保留原榜顺序。";
       byId("explainer").textContent = task.description;
       const costNote = board.cost_unit ? " 成本按 Arena 显示精度保留两位小数，最低显示 $0.01。计价样本不足 100 个、覆盖率不到一半或缺测时显示「—」。" : "";
       byId("note").textContent = extra + "收录 " + rows.length + " 条记录，" + order +
@@ -570,16 +661,31 @@
       source.replaceChildren(link("趋势看板 ↗", panel.dataset.trends));
     }
     const max = task && task.unit === "%" && !task.lower ? 100 : Math.max(...rows.map(r => r.score || 0), 1);
-    const metric = task ? "score" : "count";
-    let rank = 0;
-    const positions = rows.map((item, i) => {
-      if (!i || (task && !localOrder) || item[metric] !== rows[i - 1][metric]) rank = i + 1;
-      return rank;
-    });
-    showPodium(rows, positions);
-    filterBoard(rows, positions, max, !!board?.cost_unit, params);
+    const indexed = indexFor(rows, task?.key);
+    showPodium(rows, indexed.map(r => r.position));
+    filterBoard(indexed, max, !!board?.cost_unit, params);
     byId("empty").hidden = rows.length > 0;
   }
+  byId("find").onclick = () => {
+    filter.focus({ preventScroll: true });
+    filter.scrollIntoView({ block: "start" });
+  };
+  byId("jump").onclick = () => {
+    byId("other-title").focus({ preventScroll: true });
+    byId("matches").scrollIntoView({ block: "start" });
+  };
+  byId("groups").addEventListener("click", event => {
+    const anchor = event.target.closest('a[href^="?board="]');
+    if (!anchor || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(anchor.getAttribute("href"), location.href);
+    history.pushState(null, "", url);
+    render(url.searchParams);
+    filter.scrollIntoView({ block: "start" });
+    const target = url.searchParams.has("model") ? list.querySelector('button[aria-pressed="true"]') : null;
+    (target || filter).focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "nearest" });
+  });
   for (const control of controls) {
     control.addEventListener("click", event => {
       if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

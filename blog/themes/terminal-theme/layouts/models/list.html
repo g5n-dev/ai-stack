@@ -55,8 +55,17 @@
         <div class="rank-heading">
           <h2 id="rank-title" class="site-section-title"></h2>
           <div class="rank-caption" id="rank-caption"></div>
+          <button type="button" id="rank-find" aria-controls="rank-filter">
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="8" cy="8" r="5.6"/><path d="m12.1 12.1 5.2 5.2"/>
+            </svg>
+            跨榜查型号
+          </button>
         </div>
-        <p id="rank-explainer"></p>
+        <div class="rank-reading">
+          <p id="rank-explainer"></p>
+          <a id="rank-index" href="https://artificialanalysis.ai/leaderboards/models">另看 Artificial Analysis 智能指数 ↗</a>
+        </div>
         <div id="rank-cost-info" hidden></div>
       </header>
       <section id="rank-podium" aria-label="榜单前三席" class="rank-podium">
@@ -73,8 +82,8 @@
       <div class="rank-layout">
       <section class="rank-table" aria-labelledby="rank-title">
         <div class="rank-tools">
-          <label for="rank-filter" class="sr-only">在当前榜单中筛选模型</label>
-          <input id="rank-filter" type="search" placeholder="在榜单中查找模型" maxlength="80" autocomplete="off">
+          <label for="rank-filter" class="sr-only" id="rank-query-label">跨评测查找模型</label>
+          <input id="rank-filter" type="search" placeholder="搜索型号，如 opus5.6" maxlength="120" autocomplete="off">
           <select id="rank-size" aria-label="按榜单规格、总参数或激活参数筛选" hidden></select>
           <span id="rank-total" role="status"></span>
           <div id="rank-sort" hidden>
@@ -83,6 +92,10 @@
           </div>
         </div>
         <div id="rank-picks" aria-label="查找常见系列" role="group"></div>
+        <div id="rank-scope" aria-live="polite" aria-atomic="true" hidden>
+          <strong id="rank-current"></strong>
+          <button type="button" id="rank-jump" aria-controls="rank-matches" hidden>查看其他评测 ↓</button>
+        </div>
         <p id="rank-unmatched" hidden>当前榜单无匹配记录。<a href="?board=catalog" id="rank-catalog-link">在模型库查找 ↗</a></p>
         <div class="rank-labels" id="rank-labels" aria-hidden="true"></div>
         <ol class="rank-rows" id="rank-rows" aria-labelledby="rank-title"></ol>
@@ -92,6 +105,11 @@
           <button type="button" id="rank-next">下一页</button>
           <button type="button" id="rank-all">展开全部</button>
         </div>
+        <section id="rank-matches" aria-labelledby="rank-other-title" hidden>
+          <h3 id="rank-other-title" class="site-section-title" tabindex="-1"></h3>
+          <p>每项评测独立排名。同一型号的不同推理配置分开显示。点选记录可查看原榜和文章。</p>
+          <div id="rank-groups"></div>
+        </section>
         <p id="rank-empty" hidden>这段时间还没有收录提到这些模型的文章。可切换统计周期或查看公开评测。</p>
         <details class="rank-method">
           <summary>统计口径与来源</summary>

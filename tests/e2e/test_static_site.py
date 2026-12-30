@@ -684,6 +684,144 @@ def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_
         expect(page.locator(".rank-outbound a").last).to_have_attribute("href", entries[0]["url"])
 
 
+def test_model_lookup_from_an_empty_board_opens_the_right_configuration(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 320, "height": 760})
+    requests: list[str] = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto(f"{site_url}/models/?board=asr-zh")
+    board = page.locator("#rank-board")
+    scores = json.loads(board.get_attribute("data-scores") or "{}")
+    tasks = {t["key"]: t for t in json.loads(board.get_attribute("data-tasks") or "[]")}
+    field = page.locator("#rank-filter")
+    page.locator("#rank-find").press("Enter")
+    expect(field).to_be_focused()
+    field.fill("opus5.6")
+    expect(page.locator("#rank-unmatched")).to_be_visible()
+    expect(page.locator("#rank-detail")).to_be_hidden()
+    expect(page.locator("#rank-index")).to_be_hidden()
+    matches = {
+        key: [(i, r) for i, r in enumerate(data["rows"], 1) if "Opus 5.6" in r["name"]]
+        for key, data in scores.items()
+    }
+    active = {key: rows for key, rows in matches.items() if rows}
+    expect(page.locator("#rank-jump")).to_contain_text(
+        f"{len(active)} 项评测 · {sum(map(len, active.values()))} 条记录"
+    )
+    page.locator("#rank-jump").press("Enter")
+    expect(page.locator("#rank-other-title")).to_be_focused()
+    expect(page.locator(".rank-group")).to_have_count(len(active))
+    for key, rows in active.items():
+        group = page.locator(f'.rank-group[data-key="{key}"]')
+        expect(group.locator("a").first).to_have_attribute("href", tasks[key]["url"])
+        expect(group).to_contain_text(tasks[key]["metric"])
+        expect(group.locator(".rank-stamp").first).to_be_visible()
+        expect(group.locator(".rank-stamp").first).to_have_text(scores[key]["as_of"])
+        if scores[key]["retained"]:
+            expect(group.locator(".rank-stamp.retained")).to_be_visible()
+            expect(group.locator(".rank-stamp.retained")).to_contain_text(scores[key]["checked"])
+        expect(group.locator(".rank-match")).to_have_count(min(3, len(rows)))
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert _basic_wcag_violations(page) == []
+    rank, target = active["webdev"][1]
+    choice = page.locator('.rank-group[data-key="webdev"] .rank-match').nth(1)
+    expect(choice).to_contain_text(f"第 {rank} 名")
+    expect(choice).to_contain_text(target["name"])
+    expect(choice.locator("b")).to_have_text(f"{target['score']:,}")
+    choice.press("Enter")
+    expect(board).to_have_attribute("data-mode", "webdev")
+    expect(field).to_have_value("opus5.6")
+    expect(page.locator(".rank-entry:focus")).to_have_attribute("data-position", str(rank))
+    expect(page.locator("#rank-model")).to_have_text(target["name"])
+    assert requests.count(f"{site_url}/pagefind/catalog.json") == 1
+    assert all(url.startswith(site_url + "/") for url in requests)
+    page.go_back()
+    expect(board).to_have_attribute("data-mode", "asr-zh")
+    expect(field).to_have_value("opus5.6")
+    expect(choice).to_be_visible()
+    page.go_forward()
+    page.reload()
+    expect(page.locator("#rank-model")).to_have_text(target["name"])
+    field.fill("")
+    expect(page.locator("#rank-matches")).to_be_hidden()
+
+
+def test_model_lookup_keeps_task_metrics_and_links_outside_the_current_list(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/")
+    expect(page.locator("#rank-index")).to_have_attribute(
+        "href", "https://artificialanalysis.ai/leaderboards/models"
+    )
+    podium = page.locator(".rank-winner__name").all_text_contents()
+    page.locator("#rank-picks button", has_text="Fable").click()
+    expect(page.locator("#rank-filter")).to_have_value("Fable")
+    expect(page.locator('.rank-group[data-key="agent"]')).to_contain_text("Fable")
+    expect(page.locator('.rank-group[data-key="arc2"] .rank-match b').first).to_have_text(
+        re.compile(r"\d+\.\d+%")
+    )
+    page.locator("#rank-picks button", has_text="Qwen").click()
+    expect(page.locator('.rank-group[data-key="asr-zh"]')).to_contain_text("字错率 CER ↓")
+    page.locator("#rank-size").select_option("size:35B")
+    expect(page.locator('.rank-group[data-key="asr-zh"]')).to_have_count(0)
+    assert page.locator(".rank-winner__name").all_text_contents() == podium
+    group = page.locator('.rank-group[data-key="arena-zh"]')
+    expect(group).to_contain_text("Qwen3.5-35B-A3B")
+    expect(group).not_to_contain_text("235B")
+    expect(group).not_to_contain_text("A35B")
+    page.locator("#rank-size").select_option("size:235B")
+    for href in page.locator('#rank-groups a[href^="?"]').evaluate_all("xs => xs.map(a => a.href)"):
+        query = parse_qs(urlparse(href).query)
+        assert query["q"] == ["Qwen"] and query["size"] == ["235B"]
+        assert query["board"] != ["arena"] and "sort" not in query
+    expect(group.locator(".rank-match")).to_have_count(3)
+    group.get_by_text("查看全部").click()
+    expect(page.locator("#rank-board")).to_have_attribute("data-mode", "arena-zh")
+    expect(page.locator("#rank-size")).to_have_value("size:235B")
+    assert page.locator(".rank-entry").count() > 3
+    page.locator('[data-rank-group="站内热度"]').click()
+    for selector in ["#rank-find", "#rank-index", "#rank-scope", "#rank-matches"]:
+        expect(page.locator(selector)).to_be_hidden()
+
+
+def test_model_lookup_prioritizes_the_complete_name_without_renumbering(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=arena")
+    field = page.locator("#rank-filter")
+    board = page.locator("#rank-board")
+    scores = json.loads(board.get_attribute("data-scores") or "{}")
+    name = "DeepSeek-V3"
+    field.fill("DeepSeek")
+    field.press_sequentially("-V3")
+    expect(page.locator("#rank-model")).to_have_text(name)
+    for key in ["arena", "arena-zh"]:
+        rows = [r["name"] for r in scores[key]["rows"]]
+        position = rows.index(name) + 1
+        if key == "arena":
+            active = page.locator('.rank-entry[aria-pressed="true"]')
+            expect(active).to_have_attribute("data-position", str(position))
+            expect(active).to_be_visible()
+        else:
+            other = page.locator(f'.rank-group[data-key="{key}"] .rank-match')
+            exact = other.filter(has_text="完整型号匹配")
+            expect(exact).to_contain_text(f"第 {position} 名")
+            expect(exact).to_contain_text(name)
+    variant = page.locator(".rank-entry", has_text="DeepSeek-V3.2").first
+    selected = variant.get_attribute("data-model")
+    variant.click()
+    page.reload()
+    expect(page.locator("#rank-model")).to_have_text(selected)
+    page.locator('[data-sort="price"]').click()
+    expect(page.locator("#rank-model")).to_have_text(selected)
+    longest = max((r["name"] for data in scores.values() for r in data["rows"]), key=len)
+    assert len(longest) <= int(field.get_attribute("maxlength"))
+    field.fill(longest)
+    page.reload()
+    expect(field).to_have_value(longest)
+
+
 def test_model_board_preserves_size_filter_rank_and_card_source(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 840})
     page.goto(f"{site_url}/models/?board=arena&q=Qwen&size=35B")

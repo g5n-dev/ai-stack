@@ -37,7 +37,17 @@
 | 视频 | [文生视频](https://ai-stack.site/models/?board=video) · [图生视频](https://ai-stack.site/models/?board=i2v) · [视频编辑](https://ai-stack.site/models/?board=video-edit) | 按输入方式分榜。比较时还要看版本、分辨率和每条视频的成本。 |
 | 编程与智能体 | [SWE-bench Verified](https://ai-stack.site/models/?board=swe) · [网页开发](https://ai-stack.site/models/?board=webdev) · [Agent Arena](https://ai-stack.site/models/?board=agent) · [ARC-AGI-3](https://ai-stack.site/models/?board=arc3) | 依次看问题解决率、用户偏好、智能体综合指数和标准环境交互得分。 |
 
-查找型号、筛选尺寸或按成本排序，都会保留原榜名次。前三席始终展示该任务的原榜前三名。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
+### 怎样查一个模型在不同任务的名次？
+
+首页前三席显示 **Arena 对话偏好**。点「跨榜查型号」，输入 [opus5.6](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter) 或 [Fable](https://ai-stack.site/models/?board=arena&q=fable#rank-filter)，就能同时查 19 项评测。当前榜没有匹配时，其他任务的结果仍然可见。点一条记录可以查原榜、该配置的分数和相关文章。
+
+以 12 月 30 日的快照为例，[网页开发](https://ai-stack.site/models/?board=webdev&q=opus5.6#rank-filter)分别收录了 Opus 5.6 Max 和 High，[对话偏好](https://arena.ai/leaderboard/chat/text)收录了 Medium。[智能体任务](https://ai-stack.site/models/?board=agent&q=Fable#rank-filter)中，Fable 5.2 Max 位居第一。任务、推理配置和参评范围都会影响排名。
+
+[![输入 opus5.6 后分任务查看不同配置的名次、分值、原榜与相关文章](./docs/assets/readme/model-lookup.webp)](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter)
+
+试试输入完整型号 [DeepSeek-V3](https://ai-stack.site/models/?board=arena&q=DeepSeek-V3#rank-filter)。即使带后缀的版本得分更高，页面也会优先选中原型号，并在其他任务的预览中为它保留位置。筛选尺寸或按成本排序时保留原名次，前三席也保持不变。
+
+另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 19 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
 
 <details>
 <summary><strong>这份快照收录了多少数据？</strong></summary>

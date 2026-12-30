@@ -34,14 +34,14 @@
   background: linear-gradient(90deg, transparent, var(--pulse-cyan) 38%, #abfff1 58%, transparent);
   box-shadow: 0 0 14px #37ecdb50;
 }
-#rank-board, .rank-task {
+#rank-board, .rank-task, .rank-group {
   --rank-ink: var(--pulse-cyan);
   --rank-tint: 79, 236, 209;
 }
-[data-group="语音"]:is(#rank-board, .rank-task) { --rank-ink: #8fd2ff; --rank-tint: 110, 192, 255; }
-[data-group="多模态"]:is(#rank-board, .rank-task) { --rank-ink: #c9b3ff; --rank-tint: 186, 147, 252; }
-[data-group="视频"]:is(#rank-board, .rank-task) { --rank-ink: #ffadbb; --rank-tint: 255, 141, 163; }
-[data-group="编程与智能体"]:is(#rank-board, .rank-task) { --rank-ink: #ffbd8b; --rank-tint: 255, 157, 95; }
+[data-group="语音"]:is(#rank-board, .rank-task, .rank-group) { --rank-ink: #8fd2ff; --rank-tint: 110, 192, 255; }
+[data-group="多模态"]:is(#rank-board, .rank-task, .rank-group) { --rank-ink: #c9b3ff; --rank-tint: 186, 147, 252; }
+[data-group="视频"]:is(#rank-board, .rank-task, .rank-group) { --rank-ink: #ffadbb; --rank-tint: 255, 141, 163; }
+[data-group="编程与智能体"]:is(#rank-board, .rank-task, .rank-group) { --rank-ink: #ffbd8b; --rank-tint: 255, 157, 95; }
 .rank-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 761px) {
   .rank-options:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -99,7 +99,7 @@
   position: relative;
   color: var(--rank-ink);
 }
-.rank-task a:hover, .rank-caption a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rank-task a:hover, .rank-caption a:hover, #rank-index:hover, #rank-jump:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rank-stamp.retained { color: #ffcc83; }
 [data-mode=heat] .rank-options { display: flex; gap: 6px; }
 .rank-options > button {
@@ -121,7 +121,34 @@
 .rank-caption { gap: 4px 16px; }
 .rank-caption :is(a, .rank-direction) { color: var(--rank-ink); }
 .rank-caption a { display: inline-flex; align-items: center; min-height: 27px; }
-#rank-explainer { margin: 5px 0 0; color: var(--pulse-copy); font: var(--site-caption-font); line-height: 1.7; }
+#rank-find, #rank-index, #rank-jump {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 28px;
+  margin-left: auto;
+  font: var(--site-caption-font);
+  color: var(--rank-ink);
+}
+#rank-find {
+  padding: 6px 13px;
+  border: 1px solid rgba(var(--rank-tint), .36);
+  border-radius: 6px;
+  background: rgba(var(--rank-tint), .06);
+  font: var(--site-control-font);
+}
+#rank-find:hover { border-color: var(--rank-ink); box-shadow: 0 0 16px rgba(var(--rank-tint), .12); }
+[data-mode=heat] #rank-find, #rank-board:not([data-group="LLM 与推理"]) #rank-index { display: none; }
+.rank-reading, #rank-scope, .rank-group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.rank-reading { margin-top: 3px; color: var(--pulse-copy); font: var(--site-caption-font); }
+#rank-explainer { margin: 0; line-height: 1.7; }
+#rank-index { color: var(--pulse-copy); }
+#rank-index:hover { color: var(--rank-ink); }
 .rank-podium {
   display: grid;
   align-items: end;
@@ -426,7 +453,9 @@
   .rank-task p { line-height: 1.52; }
   .rank-intro { margin: 13px 0 9px; }
   .rank-heading { gap: 2px 8px; }
-  .rank-caption { flex-basis: 100%; }
+  .rank-caption { flex-basis: 100%; order: 1; }
+  #rank-find { padding: 5px 8px; font: var(--site-caption-font); }
+  #rank-index { margin: 0; }
   .rank-podium { gap: 6px; margin: 14px 0; }
   .rank-winner__result span { display: none; }
   .rank-winner, .rank-winner[data-place="1"] { padding: 8px 5px 10px; }
@@ -437,7 +466,7 @@
 }
 @media (max-width: 540px) {
   .rank-task { grid-template-columns: 1fr; }
-  .rank-stamp:not(.retained) { display: none; }
+  .rank-task .rank-stamp:not(.retained) { display: none; }
   .rank-options { gap: 6px; }
   .rank-task p { font-size: var(--site-meta-size); }
   .rank-task a { font-size: 11px; }
@@ -686,7 +715,6 @@
   .price-types { display: grid; grid-template-columns: repeat(3, 1fr); }
   .price-types a { min-width: 0; padding-inline: 0; }
   .rank-tools #rank-filter { flex: 1 1 130px; min-width: 0; }
-  #rank-sort { flex-basis: 100%; }
   #price-fields { width: 100%; }
   #price-fields label { flex: 1; }
   .model-page #price-room #price-query { width: 100%; flex: 1 1 154px; }
@@ -723,9 +751,47 @@
   border-radius: 5px;
 }
 #rank-picks button:is([aria-pressed=true], :hover) { color: var(--rank-ink); background: rgba(var(--rank-tint), .08); border-color: var(--rank-ink); }
-#rank-filter { scroll-margin: 16px; }
+#rank-filter { scroll-margin: 36px; }
+.rank-layout:has(#rank-detail[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#rank-scope { margin-block: 4px 8px; font: var(--site-control-font); color: var(--pulse-copy); }
+#rank-matches { margin: 22px 0; scroll-margin: 20px; overflow-wrap: anywhere; }
+#rank-other-title { margin: 0; }
+#rank-matches p { margin: 5px 0 14px; font: var(--site-caption-font); color: var(--pulse-muted); line-height: 1.65; }
+.rank-group { margin-top: 11px; border-block-start: 1px solid var(--pulse-border); }
+.rank-group-heading {
+  padding: 4px 10px;
+  color: var(--pulse-muted);
+  font: var(--site-caption-font);
+  background: rgba(var(--rank-tint), .055);
+}
+.rank-group-heading a { display: inline-flex; align-items: center; min-height: 28px; }
+.rank-group-heading a:first-child { font-weight: 600; }
+.rank-group-heading a:last-child { margin-left: auto; }
+.rank-match {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 62px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 8px 10px;
+  min-height: 44px;
+  font: var(--site-control-font);
+  font-variant-numeric: tabular-nums;
+}
+.rank-match + .rank-match { border-top: 1px solid var(--pulse-border); }
+.rank-match span:first-child, .rank-match small { font: var(--site-caption-font); }
+.rank-match span:nth-child(2) { font: var(--site-item-font); color: var(--pulse-text); }
+.rank-match small { display: block; color: var(--pulse-muted); }
+.rank-table a.rank-match:hover { text-decoration: none; background: rgba(var(--rank-tint), .06); }
+.rank-match:hover span:nth-child(2) { color: var(--rank-ink); }
 #rank-detail .rank-size { margin: 8px 0; }
 @media (max-width: 720px) {
+  #rank-filter { scroll-margin: 22px; }
+  #rank-picks button { padding-inline: 8px; }
+  .rank-group-heading { padding: 4px 6px; column-gap: 9px; }
+  .rank-match { padding: 9px 5px; grid-template-columns: 47px minmax(0, 1fr) auto auto; gap: 6px; }
+  .rank-match span:nth-child(2) { font: var(--site-control-font); }
+  .rank-match b { font-size: 12px; }
+  #rank-jump { min-height: 36px; }
   #rank-pages { gap: 7px; }
   #rank-pages button { padding-inline: 9px; font: var(--site-caption-font); }
   .rank-size { font-size: var(--site-meta-size); }
