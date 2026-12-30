@@ -1725,6 +1725,33 @@ def test_motion_is_opt_in_for_reduced_motion_and_survives_navigation(
     assert not _canvas_moves(page, "[data-particles]")
 
 
+def test_solar_banner_respects_mobile_snapshot_and_motion(page: Page, site_url: str) -> None:
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_viewport_size({"width": 390, "height": 840})
+    page.goto(site_url + "/trends/", wait_until="networkidle")
+    canvas = page.locator(".trend-hero [data-particles]")
+    expect(canvas).to_have_attribute("aria-hidden", "true")
+    status = page.locator(".trend-hero__status")
+    stamp = status.inner_text()
+    toggle = page.locator(".particle-toggle")
+    assert status.evaluate("el => el.getBoundingClientRect().right") < toggle.bounding_box()["x"]
+    assert canvas.evaluate(
+        """el => {
+            const c = el.getContext('2d');
+            const { data } = c.getImageData(0, 0, el.width, el.height);
+            return data.some((n, i) => i % 4 === 3 && n > 200);
+        }"""
+    )
+    assert not _canvas_moves(page, "[data-particles]")
+    toggle.click()
+    assert _canvas_moves(page, "[data-particles]")
+    toggle.click()
+    assert not _canvas_moves(page, "[data-particles]")
+    assert status.inner_text() == stamp
+    assert not errors
+
+
 def test_graph_particle_motion_preserves_picking_and_obeys_pause(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(site_url + "/scenarios/", wait_until="networkidle")
