@@ -282,11 +282,13 @@ def test_search_engine_failures_never_log_response_bodies_or_exception_text(
         google_api_key=SECRET,
         google_search_console_url="https://indexing.example/v3/publish",
         bing_api_key=SECRET,
+        baidu_push_token=SECRET,
     )
 
     with caplog.at_level(logging.WARNING):
-        assert notifier.notify_google(["https://ai-stack.site/posts/example/"])
-        assert notifier.notify_bing(["https://ai-stack.site/posts/example/"])
+        assert notifier.notify_google(["https://ai-stack.site/posts/example/"]) is False
+        assert notifier.notify_bing(["https://ai-stack.site/posts/example/"]) is False
+        assert notifier.notify_baidu(["https://ai-stack.site/posts/example/"]) is False
 
     output = _messages(caplog)
     assert "status=400" in output
@@ -300,6 +302,7 @@ def test_search_engine_failures_never_log_response_bodies_or_exception_text(
     monkeypatch.setattr(notify_search_engines.requests, "post", fail)
     with caplog.at_level(logging.ERROR):
         assert notifier.notify_google(["https://ai-stack.site/posts/example/"]) is False
+        assert notifier.notify_baidu(["https://ai-stack.site/posts/example/"]) is False
     output = _messages(caplog)
     assert "RuntimeError" in output
     assert SECRET not in output

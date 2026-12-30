@@ -5,7 +5,7 @@
         "Page" .
         "Title" (printf "找不到页面 - %s" .Site.Title)
         "Description" "页面不存在，可搜索站内文章或返回首页。"
-        "Noindex" true
+        "Robots" "noindex, nofollow"
         "Styles" (slice (printf "%s?v=%s" ("css/search.css" | relURL) (md5 (readFile "static/css/search.css"))))
         "Scripts" (slice (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))))
     ) }}

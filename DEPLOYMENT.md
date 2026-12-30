@@ -58,12 +58,20 @@ GitHub 默认限制公开仓库的 `pull_request_target` 事件。[GitHub 官方
 | `ANTHROPIC_BASE_URL` | 完整刷新必需 | Anthropic Messages 兼容基础地址 |
 | `ANTHROPIC_MODEL` | 建议 | 显式指定模型 ID |
 | `SEARXNG_BASE_URL` | 可选 | 自建搜索兜底地址 |
-| `GOOGLE_INDEXING_API_KEY` | 可选 | Google 索引通知认证信息 |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | 可选 | Google 服务账号 JSON 或其 Base64 编码，供 Search Console 提交站点地图 |
+| `BAIDU_PUSH_TOKEN` | 可选 | 百度搜索资源平台普通收录令牌 |
+| `GOOGLE_INDEXING_API_KEY` | 可选 | 兼容旧版索引代理配置 |
 | `GOOGLE_INDEXING_API_URL` | 可选 | Google 索引通知地址 |
 
 完整刷新默认在 CPU 上运行多语言 GTE 和 Qwen3.5-0.8B。首次准备 GTE 约 357 MB，有合格新稿时再下载约 812 MB 的 Q8 权重和 25 MB 运行时。模型权重不跨轮次缓存。整批写作预算 240 秒，失败时保留通过来源检查的内容。可在 **Variables** 设置 `AI_STACK_WRITER=off` 关闭本地写作，或 `AI_STACK_LOCAL_READING=off` 一并关闭 GTE 与依赖它的本地写作。训练只在本地运行。详见[小模型配置](./docs/README.md#本地小模型与历史整理)。
 
 仓库变量还可配置 `BING_INDEXNOW_OWNERSHIP_KEY`。它按 IndexNow 协议作为站点根目录下的专用公开 ownership key 发布，用于证明域名控制权；它不是保密令牌，必须单独生成，且不可复用模型、搜索、GitHub 或其他服务的敏感凭据。工作流只接受 8–128 位字母、数字或连字符。
+
+完成线上核验后，通知任务按已配置的服务读取线上站点地图。各平台的公开验证值可分别填入 `blog/config.toml` 的 `[params.seo]`，请勿填写私钥和访问令牌。
+
+- Google 普通文章通过 Search Console 提交站点地图。`GOOGLE_SEARCH_CONSOLE_SITE_URL` 支持网址前缀或 `sc-domain:ai-stack.site`。只有符合 Google Indexing API 内容要求的站点才应开启 `GOOGLE_INDEXING_ENABLED`。逐条提交默认关闭，开启后 `GOOGLE_INDEXING_MAX_URLS` 和 `GOOGLE_INDEXING_HOURS` 默认限制为 20 条和 2 小时。
+- 百度使用 `BAIDU_SITE_URL` 指定已验证站点，默认取本站域名。`BAIDU_PUSH_MAX_URLS` 和 `BAIDU_PUSH_HOURS` 的默认值分别为 10 条和 2 小时。没有新网址时跳过推送。
+- 通知成功只表明平台接收了请求。是否收录由各平台决定。
 
 使用明显占位符准备配置：
 

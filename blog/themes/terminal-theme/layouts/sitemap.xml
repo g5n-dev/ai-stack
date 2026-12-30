@@ -4,15 +4,19 @@
   {{- $quality := .Site.Data.content_quality | default dict -}}
   {{- $topics := partialCached "topic-catalog.html" .Site .Site.Language.Lang -}}
   {{- $snapshot := partialCached "trend-snapshot.html" .Site .Site.Language.Lang -}}
+  {{- $latestPost := time.AsTime "0001-01-01T00:00:00Z" -}}
+  {{- range first 1 (where .Site.RegularPages "Type" "posts").ByLastmod.Reverse -}}
+    {{- $latestPost = .Lastmod -}}
+  {{- end -}}
   {{ range sort (where .Pages "Sitemap.Disable" "ne" true) "Permalink" }}
-    {{- $blocked := or (eq .Section "search") .Params.archived .Params.lineage_noindex -}}
+    {{- $blocked := or (eq .Section "search") .Params.archived .Params.lineage_noindex .Params.noindex -}}
     {{- $updated := .Lastmod -}}
     {{- if and .IsPage (eq .Type "posts") .File -}}
       {{- $record := index ($quality.pages | default dict) .File.Path | default dict -}}
       {{- $blocked = or $blocked (in (slice "archived" "quarantined") ($record.status | default "")) -}}
     {{- else if eq .Type "topics" -}}
       {{- $entries := where $topics "name" .Title -}}
-      {{- $blocked = not $entries -}}
+      {{- $blocked = or $blocked (not $entries) -}}
       {{- range $entries -}}
         {{- range first 1 .pages -}}{{- $updated = .Lastmod -}}{{- end -}}
       {{- end -}}
@@ -24,11 +28,27 @@
       {{- with $snapshot.basis.as_of -}}{{- $updated = time.AsTime . -}}{{- end -}}
     {{- end -}}
     {{- if and .Permalink (not $blocked) -}}
+      {{- if and $updated.IsZero (in (slice "trends" "archive" "scenarios") .Section) -}}
+        {{- $updated = $latestPost -}}
+      {{- end -}}
+      {{- $frequency := .Sitemap.ChangeFreq -}}
+      {{- $priority := .Sitemap.Priority -}}
+      {{- if .IsHome -}}
+        {{- $frequency = "hourly" -}}{{- $priority = 1.0 -}}
+      {{- else if and .IsPage (eq .Section "posts") -}}
+        {{- $frequency = "weekly" -}}{{- $priority = 0.8 -}}
+      {{- else if in (slice "posts" "trends" "scenarios" "archive") .Section -}}
+        {{- $frequency = "daily" -}}{{- $priority = 0.8 -}}
+      {{- else if in (slice "taxonomy" "term") .Kind -}}
+        {{- $frequency = "weekly" -}}{{- $priority = 0.4 -}}
+      {{- else if eq .Section "about" -}}
+        {{- $frequency = "monthly" -}}{{- $priority = 0.5 -}}
+      {{- end -}}
   <url>
     <loc>{{ .Permalink }}</loc>{{ if not $updated.IsZero }}
-    <lastmod>{{ $updated.Format "2006-01-02T15:04:05-07:00" }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}
-    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge .Sitemap.Priority 0.0 }}
-    <priority>{{ .Sitemap.Priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range sort .Translations "Permalink" }}
+    <lastmod>{{ $updated.Format "2006-01-02T15:04:05-07:00" }}</lastmod>{{ end }}{{ with $frequency }}
+    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge $priority 0.0 }}
+    <priority>{{ $priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range sort .Translations "Permalink" }}
     <xhtml:link
                 rel="alternate"
                 hreflang="{{ .Language.LanguageCode }}"

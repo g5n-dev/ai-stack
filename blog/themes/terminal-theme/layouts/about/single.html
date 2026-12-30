@@ -4,6 +4,7 @@
 <head>
     {{- $description := .Description | default "了解 AI Stack 如何收集论文、开源项目与社区动态，如何对来源去重、保留证据与维护情报归档。" -}}
     {{ partial "site-head.html" (dict "Page" . "Title" (printf "关于 %s · 信息来源与收录方法" .Site.Title) "Description" $description "Scripts" (slice (printf "%s?v=%s" ("js/terminal.js" | relURL) (md5 (readFile "static/js/terminal.js"))) (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js"))))) }}
+{{ partial "section-breadcrumb.html" . }}
 </head>
 
 <body class="bg-deep-navy selection:bg-muted-teal selection:text-deep-navy font-display overflow-x-hidden">

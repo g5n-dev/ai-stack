@@ -22,7 +22,7 @@
         {{- $lineageCanonical = . | absURL -}}
     {{- end -}}
 {{- end -}}
-{{- $pagefindBlocked := or $isQualityBlocked $lineageNoindex -}}
+{{- $pagefindBlocked := or $isQualityBlocked $lineageNoindex (.Params.noindex | default false) -}}
 {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
 {{- $links := slice -}}
 {{- $story := dict -}}
@@ -94,11 +94,16 @@
         {{- $light := partialCached "browser-bundle.html" (dict "Path" "js/story-light.js" "Files" (slice "story-light.js")) "story-light" -}}
         {{- $scripts = $scripts | append $light -}}
     {{- end -}}
+    {{- $ldAuthorName := .Params.author | default .Site.Params.author | default .Site.Title -}}
+    {{- $ldTags := .Params.tags | default (slice) -}}
+    {{- if $pagefindBlocked -}}{{- $ldTags = slice -}}{{- $ldAuthorName = "" -}}{{- end -}}
     {{ partial "site-head.html" (dict
         "Page" .
         "Title" $title
         "Description" $metaDescription
         "Type" "article"
+        "ArticleAuthor" $ldAuthorName
+        "ArticleTags" $ldTags
         "Image" $image
         "Canonical" $lineageCanonical
         "Styles" $styles
@@ -110,7 +115,7 @@
     {{- end -}}
     {{- if $isQualityBlocked }}
     <meta name="robots" content="noindex, nofollow">
-    {{- else if $lineageNoindex }}
+    {{- else if or $lineageNoindex .Params.noindex }}
     <meta name="robots" content="noindex, follow">
     {{- end }}
 
@@ -119,7 +124,6 @@
     .Site.Params.profile_image | default `/img/profile-holo.png`) | absURL -}}
     {{- $ldLogo := "img/stack-mark.svg" | absURL -}}
     {{- $ldDescription := $metaDescription -}}
-    {{- $ldAuthorName := .Params.author | default .Site.Params.author | default .Site.Title -}}
     {{- $ldPublished := .Date.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- $ldModified := .Lastmod.Format "2006-01-02T15:04:05Z07:00" -}}
     {{- $ldPublisher := dict "@type" "Organization" "name" .Site.Title "logo" (dict "@type" "ImageObject" "url" $ldLogo)
@@ -129,6 +133,12 @@
     "@type" (cond (eq $ldAuthorName .Site.Title) "Organization" "Person") "name" $ldAuthorName) "publisher" $ldPublisher "mainEntityOfPage" (dict "@type" "WebPage" "@id"
     $lineageCanonical) "inLanguage" .Site.LanguageCode "url" $lineageCanonical -}}
     {{- with $definitions -}}{{- $ldArticle = merge $ldArticle (dict "about" .) -}}{{- end -}}
+    {{- with $ldTags -}}{{- $ldArticle = merge $ldArticle (dict "keywords" (delimit . ", ")) -}}{{- end -}}
+    {{- with .Params.categories -}}
+        {{- if and (reflect.IsSlice .) (ne $info.level "仅标题") -}}
+            {{- $ldArticle = merge $ldArticle (dict "articleSection" (index . 0)) -}}
+        {{- end -}}
+    {{- end -}}
     <script type="application/ld+json">{{ $ldArticle }}</script>
     {{- $ldHomeItem := dict "@type" "ListItem" "position" 1 "name" .Site.Title "item" ("/" | absURL) -}}
     {{- $ldBreadcrumbItems := slice $ldHomeItem -}}
