@@ -18,6 +18,12 @@ logger = logging.getLogger(__name__)
 # its source quote, never the interpretation, source footer or private data.
 _CONCLUSION = re.compile(r"(?m)^## (?:核心结论|30 秒结论)[ \t]*\n+([^\n]+(?:\n+[^#\n][^\n]*)*)")
 _SENTENCE = re.compile(r"[^\n。！？!?]+?(?:[。！？!?][”’」』]?|[.](?=\s|$))")
+_QUALIFIER = re.compile(
+    r"^(?:因为|这是因为|前提是|原因是|只有在|只有当|仅限|仅当|仅在|除非|例外是|但|不过|然而|"
+    r"(?:because|unless|except|provided that|only (?:when|if|in|on|under|for|with)|"
+    r"this (?:requires|assumes|applies|holds)|but|however|the (?:only )?exception)\b)",
+    re.I,
+)
 _SPONSOR = re.compile(
     r"^(?:(?:this (?:episode|newsletter|post|article) is )?sponsored by\b|"
     r"sponsor(?:ed)? (?:message|segment)\b|advertisement\b|"
@@ -117,8 +123,15 @@ def without_promotions(passage: str) -> str:
     return "".join(output)
 
 
-def sentences(passage: str, *, max_length: int = 280) -> list[Span]:
-    """Keep complete, standalone sentences. Positions use Unicode code points."""
+def qualifies_previous(text: str) -> bool:
+    """A reason or restriction that should travel with the preceding claim."""
+    return bool(_QUALIFIER.match(text))
+
+
+def sentences(
+    passage: str, *, max_length: int = 280, include_qualifiers: bool = False
+) -> list[Span]:
+    """Select standalone evidence by default. Only continuous prose can retain short caveats."""
     result = []
     for match in _SENTENCE.finditer(passage):
         raw = match[0].lstrip().removeprefix("> ").removeprefix("- ").lstrip()
@@ -131,13 +144,12 @@ def sentences(passage: str, *, max_length: int = 280) -> list[Span]:
             and quantified(text)
             and bool(re.search(r"率从|率由", text))
         )
-        if (
-            len(raw) > max_length
-            or (len(text) < 19 and not compact_pair)
-            or _UNSUITABLE.search(text)
-        ):
+        compact = compact_pair or (
+            include_qualifiers and len(text) >= 7 and qualifies_previous(text)
+        )
+        if len(raw) > max_length or (len(text) < 19 and not compact) or _UNSUITABLE.search(text):
             continue
-        if len(re.findall(r"[a-zA-Z\u3400-\u9fff]", text)) < (6 if compact_pair else 14):
+        if len(re.findall(r"[a-zA-Z\u3400-\u9fff]", text)) < (6 if compact else 14):
             continue
         if re.search(r"(?i)\b(?:e\.g|i\.e|et al|fig|vs|dr|mr|prof)\.$", text):
             continue

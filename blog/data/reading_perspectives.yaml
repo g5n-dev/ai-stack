@@ -53,7 +53,7 @@ delegation:
   line: 把执行交给工具时，我们更该想清楚自己签字认可的是什么。
 autonomy:
   cues:
-    - '自主运行|持续运行|长时任务|\b(?:autonomous\w*|work independently|long[- ]running|persistent mode)\b'
+    - '自主运行|持续运行|长时任务|\b(?:autonomously|autonomous (?:execution|operation)|work independently|long[- ]running|persistent mode)\b'
     - '智能体|代理任务|\b(?:agents?|agentic)\b'
   line: 衡量自主性时，也该问谁有权让任务停下。
 hidden_cost:
@@ -94,7 +94,7 @@ memory:
 agency:
   cues:
     - '预测|预判|\b(?:predict\w*|anticipat\w*)\b'
-    - '预防|避免失误|阻止|事先干预|\b(?:preven\w*|avoid\w*|intervene\w*)\b'
+    - '预防|避免失误|阻止|事先干预|\b(?:prevent\w*|avoid\w* (?:harm|errors?|collisions?|failures?|risks?)|interven\w*)\b'
   line: 预见一种后果的意义，在于行动之前还有重新选择的余地。
 causality:
   cues:
@@ -160,7 +160,7 @@ confidence:
   scope: general
   cues:
     - '置信度|不确定性|概率估计|\b(?:confidence|uncertainty|uncertainties|probability estimates?)\b'
-    - '校准|正确率|准确率|预测错误|\b(?:calibrat\w*|accuracy|prediction errors?|wrong answers?)\b'
+    - '校准|预测错误|错误答案|\b(?:calibrat\w*|prediction errors?|wrong answers?|incorrect predictions?)\b'
   line: 判断能否信任一个答案，也要看答错时它有多自信。
 simplification:
   scope: general

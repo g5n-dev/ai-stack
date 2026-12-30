@@ -26,7 +26,7 @@ from processor.reading_article import (
     paragraphs,
     validate_article,
 )
-from processor.reading_guide import Span, reading_hint
+from processor.reading_guide import Span, reading_hint, sentences
 from processor.reading_perspective import choose_perspective, editorial_line, perspectives
 from processor.writer_batch import BatchWriter, prepare_reading
 from processor.writer_prompt import supports_feature
@@ -161,6 +161,36 @@ def test_source_does_not_open_on_a_broken_clause_and_its_pronoun():
     assert "".join(paragraphs(m, article_plan(m).seal(m))) == STORY
 
 
+@pytest.mark.parametrize(
+    "qualifier", ["因为每周更新资料库。", "仅限离线模式。", "Only on weekends."]
+)
+def test_short_qualifications_stay_in_the_paragraph_but_never_become_independent_quotes(qualifier):
+    assert not sentences(qualifier)
+    passage = STORY + qualifier
+    m = source(passage)
+    data = article_plan(m).seal(m)
+    assert paragraphs(m, data)[-1].endswith(STORY[-10:] + qualifier)
+    assert len(data["spans"]) - 1 not in data["breaks"]
+    lead = source(qualifier + "\n> " + STORY)
+    assert "".join(paragraphs(lead, article_plan(lead).seal(lead))) == STORY
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "因为数据来自尚未完成的",
+        "\n> 仅限内部。",
+        "\n> However, the results only apply to",
+        "\n> 但这是广告。https://example.org/",
+        "\n> Unless " + "the service is ready " * 25 + ".",
+    ],
+)
+def test_filtered_or_incomplete_qualification_cannot_be_silently_cut_off(tail):
+    m = source(STORY + tail)
+    plan = article_plan(m)
+    assert plan is None or STORY[-30:] not in "".join(paragraphs(m, plan.seal(m)))
+
+
 def test_capped_excerpt_rewinds_to_a_complete_topic_before_an_exception():
     passage = STORY + "".join(
         f"第{i}次评估使用相同的演示环境，并且由维护人员分别检查每份记录中的细节。"
@@ -232,6 +262,12 @@ def test_broader_opinions_require_two_distinct_nearby_cues_and_never_displace_a_
     assert choose_perspective(["用户习惯的改变使团队修改了用户界面。"])["key"] == "design_decision"
     assert choose_perspective(["用户界面", "另一件事", "操作习惯"]) is None
     assert choose_perspective(["We show multi-agent coordinates."]) is None
+    assert choose_perspective(["Token prediction avoids maintaining multiple networks."]) is None
+    assert choose_perspective(["We study autonomous multi-agent systems."]) is None
+    assert choose_perspective(["We report accuracy and uncertainty estimates."]) is None
+    assert choose_perspective(["We calibrate confidence using wrong answers."])["key"] == (
+        "confidence"
+    )
     assert choose_perspective(["模型压缩", "精度损失"])["key"] == "simplification"
     assert choose_perspective(["模型压缩", "精度损失", "模型压缩", "代码评测"])["key"] == (
         "work_and_measurement"

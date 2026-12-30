@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from processor.reading_guide import Span, sentences, without_promotions
+from processor.reading_guide import Span, qualifies_previous, sentences, without_promotions
 from processor.reading_perspective import choose_perspective
 from processor.writing import Material
 
@@ -154,6 +154,17 @@ def classify(line: Span) -> Sentence:
     return Sentence(line, "", (0, 0))
 
 
+def _dependent(text: str) -> bool:
+    return qualifies_previous(text) or bool(_DEPENDENT.search(text))
+
+
+def _missing_qualification(passage: str, last: Span) -> bool:
+    # The public capture may end in a partial sentence, or the qualification
+    # may have failed the sentence filter. Check the original boundary too.
+    tail = passage[last.start + last.length :].lstrip(" \n\r\t>*_")
+    return qualifies_previous(tail)
+
+
 def _runs(material: Material) -> list[list[Sentence]]:
     passage = material.passage
     clean = without_promotions(passage)
@@ -161,7 +172,7 @@ def _runs(material: Material) -> list[list[Sentence]]:
     current: list[Sentence] = []
     seen: set[str] = set()
     end = 0
-    for span in sentences(clean, max_length=420):
+    for span in sentences(clean, max_length=420, include_qualifiers=True):
         raw = passage[span.start : span.start + span.length]
         gap = passage[end : span.start]
         end = span.start + span.length
@@ -184,12 +195,12 @@ def _runs(material: Material) -> list[list[Sentence]]:
         ):
             current = []
             continue
-        if current and _DEPENDENT.search(span.text):
+        if current and _dependent(span.text):
             last = current[-1].span
             if re.search(r"[^\s>]", passage[last.start + last.length : span.start]):
                 current = []
         if not current:
-            if _DEPENDENT.search(span.text):
+            if _dependent(span.text):
                 continue
             current = []
             groups.append(current)
@@ -214,7 +225,7 @@ def _opening(passage: str, group: list[Sentence], selected: set[tuple]) -> list[
         return []
     if len(rows) < len(group):
         following = group[len(rows)]
-        if following.kind == "limit" or _DEPENDENT.search(following.span.text):
+        if following.kind == "limit" or _dependent(following.span.text):
             return []
     # Require the whole paragraph, including all qualifications. A skipped
     # fragment, navigation link or unfinished last sentence disqualifies it.
@@ -233,7 +244,11 @@ def _opening(passage: str, group: list[Sentence], selected: set[tuple]) -> list[
             row.kind == "method" and problem_anchor is not None and not _TENTATIVE.search(span.text)
         ):
             anchored_pair |= problem_anchor or anchored
-    if lead[end:].strip(" \t\r\n>") or _TEASER.search(rows[-1].span.text):
+    if (
+        lead[end:].strip(" \t\r\n>")
+        or _TEASER.search(rows[-1].span.text)
+        or _missing_qualification(passage, rows[-1].span)
+    ):
         return []
     return rows if anchored_pair else []
 
@@ -252,7 +267,7 @@ def _select(material: Material) -> list[Sentence]:
     high = -1
     for group in groups:
         for start, first in enumerate(group):
-            if _DEPENDENT.search(first.span.text):
+            if _dependent(first.span.text):
                 continue
             rows = []
             length = 0
@@ -265,13 +280,14 @@ def _select(material: Material) -> list[Sentence]:
             # boundary. Do not discard the introduction just to fit a tail.
             while rows and start + len(rows) < len(group):
                 following = group[start + len(rows)]
-                if following.kind != "limit" and not _DEPENDENT.search(following.span.text):
+                if following.kind != "limit" and not _dependent(following.span.text):
                     break
                 rows.pop()
             if (
                 len(rows) < 3
                 or sum(r.size for r in rows) < MIN_SIZE
                 or _TEASER.search(rows[-1].span.text)
+                or _missing_qualification(material.passage, rows[-1].span)
             ):
                 continue
             roles = {r.kind for r in rows if r.kind}
@@ -319,9 +335,11 @@ def _partitions(rows: list[Sentence], passage: str) -> list[list[int]]:
                     penalty -= 0.6
                 if lead.kind and lead.kind != prev.kind:
                     penalty -= 0.35
-                if _BOUNDARY.search(lead.span.text):
+                if lead.span.length < 19 and qualifies_previous(lead.span.text):
+                    penalty += 4
+                elif _BOUNDARY.search(lead.span.text):
                     penalty -= 0.25
-                elif _DEPENDENT.search(lead.span.text):
+                elif _dependent(lead.span.text):
                     penalty += 0.8
             for cost, path in paths[start]:
                 choices.append((cost + penalty, [*path, end]))
