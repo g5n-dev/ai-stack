@@ -1,5 +1,5 @@
 {
-  "active_count": 3496,
+  "active_count": 3498,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25547,6 +25547,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261230-arxiv-federated-multimodal-learning-for-multilabel-thora-6-f7babcb508.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261230-arxiv-re-injecting-the-normalized-token-embedding-stabil-0-58336cc918.md": {
       "reasons": [
         "concise_source_card"
@@ -25567,6 +25573,12 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20261230-blogs_podcasts-reuse-layer-what-compounds-when-ai-engineers-leave-0-53b74e514f.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     },
     "posts/20261230-blogs_podcasts-the-future-of-computing-is-a-conversation-kwindla--0-ec7ba34467.md": {
       "reasons": [
@@ -25619,10 +25631,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2939,
-  "source_file_count": 3772,
-  "source_tree_sha256": "1f482d5af1c358971d3d5b6a86d27b7ba0cea4b59d05ecc2e489e81d1efc1c24",
-  "verified_provenance_count": 3496,
+  "source_brief_count": 2941,
+  "source_file_count": 3774,
+  "source_tree_sha256": "67da2bb8e756e60187b1da2b6089dd3e07eb5077e17cf1a103a325858d0bc7f3",
+  "verified_provenance_count": 3498,
   "warning_counts": {
     "source_excerpt_truncated": 861
   }
