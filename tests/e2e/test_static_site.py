@@ -731,13 +731,20 @@ def test_graph_and_trends_share_a_window_and_rendering(
     topic = json.loads((base / index["topics"][selected["id"]]["path"]).read_text())
     end = datetime.fromisoformat(data["basis"]["as_of"].replace("Z", "+00:00"))
     start = end - timedelta(days={"24h": 1, "7d": 7, "30d": 30}[window])
-    assert page.locator(".detail-article-link").evaluate_all(
-        "links => links.map(a => a.getAttribute('href'))"
-    ) == [
+    # The graph serialises Unicode slugs, while the evidence can contain
+    # literal Chinese. Compare browser destinations, including the origin,
+    # query and fragment. A reserved escape such as %2F must stay escaped.
+    article_paths = [
         entry["internal_url"]
         for entry in topic["evidence"]
         if start <= datetime.fromisoformat(entry["published_at"].replace("Z", "+00:00")) <= end
     ][:6]
+    destinations = page.evaluate(
+        "paths => paths.map(path => new URL(path, location.origin).href)", article_paths
+    )
+    assert page.locator(".detail-article-link").evaluate_all(
+        "links => links.map(a => a.href)"
+    ) == destinations
     page.go_back()
     expect(page.locator("#signal-topic")).to_have_text(selected["topic"])
     expect(page.locator("#trend-matrix")).to_be_visible()
