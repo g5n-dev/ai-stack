@@ -311,6 +311,49 @@ def test_evidence_rewriter_receives_the_entire_verified_capture() -> None:
     verify_source_contract(rewritten)
 
 
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "协议只有 RRQ、WRQ、DATA、ACK、ERROR 五类报文。默认块大小可按 RFC 2348 协商。",
+        "协议总共只有５种报文，支持选项协商。",
+        "协议仅有 **5** 类数据包。另一项扩展增加了选项确认。",
+        "RFC 1350 定义了基础协议。协议一共支持五类报文。",
+        "RFC 2348 只定义了五类报文。",
+        "基础协议仅有六类报文。",
+    ],
+)
+def test_rewrite_does_not_generalize_base_packet_counts_to_extensions(claim: str) -> None:
+    source = "RFC 1350 定义了基础协议的五类报文。RFC 2348 使用扩展协商块大小。"
+    with pytest.raises(ValueError, match="packet count"):
+        EvidenceBackedRewriter._validate(source, _valid_rewrite() + "\n" + claim)
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "RFC 1350 只定义了五类报文。扩展协商另有定义。",
+        "RFC 1350 只定义了 5 种报文。扩展另行规定。",
+        "基础协议只有五类报文。扩展可另行协商。",
+        "使用 RFC 1350 的基础协议只有五类报文。",
+        "这里列出五种报文。使用扩展时还需要另外的确认。",
+        "含扩展的协议并非只有五种报文。",
+        "实验只有五类样本，分别测试了不同的协议扩展。",
+    ],
+)
+def test_rewrite_accepts_scoped_counts_and_non_exhaustive_examples(claim: str) -> None:
+    source = "RFC1350 定义了基础协议的五类报文。可以扩展选项。"
+    EvidenceBackedRewriter._validate(source, _valid_rewrite() + "\n" + claim)
+
+
+@pytest.mark.parametrize("claim", ["RFC 2347", "ＲＦＣ２３４７", "rfc-2347", "RFC **2347**"])
+def test_rewrite_does_not_invent_standard_numbers(claim: str) -> None:
+    with pytest.raises(ValueError, match="RFC"):
+        EvidenceBackedRewriter._validate(
+            "说明依据 RFC 2348，示例编号为 2347。",
+            _valid_rewrite() + f"\n依据 {claim} 的约定执行。",
+        )
+
+
 def test_evidence_rewriter_rejects_large_verbatim_copy() -> None:
     excerpt = _contracted_excerpt()
     capture = extract_juejin_article_html(
@@ -462,6 +505,28 @@ class _RewriteStub:
 class _Explodes:
     def __getattr__(self, name: str) -> object:
         raise AssertionError(f"Tier-B rewrite must not call the legacy generator: {name}")
+
+
+def test_unscoped_protocol_claim_never_reaches_publication() -> None:
+    capture = extract_juejin_article_html(
+        _article_html(), expected_article_id=ARTICLE_ID, source_url=ARTICLE_URL
+    )
+    promoted = promote_juejin_full_article(
+        _contracted_excerpt(), capture.markdown + "\n基础协议有五类报文，扩展另行协商。"
+    )
+    processor = ProcessorOrchestrator.__new__(ProcessorOrchestrator)
+    processor.ai_filter = _PublishableEvidenceFilter()
+    processor.evidence_rewriter = EvidenceBackedRewriter(
+        _FakeClient(_valid_rewrite() + "\n该协议只有五类报文。")
+    )
+
+    result = processor.process_single(promoted)
+
+    assert result["skip_post"] is True
+    assert result["should_publish"] is False
+    assert "unscoped packet count" in result["processing_error"]
+    assert "rewritten_body" not in result
+    verify_source_contract(result)
 
 
 def test_processor_uses_one_pass_rewriter_instead_of_legacy_generator() -> None:
