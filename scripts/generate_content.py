@@ -37,6 +37,8 @@ from ai_stack.identity import canonicalize_url
 from ai_stack.lineage import (
     LineageRegistry,
     LineageValidationError,
+    ObservationInput,
+    observation_from_capture,
     observation_from_contract,
     parse_historical_post,
 )
@@ -1079,7 +1081,7 @@ class SuperEnhancedContentGenerator:
         # One observation is one canonical URL. Multiple source captures of the
         # same URL are revisions; choose the strongest immutable capture for the
         # current resolution while the crawler still retains all raw contracts.
-        strongest_by_observation: dict[str, tuple[dict, object]] = {}
+        strongest_by_observation: dict[str, tuple[dict, ObservationInput]] = {}
         propagation_targets = [
             *raw_observations,
             *(
@@ -1093,27 +1095,25 @@ class SuperEnhancedContentGenerator:
             if not isinstance(item, dict):
                 continue
             verify_source_contract(item)
-            captured_at = str(item.get("captured_at") or "").strip()
-            last_seen_at = (
-                f"{captured_at[:10]}T00:00:00Z"
-                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", captured_at[:10])
-                else None
-            )
-            observation = observation_from_contract(item, last_seen_at=last_seen_at)
+            observation = observation_from_capture(item)
             strength = (
                 str(item.get("source_capture_mode") or "") != "metadata_only",
                 item.get("source_is_truncated") is not True,
                 int(item.get("source_text_chars") or 0),
                 str(item.get("source_snapshot_sha256") or ""),
             )
-            previous = strongest_by_observation.get(observation.observation_id)
-            if previous is None or strength > previous[0]["_lineage_strength"]:
-                candidate = dict(item)
-                candidate["_lineage_strength"] = strength
-                strongest_by_observation[observation.observation_id] = (
-                    candidate,
-                    observation,
+            identifier = observation.observation_id
+            previous = strongest_by_observation.get(identifier)
+            candidate = dict(item, _lineage_strength=strength)
+            if previous is not None:
+                other, prior = previous
+                if other["_lineage_strength"] >= strength:
+                    candidate = other
+                    observation, prior = prior, observation
+                observation = observation.with_seen_history(
+                    prior.first_seen_at, prior.last_seen_at
                 )
+            strongest_by_observation[identifier] = (candidate, observation)
 
         if not strongest_by_observation:
             return {
@@ -1154,16 +1154,12 @@ class SuperEnhancedContentGenerator:
             historical_baseline=historical_baseline,
         )
         resolutions = {item.observation_id: item for item in batch.items}
-        lineage_input_by_id = {
-            item.observation_id: item for item in lineage_inputs
-        }
         contracted_by_id = {
             identifier: pair[0]
             for identifier, pair in strongest_by_observation.items()
         }
         for identifier, resolution in resolutions.items():
             contracted = contracted_by_id[identifier]
-            lineage_input = lineage_input_by_id[identifier]
             contracted.update(
                 {
                     "observation_id": resolution.observation_id,
@@ -1173,8 +1169,8 @@ class SuperEnhancedContentGenerator:
                     "parent_observation_id": resolution.parent_observation_id,
                     "lineage_confidence": resolution.confidence,
                     "lineage_suppressed": resolution.suppress,
-                    "first_seen_at": lineage_input.first_seen_at,
-                    "last_seen_at": lineage_input.last_seen_at,
+                    "first_seen_at": resolution.first_seen_at,
+                    "last_seen_at": resolution.last_seen_at,
                 }
             )
 
