@@ -1,0 +1,108 @@
+// Compile announcements once, alongside the real dated score snapshots.
+// Neither the ordinary leaderboard nor playback crawls third-party sites.
+import { readFileSync, readdirSync } from "node:fs";
+import family from "../blog/static/js/model-family.js";
+
+const folder = new URL("../data/model-events/", import.meta.url);
+const day = /^\d{4}-\d\d-\d\d$/;
+const kinds = new Set(["launch", "preview", "boost", "open", "price", "sunset",
+  "retire", "shutdown", "transfer"]);
+const plain = (s, max) => typeof s === "string" && s.length && s.length <= max &&
+  s === s.trim() && !/[\x00-\x1f\x7f<>]/u.test(s);
+const validDate = s => day.test(s) && Number.isFinite(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) === s;
+
+// Match the complete model identifier and then a serving option. In particular,
+// 5, 5.1 and 5.10 must not collide; a base name cannot swallow a Flash,
+// Pro or Lite branch. Only serving configurations may follow an exact name.
+function key(s) {
+  return s.normalize("NFKC").toLowerCase().replace(/^[\w.-]+\//, "")
+    // Claude uses e.g. "4-6" in API IDs and "4.6" in display names.
+    // Preserve this separator, but ignore the dot in "FLUX.2".
+    .replace(/^(claude-[a-z-]*)(\d{1,2})-(\d{1,2})\b/, "$1$2.$3")
+    .replace(/(?<!\d)\.|\.(?!\d)|[\s\-_‐‑,()[\]]+/g, "");
+}
+const options = /^(?:high|xhigh|medium|low|max|thinking|nothinking|nonthinking|32k|16k|minimal|codexharness|highfidelity|720p|1080p|2k|nanobanana(?:pro|2lite|2)?|websearch|20\d{6})*$/;
+function signature(label) {
+  const s = key(label);
+  if (!s) throw Error("Missing model name");
+  return s;
+}
+
+// Registry entries use their display name by default. "match" is needed
+// only for published aliases, named snapshots or a multi-model release.
+export function validateEvents({ sources, events }, year) {
+  const seen = new Set();
+  for (const url of Object.values(sources)) {
+    const link = new URL(url);
+    if (link.protocol !== "https:" || link.username || link.password ||
+        !plain(url, 420)) throw Error("Expected an HTTPS source");
+  }
+  return events.map(({ date, kind, model, note, source, match = [model], to }) => {
+    const id = JSON.stringify([date, kind, model]);
+    if (!validDate(date) || date.slice(0, 4) !== year || seen.has(id) ||
+        !kinds.has(kind) || !Object.hasOwn(sources, source) ||
+        !plain(model, 85) || !plain(note, 160) || !Array.isArray(match) ||
+        !match.length || !match.every(name => plain(name, 90)) ||
+        (kind === "transfer" ? !plain(to, 85) : to !== undefined)) {
+      throw Error("Incomplete or duplicate model event " + id);
+    }
+    seen.add(id);
+    return { date, kind, model, note, url: sources[source], labels: match.map(signature),
+      to: to && signature(to) };
+  });
+}
+
+export function eventLibrary() {
+  return readdirSync(folder).filter(file => /^\d{4}\.json$/.test(file)).sort().flatMap(file =>
+    validateEvents(JSON.parse(readFileSync(new URL(file, folder), "utf8")), file.slice(0, 4)));
+}
+
+// A dated local article can be discovered without inventing a launch.
+// Require an explicit numbered model at the beginning of the headline.
+// Keep at most one local reading per model per day and never extract
+// claims from replies, article bodies, tags or a vendor name by itself.
+export function coverage(records) {
+  const news = [];
+  for (const { date, title, url } of records) {
+    if (!/^\/posts\/[^\\/?#]+\/$/.test(url) || !validDate(date) || !plain(title, 200)) continue;
+    const name = title.normalize("NFKC").replace(/^\[AINews\]\s*/i, "")
+      .replace(/^(Introducing|Announcing|Releasing)\s+/i, "")
+      .split(/\s+(?:—|–|-|is now|is generally|system card)\s*|[:：]/i, 1)[0].trim();
+    if (!/\d/.test(name) || name.length > 50 || !family.familyOf(name)) continue;
+    news.push({ date, kind: "report", model: name, note: title, url, labels: [key(name)] });
+  }
+  // Prefer the shorter canonical link when a headline is syndicated.
+  return news.sort((a, b) => a.url.length - b.url.length || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
+}
+
+export function compileEvents(record, library, readings = []) {
+  const years = new Set(record.frames.map(([d]) => d.slice(0, 4)));
+  const names = record.names.map(key);
+  const matches = labels => {
+    const ids = [];
+    for (const label of labels) {
+      for (let i = 0; i < names.length; ++i) {
+        const name = names[i];
+        if (name.startsWith(label) && options.test(name.slice(label.length))) ids.push(i);
+      }
+    }
+    return ids;
+  };
+  const reports = new Set(), result = [];
+  for (const item of [...library, ...readings]) {
+    if (!years.has(item.date.slice(0, 4))) continue;
+    const ids = matches(item.labels);
+    if (!ids.length) continue;
+    if (item.kind === "report") {
+      const key = item.date + ":" + ids.join(",");
+      if (reports.has(key)) continue;
+      reports.add(key);
+    }
+    const { date, kind, model, note, url } = item;
+    const row = [date, kind, model, note, url, ids];
+    if (item.to) row.push(matches([item.to]));
+    result.push(row);
+  }
+  return result.sort((a, b) => a[0].localeCompare(b[0]));
+}

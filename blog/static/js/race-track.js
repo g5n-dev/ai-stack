@@ -352,7 +352,7 @@
       const last = race.frames[tick - 1];
       const encounter = event && age < 1.6 && tick === event.tick;
       const current = field(frame), after = joined && field(next);
-      const entering = joined && race.featured.find(e => e.tick === tick + 1);
+      const entering = joined && (race.stops || race.featured).find(e => e.tick === tick + 1);
       // At a featured pass, animate the two rivals on the date it happened.
       const staged = entering && ["pass", "rise", "fall"].includes(entering.kind);
       const crossing = encounter && last?.length && ["pass", "rise", "fall"].includes(event.kind);

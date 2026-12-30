@@ -4,7 +4,7 @@
   "use strict";
   const families = ["GLM", "Gemini", "Claude", "GPT", "Qwen", "DeepSeek", "Kimi",
     "Grok", "MiniMax", "Llama", "Gemma", "Mistral", "MiMo", "Whisper", "Veo",
-    "Kling", "Seedance", "Wan", "Muse", "FLUX", "Hunyuan", "Sora", "ERNIE", "Seed", "Step", "Nemotron",
+    "Kling", "Seedance", "Seedream", "MOSS", "Wan", "Muse", "FLUX", "Hunyuan", "Sora", "ERNIE", "Seed", "Step", "Nemotron",
     "Nova", "Phi", "Granite", "Command", "LongCat", "Recraft", "OmniASR", "OLMo",
     "Stable Diffusion", "Voxtral", "Kokoro", "IndexTTS", "OmniVoice", "Marlin"];
   const names = new Map(families.map(s => [s.toLowerCase(), s]));

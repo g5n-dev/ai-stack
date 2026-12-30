@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import board from "../blog/static/js/model-board.js";
 import annual from "../blog/static/js/model-moments.js";
+import { compileEvents, coverage, eventLibrary } from "./model_events.mjs";
 import search from "../blog/static/js/search.js";
 
 const sha = data => createHash("sha256").update(data).digest("hex");
@@ -42,7 +43,7 @@ export function compileReadings(boards, catalog) {
   }
   // The index contains only task keys and SHA-256 digests.
   // Neither article text nor model names are interpolated into the HTML.
-  return { index, pages };
+  return { index, pages, readings: coverage(records) };
 }
 
 // An annual file is fetched only when its chart is open. Keep every observed
@@ -89,12 +90,14 @@ function main() {
   // File access to the output directory stays in the hardened Python builder.
   const source = readFileSync(new URL("../blog/data/model_benchmarks.json", import.meta.url), "utf8");
   const boards = JSON.parse(source);
-  const { index, pages } = compileReadings(boards, JSON.parse(readFileSync(0, "utf8")));
+  const library = eventLibrary();
+  const { index, pages, readings } = compileReadings(boards, JSON.parse(readFileSync(0, "utf8")));
   const years = {};
   for (const [key, data] of Object.entries(boards)) {
     const path = new URL("../data/model-history/2026/" + key + ".json", import.meta.url);
     const record = timeline(data, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
     if (!annual.chartYears(record).length) continue;
+    record.news = compileEvents(record, library, readings);
     const page = JSON.stringify(record);
     years[key] = sha(page);
     pages.set(years[key], page);

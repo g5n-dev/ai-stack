@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import test from "node:test";
+import { compileEvents, coverage, eventLibrary, validateEvents } from "../../scripts/model_events.mjs";
 import { candidates } from "../../scripts/find_cheer_series.mjs";
 import { compileReadings, timeline } from "../../scripts/build_model_links.mjs";
 
 const require = createRequire(import.meta.url);
-const { seriesFor, chartYears, raceFor, modelInfo } = require("../../blog/static/js/model-moments.js");
+const { seriesFor, chartYears, raceFor, modelInfo, scenes, chapters } = require("../../blog/static/js/model-moments.js");
 const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
@@ -150,7 +151,8 @@ test("passes, defence and new records require evidence and respect lower-is-bett
   assert.equal(race.best.score, 1);
   assert.equal(race.worst.score, 12);
   assert.deepEqual(race.events.filter(e => e.kind === "pass").map(e => [e.entry.name, e.donor.name]),
-    [["B", "A"], ["D", "A"], ["A", "B"]]);
+    // The last two passes are on the same day and both remain searchable.
+    [["B", "A"], ["D", "A"], ["A", "B"], ["C", "B"]]);
   assert.deepEqual(race.events.filter(e => e.kind === "record").map(e => e.previous), [3, 2]);
   assert.equal(race.events.filter(e => e.kind === "defend").length, 1);
   assert.equal(race.events.find(e => e.kind === "fall").entry.name, "B");
@@ -199,8 +201,90 @@ test("tied observations, missing opponents and separated releases never imply an
   assert.equal(raceFor(stats).events.some(e => e.kind === "pass"), false);
 });
 
+
+test("an announcement never turns into a synthetic score, even between snapshots", () => {
+  const record = {
+    names: ["GLM-5", "GLM-5.1", "GLM-5.10", "GLM-5.3-Flash", "GLM-5.3 (Max)", "Gemini 4 Argon (High)", "Gemini 4 Carbon"],
+    frames: [
+      ["2026-02-10", [0, 150]],
+      ["2026-02-20", [0, 160]],
+      ["2026-04-08", [1, 161, 0, 159]],
+      ["2026-08-19", [4, 162, 1, 161, 0, 160]],
+      ["2026-08-27", [4, 160, 3, 159]],
+      ["2026-11-02", [5, 166, 4, 160, 2, 133]],
+      ["2026-12-16", [6, 170, 5, 165]],
+    ],
+  };
+  const raw = JSON.stringify(record);
+  const articles = coverage([
+    { title: "GLM-5: an introduction", url: "/posts/field-notes/", date: "2026-02-11" },
+    { title: "GLM-5: syndicated", url: "/posts/field-notes-z/", date: "2026-02-11" },
+    { title: "GLM: a company name", url: "/posts/vendor/", date: "2026-02-10" },
+    { title: "GLM-5", url: "https://third-party.invalid/", date: "2026-02-10" },
+    { title: "GLM-5", url: "/posts/future/", date: "2026-12-30" },
+  ]);
+  const news = compileEvents(record, eventLibrary(), articles);
+  const stats = seriesFor({ ...record, news }, "2026", false);
+  const { events, frames } = raceFor(stats);
+  assert.equal(JSON.stringify(record), raw);
+  assert.equal(frames.length, record.frames.length);
+  assert.equal(events.filter(e => e.kind === "report").length, 1);
+  const first = events.find(e => e.kind === "launch");
+  assert.equal(first.date, "2026-02-12");
+  assert.equal(stats.dates[first.tick], "2026-02-20");
+  assert.equal(first.entry.row.name, "GLM-5");
+  assert.equal(events.find(e => e.kind === "report").url, "/posts/field-notes/");
+  assert.deepEqual(events.filter(e => e.kind === "launch").map(e => e.entry.name),
+    ["GLM-5", "GLM-5.1", "GLM-5.3 (Max)", "GLM-5.3-Flash", "Gemini 4 Argon (High)", "Gemini 4 Carbon"]);
+  const transfer = events.find(e => e.kind === "transfer");
+  assert.equal(transfer.donor.name, "Gemini 4 Argon (High)");
+  assert.equal(transfer.entry.name, "Gemini 4 Carbon");
+  assert.equal(raceFor(stats, { query: "GLM-5.10" }).events.some(e => e.url), false);
+  assert.equal(raceFor(stats, { tier: "Flash" }).events.filter(e => e.url).length, 1);
+  assert.equal(raceFor(stats, { follow: "GLM" }).events.some(e => e.kind === "transfer"), false);
+});
+
+test("new families reuse the same scenes with only a model name and verified event", () => {
+  const data = {
+    sources: { news: "https://example.org/releases" },
+    events: [{ date: "2026-04-01", kind: "price", model: "Polaris-2", note: "价格下降。", source: "news" }],
+  };
+  const record = { names: ["Polaris-2 (High)", "Polaris-2.3", "Polaris-2 Flash", "Polaris-2 Pro"],
+    frames: [["2026-03-31", [0, 4, 1, 3, 2, 2, 3, 1]], ["2026-04-01", [0, 4, 1, 3, 2, 2, 3, 1]]] };
+  const valid = data => validateEvents(data, "2026");
+  const news = compileEvents(record, valid(data));
+  assert.deepEqual(news[0].at(-1), [0]);
+  const version = model => valid({ ...data, events: [{ ...data.events[0], model }] });
+  assert.deepEqual(compileEvents(record, version("Polaris-23")), []);
+  assert.deepEqual(compileEvents({ ...record, names: ["claude-opus-4-6", "Claude Opus 46"] },
+    version("Claude Opus 4.6"))[0].at(-1), [0]);
+  const race = raceFor(seriesFor({ ...record, news }, "2026", false));
+  assert.equal(scenes(race, "power", 1)[0].entry.name, "Polaris-2 (High)");
+  assert.throws(() => valid({ ...data, sources: { news: "javascript:alert(1)" } }));
+  assert.throws(() => valid({ ...data, events: data.events.concat(data.events) }));
+  for (const input of [{ date: "2026-02-29" }, { date: "2027-01-01" }, { note: "" }, { source: "missing" },
+    { kind: "rumor" }, { kind: "transfer" }, { match: [] }]) {
+    assert.throws(() => valid({ ...data, events: [{ ...data.events[0], ...input }] }));
+  }
+});
+
+test("chapters rotate dated highlights, stay chronological and never isolate a rider", () => {
+  const events = Array.from({ length: 37 }, (_, i) => ({
+    tick: Math.floor(i / 2), kind: chapters.power[i % 3], entry: { row: { name: "Test " + i } },
+  }));
+  const race = { events, featured: [events[2]] };
+  assert.deepEqual(scenes(race, "", 1), race.featured);
+  const first = scenes(race, "power", 1);
+  assert.equal(first.length, 8);
+  assert.equal(new Set(first.map(e => e.tick)).size, 8);
+  assert.deepEqual(new Set(first.map(e => e.kind)), new Set(chapters.power));
+  assert.ok(first.every((e, i) => !i || first[i - 1].tick < e.tick));
+  assert.notDeepEqual(scenes(race, "power", 2), first);
+  assert.equal(race.events.length, 37);
+});
+
 test("going missing is not retirement; a provider's different product and API dates survive", () => {
-  const stats = seriesFor({
+  const data = {
     names: ["chatgpt-4o-latest-20250326", "gpt-4o", "Claude Opus 4.1", "new"],
     frames: [
       ["2026-02-09", [0, 8, 1, 7, 2, 6]],
@@ -208,7 +292,9 @@ test("going missing is not retirement; a provider's different product and API da
       ["2026-02-20", [1, 8, 0, 7]],
       ["2026-08-07", [1, 9]],
     ],
-  }, "2026", false);
+  };
+  data.news = compileEvents(data, eventLibrary());
+  const stats = seriesFor(data, "2026", false);
   const events = raceFor(stats).events.filter(e => e.url);
   assert.deepEqual(events.map(({ date, kind, tick }) => [date, kind, tick]),
     [["2026-02-13", "retire", 1], ["2026-02-17", "shutdown", 2]]);

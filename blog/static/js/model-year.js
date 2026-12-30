@@ -2,10 +2,12 @@
    and manual inspection. A click never writes to a benchmark snapshot. */
 (function (root) {
   "use strict";
-  const { chartYears, seriesFor, raceFor } = root.AIStackMoments;
+  const { chartYears, seriesFor, raceFor, chapters: groups, scenes } = root.AIStackMoments;
   const kinds = {
     start: "首期领跑", debut: "年内初登场", relay: "版本接力", pass: "反超",
     lead: "登顶", defend: "卫冕", record: "刷新纪录", rise: "上升", fall: "回落",
+    launch: "正式发布", preview: "抢先预览", open: "开放权重", boost: "能力升级",
+    price: "价格下调", report: "站内报道", sunset: "迁移预告",
     retire: "产品退场", shutdown: "接口关闭", transfer: "服务交接",
     focus: "正在追踪", now: "当期成绩", cheer: "打 call",
   };
@@ -19,7 +21,7 @@
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const dateOf = (event, stats) => event.date || stats.dates[event.tick];
   function explain(event, format) {
-    if (event.note) return event.note + " 历史分数保留。";
+    if (event.note) return event.note;
     const { kind, entry, previous, donor } = event;
     const score = format(entry.score), rank = "第 " + entry.rank + " 名";
     switch (kind) {
@@ -44,6 +46,9 @@
     const key = byId("chart-key"), log = byId("event-log"), play = byId("year-play");
     const loop = byId("year-loop"), replay = byId("replay"), openLog = byId("year-events"), filter = byId("year-filters");
     const motion = root.AIStackMotion;
+    const chapters = byId("year-chapters");
+    let chapter = Object.hasOwn(groups, params.get("chapter")) ? params.get("chapter") : "";
+    let playlist = [], archive = [];
     const unique = byId("year-unique"), cast = byId("cast-modal"), gallery = byId("cast-grid");
     const controller = new AbortController();
     const on = (el, name, fn) => el.addEventListener(name, fn, { signal: controller.signal });
@@ -81,7 +86,7 @@
     const frame = () => race.frames[state.tick];
     const current = row => frame().find(e => e.row === row);
     const render = () => { if (race) scene.draw(state); };
-    const firstOfDay = tick => race.events.find(e => e.tick === tick);
+    const firstOfDay = tick => playlist.find(e => e.tick === tick);
     const active = () => state.event?.entry.row;
     const mobile = matchMedia("(max-width: 800px)");
     const unit = () => task.metric + (task.lower ? " · 越低越好" : " · 越高越好");
@@ -98,7 +103,7 @@
       ctx.clearRect(0, 0, art.width, art.height);
       const kind = state.event?.kind;
       const pose = kind === "fall" ? "react" : ["defend", "lead", "record", "cheer"].includes(kind) ?
-        "win" : ["pass", "debut", "rise", "relay"].includes(kind) ? "cast" : "";
+        "win" : ["pass", "debut", "rise", "relay", "launch", "open", "boost", "price"].includes(kind) ? "cast" : "";
       const tile = active() && racers.get(active(), art.width, pose);
       if (tile) ctx.drawImage(tile, 0, 0, art.width, art.height);
     }
@@ -150,11 +155,15 @@
       support.hidden = true;
       if (!event) return;
       if (event.url) {
-        const link = node("a", "官方公告 ↗");
+        const link = node("a", event.kind === "report" ? "阅读原文 ↗" : "官方公告 ↗");
         link.href = event.url;
         link.target = "_blank";
         link.rel = "noopener";
         note.append(" ", link);
+        if (event.date !== stats.dates[event.tick]) {
+          sceneNote.textContent = "榜单对照期 " + stats.dates[event.tick];
+          sceneNote.hidden = false;
+        }
       }
       const row = active(), { color, ability } = racers.suit(row);
       card.style.setProperty("--pilot", color);
@@ -270,19 +279,44 @@
       render();
       schedule();
     }
+    function selectChapter() {
+      const kinds = new Set(race.events.map(e => e.kind));
+      for (const button of chapters.children) {
+        const code = button.dataset.chapter;
+        button.hidden = !!code && !groups[code].some(kind => kinds.has(kind));
+        if (button.hidden && chapter === code) chapter = "";
+      }
+      for (const button of chapters.children) pressed(button, button.dataset.chapter === chapter);
+      chapters.hidden = chapters.querySelectorAll("button:not([hidden])").length < 2;
+      playlist = chapter ? race.events.filter(e => groups[chapter].includes(e.kind)) : race.events;
+      panel.dataset.chapter = chapter || "all";
+      showLog(false);
+    }
+    function markScenes() {
+      const { first, end } = race;
+      race.stops = stops = scenes(race, chapter, lap);
+      const marks = byId("year-stops");
+      marks.replaceChildren(...stops.map(e => {
+        const point = node("i");
+        point.style.left = (e.tick - first) * 100 / (end - first || 1) + "%";
+        point.style.backgroundColor = racers.color(e.entry.row);
+        return point;
+      }));
+    }
     function start(repeat = false) {
       resetFocus();
       paused = !motion.enabled;
       timeline = !paused && race.first !== race.end;
       nextEvent = 0;
       lap = repeat ? lap + 1 : 1;
+      markScenes();
       finish = 0;
       hold = repeat ? .85 : .38;
       state.seam = repeat ? .6 : 0;
       if (!repeat) state.time = 0;
-      showTick(timeline ? race.first : race.end);
+      showTick(chapter && stops.length ? stops[0].tick : timeline ? race.first : race.end);
       state.fraction = race.positions[state.tick];
-      const event = timeline && stops[0]?.tick === state.tick ? stops[0] : null;
+      const event = (timeline || chapter) && stops[0]?.tick === state.tick ? stops[0] : null;
       if (event) { nextEvent++; hold = 1.8; }
       const watched = frame().find(e => race.following(e.row));
       story(event || { kind: watched ? "focus" : timeline ? "start" : "now", tick: state.tick,
@@ -368,7 +402,7 @@
     }
 
     function stepEvent(dir) {
-      const events = race.events;
+      const events = archive.length ? archive : playlist;
       const pos = events.indexOf(state.event);
       let aim;
       if (pos >= 0) aim = events[(pos + events.length + dir) % events.length];
@@ -379,20 +413,28 @@
     function showLog(show) {
       expanded(openLog, show);
       log.hidden = !show;
-      openLog.textContent = (show ? "收起事件" : "关键事件") + " · " + race.events.length;
+      openLog.textContent = (show ? "收起事件" : "关键事件") + " · " + playlist.length;
+      archive = playlist;
+      log.replaceChildren();
       if (!show) return;
-      const choices = [...new Set(race.events.map(event => event.kind))];
+      const choices = new Map();
+      for (const e of playlist) choices.set(e.kind, (choices.get(e.kind) || 0) + 1);
       const tools = node("div"), list = node("div"), more = node("button", "加载更多事件");
-      const select = node("select");
+      const select = node("select"), query = node("input"), total = node("span");
       select.setAttribute("aria-label", "筛选事件类型");
       select.add(new Option("全部事件", ""));
-      for (const kind of choices) select.add(new Option(kinds[kind], kind));
-      tools.append(select, node("span", "点选事件，回到当时"));
-      log.replaceChildren(tools, list, more);
+      for (const [kind, count] of choices) select.add(new Option(kinds[kind] + " · " + count, kind));
+      query.type = "search";
+      query.placeholder = "搜型号、时间或事件";
+      query.maxLength = 80;
+      query.setAttribute("aria-label", "搜索回放事件");
+      total.setAttribute("role", "status");
+      tools.append(select, query, total);
+      log.append(tools, list, more);
       let page = 0;
       function append() {
-        const matches = race.events.filter(e => !select.value || e.kind === select.value);
-        for (const e of matches.slice(page * 9, page * 9 + 9)) {
+        const next = document.createDocumentFragment();
+        for (const e of archive.slice(page * 9, page * 9 + 9)) {
           const item = node("button");
           item.dataset.kind = e.kind;
           item.style.setProperty("--pilot", racers.color(e.entry.row));
@@ -403,13 +445,28 @@
             canvas.focus({ preventScroll: true });
             canvas.scrollIntoView({ block: "center" });
           };
-          list.append(item);
+          next.append(item);
         }
-        more.hidden = ++page * 9 >= matches.length;
+        list.append(next);
+        more.hidden = ++page * 9 >= archive.length;
       }
-      select.onchange = () => { list.replaceChildren(); page = 0; append(); };
+      const clean = s => s.normalize("NFKC").toLowerCase().replace(/[\s\-_.年/月日]+/g, "");
+      // Build the search strings only when the full archive is requested.
+      const text = playlist.map(e => clean([dateOf(e, stats), kinds[e.kind], e.model, e.entry.name,
+        e.entry.row.family, e.donor?.name, e.note].join(" ")));
+      function search() {
+        const terms = query.value.trim().split(/\s+/).filter(Boolean).map(clean);
+        archive = playlist.filter((e, i) => (!select.value || e.kind === select.value) &&
+          terms.every(term => text[i].includes(term)));
+        total.textContent = archive.length ? archive.length + " 条 · 点选回放" : "没有匹配事件";
+        list.replaceChildren();
+        page = 0;
+        append();
+      }
+      select.onchange = search;
+      query.oninput = search;
       more.onclick = append;
-      append();
+      search();
     }
     function paintGallery() {
       for (const button of gallery.children) {
@@ -509,7 +566,7 @@
         " SOTA 只看刷新过本榜年内纪录的型号。" : "") +
         (!follow && unique.getAttribute("aria-pressed") === "true" ? " 各系列取当期最高名次，未识别型号单列。" : "");
       byId("year-help").textContent = hint + detail +
-        " 点型号锁定，拖动时间轴或按 ← → 逐期查看。首次收录和版本接力均按本榜年内记录。本机可连击。点 GitHub 应援，在系列评论点 ❤️，每账号计一次。";
+        " 点型号锁定，按 ← → 逐期查看。首次上榜按年内记录，官方动态按公告日期。点 GitHub 应援，在系列评论点 ❤️，每账号计一次。";
     }
     function showTools(show) {
       byId("year-tools").hidden = !show;
@@ -528,7 +585,7 @@
       const values = { series: opt.series, tier: opt.tier, top: opt.limit === 20 ? "" : opt.limit,
         unique: opt.unique ? "1" : mixed ? "0" : "", watch: opt.follow,
         track: opt.query, chart: mode === "race" ? "" : mode, sota: opt.sota ? 1 : "",
-        year: date.value === years[0] ? "" : date.value };
+        year: date.value === years[0] ? "" : date.value, chapter };
       for (const [key, val] of Object.entries(values)) {
         if (val) url.searchParams.set(key, val);
         else url.searchParams.delete(key);
@@ -537,7 +594,6 @@
     }
     function apply(remember = true, preserve = -1) {
       clearTimeout(timer);
-      if (remember) save();
       const filters = settings();
       const activeCount = [filters.query, filters.series, filters.tier, filters.limit !== 20, filters.sota, filters.unique !== mixed && !filters.series && !filters.query].filter(Boolean).length;
       filter.lastElementChild.textContent = activeCount ? "筛选 " + activeCount : "筛选";
@@ -556,13 +612,14 @@
       byId("year-empty").hidden = !!race;
       log.replaceChildren();
       if (!race) {
+        if (remember) save();
         panel.dataset.phase = "empty";
         replay.hidden = true;
         showTools(true);
         schedule();
         return;
       }
-      const { first, end, positions, best, count } = race;
+      const { first, end, best, count } = race;
       lap = 1;
       byId("year-title").textContent = date.value + " · " + count + " 期";
       byId("year-range").textContent = stats.dates[first].slice(5) + " — " + stats.dates[end].slice(5);
@@ -570,32 +627,28 @@
       slider.min = first;
       slider.max = end;
       slider.disabled = first === end;
-      stops = race.featured;
-      const marks = byId("year-stops");
-      marks.replaceChildren(...stops.map(e => {
-        const point = node("i");
-        point.style.left = (e.tick - first) * 100 / (end - first || 1) + "%";
-        point.style.backgroundColor = racers.color(e.entry.row);
-        return point;
-      }));
+      selectChapter();
+      if (remember) save();
       const bestButton = byId("year-best");
       bestButton.replaceChildren(node("b", race.filtered ? "筛选最佳" : "年度最佳"), node("strong", best.name),
         node("span", format(best.score) + " · " + stats.dates[best.tick].slice(5)));
       bestButton.title = best.name + " · " + stats.dates[best.tick] + " · " + format(best.score);
-      showLog(false);
       view();
       state.tick = first;
-      state.fraction = positions[first];
+      state.fraction = race.positions[first];
       state.event = null;
       resetFocus();
       layout();
-      if (preserve >= 0) visit(clamp(preserve, first, end), null, false);
+      if (preserve >= 0) {
+        markScenes();
+        visit(clamp(preserve, first, end), null, false);
+      }
       else start();
     }
 
     function reset() {
       clearTimeout(timer);
-      follow = picker.value = series.value = tier.value = "";
+      chapter = follow = picker.value = series.value = tier.value = "";
       amount.value = "20";
       pressed(sota, false);
       pressed(unique, mixed);
@@ -630,15 +683,11 @@
         if (!specific && wanted && (stats.families.includes(wanted) || stats.all.some(r => r.id === wanted))) follow = wanted;
       } else reset();
       presets.replaceChildren();
-      if (stats.all.some(r => r.family === "GLM" && r.line === "GLM" && r.version >= 500 && r.version < 600)) {
-        const glm = node("button", "GLM 5 接力");
-        glm.dataset.family = "GLM";
-        glm.title = "同场追踪 GLM 5 的各次接力";
-        presets.append(glm);
-      }
-      const families = new Set(["DeepSeek", "Gemini", "Claude", "GPT", "Qwen", "Kimi", ...stats.families]);
+      // Shortcuts name a family. Version and event names belong only
+      // in the timeline, since a shortcut follows the whole lineage.
+      const families = new Set(["GLM", "DeepSeek", "Gemini", "Claude", "GPT", "Qwen", "Kimi", ...stats.families]);
       for (const family of families) {
-        if (!stats.families.includes(family) || family === "GLM" && presets.firstChild?.dataset.family === "GLM") continue;
+        if (!stats.families.includes(family)) continue;
         const button = node("button", family);
         button.dataset.family = family;
         button.title = "同场追踪 " + family;
@@ -746,6 +795,14 @@
     });
     on(byId("event-prev"), "click", () => stepEvent(-1));
     on(byId("event-next"), "click", () => stepEvent(1));
+    on(chapters, "click", e => {
+      const button = e.target.closest("button");
+      if (!race || !button || button.hidden) return;
+      chapter = button.dataset.chapter;
+      selectChapter();
+      save();
+      start();
+    });
     on(openLog, "click", () => showLog(log.hidden));
     on(byId("year-best"), "click", () => {
       const best = race.best;
@@ -820,6 +877,7 @@
         racers.destroy();
         key.replaceChildren();
         log.replaceChildren();
+        playlist = archive = [];
         byId("year-cheer").onclick = null;
         canvas.width = canvas.height = 1;
       },

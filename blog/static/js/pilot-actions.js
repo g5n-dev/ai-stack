@@ -269,6 +269,141 @@
       }
       c.restore();
     }
+    // Each event directs a scene, independent of the model's costume.
+    // Open weights send crystals to nearby pilots; a discount showers
+    // coins. No gain here is added to a measured score.
+    function token(x, y, r, turn, gem, color) {
+      c.save();
+      c.translate(x, y);
+      c.scale(.24 + .76 * abs(cos(turn)), 1);
+      c.strokeStyle = gem ? ice : "#fff4b2";
+      c.fillStyle = gem ? color : "#f2a43c";
+      c.lineWidth = 1.3;
+      c.beginPath();
+      if (gem) {
+        c.moveTo(0, -r); c.lineTo(r * .72, 0);
+        c.lineTo(0, r); c.lineTo(-r * .72, 0); c.closePath();
+      } else c.arc(0, 0, r, 0, tau);
+      c.fill();
+      c.stroke();
+      c.beginPath(); c.moveTo(0, -.57 * r); c.lineTo(0, .57 * r); c.stroke();
+      c.restore();
+    }
+    function share(p, receiver, t, gem) {
+      const f = t * t * (3 - 2 * t);
+      const dx = receiver.x - p.x, dy = receiver.y - p.y;
+      const h = min(45, 15 + abs(dx) * .22);
+      c.save();
+      c.globalAlpha *= min(1, pulse(t) * 4);
+      for (let k = 3; k >= 0; k--) {
+        const s = max(0, f - k * .055);
+        const x = p.x + s * dx, y = p.y + s * dy - 4 * h * s * (1 - s);
+        if (!k) token(x, y, 5.6, t * tau, gem, p.color);
+        else star(x, y, 3.6 - .8 * k, gem ? ice : gold);
+      }
+      if (t > .71) {
+        const u = (t - .71) / .29;
+        ring(receiver.x, receiver.y, 6 + u * 12, gem ? p.color : gold, 1.4);
+        receiver.y -= pulse(u) * 8;
+      }
+      c.restore();
+    }
+    function scene(p, kind, t, gap) {
+      const { x, y, color, size } = p;
+      const f = pulse(t);
+      c.save();
+      c.globalAlpha = min(1, 4 * f);
+      c.lineJoin = "round";
+      if (kind === "launch") {
+        // Two halves of a star gate open around the new pilot.
+        const r = size * (.45 + .57 * f);
+        for (const d of [-1, 1]) {
+          const a = d * PI / 2 + t * 2;
+          ring(x, y, r, color, 2.6, 1, 0, a, a + 2.64);
+          ring(x, y, r * 1.14, ice, 1, 1, 0, a + .32, a + 2.52);
+          star(x + r * cos(a), y + r * sin(a), 5.8, gold);
+        }
+        glow(x, y, size * 1.9, color, .83 * f);
+        p.tilt = sin(tau * t) * .18;
+      } else if (kind === "preview") {
+        // Scan the silhouette before it solidifies.
+        p.alpha *= .48 + .52 * clamp(t * 1.8);
+        const v = y + (t - .5) * size * 1.6;
+        glow(x, v, size, color, .84 * f);
+        for (let i = 0; i < 4; i++) {
+          c.fillStyle = i ? color : ice;
+          c.fillRect(x - size * .69, v - i * 4, size * 1.38, i ? .7 : 1.6);
+          c.globalAlpha *= .6;
+        }
+      } else if (kind === "boost" || kind === "rise") {
+        // Staggered thrusters, keeping launch and ranking gains distinct.
+        for (let i = 0; i < (kind === "boost" ? 3 : 2); i++) {
+          const v = y + size * (1.23 + i * .29 - .82 * t);
+          const r = size * (.34 - i * .05);
+          c.strokeStyle = i === 0 ? ice : color;
+          c.lineWidth = 2.8 - i * .8;
+          c.beginPath(); c.moveTo(x - r, v + r * .5);
+          c.lineTo(x, v); c.lineTo(x + r, v + r * .5); c.stroke();
+        }
+        p.y -= gap * .38 * pulse(t * 1.6);
+      } else if (kind === "open" || kind === "price") {
+        const gem = kind === "open";
+        for (let i = -3; i <= 3; ++i) {
+          const u = clamp(t * 1.38 - abs(i) * .085);
+          if (!u || u === 1) continue;
+          const a = i * .47;
+          const r = size * (.5 + .8 * u);
+          const v = gem ? -cos(a) * r : size * (.68 - 1.78 * pulse(u) + i * .035);
+          token(x + sin(a) * r, y + v, (gem ? 6 : 4.7) * pulse(u), tau * u + i, gem, color);
+        }
+        p.tilt = (gem ? .22 : -.24) * sin(2 * tau * t);
+      } else if (kind === "sunset") {
+        // A warning is an hourglass, never the disappearance of the pilot.
+        const s = size * .3;
+        c.translate(x + size * .65, y - size * .38);
+        c.rotate(PI * clamp(t * 1.9));
+        c.strokeStyle = gold;
+        c.lineWidth = 1.7;
+        c.beginPath();
+        c.moveTo(-s * .7, -s); c.lineTo(s * .7, -s);
+        c.lineTo(-s * .7, s); c.lineTo(s * .7, s);
+        c.closePath(); c.stroke();
+        for (let i = 0; i < 3; i++) star(0, s * (1.34 * ((2 * t + i / 3) % 1) - .67), 1.75, ice);
+        ring(0, 0, s * 1.5, gold, 1.1, 1, 0, 0, tau * t);
+      } else if (kind === "report") {
+        // A little folded bulletin opens like a book.
+        c.translate(x + size * .55, y - size * .45);
+        c.rotate(-.34 * f);
+        for (const dir of [-1, 1]) {
+          const s = .42 * size;
+          c.save(); c.scale(dir * f, 1);
+          c.fillStyle = ice; c.fillRect(0, -s * .63, s, 1.28 * s);
+          c.fillStyle = "#457792";
+          for (let i = 0; i < 3; ++i) c.fillRect(s * .15, s * (i * .28 - .37), (i === 2 ? .42 : .72) * s, 1.3);
+          c.restore();
+        }
+        star(size * .43, -size * .26, 5.3, gold);
+      } else if (kind === "lead" || kind === "record" || kind === "defend") {
+        const r = size * (.5 + .56 * f);
+        if (kind === "defend") {
+          c.fillStyle = "#88ebff21"; c.strokeStyle = gold; c.lineWidth = 1.8;
+          c.beginPath(); c.moveTo(x, y - r);
+          for (const [dx, dy] of [[.8, -.62], [.7, .32], [0, 1], [-.7, .32], [-.8, -.62]]) {
+            c.lineTo(x + r * dx, y + r * dy);
+          }
+          c.closePath(); c.fill(); c.stroke();
+        } else {
+          for (let i = 0; i < 9; ++i) {
+            const a = PI * (1 + i / 8);
+            star(x + cos(a) * r, y + sin(a) * r, i === 4 ? 8 : 3.5, i % 2 ? ice : gold);
+          }
+        }
+      }
+      c.restore();
+    }
+    // A field has up to 50 pilots. Keep just three nearest squared
+    // distances, avoiding an allocation and full sort for every pilot.
+    const closest = Array(3), distances = new Float64Array(3);
     return function stage(actors, event, age, width, height) {
       if (!event || age < 0 || age > 1.6) return;
       const { kind } = event;
@@ -345,7 +480,7 @@
           star(x + dx, y - size * .73, 3, ice);
         }
       } else {
-        const birth = kind === "debut" || kind === "relay";
+        const birth = kind === "debut" || kind === "relay" || kind === "launch";
         if (birth) {
           c.globalAlpha = u;
           ring(x, y, size * (.6 + t), color, 4 - 3 * t, .34, -.19);
@@ -371,20 +506,33 @@
           if (t > .05 && t < .55) other.pose = "cast";
         }
         if (other) relay(other, p, t, kind === "pass");
-        aura(p, t, effect);
+        if (!["open", "price", "sunset", "report", "preview"].includes(kind)) aura(p, t, effect);
+        scene(p, kind, t, gap);
         if (kind === "defend" || kind === "record") {
           for (let i = -1; i <= 1; i += 2) sparks(p.x + size * i, p.y - 9, size * 1.5, t, gold, 17);
         } else sparks(p.x, p.y, size * 1.7, t, color);
       }
       c.restore();
       // React in order of arrival. Only the nearest three neighbours move.
-      const nearest = actors.filter(a => a !== p && a !== other)
-        .map(a => ({ a, d: Math.hypot(a.x - x, a.y - y) }))
-        .sort((a, b) => a.d - b.d).slice(0, 3);
-      nearest.forEach(({ a, d }, i) => {
+      distances.fill(Infinity);
+      for (const a of actors) {
+        if (a === p || a === other) continue;
+        const d = (a.x - x) ** 2 + (a.y - y) ** 2;
+        if (d >= distances[2]) continue;
+        let i = 2;
+        while (i && distances[i - 1] > d) {
+          distances[i] = distances[i - 1]; closest[i] = closest[i - 1]; i--;
+        }
+        distances[i] = d;
+        closest[i] = a;
+      }
+      for (let i = 0; i < 3 && distances[i] !== Infinity; ++i) {
+        const a = closest[i], d = Math.sqrt(distances[i]);
         const arrive = (t - .1 - .27 * min(1, d / (width * .5))) / .59;
-        if (arrive <= 0 || arrive >= 1) return;
-        if (["retire", "shutdown", "defend", "record", "fall"].includes(kind)) {
+        if (arrive <= 0 || arrive >= 1) continue;
+        if (kind === "open" || kind === "price") {
+          share(p, a, arrive, kind === "open");
+        } else if (["retire", "shutdown", "defend", "record", "fall", "sunset"].includes(kind)) {
           reaction(a, p, arrive, 1 + i % 2);
         } else if (i || other) {
           reaction(a, p, arrive, i === 1 ? 2 : 0);
@@ -392,7 +540,7 @@
           respond(a, p, arrive, !a.dot && ["cheer", "focus"].includes(kind));
         }
         a.x = min(width - a.size / 2, max(a.size / 2, a.x));
-      });
+      }
     };
   };
 })(globalThis);

@@ -84,7 +84,11 @@
     }
     const available = families.filter(f => all.some(r => r.family === f));
     const tiers = variants.filter(v => all.some(r => r.tiers.includes(v)));
-    return { dates, all, frames, leaders, records, lower, better, families: available, tiers };
+    const resolve = ids => ids.map(i => models.get(source.names[i].toLowerCase())).filter(Boolean);
+    const news = (source.news || []).filter(([date]) => date.startsWith(year + "-") && date <= dates.at(-1))
+      .map(([date, kind, model, note, url, ids, to = []]) =>
+        ({ date, kind, model, note, url, rows: resolve(ids), to: resolve(to) }));
+    return { dates, all, frames, leaders, records, lower, better, families: available, tiers, news };
   }
 
   // Resolve the representative at the first observed date of each version
@@ -115,46 +119,31 @@
     }
     return relays;
   }
-  // A rank drop, an absent sample and a provider retirement are different
-  // things. These hand-checked notices are scoped to exact, dated services.
-  // Preserve the announcement date, even if the next board is a week later.
-  const anthropic = "https://platform.claude.com/docs/en/about-claude/model-deprecations";
-  const retirements = [
-    ["2026-02-13", /^chatgpt4olatest(?:20250326)?$/, "GPT-4o",
-      "GPT-4o 从 ChatGPT 常规对话退场。部分工作区的自定义 GPT 仍有过渡期。",
-      "https://help.openai.com/en/articles/20001051-retiring-gpt-4o-and-other-chatgpt-models", "retire"],
-    ["2026-02-17", /^chatgpt4olatest(?:20250326)?$/, "chatgpt-4o-latest",
-      "OpenAI 关闭这个 API 别名，其他 GPT-4o 接口各有时间表。",
-      "https://developers.openai.com/api/docs/deprecations/"],
-    ["2026-02-19", /^claude37sonnet20250219/, "Claude 3.7 Sonnet"],
-    ["2026-04-20", /^claude3haiku20240307/, "Claude 3 Haiku"],
-    ["2026-06-15", /^claudeopus420250514/, "Claude Opus 4"],
-    ["2026-06-15", /^claudesonnet420250514/, "Claude Sonnet 4"],
-    ["2026-08-05", /^claudeopus4120250805/, "Claude Opus 4.1"],
-    ["2026-11-30", /^claudesonnet4520250929/, "Claude Sonnet 4.5"],
-    ["2026-12-15", /^gemini4argon(?:high)?$/, "Gemini 4 Argon",
-      "Gemini API 不再向新项目开放 Argon，原项目的调用转向 Carbon。",
-      "https://ai.google.dev/gemini-api/docs/deprecations", "transfer"],
-  ];
-  function officialEvents(stats, eligible, first, end) {
+  // A public announcement has its own calendar date. The playhead uses
+  // the next measured snapshot (or the last one in a filtered range).
+  // This never adds a row, interpolates a score or infers a shutdown.
+  function datedEvents(stats, included, first, end) {
     const events = [];
-    for (const [date, pattern, model, note, url, kind = "shutdown"] of retirements) {
-      if (date < stats.dates[first] || date > stats.dates[end]) continue;
-      let entry;
-      for (const row of eligible) {
-        if (!pattern.test(row.search)) continue;
-        for (const p of row.points) {
-          if (stats.dates[p.tick] > date) break;
-          if (!entry || entry.tick < p.tick || (entry.tick === p.tick && p.rank < entry.rank)) entry = { ...p, row };
+    for (const info of stats.news) {
+      const { date, kind, model, note, url } = info;
+      const rows = info.rows.filter(row => included.has(row));
+      if (!rows.length) continue;
+      let tick = first;
+      while (tick < end && stats.dates[tick] < date) tick++;
+      let entry = stats.frames[tick].find(e => rows.includes(e.row));
+      if (!entry) {
+        // Play the announcement as a guest, outside the ranked field.
+        // Keep the nearest real observation only as a drill-down target.
+        let distance = Infinity;
+        for (const row of rows) for (const p of row.points) {
+          const d = Math.abs(tick - p.tick);
+          if (d < distance) { distance = d; entry = { ...p, row }; }
         }
       }
-      if (!entry) continue;
-      const tick = stats.dates.findIndex(d => d >= date);
-      const donor = kind === "transfer" ? entry.row : null;
-      const receiver = donor && stats.frames[tick].find(e => /^gemini4carbon/.test(e.row.search) && eligible.has(e.row));
-      events.push({ kind, weight: 90, tick, date, entry: receiver || entry,
-        donor: receiver ? donor : null, model, url: url || anthropic,
-        note: note || "Anthropic 在 Claude API 上退役了这个版本。" });
+      const receiver = info.to.length && stats.frames[tick].find(e => included.has(e.row) && info.to.includes(e.row));
+      const weight = kind === "report" ? 45 : ["launch", "open", "price"].includes(kind) ? 85 : 80;
+      events.push({ kind, weight, tick, date, entry: receiver || entry,
+        donor: receiver ? entry.row : null, model, url, note });
     }
     return events;
   }
@@ -203,7 +192,7 @@
     const times = stats.dates.map(d => Date.parse(d) / 86400000);
     const span = times[end] - times[first];
     const positions = times.map(t => span ? (t - times[first]) / span : .5);
-    const paths = new Map(), events = [];
+    const paths = new Map(), events = [], highlights = [];
     const run = new Map();
     let best, worst, lowest = 1, count = 0;
     for (let tick = first; tick <= end; tick++) {
@@ -263,38 +252,38 @@
       if (tick === first && !today.length) add("start", 70, frame[0]);
       today.sort((a, b) => Number(!!following(b.entry.row)) - Number(!!following(a.entry.row)) ||
         b.weight - a.weight || a.entry.rank - b.entry.rank);
-      // Include the most important move of each type, preserving distinct
-      // relays. A new name cannot stand in for a measured overtake.
-      const kinds = new Set();
-      for (const event of today) {
-        if (!kinds.has(event.kind) || event.kind === "relay") events.push(event);
-        kinds.add(event.kind);
+      // The log keeps simultaneous moves from different models. Only
+      // automatic playback picks one representative of a kind per day.
+      events.push(...today);
+      const seen = new Set();
+      for (const e of today) {
+        if (!seen.has(e.kind) || e.kind === "relay") highlights.push(e);
+        seen.add(e.kind);
       }
     }
-    // Product notices concern a service, even when another version
-    // represents its family in the leaderboard. They never add a score.
-    events.push(...officialEvents(stats, included, first, end));
-    events.sort((a, b) => a.tick - b.tick || b.weight - a.weight);
-    // Auto-play dwells on a few moments spread across real dates. All other
-    // observations remain accessible using the slider and the event log.
+    const external = datedEvents(stats, included, first, end);
+    events.push(...external);
+    highlights.push(...external);
+    const calendar = e => e.date || stats.dates[e.tick];
+    const order = (a, b) => a.tick - b.tick || calendar(a).localeCompare(calendar(b)) || b.weight - a.weight;
+    const subject = e => !follow || following(e.entry.row) || (e.donor && following(e.donor));
+    const moments = events.filter(subject).sort(order);
+    const ordered = highlights.filter(subject).sort((a, b) => b.weight - a.weight || a.tick - b.tick);
     const featured = [];
-    const subject = follow ? events.filter(e => following(e.entry.row) || (e.donor && following(e.donor))) : [];
-    const moments = follow ? subject : events;
-    const ordered = [...moments].sort((a, b) => b.weight - a.weight || a.tick - b.tick);
-    const reel = ["relay", "pass", "record", "shutdown", "debut", "defend", "fall"];
+    const reel = ["relay", "pass", "open", "record", "price", "launch", "shutdown", "debut", "defend", "fall"];
     // Let the audience see both sides of a genuine reversal. The pair
     // must trade places twice in the same month-long window.
     if (!series && !terms.length && !follow) {
-      const passes = events.filter(e => e.kind === "pass");
+      const passes = highlights.filter(e => e.kind === "pass");
       for (const a of passes) {
         const reply = passes.find(b => b.tick > a.tick && times[b.tick] - times[a.tick] <= 30 &&
           a.entry.row === b.donor && b.entry.row === a.donor);
         if (reply) { featured.push(a, reply); break; }
       }
     }
-    // When watching a single lineage show each handoff, even close ones.
+    // When following a lineage prioritise handoffs, even close ones.
     if (series || terms.length || follow) {
-      for (const event of follow ? subject : events) {
+      for (const event of moments) {
         if (event.kind === "relay" && featured.length < 8 && !featured.some(e => e.tick === event.tick)) featured.push(event);
       }
     }
@@ -313,7 +302,46 @@
     return { stats, frames, first, end, best, worst, lowest, count, positions, times,
       paths, events: moments, featured, following, filtered: !!(series || tier || terms.length || sota) };
   }
-  const api = { chartYears, seriesFor, raceFor, modelInfo };
+  // Chapters change only the commentary and choreography. No recomputation
+  // of the benchmark, selection or scores when the viewer changes the reel.
+  const chapters = {
+    duel: ["pass", "lead", "defend", "record", "rise", "fall"],
+    arrival: ["debut", "relay", "launch", "preview"],
+    power: ["boost", "open", "price"],
+    sunset: ["sunset", "transfer", "retire", "shutdown"],
+    report: ["report"],
+  };
+  function scenes(race, track, lap) {
+    if (!track && lap === 1) return race.featured;
+    const kinds = chapters[track] || ["launch", "boost", "transfer", "pass", "open", "defend",
+      "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview"];
+    // Rotate through real events on later laps. Prefer different kinds
+    // and families. Shared dates stay separate in the searchable archive.
+    const eligible = race.events.filter(e => kinds.includes(e.kind));
+    if (!eligible.length) return race.featured;
+    const rotation = lap - (track ? 1 : 2);
+    const clips = [], used = new Set();
+    const start = (rotation * 8) % eligible.length;
+    const add = event => {
+      if (clips.length >= 8 || used.has(event.tick)) return;
+      used.add(event.tick);
+      clips.push(event);
+    };
+    // One scene of each kind before filling the remaining slots. Rotate
+    // the order and the start index so even a small family has variety.
+    for (let i = 0; i < kinds.length && clips.length < 8; i++) {
+      const kind = kinds[(rotation * 3 + i) % kinds.length];
+      for (let j = 0; j < eligible.length; ++j) {
+        const e = eligible[(start + j) % eligible.length];
+        if (e.kind === kind && !used.has(e.tick)) { add(e); break; }
+      }
+    }
+    const count = Math.min(8, eligible.length);
+    for (let i = 0; i < count; ++i) add(eligible[(start + Math.floor(i * eligible.length / count)) % eligible.length]);
+    for (let i = 0; i < eligible.length && clips.length < 8; ++i) add(eligible[(start + i) % eligible.length]);
+    return clips.sort((a, b) => a.tick - b.tick);
+  }
+  const api = { chartYears, seriesFor, raceFor, modelInfo, chapters, scenes };
   if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = api;
   } else root.AIStackMoments = api;
