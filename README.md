@@ -21,13 +21,30 @@
 <a href="https://ai-stack.site/models/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/model-ranks-still.webp" />
-    <img src="./docs/assets/readme/model-ranks.webp" width="100%" alt="公开评测首页。对话、中文识别、图文推理和视频各有指标，金、银、铜三席显示当前任务的前三名与分数。" />
+    <img src="./docs/assets/readme/model-ranks.webp" width="100%" alt="对话偏好周榜。Gemini 4 Hydrogen 升四位，Mistral 5 Flash 降七位，Muse Glimmer 新上榜，卫冕冠军举起双臂。" />
   </picture>
 </a>
 
-<p align="center"><sub>模型榜、价格、搜索与首页截自 <a href="https://github.com/g5n-dev/ai-stack/pull/679">2026-12-30 的数据快照</a>。页面分别标出来源日期和沿用的核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
+<p align="center"><sub>榜单、模型库和报价截自 2026 年 12 月 30 日的静态构建。各项评测单独标出原榜日期，沿用旧数据时另列核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
 
 [模型榜单](https://ai-stack.site/models/)默认展示公开评测。**19 个任务独立排名**。点前三名或列表中的型号，查看分数方向、原榜、评测方法和站内文章。仅有同系列资料时，页面会标明它与所选型号的关系。
+
+### 谁在往上冲，谁守住了第一？
+
+打开[对话偏好周榜](https://ai-stack.site/models/?board=arena&period=week#rank-movement)，点「回放」。12 月 24 日到 28 日，Gemini 4 Hydrogen 从第 16 名升到第 12 名，Mistral 5 Flash 从第 103 名落到第 110 名。新上榜的 Muse Glimmer 排在第 94 名。榜首仍是 GPT-6.3 Astra，两次举臂庆祝卫冕。
+
+点一张卡片就能查同方向变化的完整名单。切到[网页开发周榜](https://ai-stack.site/models/?board=webdev&period=week#rank-movement)，再换成[最近两期](https://ai-stack.site/models/?board=webdev&period=recent#rank-movement)，能看到 12 月 29 日的成绩分别和 23 日、28 日比较。换了起点，升降幅度也可能变。
+
+<a href="https://ai-stack.site/models/?board=arena&amp;period=year&amp;year=2026#rank-movement">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/model-year-still.webp" />
+    <img src="./docs/assets/readme/model-year.webp" width="100%" alt="2026 年对话偏好榜的 99 期记录。流光从一月向十二月依次点亮四条名次曲线，榜首和图例随发布日期更新。" />
+  </picture>
+</a>
+
+在[年度走势](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)里左右滑动，或把焦点移到图上按方向键。点「当期榜首」追踪它，点图例突出一条曲线。**越靠上，名次越高。** 断线表示缺少可比记录，图例会给出首见或末次记录。也可查看[年度静帧](./docs/assets/readme/model-year-still.webp)和[历史来源](./docs/benchmarks/model-history-20261230.json)。
+
+### 哪项评测适合手上的任务？
 
 | 方向 | 打开对应评测 | 看什么 |
 | --- | --- | --- |
@@ -87,6 +104,15 @@
 - **厂商直售价**按行链接到价目表。[视频](https://ai-stack.site/models/?board=prices&kind=video)按输出时长和分辨率试算，[语音](https://ai-stack.site/models/?board=prices&kind=audio)按时长，[合成](https://ai-stack.site/models/?board=prices&kind=tts)按字符，图像按[张数](https://ai-stack.site/models/?board=prices&kind=picture)或[图像 token](https://ai-stack.site/models/?board=prices&kind=image)。
 - **平台价**取 [OpenRouter 路由](https://ai-stack.site/models/?board=catalog&source=channel)的公开基础价。**Arena 成本中位数 P50** 来自原榜的任务样本。实际账单还受缓存、工具和附加输入等因素影响。
 - **缺少报价**时保留空值。模型库、评测和报价各自收录能核对的条目，同系列不同尺寸不共用价格。[查看各项计费口径](./docs/README.md#规格与费用)
+
+<details>
+<summary><strong>一次请求最多花 1 美分，能选哪些型号？</strong></summary>
+
+打开[输入一万、输出两千、预算 0.01 美元的报价表](https://ai-stack.site/models/?board=prices&kind=text&count=10000&output=2000&budget=0.01#price-budget)。柱子越高，落在这一价格的报价越多。拖动上限，同价的型号会一起进出名单。调整用量后，上限仍是 0.01 美元。
+
+[![按同一美元预算筛选语言模型，柱状图显示各档的报价条数](./docs/assets/readme/model-budget.webp)](./docs/assets/readme/model-budget.webp)
+
+</details>
 
 ## 从一个热词找到文章
 
@@ -290,7 +316,7 @@ cd ai-stack
 hugo server --source blog -D
 ```
 
-打开[本地首页](http://localhost:1313/)或[本地模型榜](http://localhost:1313/models/)。完整的全文检索和按型号匹配站内文章还需要 Pagefind。
+打开[本地首页](http://localhost:1313/)或[本地模型榜](http://localhost:1313/models/)。要看年度走势、按型号匹配站内文章和使用全文检索，请继续完成下面的静态构建。
 
 ### 生成搜索索引和关联文档
 

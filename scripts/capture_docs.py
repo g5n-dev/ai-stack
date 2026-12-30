@@ -35,9 +35,11 @@ TRENDS = "/trends/?window=30d&word=AI%20Agent&word=强化学习"
 CURVES = "/trends/?window=30d&word=Opus%205.6&word=计算机视觉&word=Claude"
 MATRIX = TRENDS + "&view=matrix#trend-stage-title"
 RANKS = "/models/"
+YEAR = "/models/?board=arena&period=year&year=2026"
 LOOKUP = "/models/?board=arena&q=opus5.6#rank-filter"
 SIZES = "/models/?board=catalog&org=DeepSeek&active=37B"
 PRICES = "/models/?board=prices&kind=text&q=Qwen3.5&size=35B"
+BUDGET = "/models/?board=prices&kind=text&count=10000&output=2000&budget=0.01"
 SEARCH = "/search/"
 FOCUS = "/scenarios/?mode=focus&node=tag%3A强化学习&window=30d"
 
@@ -53,11 +55,14 @@ class Shot:
 
 SHOTS = {
     "readme/home": Shot("/"),
-    "readme/model-ranks": Shot(RANKS, 1280, 708, motion=True),
-    "readme/model-ranks-still": Shot(RANKS, 1280, 708),
+    "readme/model-ranks": Shot(RANKS, 1280, 912, motion=True),
+    "readme/model-ranks-still": Shot(RANKS, 1280, 912),
+    "readme/model-year": Shot(YEAR, 1280, 612, motion=True),
+    "readme/model-year-still": Shot(YEAR, 1280, 612),
     "readme/model-lookup": Shot(LOOKUP, 1280, 932),
     "readme/model-sizes": Shot(SIZES, 1280, 876),
     "readme/model-prices": Shot(PRICES, 1280, 740),
+    "readme/model-budget": Shot(BUDGET, 1280, 972),
     "readme/search-matrix": Shot(SEARCH, 1280, 1170),
     "readme/hero": Shot(RELATION, 1280, 660, motion=True, illustration=True),
     "readme/hero-still": Shot(RELATION, 1280, 660, illustration=True),
@@ -118,6 +123,14 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
         expect(page.locator(".rank-winner__name")).to_have_count(3)
         expect(page.locator(".rank-entry").first).to_be_visible()
         expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    elif shot.route == YEAR:
+        expect(page.locator("#rank-curve")).to_be_visible()
+        expect(page.locator("#rank-chart-key strong")).to_have_count(4)
+        page.locator(".rank-intro").evaluate(
+            """el => window.scrollBy({
+                top: el.getBoundingClientRect().top - 18, behavior: 'instant'
+            })"""
+        )
     elif shot.route == LOOKUP:
         expect(page.locator("#rank-filter")).to_have_value("opus5.6")
         expect(page.locator("#rank-model")).to_contain_text("Opus 5.6")
@@ -130,6 +143,9 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
         expect(page.locator("#catalog-active")).to_have_value("37B")
         expect(page.locator("#catalog-list")).to_contain_text("DeepSeek-R1")
         expect(page.locator("#catalog-list")).to_contain_text("激活 37B")
+    elif shot.route == BUDGET:
+        expect(page.locator("#price-budget")).to_be_visible()
+        expect(page.locator('#price-rows a[aria-label$="官方价格"]').first).to_be_visible()
     elif shot.route == PRICES:
         expect(page.locator("#price-params")).to_have_value("size:35B")
         expect(page.locator("#price-rows")).to_contain_text("qwen3.5-35b-a3b")
@@ -397,12 +413,42 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                 reading = name == "readme/reading-progress"
                 if loading or reading:
                     fps, frames = 15, 60
+                if shot.route in (RANKS, YEAR):
+                    # Use the site's own replay. WAAPI uses the browser's
+                    # document timeline independently of the JS frame clock.
+                    fps, frames = (15, 45) if shot.route == RANKS else (12, 72)
+                    page.evaluate("""() => {
+                        document.querySelector('#rank-replay').click();
+                        const groups = document.querySelectorAll('#rank-movement, #rank-podium');
+                        for (const el of groups) {
+                            for (const animation of el.getAnimations({subtree:true})) {
+                                animation.pause();
+                                animation.currentTime = 0;
+                            }
+                        }
+                    }""")
                 for index in range(24 if loading else 0, frames):
                     if name.endswith("/tree"):
                         explore_tree(page, index)
                     if reading:
                         show_reading(page, index)
                     page.clock.run_for(round(1000 / fps))
+                    if shot.route == RANKS:
+                        page.evaluate(
+                            """ms => {
+                                const groups = '#rank-movement, #rank-podium';
+                                for (const el of document.querySelectorAll(groups)) {
+                                    for (const a of el.getAnimations({subtree:true})) {
+                                        a.currentTime = ms;
+                                    }
+                                }
+                            }""",
+                            round((index + 1) * 1000 / fps),
+                        )
+                    if shot.route == YEAR and index in (0, frames - 1):
+                        expect(page.locator("#rank-chart")).to_have_attribute(
+                            "data-phase", "drawing" if not index else "ready"
+                        )
                     if reading or name.endswith("/tree"):
                         page.locator(".site-reading-progress").evaluate(
                             """(el, ms) => {

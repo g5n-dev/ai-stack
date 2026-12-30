@@ -10,7 +10,7 @@
 - [配置](#配置)
 - [内容与历史质量](#内容与历史质量)
 - [搜索与热词](#搜索与热词)
-- [模型榜单](#模型榜单) · [规格与费用](#规格与费用) · [分享筛选条件](#分享筛选条件) · [评测同步](#评测同步)
+- [模型榜单](#模型榜单) · [周榜和年度走势](#周榜和年度走势) · [规格与费用](#规格与费用) · [分享筛选条件](#分享筛选条件) · [评测同步](#评测同步)
 - [趋势洞察](#趋势洞察)
 - [动态知识图谱](#动态知识图谱)
 - [终端命令](#终端命令)
@@ -30,7 +30,7 @@ cd ai-stack
 hugo server --source blog -D
 ```
 
-在 [localhost:1313](http://localhost:1313/) 打开首页。Hugo Extended 0.153.4 可以直接展示已提交的榜单、技术词条、归档、趋势和图谱。全文搜索和按具体型号匹配文章另需 Pagefind 索引，见[完整静态构建](#完整静态构建)。
+在 [localhost:1313](http://localhost:1313/) 打开首页。Hugo Extended 0.153.4 可以直接展示已提交的榜单、技术词条、归档、趋势和图谱。年度曲线、全文搜索和按具体型号匹配文章依赖构建时生成的索引，见[完整静态构建](#完整静态构建)。
 
 | 想做什么 | 在线示例 |
 | --- | --- |
@@ -259,6 +259,22 @@ LLM 与推理页面还提供 [Artificial Analysis 智能指数](https://artifici
 
 [站内热度](https://ai-stack.site/models/?board=heat)与[搜索](https://ai-stack.site/search/)的模型热度使用相同的趋势快照。按标题和已核对的主题词匹配[系列名称](../blog/data/model_series.yaml)，同名产品计入系列，一篇文章对同一系列只计一次。单独出现 OpenAI 或 Anthropic 不计入 GPT 或 Claude。切换 7 天或 30 天可查看提及篇数、较前一个等长周期的增减和文章原文要点。
 
+### 周榜和年度走势
+
+从[网页开发榜](https://ai-stack.site/models/?board=webdev&period=week#rank-movement)试起。日期条的两端是实际发布日。以 12 月 29 日这期为例，周榜对比上周最后一份可用快照（12 月 23 日），最近两期对比前一天。切换视角，下面的名次仍来自 29 日的同一份原榜。
+
+| 视角 | 页面如何比较 | 可以怎样操作 |
+| --- | --- | --- |
+| 周榜 | 一周从周一开始。找不到上个自然周的可比记录时，默认打开最近两期。手动选周榜会说明缺了哪一期。 | 上升和下降卡片显示幅度最大的一项，新上榜卡片显示其中名次最高的一项。点卡片查名单，点条目看前后分值。 |
+| 最近两期 | 只比较同一任务、相同评测口径的两次发布。核验日期变了、价格更新了、同日修订了分数，都不会多算一期。 | 名次上升的卡片从下向上跃升，下降项从上方落下。前后都是第一名才举臂庆祝。冠军换人时亮出奖杯。 |
+| 年度走势 | 横轴按真实日期间隔绘制，纵轴顶部是第 1 名。每年有两期可比记录后才能作图。默认打开最近一个满足条件的年份。 | 鼠标移动、左右滑动或方向键逐期读数。Home 和 End 到首末期，Esc 回到最新记录。点当期榜首或搜索型号后按回车追踪，点图例高亮，再点恢复。 |
+
+**新上榜**表示本次对比的前一期没收录这条记录。它可能是新版本，也可能刚恢复参评。当多个配置同名且没有稳定标识时，不推断谁超过了谁。原榜有并列规则时保留并列。按价格、参数或升降筛选均不重新编号。
+
+年度图最多同时显示四条曲线，优先选择首期榜首、常居第一的型号、近期仍在榜的竞争者和末期榜首。选中型号后，它排在图例第一位。断线表示中间有缺测、同名歧义或相邻发布日期相隔超过 45 天。旧名称和新名称没有可靠映射时分开显示。光点在观测之间移动，名次和分值只读实际快照。图下列表始终是最新一期。
+
+点「回放」重看入场或曲线展开。暂停全站动效或开启系统的减少动态效果选项，页面直接显示最终名次和完整曲线。关闭 JavaScript 后，仍可查看[全部评测分数和来源](https://ai-stack.site/models/scores/)。
+
 ### 规格与费用
 
 [模型库](https://ai-stack.site/models/?board=catalog)分别收录发布方在 Hugging Face 的公开仓库和 [OpenRouter 接口](https://openrouter.ai/api/v1/models)列出的模型及路由。相同型号的不同版本、量化方式或供应渠道均可能单独出现。输入型号、选择发布方或点击参数区间可缩小范围，例如 [Qwen 0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&size=0.8B) 和 [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B)。区间含下限、不含上限。例如 7B 计入 7–14B。分布统计在选择总参数前按其余条件计算。可同时限定总量和激活量，点击型号可检索相关文章，点击来源可核对原始记录。
@@ -288,6 +304,8 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 
 例如按 [Qwen3.5-35B-A3B](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B) 在 2026-12-30 的新加坡国际版报价，输入 10,000、输出 2,000，按美元计算为 `(10000 × 0.25 + 2000 × 2.00) / 1000000 = 0.0065`。换用分档计价的型号时先按输入量选价，推理 token 计入计费输出。若当前版本无报价，请核对厂商原表。
 
+想给单次调用设上限，可打开[0.01 美元的预算示例](https://ai-stack.site/models/?board=prices&kind=text&count=10000&output=2000&budget=0.01#price-budget)。预算条按实际报价分档，横向间隔相等的两档可能相差几厘，也可能相差几美元。柱高对应同价的报价数。拖动时同步筛选，松开后地址栏里的 `budget` 记录美元金额。调整用量后，系统按原金额重新比较。
+
 ### 分享筛选条件
 
 复制地址栏即可重现筛选条件。以下链接使用当前快照，更新后名次和费用可能变化。要重现历史数据，请一并记录[发布标记](https://ai-stack.site/ai_stack_release_v1.json)中的 `exact_sha` 和 `release_id`。
@@ -295,6 +313,7 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 | 页面 | 参数 | 例子 |
 | --- | --- | --- |
 | 公开评测 | `board` 选择[任务](../blog/data/model_tasks.yaml)，`q` 查找型号。可按 `size` 或 `active` 筛选。支持成本的榜单可选 `sort=price`。 | [以成本排列文生视频](https://ai-stack.site/models/?board=video&sort=price) |
+| 周榜与年度图 | `period=week`、`recent`、`year` 对应三个时段。`move` 可选 `up`、`down`、`new`、`same`。年榜可用 `year` 选年份、`track` 追踪完整型号。 | [上升项](https://ai-stack.site/models/?board=arena&period=week&move=up#rank-filters) · [追踪 gemini-3-pro](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=gemini-3-pro#rank-movement) |
 | 模型库 | `org` 选系列，`source=publisher` 只看发布方，`source=channel` 只看平台。可同时指定 `size` 与 `active`。 | [Qwen 的 0.8B 权重仓库](https://ai-stack.site/models/?board=catalog&source=publisher&org=Qwen&size=0.8B) |
 | 费用 | `kind` 选计费方式，`count` 和 `output` 的单位见输入框。语言模型支持参数筛选，视频的 `resolution` 表示输出分辨率。 | [10 秒 720p 视频](https://ai-stack.site/models/?board=prices&kind=video&resolution=720p&count=10) · [十万输入、三千输出](https://ai-stack.site/models/?board=prices&kind=text&q=DeepSeek&count=100000&output=3000) |
 | 站内热度 | `board=heat` 默认近 30 天，`days=7` 切换到近一周。 | [近一周的站内提及](https://ai-stack.site/models/?board=heat&days=7) |
@@ -329,6 +348,23 @@ Arena 展开列表只采纳公开结构化名单中名称、名次、模型链�
 ```bash
 python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
 node --test tests/js/test_model_board.mjs
+```
+
+### 榜单历史与静态构建
+
+2026 年 12 月 30 日的版本中，19 项任务有 15 项可比较最近两期，其中 10 项还可比较上周。其余任务继续显示本期分数。对话偏好和网页开发的年度曲线分别有 99 期、113 期。有些任务只有两次观测，横轴只覆盖这两次发布。
+
+- [历史来源清单](./benchmarks/model-history-20261230.json)记录数据集版本、分类、原榜日期和文件校验值。[年度底表](../data/model-history/2026)包含 9 项 Arena 任务和 MMMU-Pro 共 537 期，合计 95,754 条名次记录。构建时按发布日期合并原榜和站内快照。同日优先使用站内已核验的榜单。
+- [刷新脚本](../scripts/model_benchmarks.py)将上期记在 `previous`，当年和上年的周末记录收进 `past_weeks`。跨年周另保留 12 月的最后一次发布。评测版本不兼容或数据集数量变化时，重新积累可比记录。刷新失败沿用已有快照。
+- [构建脚本](../scripts/build_model_links.mjs)在 `npm run build:search` 中生成每项任务的年度数据和相关文章预览。首屏带有默认型号的预览，其他型号和展开后的文章按需读取。进入年度图才加载绘图程序和当前任务的记录。分片的 SHA-256 必须与页面索引一致，读取失败时本期成绩仍可查看。
+- 常规构建、PR 校验和部署都直接使用仓库中的年度底表。仅在复核历史导入时需要 DuckDB。按来源清单下载固定版本的文件，把 Arena 文件存成对应目录名加 `.parquet`，MMMU-Pro 文件存成提交号加 `.json`。
+
+```bash
+# 可选，在临时目录核对历史底表，不写入本站成绩快照
+python3 -m venv /tmp/ai-stack-history
+/tmp/ai-stack-history/bin/python -m pip install duckdb==1.4.3
+/tmp/ai-stack-history/bin/python -m scripts.import_model_history /path/to/archives --output /tmp/ai-stack-history/2026
+diff -qr data/model-history/2026 /tmp/ai-stack-history/2026
 ```
 
 ## 趋势洞察
