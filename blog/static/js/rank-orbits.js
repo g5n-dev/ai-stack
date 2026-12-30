@@ -1,7 +1,11 @@
 /* The medals share the same animation clock, pause setting and viewport
    observer as the star field. All scores and labels remain native HTML. */
-(() => {
+document.getElementById("rank-movement")?.addEventListener("boardchange", function mountOrbits() {
   "use strict";
+  // Scores and heat use these medals. Prices, the catalogue and annual
+  // races can stay open indefinitely without allocating their canvases.
+  if (this.dataset.cadence === "year") return;
+  this.removeEventListener("boardchange", mountOrbits);
   const tau = Math.PI * 2;
   const motion = window.AIStackMotion;
   const colors = ["#ffbb45", "#85caff", "#ff8054"];
@@ -18,11 +22,25 @@
     ctx.fillRect(0, 0, 64, 64);
     return image;
   }
-  const lights = colors.map(sprite);
-
+  // On short screens the podium can start below the fold. Prepare the
+  // textures shortly before it scrolls into view. Reduced motion still
+  // gets all three static medals immediately.
+  const nearby = motion?.enabled && window.IntersectionObserver &&
+    new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        nearby.unobserve(target);
+        mountMedal(target);
+      }
+    }, { rootMargin: "160px 0px" });
+  const lights = [];
   for (const canvas of document.querySelectorAll(".rank-orbit")) {
+    if (nearby) nearby.observe(canvas);
+    else mountMedal(canvas);
+  }
+  function mountMedal(canvas) {
     const ctx = canvas.getContext("2d");
-    if (!ctx) continue;
+    if (!ctx) return;
     const card = canvas.parentElement;
     const medal = card.querySelector(".rank-medal");
     const lane = Number(card.dataset.place);
@@ -135,7 +153,7 @@
       const rank = Number(medal.textContent) || lane;
       if (ink === colors[rank - 1]) return;
       ink = colors[rank - 1];
-      light = lights[rank - 1];
+      light = lights[rank - 1] ||= sprite(ink);
       draw();
     }
     function layout() {
@@ -283,4 +301,4 @@
     motion?.watch(canvas, draw);
   }
   movement.addEventListener("launch", () => trails.forEach(start => start()));
-})();
+});

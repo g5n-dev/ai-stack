@@ -12,6 +12,7 @@
   };
   function specification(name) {
     const unknown = { size: "", active: "" };
+    if (!/\d[bmt]/i.test(name)) return unknown;
     // A checkpoint may name a host model, a training duration, or data volume.
     // Only a reviewed card can establish the weights of these artifacts.
     if (/^(?:data2vec-audio-|metaclip-|dfn\d+b-clip-|finemath-ablation-|gneissweb\.|gemma-scope-|kvzap-|ahn-)/i.test(name)) return unknown;
@@ -24,12 +25,20 @@
     // Training token counts (FlexOlmo-7x7B-1T), data sets (3M),
     // component sizes and expert counts cannot establish total parameters.
     if (/\d+(?:x|×|b)\d+[bm](?=$|[-_ :])|[-_ ]\d+e(?=$|[-_ :])|(?:^|[-_ ])molmoe[-_ ]/i.test(name)) return unknown;
-    const sizes = [...name.matchAll(/(?:^|[-_ ])(\d+(?:\.\d+)?[bmt])(?:[-_ ]?a(\d+(?:\.\d+)?[bmt]))?(?=$|[-_ :])/ig)];
-    const weights = sizes.filter(m => /b$/i.test(m[1]) || m[2]);
-    if (weights.length > 1) return unknown;
-    const chosen = weights[0] || (sizes.length === 1 && /m$/i.test(sizes[0][1]) ? sizes[0] : null);
-    const activeOnly = /(?:^|[-_ ])a(\d+(?:\.\d+)?[bmt])(?=$|[-_ :])/i.exec(name);
-    return { size: chosen?.[1].toUpperCase() || "", active: (chosen?.[2] || activeOnly?.[1] || "").toUpperCase() };
+    // One pass, stop on conflicting totals. Avoid allocating one iterator
+    // and two arrays per ID when the catalogue contains 10k+ checkpoints.
+    const units = /(?:^|[-_ ])(\d+(?:\.\d+)?[bmt])(?:[-_ ]?a(\d+(?:\.\d+)?[bmt]))?(?=$|[-_ :])/ig;
+    let chosen, only, count = 0, match;
+    while ((match = units.exec(name))) {
+      count++;
+      only = match;
+      if (!/b$/i.test(match[1]) && !match[2]) continue;
+      if (chosen) return unknown;
+      chosen = match;
+    }
+    if (!chosen && count === 1 && /m$/i.test(only[1])) chosen = only;
+    const activeOnly = chosen?.[2] || /(?:^|[-_ ])a(\d+(?:\.\d+)?[bmt])(?=$|[-_ :])/i.exec(name)?.[1];
+    return { size: chosen?.[1].toUpperCase() || "", active: activeOnly?.toUpperCase() || "" };
   }
   const bands = [
     ["small", "低于 1B", 1], ["1", "1–7B", 7], ["7", "7–14B", 14],
@@ -107,17 +116,29 @@
     const records = [];
     for (const [vendor, sheet] of Object.entries(data)) {
       const channel = vendor === "OpenRouter";
+      const origin = channel ? "https://openrouter.ai/" : "https://huggingface.co/";
+      const source = channel ? "channel" : "publisher";
       for (const entry of sheet.items) {
         const id = channel ? entry.id : entry;
         if (!/^[\w~-][\w.~-]*\/[\w~-][\w.:~-]*$/.test(id) || id.includes("..")) throw Error("invalid ID");
-        const [prefix, name] = id.split("/");
-        const org = aliases[prefix.toLowerCase()] || prefix;
-        const origin = channel ? "https://openrouter.ai/" : "https://huggingface.co/";
-        const spec = !channel && specs[id] ? { ...specs[id] } : specification(name);
-        if (spec.source) spec.card = spec.source;
-        records.push({ id, name, org, ...spec, band: bandOf(spec.size), link: origin + id,
-          source: channel ? "channel" : "publisher", offer: channel ? entry : null,
-          checked: sheet.checked, retained: sheet.retained, match: normalize(id) + " " + normalize(org) });
+        const separator = id.indexOf("/");
+        const prefix = id.slice(0, separator), name = id.slice(separator + 1);
+        const lower = prefix.toLowerCase();
+        const org = Object.hasOwn(aliases, lower) ? aliases[lower] : prefix;
+        const card = !channel && specs[id];
+        const spec = card || specification(name);
+        // Keep the common row shape stable. Only reviewed cards have extra
+        // metadata, and their provenance never replaces the directory source.
+        const row = { id, name, org, size: spec.size, active: spec.active, band: bandOf(spec.size),
+          link: origin + id, source, offer: channel ? entry : null,
+          checked: sheet.checked, retained: sheet.retained, match: "" };
+        if (card) {
+          const { source: reference, ...details } = card;
+          Object.assign(row, details);
+          row.checked = sheet.checked;
+          if (reference) row.card = reference;
+        } else if (spec.effective) row.effective = spec.effective;
+        records.push(row);
       }
     }
     return records;
@@ -171,6 +192,10 @@
     li.append(model, params, context, offer, source);
     return li;
   }
+  function searchKey(row) {
+    // Most visits browse by vendor or size without using the text box.
+    return row.match ||= normalize(row.id) + " " + normalize(row.org);
+  }
   function update(save = true) {
     if (!rows) return;
     const { q, org, source, size, active } = inputs;
@@ -183,7 +208,7 @@
     let matches = 0, offers = 0;
     for (const row of rows) {
       if ((vendor && row.org !== vendor) || (origin && row.source !== origin) ||
-          (activeSize && row.active !== activeSize) || (term && !row.match.includes(term))) continue;
+          (activeSize && row.active !== activeSize) || (term && !searchKey(row).includes(term))) continue;
       matches++;
       counts.set(row.band, (counts.get(row.band) || 0) + 1);
       if ((totalSize && row.size !== totalSize) || (band && row.band !== band)) continue;
@@ -222,9 +247,10 @@
     rows = flatten(data, specs);
     const unique = key => [...new Set(rows.map(r => r[key]).filter(Boolean))];
     const orgs = unique("org").sort((a, b) => a.localeCompare(b, "en"));
-    for (const org of orgs) inputs.org.add(new Option(org, org));
+    inputs.org.append(...orgs.map(org => new Option(org, org)));
     for (const key of ["size", "active"]) {
-      for (const value of unique(key).sort((a, b) => billions(a) - billions(b))) inputs[key].add(new Option(value, value));
+      const sizes = unique(key).sort((a, b) => billions(a) - billions(b));
+      inputs[key].append(...sizes.map(value => new Option(value, value)));
     }
     for (const [id, label] of bands) {
       const button = elem("button");

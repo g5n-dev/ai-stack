@@ -36,7 +36,7 @@
   {{- end -}}
   {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
-    "Files" (slice "motion.js" "particles.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-board.js")) -}}
+    "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-board.js" "particles.js")) -}}
   {{- $css := print (readFile "static/css/discovery.css") "\n" (readFile "static/css/model-board.css") -}}
   {{- $sheet := resources.FromString "css/leaderboards.css" $css | minify | fingerprint -}}
   {{ partial "site-head.html" (dict "Page" . "Description" .Description "Styles" (slice $sheet.RelPermalink)
@@ -120,7 +120,7 @@
             </svg>回放
           </button>
         </div>
-        {{ partial "model-year.html" . }}
+        <template id="rank-year-template">{{ partial "model-year.html" . }}</template>
         <div id="rank-lanes" class="rank-lanes" role="group" aria-label="按名次变化筛选，查看本期完整列表">
           {{- range slice "up" "down" "new" -}}
             <button type="button" class="rank-lane" data-move="{{ . }}" aria-controls="rank-rows"

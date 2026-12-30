@@ -1700,6 +1700,31 @@ def test_model_prices_have_sources_context_and_units(page: Page, site_url: str) 
     assert _basic_wcag_violations(page) == []
 
 
+def test_model_catalog_direct_link_skips_hidden_ranking_effects_until_needed(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 390, "height": 720})
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(...args) {
+            if (this.matches(".rank-orbit,.rank-flight")) this.dataset.allocated = "1";
+            return getContext.apply(this, args);
+        };
+    """)
+    page.goto(f"{site_url}/models/?board=catalog&q=DeepSeek%20R1")
+    expect(page.locator("#catalog-list > li").first).to_contain_text(
+        re.compile(r"deepseek[_. -]?r1", re.I)
+    )
+    expect(page.locator("#rank-year-template")).to_have_count(1)
+    expect(page.locator("#rank-annual, #rank-board canvas[data-allocated]")).to_have_count(0)
+    page.locator('[data-rank-group="公开评测"]').click()
+    page.locator("#rank-podium").scroll_into_view_if_needed()
+    expect(page.locator(".rank-orbit[data-allocated]")).to_have_count(3)
+    page.wait_for_function("""() => [...document.querySelectorAll('.rank-orbit')].every(
+      e => e.getContext('2d').getImageData(0,0,e.width,e.height).data.some(x => x > 0))""")
+
+
 def test_model_catalog_filters_specs_without_borrowing_platform_prices(
     page: Page, site_url: str
 ) -> None:

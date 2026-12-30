@@ -184,7 +184,7 @@
   const readingIndex = reading?.index;
   const readingCache = new Map();
   if (reading?.preview) readingCache.set(readingIndex.arena[0], Promise.resolve(reading.preview));
-  const boards = JSON.parse(panel.dataset.scores);
+  let boards;
   const tasks = JSON.parse(panel.dataset.tasks);
   const controls = [...document.querySelectorAll("[data-rank-group]")];
   const options = byId("options"), detail = byId("detail");
@@ -484,8 +484,15 @@
     for (const b of byId("periods").children) {
       b.setAttribute("aria-pressed", String(b.dataset.period === cadence));
     }
-    byId("annual").hidden = !annual;
-    if (annual) openChart(params);
+    if (annual) {
+      const template = byId("year-template");
+      if (template) template.replaceWith(template.content);
+      byId("annual").hidden = false;
+      openChart(params);
+    } else {
+      const panel = byId("annual");
+      if (panel) panel.hidden = true;
+    }
     const period = byId("period"), quiet = byId("quiet"), lanes = byId("lanes");
     const hasSource = task ? Boolean(prev) : indexed.some(row => row.movement);
     const changed = groups.up.length + groups.down.length + groups.new.length;
@@ -1074,6 +1081,15 @@
     paint(true);
   }
 
+  // Measure both tab strips together after rendering. Reading scrollWidth
+  // between two DOM mutations forces a partial layout of the whole board.
+  let alignFrame;
+  function alignTabs() {
+    alignFrame = 0;
+    const nav = byId("controls");
+    revealActive(nav, nav.querySelector("[aria-current]"));
+    if (!panel.hidden) revealActive(options, options.querySelector("[data-active=true]"));
+  }
   function render(params) {
     unpark();
     ++chartToken;
@@ -1085,7 +1101,9 @@
     document.getElementById("price-room").hidden = requested !== "prices";
     document.getElementById("model-catalog").hidden = requested !== "catalog";
     const isHeat = requested === "heat" || (!requested && params.has("days"));
-    const matching = tasks.find(t => t.key === requested && boards[t.key]);
+    // Heat, prices and catalogue routes don't read full benchmark tables.
+    if (!view && !isHeat) boards ||= JSON.parse(panel.dataset.scores);
+    const matching = !view && !isHeat && tasks.find(t => t.key === requested && boards[t.key]);
     featured = !isHeat && (!matching || (matching.feature && params.get("view") === "featured"));
     task = isHeat ? null : matching || tasks.find(t => t.feature);
     days = params.get("days") === "7" ? 7 : 30;
@@ -1095,8 +1113,7 @@
       else control.removeAttribute("aria-current");
     }
     document.body.dataset.cadence = view ? requested : isHeat ? "heat" : params.get("period") === "year" ? "year" : "compare";
-    const nav = byId("controls");
-    revealActive(nav, nav.querySelector("[aria-current]"));
+    if (!alignFrame) alignFrame = requestAnimationFrame(alignTabs);
     if (view) {
       generation++;
       if (requested === "prices") root.AIStackPrices.show(params);
@@ -1118,7 +1135,6 @@
     byId("title").textContent = task ? task.title + " · " + task.label : "模型系列热度";
     const caption = byId("caption"), source = byId("source");
     renderChoices(group);
-    revealActive(options, options.querySelector("[data-active=true]"));
     const labels = byId("labels");
     const names = task ? ["名次", "模型", task.lower ? "错误率 ↓" : "分值 ↑", task.metric] :
       ["名次", "模型系列", "每日提及", "篇数", "较上期"];
