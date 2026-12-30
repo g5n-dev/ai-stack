@@ -45,7 +45,9 @@
 
 [![输入 opus5.6 后分任务查看不同配置的名次、分值、原榜与相关文章](./docs/assets/readme/model-lookup.webp)](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter)
 
-筛选型号、尺寸或按成本排序时保留原名次，前三席也保持不变。另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 19 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
+试试输入完整型号 [DeepSeek-V3](https://ai-stack.site/models/?board=arena&q=DeepSeek-V3#rank-filter)。即使带后缀的版本得分更高，页面也会优先选中原型号，并在其他任务的预览中为它保留位置。筛选尺寸或按成本排序时保留原名次，前三席也保持不变。
+
+另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 19 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
 
 <details>
 <summary><strong>这份快照收录了多少数据？</strong></summary>

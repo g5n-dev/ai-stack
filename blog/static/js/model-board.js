@@ -52,6 +52,17 @@
   function matchingRows(rows, term, accepts) {
     return rows.filter(r => r.match.includes(term) && accepts(r.item));
   }
+  // A base model can rank below many variants. Reserve preview places for
+  // complete names, then show the chosen configurations in benchmark order.
+  function previewRows(rows, term, limit) {
+    if (rows.length <= limit) return rows;
+    const chosen = new Set(rows.filter(r => r.match === term).slice(0, limit));
+    for (const row of rows) {
+      if (chosen.size === limit) break;
+      chosen.add(row);
+    }
+    return rows.filter(row => chosen.has(row));
+  }
   const categories = {
     "asr-zh": /\b(asr|speech (recognition|to text)|transcrib\w*|transcript\w*|whisper\w*)\b|语音识别|语音转写/i,
     agent: /\b(agentic|ai agents?|computer use|tool use|tool calling)\b|智能体|工具调用/i,
@@ -97,7 +108,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { heat, normal, related, modelQuery, compact, rankedRows, matchingRows };
+    module.exports = { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows };
     return;
   }
 
@@ -471,12 +482,13 @@
       if (board.retained) header.append(node("span", "rank-stamp retained", "沿用 " + board.checked + " 核验结果"));
       if (rows.length > preview) header.append(link("查看全部 " + rows.length + " 条 →", "?" + params + "#rank-filter"));
       group.append(header);
-      for (const { item, position } of rows.slice(0, preview)) {
+      for (const { item, position, match } of previewRows(rows, term, preview)) {
         params.set("model", identity(item));
         const entry = link("", "?" + params + "#rank-filter");
         entry.className = "rank-match";
         const name = node("span", "", item.name);
-        const tag = [annotation(item), item.record].filter(Boolean).join(" · ");
+        const exact = rows.length > preview && match === term ? "完整型号匹配" : "";
+        const tag = [exact, annotation(item), item.record].filter(Boolean).join(" · ");
         if (tag) name.append(node("small", "", tag));
         entry.append(node("span", "", "第 " + position + " 名"), name,
           node("b", "", displayScore(item, other)), node("span", "", "→"));
@@ -495,7 +507,7 @@
     const picks = byId("picks"), limit = 25;
     byId("query-label").textContent = task ? "跨评测查找模型" : "在热度榜中筛选系列";
     filter.placeholder = task ? "搜索型号，如 opus5.6" : "查找模型系列";
-    filter.value = task ? (params.get("q") || "").slice(0, 80) : "";
+    filter.value = task ? (params.get("q") || "").slice(0, filter.maxLength) : "";
     directory.sizeOptions(size, task ? indexed.map(r => dimensions(r.item)) : [], params);
     sort.hidden = !hasCost;
     let order = hasCost && params.get("sort") === "price" ? "price" : "score", page = 0, expanded = false;
@@ -514,6 +526,7 @@
         filter.scrollIntoView({ block: "start" });
       }
     }
+    let previousTerm = "";
     function paint(initial = false) {
       const term = compact(filter.value);
       const accepts = item => !size.value || directory.accepts(dimensions(item), size.value);
@@ -536,8 +549,13 @@
         return entry;
       }));
       const requested = initial ? params.get("model") : selected;
-      const index = shown.findIndex(r => identity(r.item) === requested);
-      if (initial && index >= 0) page = Math.floor(index / limit);
+      const requestedIndex = shown.findIndex(r => identity(r.item) === requested);
+      const exact = task && term ? shown.findIndex(r => r.match === term) : -1;
+      // Keep an explicit selection on reload and when the user changes sort.
+      const preferExact = exact >= 0 && (requestedIndex < 0 || (!initial && term !== previousTerm));
+      const index = preferExact ? exact : requestedIndex;
+      previousTerm = term;
+      if (index >= 0 && (initial || index === exact)) page = Math.floor(index / limit);
       paginate();
       const target = shown[index]?.item || shown[0]?.item;
       if (target) {

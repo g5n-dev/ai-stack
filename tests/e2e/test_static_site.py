@@ -785,6 +785,43 @@ def test_model_lookup_keeps_task_metrics_and_links_outside_the_current_list(
         expect(page.locator(selector)).to_be_hidden()
 
 
+def test_model_lookup_prioritizes_the_complete_name_without_renumbering(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=arena")
+    field = page.locator("#rank-filter")
+    board = page.locator("#rank-board")
+    scores = json.loads(board.get_attribute("data-scores") or "{}")
+    name = "DeepSeek-V3"
+    field.fill("DeepSeek")
+    field.press_sequentially("-V3")
+    expect(page.locator("#rank-model")).to_have_text(name)
+    for key in ["arena", "arena-zh"]:
+        rows = [r["name"] for r in scores[key]["rows"]]
+        position = rows.index(name) + 1
+        if key == "arena":
+            active = page.locator('.rank-entry[aria-pressed="true"]')
+            expect(active).to_have_attribute("data-position", str(position))
+            expect(active).to_be_visible()
+        else:
+            other = page.locator(f'.rank-group[data-key="{key}"] .rank-match')
+            exact = other.filter(has_text="完整型号匹配")
+            expect(exact).to_contain_text(f"第 {position} 名")
+            expect(exact).to_contain_text(name)
+    variant = page.locator(".rank-entry", has_text="DeepSeek-V3.2").first
+    selected = variant.get_attribute("data-model")
+    variant.click()
+    page.reload()
+    expect(page.locator("#rank-model")).to_have_text(selected)
+    page.locator('[data-sort="price"]').click()
+    expect(page.locator("#rank-model")).to_have_text(selected)
+    longest = max((r["name"] for data in scores.values() for r in data["rows"]), key=len)
+    assert len(longest) <= int(field.get_attribute("maxlength"))
+    field.fill(longest)
+    page.reload()
+    expect(field).to_have_value(longest)
+
+
 def test_model_board_preserves_size_filter_rank_and_card_source(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 840})
     page.goto(f"{site_url}/models/?board=arena&q=Qwen&size=35B")

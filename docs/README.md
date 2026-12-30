@@ -241,7 +241,9 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 [模型榜单](https://ai-stack.site/models/)打开时先展示公开评测。19 项评测各自排名。点选指标，再点前三席或列表中的模型查看资料与文章。按名称匹配时保留版本号，只有同系列或同任务的背景材料时会单独注明。评测列表每页 25 项，可展开全部。按型号查找或按成本排序时保留原名次，前三席始终按评测成绩展示。
 
-点「跨榜查型号」，或在榜单上方的搜索框输入 [opus5.6](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter) 或 [Fable](https://ai-stack.site/models/?board=arena&q=Fable#rank-filter)。搜索忽略空格和大小写，按任务分组，每组预览至多三条。可以进入分榜查看全部匹配。即使当前榜没有记录，仍会显示其他评测的结果。总参数或激活量条件对分组结果同样生效，按成本排序只影响当前列表。
+点「跨榜查型号」，或在榜单上方的搜索框输入 [opus5.6](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter) 或 [Fable](https://ai-stack.site/models/?board=arena&q=Fable#rank-filter)。搜索忽略空格和大小写，按任务分组。即使当前榜没有记录，仍会显示其他评测的结果。总参数或激活量条件对分组结果同样生效，按成本排序只影响当前列表。
+
+每组最多预览三条，优先保留完整型号，按原名次排列。例如输入 [DeepSeek-V3](https://ai-stack.site/models/?board=arena&q=DeepSeek-V3#rank-filter) 可以同时匹配 V3、V3.1、V3.2，详情优先打开 V3。点「查看全部」进入分榜。手动选定的版本和同名记录的编号会随链接保留。
 
 点分组标题直达官方来源，点记录打开该任务并选中对应配置。链接保留查询词、规格与条目标识，支持复制、刷新和浏览器返回。保留原榜顺序的项目可能出现相同显示分数、不同名次。按单项指标重排的项目同分并列。不同任务的分数不能直接相加。站内热度、模型库和报价表分别检索。
 

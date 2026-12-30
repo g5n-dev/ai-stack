@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import test from "node:test";
 
 const require = createRequire(import.meta.url);
-const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows } =
+const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
 
@@ -26,6 +26,21 @@ test("model lookup keeps source order, original positions and the exact configur
   assert.deepEqual(rankedRows(rows, "arc2").map(r => r.position), [1, 2, 2, 4, 5]);
   const heatRows = [4, 4, 1].map((count, i) => ({ name: String(i), count }));
   assert.deepEqual(rankedRows(heatRows).map(r => r.position), [1, 1, 3]);
+});
+
+test("a full model name stays in the preview even below newer variants and tied entries", () => {
+  const rows = rankedRows([
+    { name: "DeepSeek-V3.2", score: 97 },
+    { name: "DeepSeek-V3.1", score: 96 },
+    { name: "DeepSeek-V3 (0324)", score: 95 },
+    { name: "DeepSeek-V3", score: 95 },
+    { name: "DeepSeek-V3", score: 95, record: "second" },
+  ], "arena");
+  const preview = term => previewRows(rows, compact(term), 3).map(r => r.position);
+  assert.deepEqual(preview("DeepSeek"), [1, 2, 3]);
+  assert.deepEqual(preview("DeepSeek V3"), [1, 4, 5]);
+  assert.deepEqual(preview("DeepSeek-V3.1"), [1, 2, 3]);
+  assert.deepEqual(rows.map(r => r.position), [1, 2, 3, 4, 5]);
 });
 
 test("a size filter applies to every matching configuration without changing the index", () => {
