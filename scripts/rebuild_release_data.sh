@@ -8,6 +8,9 @@ export PYTHONPATH="${PYTHONPATH:-$(pwd)}"
 # consume previously captured evidence, but it must never mutate or re-fetch
 # historical Posts while producing deterministic derived assets.
 python3 scripts/repair_historical_content.py --check
+python3 scripts/model_benchmarks.py --check
+python3 -m scripts.model_prices --check
+python3 -m scripts.model_catalog --check
 
 # PR1 兼容尚无 lineage 的 main；第二门加入配置后即 fail-closed 强制。
 if [[ -f config/lineage.yaml ]]; then

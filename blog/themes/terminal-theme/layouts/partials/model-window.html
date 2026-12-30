@@ -1,0 +1,28 @@
+{{- /* Keep both periods on the exact Trending clock and resolve to eligible posts.
+      Only the small set with a named model needs to ship to the browser. */ -}}
+{{- $site := . -}}
+{{- $history := partialCached "topic-history.html" $site $site.Language.Lang -}}
+{{- $series := $site.Data.model_series -}}
+{{- $quality := ($site.Data.content_quality | default dict).pages | default dict -}}
+{{- $seen := newScratch -}}
+{{- $articles := slice -}}
+{{- range $row := sort ($history.observations | default slice) "at" "desc" -}}
+  {{- if or ($seen.Get $row.url) (not (findRE "^/posts/[^/?#]+/$" $row.url 1)) -}}{{- continue -}}{{- end -}}
+  {{- with $site.GetPage (urls.Parse $row.url).Path -}}
+    {{- $status := (index $quality .File.Path | default dict).status | default "" -}}
+    {{- if or (ne .Title $row.title) .Params.archived .Params.lineage_noindex .Params.noindex (in (slice "archived" "quarantined") $status) -}}{{- continue -}}{{- end -}}
+    {{- $seen.Set $row.url true -}}
+    {{- $names := slice -}}
+    {{- $text := replaceRE "[‐‑‒–—−]" "-" (lower (printf "%s\n%s" .Title (delimit ($row.terms | default slice) "\n"))) -}}
+    {{- range $label, $pattern := $series -}}
+      {{- if findRE $pattern $text 1 -}}{{- $names = $names | append $label -}}{{- end -}}
+    {{- end -}}
+    {{- if $names -}}
+      {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+      {{- $articles = $articles | append (dict "title" .Title "url" .RelPermalink "source" $info.source
+        "date" (.Date.Format "2006-01-02") "at" (time.AsTime $row.at).Unix "models" $names
+        "excerpt" (partial "search-excerpt.html" .) "rewrite" (eq .Params.content_mode "evidence_backed_rewrite")) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "end" ($history.end | default 0) "articles" $articles) -}}

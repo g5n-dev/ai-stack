@@ -109,7 +109,7 @@ def test_deploy_uses_a_fail_closed_least_privilege_job_flow() -> None:
         "workflow_dispatch": {
             "inputs": {
                 "refresh_data": {
-                    "description": "Crawl and regenerate Post-derived data before deploy",
+                    "description": "Refresh articles and model leaderboards before deploy",
                     "required": "false",
                     "default": "true",
                     "type": "boolean",

@@ -1,0 +1,696 @@
+"""Read public score tables during a data refresh. All builds verify the saved copy offline."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, date, datetime
+from decimal import ROUND_HALF_UP, Decimal
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+import requests
+from bs4 import BeautifulSoup
+
+FILE = Path("blog/data/model_benchmarks.json")
+LIMIT = 15
+HELM = "https://storage.googleapis.com/crfm-helm-public/lite/benchmark_output/releases"
+HELM_CONFIG = "https://crfm.stanford.edu/helm/lite/latest/config.js"
+# Fixed routes and page-specific title markers keep the tasks independent,
+# even when a publisher serves the generic landing page with a 200 status.
+ARENAS = {
+    "arena": ("chat/text", "Text Arena"),
+    "arena-zh": ("chat/text/chinese", "Best LLM for Chinese"),
+    "vision": ("chat/vision", "Vision Arena"),
+    "image": ("image/text-to-image", "Text-to-Image"),
+    "image-edit": ("image/image-edit/single-image", "Best AI for Single-Image Editing"),
+    "video": ("video/text-to-video", "Text-to-Video"),
+    "i2v": ("video/image-to-video", "Image-to-Video"),
+    "video-edit": ("video/video-edit", "Video Edit Arena"),
+    "webdev": ("code/webdev", "WebDev Arena"),
+    "agent": ("agent", "Agent Arena"),
+}
+ARC = "https://arcprize.org/leaderboard"
+SWE = "https://www.swebench.com/"
+MMMU = "https://mmmu-benchmark.github.io/leaderboard_data.json"
+ASR = "https://hf-audio-open-asr-leaderboard.hf.space"
+TTS = "https://hf-audio-open-tts-leaderboard.hf.space"
+FIXED = {
+    "mmmu": "MMMU-Pro",
+    "arc2": "ARC-AGI-2",
+    "arc3": "ARC-AGI-3 Standard",
+    "swe": "SWE-bench Verified",
+}
+LOWER = {"asr-zh", "asr-en", "tts-en", "tts-zh"}
+SOURCES = (*ARENAS, *FIXED, "helm", "asr-zh", "asr-en", "tts-en", "tts-zh")
+VERSION = r"v[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}"
+CARD = re.compile(r"https://huggingface\.co/[\w-]+/[\w.-]+", re.ASCII)
+PROFILE = re.compile(r"[\w-]+(?:\.[\w-]+)*", re.ASCII)
+ARC_PROFILE = re.compile(r"https://arcprize\.org/results/[a-zA-Z0-9_-]+")
+
+# The source may include arbitrary links. Use an external reference only
+# when both its label and its exact destination match a reviewed pair.
+# New models are ranked even when they have no reviewed external reference.
+DOCUMENTS = {
+    "Chance Vision 1.5": "https://www.chance.vision/",
+    "Chance Vision 1.5 Pro": "https://www.chancevision.ai",
+    "GPT-5.1 Thinking": "https://openai.com/index/gpt-5-1-for-developers/",
+    "GPT-5.2 Thinking w/o tools": "https://openai.com/index/introducing-gpt-5-2/",
+    "GPT-5.4 Thinking w/o tools": "https://openai.com/index/introducing-gpt-5-4/",
+    "GPT-5.5 w/o tools": "https://openai.com/index/introducing-gpt-5-5/",
+    "GPT-5.6 Sol w/o tools": "https://openai.com/index/gpt-5-6/",
+    "GPT-5.6 Terra w/o tools": "https://openai.com/index/gpt-5-6/",
+    "Gemini 3.0 Deep-Think": "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_deep_think_model_evaluation.pdf",
+    "Gemini 3.0 Flash": "https://blog.google/products/gemini/gemini-3-flash/",
+    "Gemini 3.0 Pro": "https://blog.google/products/gemini/gemini-3/#gemini-3",
+    "Gemini 3.1 Pro Thinking (High)": "https://deepmind.google/models/gemini/pro/",
+    "Gemini 3.5 Flash": "https://deepmind.google/models/model-cards/gemini-3-5-flash/",
+    "Muse Spark Thinking": "https://ai.meta.com/blog/introducing-muse-spark-msl/",
+    "Sonaflow/bessel-consensus3-r1": "https://besselaudio.com/model-card",
+    "assemblyai/assemblyai-stt-3-7": "https://www.assemblyai.com/docs/getting-started/models#assemblyai-stt-3-7",
+    "iMed-6 Horus": "https://arxiv.org/abs/2503.21836",
+    "kiefer/sophea-asr-k2": "https://platform.sophea.ai/docs",
+    "microsoft/azure-speech-09-2026": "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/llm-speech?tabs=new-foundry%2Cmacos%2Cwindows&pivots=programming-language-rest",
+    "modulate/multilingual": "https://docs.modulate.ai/api-reference/stt/batch-multilingual-vfast",
+    "openai/gpt-transcribe": "https://platform.openai.com/docs/guides/speech-to-text",
+    "oruk/oruk-flagship": "https://oruk.ai/docs#models",
+    "p99lab/audrey-1": "https://www.p99lab.com/docs/audrey",
+    "speechmatics/melia-1": "https://docs.speechmatics.com/speech-to-text/batch/quickstart",
+    "sprag/symphony": "https://sprag.ai/models/symphony",
+}
+
+
+def arena_url(key):
+    return "https://arena.ai/leaderboard/" + ARENAS[key][0]
+
+
+def approved_reference(key, name, url):
+    if not isinstance(url, str) or not url:
+        return False
+    if key in ARENAS:
+        prefix = arena_url(key) + "/models/"
+        return url.startswith(prefix) and bool(PROFILE.fullmatch(url[len(prefix) :]))
+    if key in ("arc2", "arc3"):
+        return bool(ARC_PROFILE.fullmatch(url))
+    if key in LOWER and CARD.fullmatch(url):
+        return not url.endswith(("/..", "/."))
+    return (key in LOWER or key == "mmmu") and url == DOCUMENTS.get(name)
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def read(url, *, payload=None, pagination=False):
+    """No credentials, source-supplied URLs, redirects or unbounded downloads."""
+    started = time.monotonic()
+    with requests.Session() as client:
+        # Keep the runner’s TLS trust store and proxy settings, never use .netrc.
+        client.auth = lambda request: request
+        with client.request(
+            "GET" if payload is None else "POST",
+            url,
+            json=payload,
+            timeout=(5, 20),
+            stream=True,
+            allow_redirects=False,
+            headers={"User-Agent": "AI-Stack/1.0 public rankings (+https://ai-stack.site/models/)"},
+        ) as response:
+            require(response.status_code == 200, "unexpected response")
+            body = bytearray()
+            for chunk in response.iter_content(65536):
+                require(time.monotonic() - started < 32, "slow response")
+                require(len(body) + len(chunk) <= 8 * 1024 * 1024, "response too large")
+                body.extend(chunk)
+            if pagination:
+                return body.decode("utf-8"), response.links.get("next", {}).get("url")
+            return body.decode("utf-8"), response.headers.get("Last-Modified")
+
+
+def number(value, limit=100):
+    require(type(value) in (int, float) and math.isfinite(value), "invalid number")
+    require(0 <= value <= limit, "score out of range")
+    return value
+
+
+def table(key, rows, as_of, edition, **extra):
+    # Preserve the publisher's order when the displayed precision hides a tie.
+    rows.sort(key=lambda item: item["score"], reverse=key not in LOWER)
+    return {
+        "as_of": as_of,
+        "edition": edition,
+        "rows": rows,
+        **extra,
+    }
+
+
+def helm_scores(data, version, day):
+    group = next(g for g in data if g["title"] == "Accuracy")
+    columns = [item["value"] for item in group["header"]]
+    require(columns[:2] == ["Model", "Mean win rate"], "unknown HELM metric")
+    require(group["header"][1].get("lower_is_better") is False, "HELM direction changed")
+    rows = []
+    for cells in group["rows"]:
+        if cells[1].get("value") is not None:
+            rows.append(
+                {"name": cells[0]["value"], "score": round(number(cells[1]["value"], 1) * 100, 2)}
+            )
+    return table("helm", rows, day, version)
+
+
+def fetch_helm():
+    config, _ = read(HELM_CONFIG)
+    version = re.search(r'window\.RELEASE\s*=\s*"(' + VERSION + r')"', config)
+    require(version, "no HELM release")
+    raw, modified = read(f"{HELM}/{version[1]}/groups/core_scenarios.json")
+    day = parsedate_to_datetime(modified).date().isoformat()
+    return helm_scores(json.loads(raw), version[1], day)
+
+
+def cost_unit(key):
+    if key in ("video", "i2v", "video-edit"):
+        return "video"
+    if key in ("image", "image-edit"):
+        return "image"
+    return "task"
+
+
+def arena_payload(page):
+    """Read the published View all data as JSON. Never run upstream JavaScript."""
+    marker = "self.__next_f.push("
+    chunks = []
+    for script in page.select("script:not([src])"):
+        text = script.get_text().strip()
+        if text.startswith(marker):
+            values, _ = json.JSONDecoder().raw_decode(text[len(marker) :])
+            if values[0] == 1:
+                require(isinstance(values[1], str), "bad Arena data chunk")
+                chunks.append(values[1])
+    return "".join(chunks)
+
+
+def arena_section(payload, key):
+    tag = '"' + key + '":'
+    require(payload.count(tag + "{") == 1, "ambiguous Arena source")
+    start = payload.index(tag + "{") + len(tag)
+    return json.JSONDecoder().raw_decode(payload, start)[0]
+
+
+def arena_cost(entry):
+    # Keep the public board's two decimal places and one-cent display floor.
+    # Suppress thin samples, including unpriced tasks with zero placeholders.
+    if entry is None:
+        return None
+    priced, total = entry["pricedSampleCount"], entry["totalSampleCount"]
+    require(type(priced) is int and type(total) is int and 0 <= priced <= total, "bad samples")
+    if priced < 100 or priced * 2 < total:
+        return None
+    usd = number(entry["medianUsd"], 100000)
+    if usd <= 0:
+        return None
+    shown = Decimal.from_float(max(usd, 0.01)).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+    return float(shown)
+
+
+def expand_arena(page, key, visible, day, count):
+    # The JSON-LD list is the public roster. Only keep an entry if its name,
+    # position and profile agree with the corresponding score in View all.
+    records = [
+        json.loads(node.get_text()) for node in page.select('script[type="application/ld+json"]')
+    ]
+    lists = [v for v in records if isinstance(v, dict) and v.get("@type") == "ItemList"]
+    if not lists and count == len(visible):
+        return visible
+    require(len(lists) == 1 and lists[0]["url"] == arena_url(key), "wrong public roster")
+    roster = lists[0]["itemListElement"]
+    payload = arena_payload(page)
+    agent = key == "agent"
+    data = arena_section(payload, "snapshot" if agent else "leaderboard")
+    scores = data["rows" if agent else "entries"]
+    total = data["modelCount" if agent else "totalModels"]
+    require(
+        len(scores) == len(roster) == lists[0]["numberOfItems"] == total <= 3000
+        and (not count or count == total),
+        "incomplete public roster",
+    )
+    require(data["lastUpdated" if agent else "voteCutoffISOString"][:10] == day, "wrong date")
+    costs = arena_section(payload, "costStats" if agent else "initialBattleCost")["entries"]
+    field = "contenderName" if agent else "modelKey"
+    by_model = {v[field]: v for v in costs}
+    require(len(costs) == len(by_model), "ambiguous cost")
+    copies = Counter(x["name"].casefold() for x in roster)
+    rows = []
+    for pos, (card, result) in enumerate(zip(roster, scores, strict=True), 1):
+        require(card["position"] == result["rank"] == pos, "Arena rank mismatch")
+        name = card["name"]
+        require(name == result["model" if agent else "modelDisplayName"], "Arena name mismatch")
+        require(result.get("isPublic", True) is True, "model outside public roster")
+        token = result[field]
+        url = arena_url(key) + "/models/" + token
+        # The Chinese subcategory omits profile URLs from its JSON-LD.
+        require(card.get("url", url if key == "arena-zh" else None) == url, "profile mismatch")
+        require(approved_reference(key, name, url), "unsafe profile")
+        value = 1000 * (1 + result["avgScore"]["value"]) if agent else result["rating"]
+        row = {
+            "name": name,
+            "score": math.floor(number(value, 4000) + 0.5),
+            "p50_usd": arena_cost(by_model.get(token)),
+            "url": url,
+        }
+        if agent and result["releaseType"] in ("pre_release", "co_release"):
+            row["preliminary"] = True
+        if pos <= len(visible):
+            require(row == visible[pos - 1], "Arena display mismatch")
+        if copies[name.casefold()] > 1:
+            row["record"] = token
+        rows.append(row)
+    return rows
+
+
+def arena_scores(html, key="arena"):
+    page = BeautifulSoup(html, "html.parser")
+    title = ARENAS[key][1]
+    require(title in page.title.get_text(), "wrong Arena page")
+    require(page.select_one("link[rel=canonical]")["href"] == arena_url(key), "wrong Arena board")
+    dates = {t["datetime"][:10] for t in page.select("time[datetime]")}
+    require(len(dates) == 1, "ambiguous Arena date")
+    text = page.get_text(" ", strip=True)
+    unit = cost_unit(key)
+    require(f"Cost per {unit} (P50)" in text, "Arena cost basis changed")
+    # First check the server-rendered portion. Video Edit may have fewer than
+    # fifteen models. Require every visible record before expanding the table.
+    count = re.search(r"\bvotes\s+(\d+) models\b", text)
+    available = int(count[1]) if count else LIMIT
+    require(available >= 3, "incomplete Arena board")
+    rows = []
+    for listing in page.select("ol"):
+        entries = listing.find_all("li", recursive=False)
+        if len(entries) < min(available, LIMIT) or not listing.select_one("[data-share-rank]"):
+            continue
+        for rank, item in enumerate(entries[:LIMIT], start=1):
+            cells = item.find_all("span", recursive=False)
+            require(int(cells[0].select_one("[data-share-rank]").text) == rank, "invalid rank")
+            model = cells[0].find("a", href=True)
+            url = "https://arena.ai" + model["href"]
+            require(approved_reference(key, "", url), "unexpected model link")
+            score = int(cells[1].get_text(strip=True).replace(",", ""))
+            field = cells[2]
+            require(field.get("data-share-measure") == "cost", "missing cost column")
+            raw_price = field.get_text(strip=True)
+            price = None
+            if raw_price not in ("N/A", "—", "-"):
+                require(re.fullmatch(r"\$\d{1,5}\.\d{2,6}", raw_price), "unknown cost format")
+                price = number(float(raw_price[1:]), 100000)
+            rows.append(
+                {
+                    "p50_usd": price,
+                    "name": model.get_text(" ", strip=True),
+                    "score": score,
+                    "url": url,
+                    **({"preliminary": True} if "Preliminary" in item.get_text() else {}),
+                }
+            )
+        break
+    require(len(rows) == min(available, LIMIT), "published Arena count mismatch")
+    rows = expand_arena(page, key, rows, next(iter(dates)), available if count else None)
+    require(
+        all(a["score"] >= b["score"] for a, b in zip(rows, rows[1:], strict=False)), "Arena order"
+    )
+    return table(key, rows, dates.pop(), title, cost_unit=unit, size=len(rows))
+
+
+def arc_scores(html, key):
+    # Each visible card contains the system's best result in each protocol.
+    # Never read the generic "Score" column; it follows the current UI selection.
+    page = BeautifulSoup(html, "html.parser")
+    require("ARC Prize" in page.title.get_text(), "wrong reasoning board")
+    column = {"arc2": "ARC-AGI-2", "arc3": "ARC-AGI-3 · Standard"}[key]
+    rows = []
+    dates = []
+    for card in page.select('table[aria-label$=" best result per benchmark"]'):
+        name = card["aria-label"].removesuffix(" best result per benchmark")
+        headings = [x.get_text(" ", strip=True) for x in card.select("th")]
+        cells = [x.get_text(" ", strip=True) for x in card.select("td")]
+        require(len(cells) == len(headings), "ambiguous ARC row")
+        score = cells[headings.index(column)]
+        stamp = cells[headings.index("Date")]
+        if score == "—" or stamp == "—" or name.startswith("Human "):
+            continue
+        require(re.fullmatch(r"\d+(?:\.\d+)?%", score), "ARC units")
+        row = {"name": name, "score": number(float(score[:-1]))}
+        link = card.select_one('a[href^="/results/"]')
+        if link and approved_reference(key, name, "https://arcprize.org" + link["href"]):
+            row["url"] = "https://arcprize.org" + link["href"]
+        rows.append(row)
+        dates.append(date.fromisoformat(stamp))
+    # Multiple efforts sometimes share a system label. Keep the best result on this task.
+    unique = {}
+    for row in rows:
+        name = row["name"]
+        if name not in unique or row["score"] > unique[name]["score"]:
+            unique[name] = row
+    return table(key, list(unique.values()), max(dates).isoformat(), FIXED[key])
+
+
+def swe_scores(html):
+    # Compare Verified runs with the same agent family. The model's effort
+    # setting and release identifier remain part of the displayed label.
+    page = BeautifulSoup(html, "html.parser")
+    require("SWE-bench" in page.title.get_text(), "wrong SWE-bench page")
+    data = json.loads(page.select_one("script#leaderboard-data[type='application/json']").string)
+    results = next(group["results"] for group in data if group["name"] == "Verified")
+    rows = []
+    dates = []
+    for result in results:
+        if result.get("agent") != "mini-SWE-agent" or result.get("warning"):
+            continue
+        rows.append(
+            {
+                "name": result["name"],
+                "score": number(result["resolved"]),
+                "team_checked": result.get("checked") is True,
+            }
+        )
+        dates.append(date.fromisoformat(result["date"]))
+    return table("swe", rows, max(dates).isoformat(), FIXED["swe"])
+
+
+def mmmu_scores(data):
+    rows = []
+    dates = []
+    for item in data["leaderboardData"]:
+        info, scores = item["info"], item.get("pro") or {}
+        if info["type"] not in ("open_source", "proprietary"):
+            continue
+        if scores.get("overall") in (None, "", "-"):
+            continue
+        # Exclude explicitly tool-assisted runs; keep the original model label.
+        if re.search(r"\b(?:w/|with)\s+(?:tools?|python|code interpreter)\b", info["name"], re.I):
+            continue
+        require(scores.get("source") in (None, "author"), "unknown MMMU attribution")
+        require(type(scores["overall"]) in (int, float, str), "invalid accuracy")
+        score = number(float(scores["overall"]))
+        row = {"name": info["name"], "score": score, "author": scores.get("source") == "author"}
+        if info.get("size") not in (None, "", "-"):
+            require(re.fullmatch(r"\d+(?:\.\d+)?B", info["size"]), "unknown MMMU size unit")
+            row["size_b"] = number(float(info["size"][:-1]), 100000)
+        if approved_reference("mmmu", row["name"], info.get("link")):
+            row["url"] = info["link"]
+        rows.append(row)
+        dates.append(date.fromisoformat(info["date"]))
+    return table("mmmu", rows, max(dates).isoformat(), "MMMU-Pro")
+
+
+def release(config):
+    latest = next(
+        c["props"]["choices"]
+        for c in config["components"]
+        if c["type"] == "dropdown" and c["props"].get("value") == "latest"
+    )
+    version = re.fullmatch(r"Latest results \((" + VERSION + r")\)", latest[0][0])
+    require(version and latest[1][0].startswith("(" + version[1] + " "), "unknown HF release")
+    return datetime.strptime(latest[1][1], "%d-%m-%Y").date().isoformat(), version[1]
+
+
+def speech_scores(frame, metric, key, stamp, **info):
+    headings = frame["headers"]
+    require([h.lower() for h in headings[:2]] == ["rank", "model"], "unrecognized HF table")
+    column = headings.index(metric)
+    rows = []
+    for rank, data in enumerate(frame["data"], start=1):
+        if data[column] in ("", "NA", None, "-"):
+            continue
+        score = number(data[column])
+        if key != "asr-zh":
+            # Chinese uses the individual language column, not multilingual rank.
+            require(
+                rank == data[0] and (not rows or rows[-1]["score"] <= score),
+                "unexpected speech rank or order",
+            )
+        link = BeautifulSoup(data[1], "html.parser").find("a", href=True)
+        require(link, "missing model label")
+        row = {"name": link.get_text(" ", strip=True), "score": score}
+        if "Size (B)" in headings:
+            size = data[headings.index("Size (B)")]
+            if size not in (None, "", "-", "NA"):
+                row["size_b"] = number(size, 100000)
+        if approved_reference(key, row["name"], link["href"]):
+            row["url"] = link["href"]
+        rows.append(row)
+    return table(key, rows, *stamp, **info)
+
+
+def asr_scores(config, key):
+    frames = [c["props"]["value"] for c in config["components"] if c["type"] == "dataframe"]
+    if key == "asr-zh":
+        frame = next(
+            t for t in frames if "Average ER ⬇️" in t["headers"] and "🇨🇳 Chinese" in t["headers"]
+        )
+        return speech_scores(frame, "🇨🇳 Chinese", key, release(config))
+    frame = next(
+        t for t in frames if "Average WER ⬇️" in t["headers"] and "AMI-Cleaned" in t["headers"]
+    )
+    return speech_scores(frame, "Average WER ⬇️", key, release(config))
+
+
+def fetch_tts(key="tts-en", config=None):
+    # The public Open TTS page fills its English results on load. Read only
+    # the score frame from that UI call; no synthesis, voting or media requests.
+    if config is None:
+        config = json.loads(read(TTS + "/config")[0])
+    event = next(x for x in config["dependencies"] if x.get("api_name") == "_apply_deeplink")
+    controls = {x["id"]: x for x in config["components"]}
+    values = [controls[k]["props"].get("value") for k in event["inputs"]]
+    version, _, size, _, languages, datasets, clone, _, category = values
+    require(
+        version == "latest"
+        and languages == ["🇬🇧 English"]
+        and clone is False
+        and category == "all",
+        "changed TTS defaults",
+    )
+    require(
+        isinstance(datasets, list)
+        and 2 <= len(datasets) <= 24
+        and all(isinstance(s, str) and len(s) <= 64 for s in datasets),
+        "TTS datasets",
+    )
+    endpoint = TTS + "/gradio_api/call/_apply_deeplink"
+    if key == "tts-zh":
+        languages = ["🇨🇳 Chinese"]
+        choices = controls[event["inputs"][4]]["props"]["choices"]
+        require(any(item[1] == languages[0] for item in choices), "missing Chinese selector")
+    params = ["latest", "", number(size, 1000), 10, languages, datasets, False, [], "all"]
+    event_id = json.loads(read(endpoint, payload={"data": params})[0])["event_id"]
+    require(re.fullmatch("[a-f0-9]{32}", event_id), "invalid event")
+    result = read(endpoint + "/" + event_id)[0]
+    event = result.split("event: complete\n", 1)
+    require(len(event) == 2, "incomplete score response")
+    line = next(x for x in event[1].splitlines() if x.startswith("data: ["))
+    cells = json.loads(line[6:])
+    frame = cells[4].get("value", cells[4])
+    return speech_scores(frame, "Average ER ⬇️", key, release(config), datasets=len(datasets))
+
+
+def validate_board(key, board, today):
+    fields = {"edition", "as_of", "checked", "rows", "retained"}
+    if key in ARENAS:
+        fields.update(("cost_unit", "size"))
+        require(board["cost_unit"] == cost_unit(key), "wrong cost denominator")
+        require(type(board["size"]) is int and 3 <= board["size"] <= 3000, "bad list size")
+    if key.startswith("tts-"):
+        fields.add("datasets")
+        require(
+            type(board["datasets"]) is int and 2 <= board["datasets"] <= 24, "TTS dataset count"
+        )
+    require(set(board) == fields and type(board["retained"]) is bool, "unknown board fields")
+    for key_date in ("as_of", "checked"):
+        stamp = board[key_date]
+        require(date.fromisoformat(stamp).isoformat() == stamp, "noncanonical date")
+    require(
+        date.fromisoformat(board["as_of"]) <= date.fromisoformat(board["checked"]) <= today,
+        "invalid source dates",
+    )
+    if key in FIXED or key in ARENAS:
+        expected = FIXED[key] if key in FIXED else ARENAS[key][1]
+        require(board["edition"] == expected, "unknown task")
+    else:
+        require(re.fullmatch(VERSION, board["edition"]), "unknown version")
+    rows = board["rows"]
+    require(
+        isinstance(rows, list)
+        and (len(rows) == board["size"] if key in ARENAS else LIMIT <= len(rows) <= 3000),
+        "incomplete result",
+    )
+    names = set()
+    copies = Counter(row["name"].casefold() for row in rows)
+    profiles = set()
+    previous = None
+    for row in rows:
+        allowed = {"name", "score"}
+        if "size_b" in row and (key in LOWER or key == "mmmu"):
+            allowed.add("size_b")
+            require(number(row["size_b"], 100000) > 0, "bad size")
+        if key == "mmmu":
+            allowed.add("author")
+            require(type(row["author"]) is bool, "missing attribution")
+        if key == "swe":
+            allowed.add("team_checked")
+            require(type(row["team_checked"]) is bool, "missing verification flag")
+        if key in ARENAS:
+            allowed.add("p50_usd")
+            if row["p50_usd"] is not None:
+                require(number(row["p50_usd"], 100000) > 0, "unpriced sample")
+            require(row["url"] not in profiles, "duplicate Arena profile")
+            profiles.add(row["url"])
+            if copies[row["name"].casefold()] > 1:
+                allowed.add("record")
+                require(row["record"] == row["url"].rsplit("/", 1)[-1], "ambiguous model")
+        if key in ARENAS and "preliminary" in row:
+            allowed.add("preliminary")
+            require(row["preliminary"] is True, "invalid status")
+        if "url" in row:
+            require(approved_reference(key, row["name"], row["url"]), "unsupported external link")
+            allowed.add("url")
+        require(set(row) == allowed, "unknown row fields")
+        name = row["name"]
+        require(
+            name
+            and name == name.strip()
+            and name.isprintable()
+            and len(name) <= 120
+            and not any(c in name for c in "<>{}")
+            and "://" not in name,
+            "bad model name",
+        )
+        identity = row.get("record", name).casefold()
+        require(identity not in names, "duplicate model")
+        names.add(identity)
+        score = number(row["score"], 4000 if key in ARENAS else 100)
+        if key in ARENAS:
+            require(type(score) is int and score >= 100, "bad Arena score")
+        if previous is not None:
+            require((previous <= score if key in LOWER else previous >= score), "wrong sort order")
+        previous = score
+    require(rows[0]["score"] != rows[-1]["score"], "flat scoreboard")
+    if key in ARENAS:
+        require(any(row["p50_usd"] is not None for row in rows), "blank cost column")
+
+
+def verify(boards, today):
+    require(set(boards) == set(SOURCES), "incomplete source set")
+    for key in SOURCES:
+        validate_board(key, boards[key], today)
+
+
+def collect():
+    # Reuse each public source response for all its metrics. Each table has
+    # its own validation/fallback, even for two columns from the same page.
+    sources = {
+        "helm": fetch_helm,
+        "mmmu": lambda: mmmu_scores(json.loads(read(MMMU)[0])),
+        "swe": lambda: swe_scores(read(SWE)[0]),
+        "arc": lambda: read(ARC)[0],
+        "asr": lambda: json.loads(read(ASR + "/config")[0]),
+        "tts": lambda: json.loads(read(TTS + "/config")[0]),
+        **{name: (lambda k=name: arena_scores(read(arena_url(k))[0], k)) for name in ARENAS},
+    }
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = {name: pool.submit(fetch) for name, fetch in sources.items()}
+        for key in SOURCES:
+            if key.startswith("asr-"):
+                yield key, lambda name=key: asr_scores(jobs["asr"].result(), name)
+            elif key.startswith("tts-"):
+                yield key, lambda name=key: fetch_tts(name, jobs["tts"].result())
+            elif key in ("arc2", "arc3"):
+                yield key, lambda name=key: arc_scores(jobs["arc"].result(), name)
+            else:
+                yield key, jobs[key].result
+
+
+def refresh(previous, today, sources):
+    result = {}
+    for key, fetch in sources:
+        try:
+            board = dict(fetch(), checked=today.isoformat(), retained=False)
+            validate_board(key, board, today)
+            if key in previous:
+                last = previous[key]
+                require(board["as_of"] >= last["as_of"], "older upstream snapshot")
+                require(len(board["rows"]) * 2 >= len(last["rows"]), "unexpected source truncation")
+                if key in LOWER or key == "helm":
+
+                    def release_number(data):
+                        return tuple(map(int, data["edition"][1:].split(".")))
+
+                    require(release_number(board) >= release_number(last), "older upstream version")
+            print(
+                f"Model board {key}: {len(board['rows'])} rows {board['edition']} {board['as_of']}"
+            )
+        except (
+            ValueError,
+            RecursionError,
+            TypeError,
+            KeyError,
+            IndexError,
+            AttributeError,
+            StopIteration,
+            OverflowError,
+            requests.RequestException,
+        ) as exc:
+            # No upstream text, cookies, headers or markup enter CI logs or output.
+            if key not in previous:
+                raise ValueError(f"Missing initial trusted snapshot for {key}") from exc
+            board = dict(previous[key], retained=True)
+            print(f"::warning::{key} retained from {board['checked']} ({type(exc).__name__})")
+        result[key] = board
+    verify(result, today)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    options = parser.add_mutually_exclusive_group(required=True)
+    options.add_argument(
+        "--refresh", action="store_true", help="Fetch only official public leaderboards."
+    )
+    options.add_argument("--check", action="store_true", help="Check the committed copy offline.")
+    args = parser.parse_args()
+    today = datetime.now(UTC).date()
+    boards = {}
+    if FILE.exists() or args.check:
+        boards = json.loads(FILE.read_bytes())
+        verify(boards, today)
+    if args.refresh:
+        result = refresh(boards, today, collect())
+        if result != boards:
+            temp = FILE.with_suffix(".tmp")
+            temp.write_text(
+                json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                encoding="utf-8",
+            )
+            temp.replace(FILE)
+    else:
+        print(f"{len(boards)} boards, {sum(len(b['rows']) for b in boards.values())} results.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        AttributeError,
+        OverflowError,
+        OSError,
+    ) as e:
+        sys.exit(f"Model benchmark validation failed ({type(e).__name__}).")

@@ -4,7 +4,7 @@
   --pulse-column: minmax(0, 2.18fr) minmax(338px, 1fr);
   --pulse-gap: clamp(16px, 1.65vw, 28px);
 }
-.discovery-home, .trends-body, .topic-page, .search-page {
+.discovery-home, .trends-body, .topic-page, .search-page, .model-page {
   color: var(--pulse-text);
   background: radial-gradient(ellipse 68% 670px at 72% 0, #0a2134, transparent),
     radial-gradient(ellipse 56% 450px at 92% 18%, #16183d42, transparent), #060c16;
@@ -14,11 +14,11 @@
   font-family: var(--site-font-sans);
   color-scheme: dark;
 }
-:where(.discovery-home, .trends-body, .topic-page, .search-page) :is(button, a, input, summary, [tabindex]):focus-visible {
+:where(.discovery-home, .trends-body, .topic-page, .search-page, .model-page) :is(button, a, input, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--pulse-cyan);
   outline-offset: 2px;
 }
-:where(.discovery-home, .trends-body, .topic-page, .search-page) :is(summary, button) { cursor: pointer; }
+:where(.discovery-home, .trends-body, .topic-page, .search-page, .model-page) :is(summary, button) { cursor: pointer; }
 .kw [hidden], .pulse-hero [hidden], .home-entries [hidden], .topic-page [hidden] { display: none; }
 .pulse-hero {
   display: flex;

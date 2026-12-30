@@ -1,0 +1,50 @@
+{{- /* The search preview needs only three links per period. Use the same
+      de-duplicated, eligible articles and period boundaries as /models/. */ -}}
+{{- $window := partialCached "model-window.html" . .Language.Lang -}}
+{{- $url := "models/" | relURL -}}
+<nav class="model-preview" aria-label="模型热度和公开评测">
+  <h3 class="site-section-title">模型热度</h3>
+  <input class="sr-only" name="preview-days" id="preview-week" type="radio" value="7">
+  <label for="preview-week">7 天</label>
+  <input class="sr-only" name="preview-days" id="preview-month" type="radio" value="30" checked>
+  <label for="preview-month">30 天</label>
+  <a href="{{ $url }}?board=heat" class="model-preview__all">完整榜单 ↗</a>
+  {{- range $days := slice 7 30 -}}
+    {{- $span := mul $days 86400 -}}
+    {{- $start := sub $window.end $span -}}
+    {{- $current := newScratch -}}
+    {{- $previous := newScratch -}}
+    {{- range $window.articles -}}
+      {{- if lt .at (sub $start $span) -}}{{- continue -}}{{- end -}}
+      {{- $counts := cond (lt .at $start) $previous $current -}}
+      {{- range .models -}}{{- $counts.Add . 1 -}}{{- end -}}
+    {{- end -}}
+    <div class="model-preview__links" data-period="{{ $days }}">
+      {{- $rows := slice -}}
+      {{- range $model, $n := $current.Values -}}
+        {{- $rows = $rows | append (dict "name" $model "count" $n) -}}
+      {{- end -}}
+      {{- range first 3 (sort $rows "count" "desc") -}}
+        {{- $delta := sub .count ($previous.Get .name | default 0) -}}
+        <a href="{{ $url }}?board=heat&amp;days={{ $days }}&amp;model={{ .name }}">
+          <strong>{{ .name }}</strong>
+          <span>{{ .count }} 篇</span>
+          <span class="model-preview__delta" data-direction="{{ cond (gt $delta 0) "up" (cond (lt $delta 0) "down" "equal") }}">
+            <span class="sr-only">较前 {{ $days }} 天</span>
+            {{- if gt $delta 0 }}+{{ $delta }}{{ else if lt $delta 0 }}−{{ mul -1 $delta }}{{ else }}持平{{ end -}}
+          </span>
+        </a>
+      {{- else -}}<p>这段时间还没有模型提及记录。</p>{{- end -}}
+    </div>
+  {{- end -}}
+  <div class="model-preview__tasks">
+    <span>公开评测</span>
+    {{- $groups := newScratch -}}
+    {{- range .Data.model_tasks -}}
+      {{- if not ($groups.Get .group) -}}
+        <a href="{{ $url }}?board={{ .key }}">{{ .group }} ↗</a>
+        {{- $groups.Set .group true -}}
+      {{- end -}}
+    {{- end -}}
+  </div>
+</nav>

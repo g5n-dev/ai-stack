@@ -9,7 +9,7 @@
 <a href="https://github.com/g5n-dev/ai-stack/actions/workflows/monitoring.yml"><img alt="新鲜度监控" src="https://img.shields.io/github/actions/workflow/status/g5n-dev/ai-stack/monitoring.yml?branch=main&amp;label=Freshness&amp;style=flat-square" /></a>
 <img alt="Hugo Extended 0.153.4" src="https://img.shields.io/badge/Hugo_Extended-0.153.4-00A89B?style=flat-square" />
 
-<p><a href="https://ai-stack.site/"><strong>首页</strong></a> · <a href="https://ai-stack.site/scenarios/"><strong>技术图谱</strong></a> · <a href="https://ai-stack.site/trends/"><strong>关键词趋势</strong></a> · <a href="https://ai-stack.site/tags/"><strong>技术词典</strong></a> · <a href="#-60-秒开始"><strong>本地启动</strong></a> · <a href="./docs/README.md"><strong>使用文档</strong></a></p>
+<p><a href="https://ai-stack.site/"><strong>首页</strong></a> · <a href="https://ai-stack.site/scenarios/"><strong>技术图谱</strong></a> · <a href="https://ai-stack.site/trends/"><strong>关键词趋势</strong></a> · <a href="https://ai-stack.site/models/"><strong>模型榜单</strong></a> · <a href="https://ai-stack.site/tags/"><strong>技术词典</strong></a> · <a href="#-60-秒开始"><strong>本地启动</strong></a> · <a href="./docs/README.md"><strong>使用文档</strong></a></p>
 </div>
 
 ## 从信息洪流到可追溯洞察
@@ -147,6 +147,8 @@
 ![每小时定时或手动刷新时采集整理，普通 main 推送沿用仓库快照。两条路径经过校验、保存、构建和发布。](./docs/assets/readme/pipeline.svg)
 
 每小时第 17 分钟由 GitHub Actions 调度采集。CI 从 arXiv、GitHub Trending、Hacker News、掘金和博客播客获取素材。写入时按来源证据决定能整理到哪一步。发布前重建事件谱系、趋势和图谱，再用 Hugo 与 Pagefind 生成静态站点。
+
+[模型榜单](https://ai-stack.site/models/)默认显示公开评测。先选任务，再看分数、方法和相关文章。[模型库](https://ai-stack.site/models/?board=catalog)支持按版本、总参数和激活参数查找型号。[API 价格](https://ai-stack.site/models/?board=prices)列出报价出处，按所选用量估算费用。[站内热度](https://ai-stack.site/models/?board=heat)按近 7 天或 30 天的提及篇数排序，另列与上期的差值。详见[指标与更新方式](./docs/README.md#模型榜单)。
 
 每次成功刷新数据都会更新 [Trending 趋势看板](https://ai-stack.site/trends/)和图谱。24 小时、7 天和 30 天窗口以最近一次采集为终点。即使没有新文章，过期的事件也会移出窗口。「最近采集」和最新事件的时间分开显示。
 

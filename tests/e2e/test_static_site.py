@@ -506,6 +506,376 @@ def test_search_page_passes_basic_automated_wcag_checks(page: Page, site_url: st
     assert violations == []
 
 
+def test_model_heat_uses_two_equal_windows_and_search_shortcuts(page: Page, site_url: str) -> None:
+    requests = []
+    page.on("request", lambda r: requests.append(urlparse(r.url).path))
+    page.goto(f"{site_url}/models/?board=heat")
+    panel = page.locator("#rank-board")
+    expect(panel).to_be_visible()
+    snapshot = json.loads(panel.get_attribute("data-window") or "{}")
+    end = snapshot["end"]
+    articles = snapshot["articles"]
+    assert len({row["url"] for row in articles}) == len(articles)
+    assert all(row["url"].startswith("/posts/") for row in articles)
+    expected = {}
+    for days in (30, 7):
+        page.locator("#rank-options").get_by_text(f"{days} 天", exact=True).click()
+        start = end - days * 86400
+        now = Counter(
+            name for doc in articles if start <= doc["at"] <= end for name in set(doc["models"])
+        )
+        previous = Counter(
+            name
+            for doc in articles
+            if start - days * 86400 <= doc["at"] < start
+            for name in set(doc["models"])
+        )
+        expected[days] = sorted(now, key=lambda name: (-now[name], name.casefold()))
+        assert page.locator(".rank-name").all_text_contents() == expected[days]
+        assert page.locator(".rank-value").all_text_contents() == [
+            f"{now[name]} 篇" for name in expected[days]
+        ]
+        assert page.locator(".rank-delta").all_text_contents() == [
+            f"{now[k] - previous[k]:+d}".replace("-", "−") if now[k] != previous[k] else "持平"
+            for k in expected[days]
+        ]
+        if now:
+            assert page.locator(".rank-spark").first.locator("i").count() == days
+            expect(page.locator("#rank-links a").first).to_have_attribute(
+                "href", re.compile("^/posts/")
+            )
+        else:
+            expect(page.locator("#rank-empty")).to_be_visible()
+    assert not any(path.startswith("/pagefind/") for path in requests)
+    page.goto(f"{site_url}/search/")
+    preview = page.locator(".model-preview")
+    if not preview.count():
+        assert not page.locator("#search-heat").count()
+        return
+    for days, period in ((30, "month"), (7, "week")):
+        preview.locator(f'label[for="preview-{period}"]').click()
+        visible = preview.locator(".model-preview__links:visible")
+        expect(visible).to_have_attribute("data-period", str(days))
+        assert visible.locator("strong").all_text_contents() == expected[days][:3]
+        for index, name in enumerate(expected[days][:3]):
+            href = visible.locator("a").nth(index).get_attribute("href") or ""
+            assert parse_qs(urlparse(href).query) == {
+                "board": ["heat"],
+                "days": [str(days)],
+                "model": [name],
+            }
+    if expected[7]:
+        preview.locator(".model-preview__links:visible a").last.click()
+        expect(page.locator("#rank-model")).to_have_text(expected[7][:3][-1])
+        expect(page.locator('#rank-options [aria-pressed="true"]')).to_have_text("7 天")
+
+
+def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_url: str) -> None:
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto(f"{site_url}/models/")
+    panel = page.locator("#rank-board")
+    expect(panel).to_have_attribute("data-mode", "arena")
+    expect(page.locator('#rank-controls [aria-current="page"]')).to_have_text("公开评测")
+    assert page.locator(".rank-task").count() == 4
+    assert not page.locator(".rank-orbit").evaluate_all(
+        "els => els.some(e => !e.getContext('2d').getImageData(0,0,e.width,e.height)"
+        ".data.some(x => x > 0))"
+    )
+    assert _basic_wcag_violations(page) == []
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    assert json.loads(panel.get_attribute("data-scores") or "{}") == scores
+    tasks = json.loads(panel.get_attribute("data-tasks") or "[]")
+    assert {t["key"] for t in tasks} == set(scores)
+    for task in tasks:
+        key = task["key"]
+        page.locator(f'[data-rank-group="{task["group"]}"]').click()
+        choice = page.locator("#rank-options button", has_text=task["label"])
+        choice.click()
+        expect(panel).to_have_attribute("data-mode", key)
+        expect(page.locator("#rank-caption a").first).to_have_attribute("href", task["url"])
+        expect(page.locator("#rank-explainer")).to_have_text(task["description"])
+        if task.get("method"):
+            expect(page.locator("#rank-caption a").last).to_have_attribute("href", task["method"])
+        expect(page.locator("#rank-caption")).to_contain_text(scores[key]["as_of"])
+        expect(page.locator("#rank-caption")).to_contain_text(
+            "越低越好" if task.get("lower") else "越高越好"
+        )
+        assert ("沿用" in page.locator("#rank-caption").inner_text()) == scores[key]["retained"]
+        expected = scores[key]["rows"]
+        actual = page.locator(".rank-entry").evaluate_all(
+            """rows => rows.map(row => [row.dataset.model,
+              row.querySelector('.rank-value').textContent, !!row.querySelector('small')])"""
+        )
+        assert len(actual) == len(expected)
+        for row, (name, value, annotated) in zip(expected, actual, strict=True):
+            assert name == row["name"]
+            assert annotated == bool(
+                row.get("author") or row.get("preliminary") or row.get("team_checked")
+            )
+            assert value.endswith("%") == (task["unit"] == "%")
+            assert float(value.replace(",", "").rstrip("%")) == row["score"]
+        assert page.locator(".rank-winner__name").all_text_contents() == [
+            r["name"] for r in expected[:3]
+        ]
+        assert page.locator(".rank-winner__result b").all_text_contents() == [
+            r[1] for r in actual[:3]
+        ]
+        page.locator(".rank-winner").nth(1).click()
+        expect(page.locator("#rank-model")).to_have_text(expected[1]["name"])
+        assert parse_qs(urlparse(page.url).query)["model"] == [expected[1]["name"]]
+        expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+        assert "暂时无法读取" not in page.locator("#rank-explanation").text_content()
+        for url in page.locator("#rank-links a").evaluate_all(
+            "xs => xs.map(x => x.getAttribute('href'))"
+        ):
+            assert url.startswith("/posts/")
+        if "url" in expected[1]:
+            expect(page.locator(".rank-outbound a").last).to_have_attribute(
+                "href", expected[1]["url"]
+            )
+        page.go_back()
+        expect(page.locator("#rank-model")).to_have_text(expected[0]["name"])
+    assert requests.count(f"{site_url}/pagefind/catalog.json") == 1
+    assert all(url.startswith(site_url + "/") for url in requests)
+    assert _basic_wcag_violations(page) == []
+
+
+def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_url: str) -> None:
+    page.goto(f"{site_url}/models/?board=arena")
+    rows = json.loads(page.locator("#rank-board").get_attribute("data-scores") or "{}")["arena"][
+        "rows"
+    ]
+    if len(rows) > 25:
+        page.locator("#rank-next").click()
+        expect(page.locator(".rank-entry:visible").first).to_have_attribute("data-position", "26")
+        page.locator("#rank-all").click()
+        expect(page.locator(".rank-entry:visible")).to_have_count(len(rows))
+    names = [r["name"] for r in rows][:3]
+    page.locator('[data-sort="price"]').click()
+    want = sorted(enumerate(rows, 1), key=lambda p: p[1]["p50_usd"] or float("inf"))
+    observed = page.locator("#rank-rows li").evaluate_all(
+        """items => items.map(li => [li.querySelector('button').dataset.position,
+             li.querySelector('a').getAttribute('href'),
+             li.querySelector('a').firstChild.textContent])"""
+    )
+    for (position, item), (number, source, value) in zip(want, observed, strict=True):
+        assert int(number) == position
+        assert source == "https://arena.ai/leaderboard/chat/text"
+        if item["p50_usd"] is None:
+            assert value == "—"
+        else:
+            assert float(value.replace(",", "").removeprefix("$")) == item["p50_usd"]
+    assert page.locator(".rank-winner__name").all_text_contents() == names
+    page.locator("#rank-filter").fill("unknown-model-version-000001")
+    expect(page.locator("#rank-unmatched")).to_be_visible()
+    assert "unknown-model-version-000001" in page.locator("#rank-catalog-link").get_attribute(
+        "href"
+    )
+    entries = [v for v in rows if v.get("record")]
+    if entries:
+        page.locator("#rank-filter").fill(entries[0]["name"])
+        chosen = page.locator(f'button.rank-entry[data-identity="{entries[0]["record"]}"]')
+        chosen.click()
+        expect(page.locator('.rank-entry[aria-pressed="true"]')).to_have_count(1)
+        page.reload()
+        expect(chosen).to_be_visible()
+        expect(chosen).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".rank-outbound a").last).to_have_attribute("href", entries[0]["url"])
+
+
+def test_model_board_preserves_size_filter_rank_and_card_source(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 840})
+    page.goto(f"{site_url}/models/?board=arena&q=Qwen&size=35B")
+    size = page.locator("#rank-size")
+    buttons = page.locator("#rank-rows .rank-entry")
+    expect(size).to_have_value("size:35B")
+    expect(page.locator("#rank-filter")).to_have_value("Qwen")
+    scores = json.loads(page.locator("#rank-board").get_attribute("data-scores") or "{}")
+    rows = [r["name"] for r in scores["arena"]["rows"]]
+    assert page.locator(".rank-winner__name").all_text_contents() == rows[:3]
+    assert buttons.count() > 0
+    for button in buttons.all():
+        pos = int(button.get_attribute("data-position")) - 1
+        assert rows[pos] == button.get_attribute("data-model")
+        assert "qwen" in rows[pos].lower()
+        assert "35B" in button.locator(".rank-size").text_content()
+    page.locator("#rank-filter").fill("DeepSeek")
+    size.select_option("active:37B")
+    expect(buttons.first).to_be_visible()
+    expect(page.locator("#rank-summary")).to_contain_text("总量 671B · 激活 37B")
+    expect(page.locator("#rank-summary a", has_text="参数来源")).to_have_attribute(
+        "href",
+        re.compile(r"^https://huggingface.co/deepseek-ai/[^/]+/blob/[a-f0-9]{40}/README.md$"),
+    )
+    assert parse_qs(urlparse(page.url).query)["active"] == ["37B"]
+    page.reload()
+    expect(size).to_have_value("active:37B")
+    expect(page.locator("#rank-filter")).to_have_value("DeepSeek")
+    expect(page.locator("#rank-summary")).to_contain_text("激活 37B")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator(".rank-winner").first.click()
+    expect(page.locator("#rank-model")).to_have_text(rows[0])
+    page.reload()
+    expect(page.locator("#rank-model")).to_have_text(rows[0])
+    expect(size).to_have_value("")
+    page.locator('[data-rank-group="站内热度"]').click()
+    expect(size).to_be_hidden()
+    assert _basic_wcag_violations(page) == []
+
+
+def test_model_prices_keep_parameter_and_resolution_filters_separate(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=prices&kind=text&q=Qwen3.5&size=35B")
+    rows = page.locator("#price-rows li")
+    expect(rows.first).to_contain_text("qwen3.5-35b-a3b")
+    expect(rows.first).to_contain_text("总量 35B · 激活 3B")
+    expect(rows.first.locator("a", has_text="模型卡")).to_have_attribute(
+        "href", re.compile(r"/Qwen/Qwen3\.5-35B-A3B/blob/[a-f0-9]{40}/README\.md$")
+    )
+    expect(page.locator("#price-size")).to_be_hidden()
+    page.locator("#price-params").select_option("active:3B")
+    assert parse_qs(urlparse(page.url).query)["active"] == ["3B"]
+    page.locator("#price-query").fill("DeepSeek")
+    expect(rows).to_have_count(0)
+    target = page.locator("#price-legend a").get_attribute("href")
+    assert parse_qs(urlparse(target).query) == {
+        "board": ["catalog"],
+        "q": ["DeepSeek"],
+        "active": ["3B"],
+    }
+    page.locator('[data-price-kind="video"]').click()
+    expect(page.locator("#price-size")).to_be_visible()
+    expect(page.locator("#price-params")).to_be_hidden()
+    expect(rows.first).to_be_visible()
+    page.go_back()
+    expect(page.locator("#price-params")).to_have_value("active:3B")
+    expect(rows).to_have_count(0)
+
+
+def test_model_prices_have_sources_context_and_units(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 840})
+    page.goto(f"{site_url}/models/?board=prices")
+    room = page.locator("#price-room")
+    expect(room).to_be_visible()
+    expect(page.locator("#rank-board")).to_be_hidden()
+    sheets = json.loads((ROOT / "blog/data/model_prices.json").read_bytes())
+    assert json.loads(room.get_attribute("data-price-sheets") or "{}") == sheets
+    for kind in ("video", "audio", "tts", "picture", "image", "text"):
+        page.locator(f'[data-price-kind="{kind}"]').click()
+        rows = page.locator("#price-rows li").evaluate_all(
+            """list => list.map(el => [el.children[0].querySelector('a').getAttribute('href'),
+            el.children[2].querySelector('strong').textContent,
+            el.children[3].querySelector('a').href,
+            el.children[3].querySelector('small').textContent, el.innerText])"""
+        )
+        assert rows
+        prev = -1.0
+        for search, estimate, url, date, description in rows:
+            assert search.startswith("/search/?q=")
+            current = float(estimate.split("$")[1].replace(",", ""))
+            assert current >= prev and "undefined" not in description
+            prev = current
+            vendor = next(s for s in sheets.values() if s["source"] == url.split("#")[0])
+            assert vendor["checked"] in date and ("沿用" in date) == vendor["retained"]
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator("#price-query").fill("DeepSeek")
+    page.locator("#price-count").fill("100000")
+    page.locator("#price-output").fill("3000")
+    expect(page.locator("#price-rows")).to_contain_text("峰时")
+    expect(page.locator("#price-rows")).to_contain_text("谷时")
+    for item in sheets["DeepSeek"]["rates"]:
+        row = page.locator(f'#price-rows [data-basis="{item["basis"]}"]', has_text=item["name"])
+        expect(row).to_have_count(1)
+        amount = float(row.locator("strong").inner_text().split("$")[1])
+        assert amount == pytest.approx((100000 * item["input"] + 3000 * item["output"]) / 1e6)
+    page.reload()
+    expect(page.locator("#price-output")).to_have_value("3000")
+    page.locator("#price-count").fill("-1")
+    expect(page.locator("#price-rows strong").first).to_have_text("—")
+    page.locator('[data-price-kind="video"]').click()
+    page.locator("#price-size").select_option("720p")
+    sizes = page.locator("#price-rows li > div:first-child small").all_text_contents()
+    assert sizes and set(sizes) == {"720p"}
+    assert _basic_wcag_violations(page) == []
+
+
+def test_model_catalog_filters_specs_without_borrowing_platform_prices(
+    page: Page, site_url: str
+) -> None:
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.set_viewport_size({"width": 360, "height": 810})
+    page.goto(f"{site_url}/models/")
+    assert not any("model-catalog.json" in url for url in requests)
+    page.locator('[data-rank-group="模型库"]').click()
+    items = page.locator("#catalog-list li")
+    expect(items.first).to_be_visible()
+    page.locator(".catalog-quick button", has_text="Qwen").click()
+    page.locator("#catalog-source").select_option("publisher")
+    page.locator("#catalog-size").select_option("0.8B")
+    page.locator("#catalog-q").fill("Qwen3.5-0.8B")
+    small = items.filter(has=page.locator("a", has_text=re.compile("^Qwen/Qwen3[.]5-0[.]8B$")))
+    expect(small).to_be_visible()
+    expect(small.locator(":scope > div").first).to_contain_text("0.8B")
+    expect(small.locator(":scope > div").nth(1)).to_have_text("—")
+    expect(small.locator("a").last).to_have_attribute(
+        "href", "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+    )
+    page.reload()
+    expect(small).to_be_visible()
+    page.locator("#catalog-clear").click()
+    page.locator("#catalog-q").fill("AHN-DN-for-Qwen-2.5-Instruct-14B")
+    expect(items.first.locator(":scope > div").first).to_contain_text("组件 51.1M")
+    page.locator("#catalog-size").select_option("14B")
+    expect(items).to_have_count(0)
+    page.locator("#catalog-clear").click()
+    page.locator(".catalog-quick button", has_text="DeepSeek").click()
+    page.locator("#catalog-active").select_option("37B")
+    expect(items.first).to_contain_text("激活 37B")
+    expect(items.first).to_contain_text("671B")
+    card = items.first.locator('a[title*="参数来源"]')
+    expect(card).to_have_attribute(
+        "href",
+        re.compile(r"^https://huggingface.co/deepseek-ai/[^/]+/blob/[a-f0-9]{40}/README.md$"),
+    )
+    page.locator("#catalog-clear").click()
+    page.locator('[data-band="small"]').click()
+    expect(page.locator('[data-band="small"]')).to_have_attribute("aria-pressed", "true")
+    page.locator("#catalog-clear").click()
+    page.locator("#catalog-next").click()
+    expect(page.locator("#catalog-page")).to_contain_text("2 /")
+    page.locator("#catalog-source").select_option("channel")
+    expect(items.first.locator("a").last).to_have_attribute(
+        "href", re.compile("^https://openrouter.ai/")
+    )
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert _basic_wcag_violations(page) == []
+    page.locator('[data-rank-group="公开评测"]').click()
+    expect(page.locator("#rank-board")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#catalog-source")).to_have_value("channel")
+    assert all(url.startswith(site_url + "/") for url in requests)
+
+
+def test_model_board_mobile_keeps_official_information_if_catalog_fails(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.route("**/pagefind/catalog.json", lambda route: route.fulfill(status=503, body=""))
+    page.goto(f"{site_url}/models/?board=asr-zh")
+    expect(page.locator("#rank-explanation")).to_contain_text("暂时无法读取")
+    row = page.locator(".rank-entry").nth(2)
+    row.click()
+    expect(page.locator("#rank-model")).to_be_focused()
+    expect(page.locator(".rank-outbound a").first).to_be_in_viewport()
+    expect(page.locator("#rank-links a")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator(".rank-back").click()
+    expect(page.locator("#rank-controls")).to_be_in_viewport()
+
+
 def test_trends_initializes_and_all_primary_controls_change_real_state(
     page: Page, site_url: str
 ) -> None:
@@ -688,6 +1058,7 @@ def test_all_regular_modules_share_one_dom_typography_hierarchy(
         "/posts/",
         "/archive/",
         "/search/",
+        "/models/",
         "/tags/",
         "/categories/",
         "/trends/rag/",

@@ -1,0 +1,41 @@
+<section id="price-room" aria-labelledby="price-title" data-price-sheets="{{ .Site.Data.model_prices | jsonify }}"
+         data-search="{{ "search/" | relURL }}" hidden>
+  <nav class="price-types" aria-label="选择 API 计价方式">
+    <a href="{{ .RelPermalink }}?board=prices&amp;kind=video" data-price-kind="video">视频</a>
+    <a href="{{ .RelPermalink }}?board=prices&amp;kind=text" data-price-kind="text">LLM</a>
+    <a href="{{ .RelPermalink }}?board=prices&amp;kind=audio" data-price-kind="audio">语音时长</a>
+    <a href="{{ .RelPermalink }}?board=prices&amp;kind=tts" data-price-kind="tts">语音合成</a>
+    <a href="{{ .RelPermalink }}?board=prices&amp;kind=picture" data-price-kind="picture">图像张数</a>
+    <a href="{{ .RelPermalink }}?board=prices&amp;kind=image" data-price-kind="image">图像 token</a>
+  </nav>
+  <div class="price-estimator">
+    <div>
+      <h2 id="price-title" class="site-section-title">API 价格</h2>
+      <p id="price-caption"></p>
+    </div>
+    <div id="price-fields">
+      <label id="price-count-label"><span id="price-count-name">生成时长</span>
+        <input id="price-count" type="number" min="1" step="1" value="10" inputmode="numeric">
+      </label>
+      <label id="price-output-label" hidden><span id="price-output-name">输出 token</span>
+        <input id="price-output" type="number" min="0" step="1" value="2000" inputmode="numeric">
+      </label>
+    </div>
+  </div>
+  <div class="price-filter">
+    <label class="sr-only" for="price-query">查找 API 或厂商</label>
+    <input id="price-query" type="search" placeholder="模型或厂商" maxlength="80" autocomplete="off">
+    <select id="price-params" aria-label="按总参数或激活参数筛选报价" hidden></select>
+    <label id="price-size-label">分辨率
+      <select id="price-size" aria-label="选择输出分辨率"></select>
+    </label>
+    <div id="price-quick" role="group" aria-label="常用模型"></div>
+    <a href="?board=catalog&amp;source=channel">OpenRouter 平台价格 ↗</a>
+  </div>
+  <p id="price-legend" role="status" aria-live="polite"></p>
+  <div class="price-labels" aria-hidden="true">
+    <span>模型与规格</span><span>官方计费口径</span><span>费用估算 · USD</span><span>来源与核验日期</span>
+  </div>
+  <ul id="price-rows" aria-label="厂商公开费率与估算结果"></ul>
+  <p class="price-notes">按公开美元单价估算所选用量。未计入缓存、工具、税费、折扣、免费额度和额外模态。模型的可选时长和输入限制以来源页为准。</p>
+</section>

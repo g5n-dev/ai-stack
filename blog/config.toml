@@ -103,14 +103,19 @@ url = "/trends/"
 weight = 5
 
 [[menu.main]]
+name = "模型榜"
+url = "/models/"
+weight = 6
+
+[[menu.main]]
 name = "图谱"
 url = "/scenarios/"
-weight = 6
+weight = 7
 
 [[menu.main]]
 name = "关于"
 url = "/about/"
-weight = 7
+weight = 8
 
 [outputs]
 home = ["HTML", "RSS"]

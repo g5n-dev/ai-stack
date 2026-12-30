@@ -1,0 +1,37 @@
+<section id="model-catalog" aria-labelledby="catalog-title" hidden
+         data-specs="{{ .Site.Data.model_sizes | jsonify }}"
+         data-file="{{ "data/model-catalog.json" | relURL }}?v={{ sha256 (readFile "static/data/model-catalog.json") }}"
+         data-search="{{ "search/" | relURL }}">
+  <h2 id="catalog-title" class="site-section-title">模型库</h2>
+  <p class="catalog-info">M、B、T 分别表示百万、十亿、万亿。优先显示模型卡的参数值，其余采用型号标称值。组件参数单列，未确认的数值显示为「—」。</p>
+  <div class="catalog-tools">
+    <label><span>名称或版本</span>
+      <input id="catalog-q" type="search" placeholder="如 Qwen3.5-0.8B" maxlength="100" autocomplete="off">
+    </label>
+    <label><span>数据来源</span>
+      <select id="catalog-source">
+        <option value="">全部来源</option>
+        <option value="publisher">发布方仓库</option>
+        <option value="channel">OpenRouter 平台</option>
+      </select>
+    </label>
+    <label><span>发布方或系列</span><select id="catalog-org"><option value="">全部系列</option></select></label>
+    <label><span>总参数规格</span><select id="catalog-size"><option value="">全部规格</option></select></label>
+    <label><span>激活参数</span><select id="catalog-active"><option value="">全部规格</option></select></label>
+    <button type="button" id="catalog-clear">重置</button>
+  </div>
+  <div class="catalog-quick" role="group" aria-label="常用模型系列"></div>
+  <div class="catalog-bands" id="catalog-bands" role="group" aria-label="按总参数规格筛选"></div>
+  <p id="catalog-status" role="status" aria-live="polite">正在打开模型库…</p>
+  <div id="catalog-view" hidden>
+    <div class="catalog-labels" aria-hidden="true"><span>模型与版本</span><span>参数规格</span><span>上下文 · token</span><span>平台价 · 美元 / 百万 token</span><span>出处与核验日期</span></div>
+    <ul id="catalog-list" aria-label="模型规格及来源"></ul>
+    <div class="catalog-pages">
+      <button type="button" id="catalog-prev">上一页</button>
+      <span id="catalog-page"></span>
+      <button type="button" id="catalog-next">下一页</button>
+    </div>
+    <p class="catalog-info">区间含下限，不含上限。分档统计按总参数规格，只有主干、有效或激活参数的条目归入「总量未标」。型号中的规格为发布方标称值。点击模型名查看站内文章，点击来源核对详情。未收录的数据用「—」表示。</p>
+    <p class="catalog-info">平台价取 OpenRouter 公布的基础输入和输出费率，分档与其他计费项目以模型详情为准。打开<a href="?board=prices&amp;kind=text">厂商价目表</a>可查看直售费率。</p>
+  </div>
+</section>

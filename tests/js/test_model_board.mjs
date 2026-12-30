@@ -1,0 +1,221 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import test from "node:test";
+
+const require = createRequire(import.meta.url);
+const { heat, normal, related, modelQuery } = require("../../blog/static/js/model-board.js");
+const DAY = 86400;
+
+for (const days of [7, 30]) {
+  test("model heat, bins and comparisons use the same " + days + "-day cutoff", () => {
+    const end = DAY * 90, start = end - days * DAY;
+    const articles = [
+      { url: "expired", models: ["Claude"], at: start - days * DAY - 1 },
+      { url: "outside", models: ["GPT"], at: end + 1 },
+      { url: "prior", models: ["Claude", "GPT"], at: start - days * DAY },
+      { url: "priorOnly", models: ["Llama", "GPT"], at: start - 1 },
+      { url: "current", models: ["Claude", "Claude", "GPT"], at: start },
+      { url: "current", models: ["Claude", "GPT"], at: start - 1 },
+      { url: "last", models: ["Claude", "Gemini"], at: end },
+    ];
+    const rows = heat({ end, articles }, days);
+    assert.deepEqual(rows.map(r => [r.name, r.count, r.previous]), [
+      ["Claude", 2, 1], ["Gemini", 1, 0], ["GPT", 1, 2],
+    ]);
+    assert.deepEqual(rows[0].docs.map(d => d.url), ["last", "current"]);
+    assert.equal(rows[0].bins.length, days);
+    assert.equal(rows[0].bins[0], 1);
+    assert.equal(rows[0].bins.at(-1), 1);
+    for (const row of rows) assert.equal(row.bins.reduce((n, v) => n + v, 0), row.count);
+    assert.equal(heat({ end, articles: [] }, days).length, 0);
+  });
+}
+
+function evidence(titles, name, key = "arena") {
+  return related(titles.map(title => ({ title, match: normal(title) })), { name }, key);
+}
+
+test("a name takes priority over its family, with no cross-version substring match", () => {
+  const res = evidence(["OpenAI", "GPT-4.1", "GPT-4o", "GPT-40", "GPT‑4. A review"], "GPT-4 (0613)");
+  assert.equal(res.label, "标题含模型名");
+  assert.deepEqual(res.docs.map(d => d.title), ["GPT‑4. A review"]);
+  assert.equal(evidence(["Claude Opus 4.65"], "Claude Opus 4.6 (Max)").label, "同系列文章");
+  assert.equal(evidence(["Qwen 3.5 VS GPT‑5.6 Sol"], "GPT-5.6 Sol w/o tools", "mmmu").docs.length, 1);
+  assert.equal(evidence(["关于Gemini 3.5 Flash的发布"], "Gemini 3.5 Flash").docs.length, 1);
+});
+
+test("brand-only, unrelated tasks and generic HF model names do not imply a hit", () => {
+  const result = evidence(["OpenAI", "Claude", "GPT-4o", "ASR challenge"], "openai/gpt-transcribe", "asr-en");
+  assert.equal(result.label, "相关任务文章");
+  assert.deepEqual(result.docs.map(d => d.title), ["ASR challenge"]);
+  assert.equal(evidence(["multilingual chat"], "modulate/multilingual", "asr-zh").docs.length, 0);
+  assert.equal(evidence(["model Qwen3-ASR for speech recognition"], "Qwen/Qwen3-ASR-1.7B-hf", "asr-zh").label, "同系列文章");
+  assert.equal(evidence(["Text to speech synthesis"], "team/unknown", "tts-en").docs.length, 1);
+  assert.equal(evidence(["多模态图文推理"], "unknown", "mmmu").docs.length, 1);
+  assert.equal(evidence(["OpenAI", "Anthropic"], "Claude Opus 4.6 (High)").docs.length, 0);
+});
+
+test("search links retain version information across provider path and tool annotations", () => {
+  assert.equal(modelQuery("GPT-5.6 Sol w/o tools"), "GPT-5.6 Sol");
+  assert.equal(modelQuery("Qwen/Qwen3-ASR-1.7B-hf"), "Qwen3-ASR-1.7B");
+  assert.equal(modelQuery("modulate/multilingual"), "modulate/multilingual");
+  assert.equal(modelQuery("GPT-4o (2024-08-06)"), "GPT-4o");
+});
+
+const directory = require("../../blog/static/js/model-catalog.js");
+const billing = require("../../blog/static/js/model-prices.js");
+
+test("distinguishes model size, active weights, effective size, context, and quantization", () => {
+  for (const [name, size, active] of [
+    ["Qwen3.5-0.8B", "0.8B", ""],
+    ["Qwen3.8-2.4T-A95B-FP8", "2.4T", "95B"],
+    ["qwen4-35b-a3b:batch", "35B", "3B"],
+    ["Agent-Venus-125BA6B", "125B", "6B"],
+    ["Hunyuan-A13B-Instruct", "", "13B"],
+    ["GLM-4-32B-0414-128K", "32B", ""],
+    ["DeepSeek-V4.1-Flash-1214", "", ""],
+    ["OpenELM-270M", "270M", ""],
+    ["wav2vec2-xls-r-300m", "300M", ""],
+    ["Eagle2-1B", "1B", ""],
+    ["data2vec-audio-base-10m", "", ""],
+    ["data2vec-audio-large-10m", "", ""],
+    ["metaclip-b16-400m", "", ""],
+    ["DFN2B-CLIP-ViT-L-14-39B", "", ""],
+    ["finemath-ablation-3plus-160B", "", ""],
+    ["GneissWeb.7B_ablation_model_on_350B_FineWeb.seed3", "", ""],
+    ["SAE-Res-Qwen3.5-35B-A3B-Base-W128K-L0_100", "", ""],
+    ["gemma-scope-2b-pt-res", "", ""],
+    ["Qwen3-235B-A22B-Eagle3", "", ""],
+    ["eagle3_qwen3_14b_ttt7", "", ""],
+    ["dflash_qwen3_14b_block7", "", ""],
+    ["dspark_gemma4_12b_block7", "", ""],
+    ["LTX-2-19b-IC-LoRA-Depth-Control", "", ""],
+    ["KVzap-mlp-Qwen3-32B", "", ""],
+    ["Model-128K-Q4_K_M", "", ""],
+    ["Flex-code-2x7B-1T", "", ""],
+    ["Ling-mini-base-2.0-20T", "", ""],
+    ["Emo_1b14b_130B", "", ""],
+    ["OLMoE-1B-7B-0924", "", ""],
+    ["T5Gemma-9B-2B", "", ""],
+    ["Llama 4 Maverick 17B 128E Instruct", "", ""],
+    ["Infinity-Instruct-3M-0613-Llama3-70B", "70B", ""],
+    ["Qwen2.5-7B-Instruct-1M", "7B", ""],
+    ["bitnet-b1.58-2B-4T", "2B", ""],
+    ["GPT-5.4", "", ""],
+  ]) assert.deepEqual(directory.specification(name), { size, active });
+  assert.deepEqual(directory.specification("gemma-3n-E2B-it"), { size: "", active: "", effective: "2B" });
+  assert.equal(directory.bandOf(""), "unknown");
+  assert.equal(directory.bandOf("800M"), "small");
+  assert.equal(directory.bandOf("7B"), "7");
+  assert.equal(directory.bandOf("999B"), "100");
+  assert.equal(directory.bandOf("1T"), "1000");
+  assert.equal(directory.bandOf("1550M"), "1");
+  assert.notEqual(directory.normalize("Qwen3.5B"), directory.normalize("Qwen35B"));
+});
+
+test("training corpus and host size stay out of the model's parameter filters", () => {
+  const cards = require("../../blog/data/model_sizes.json");
+  const ahn = "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B";
+  const repo = { items: [ahn, "ByteDance-Seed/AHN-new-for-Qwen-14B"] };
+  const [module, unknown] = directory.flatten({ "ByteDance-Seed": repo }, cards);
+  assert.equal(directory.label(module), "组件 51.1M");
+  assert.equal(directory.label(unknown), "");
+  for (const row of [module, unknown]) {
+    assert.equal(row.band, "unknown");
+    assert.ok(!directory.accepts(row, "size:14B"));
+    assert.ok(!directory.accepts(row, "size:51.1M"));
+    assert.ok(directory.accepts(row, "size:unknown"));
+  }
+  const resolve = directory.cardIndex(cards);
+  assert.equal(resolve("finemath-ablation-3plus-160B").size, "3.21B");
+  assert.equal(resolve("GneissWeb.7B_ablation_model_on_350B_FineWeb.seed3").size, "7B");
+  assert.equal(resolve("other/finemath-ablation-3plus-160B").size, "");
+  const image = resolve("Qwen-Image-2.1");
+  assert.equal(directory.label(image), "视觉生成组件 7B");
+  assert.ok(!directory.accepts(image, "size:7B"));
+  const next = resolve("Qwen3.8-Flash-Next-FP8");
+  assert.equal(directory.label(next), "主干 125B · 激活 6B · N-gram 嵌入 51B · MTP 4B");
+  assert.ok(directory.accepts(next, "active:6B"));
+  assert.ok(!directory.accepts(next, "size:125B"));
+});
+
+test("model cards override rounded sizes and never leak to similarly named editions", () => {
+  const cards = require("../../blog/data/model_sizes.json");
+  const resolve = directory.cardIndex(cards);
+  const qwen = resolve("qwen3.5-35b-a3b");
+  assert.equal(directory.label(qwen), "总量 35B · 激活 3B");
+  assert.equal(directory.label(resolve("Qwen3-30B-A3B")), "总量 30.5B · 激活 3.3B");
+  assert.equal(directory.label(resolve("DeepSeek R1")), "总量 671B · 激活 37B");
+  assert.equal(directory.label(resolve("DeepSeek-R1 (0528)")), "");
+  assert.equal(directory.label(resolve("other/DeepSeek-R1")), "");
+  assert.equal(directory.label(resolve("DeepSeek-R1-Distill-Qwen-1.5B")), "标称 1.5B");
+  assert.equal(directory.label(resolve("Ling-mini-base-2.0-20T")), "总量 16B · 激活 1.4B");
+  assert.equal(directory.label(resolve("FlexOlmo-7x7B-1T")), "总量 33B");
+  assert.equal(directory.label(resolve("OLMoE-1B-7B-0125")), "总量 7B · 激活 1B");
+  assert.ok(directory.accepts(qwen, "size:35B"));
+  assert.ok(directory.accepts(qwen, "active:3B"));
+  assert.ok(!directory.accepts(qwen, "size:3B"));
+  assert.ok(directory.accepts(resolve("DeepSeek-V4.1-Flash"), "size:unknown"));
+  assert.match(directory.cardLink(qwen), /^https:\/\/huggingface.co\/Qwen\/Qwen3.5-35B-A3B\/blob\/[0-9a-f]{40}\/README\.md$/);
+  assert.ok(directory.cardLink(resolve("DeepSeek-V4-Pro-Base")).includes("/DeepSeek-V4-Pro/blob/"));
+  const shared = directory.cardIndex({ "org/A-2": {size: "3B"}, "other/A-2": {size: "5B"} });
+  assert.equal(shared("A-2").size, "");
+  assert.equal(shared("org/A-2").size, "3B");
+});
+
+test("different publisher and router IDs have separate rates and independent model card evidence", () => {
+  const id = "deepseek-ai/DeepSeek-R1";
+  const data = {
+    "deepseek-ai": { items: [id, id + "-0528", id + "-Distill-Qwen-1.5B"] },
+    OpenRouter: { items: [{id: "deepseek/deepseek-r1", input: 0.3, output: 1.2, context: 4096}] },
+  };
+  const rows = directory.flatten(data, { [id]: { size: "671B", active: "37B" } });
+  assert.deepEqual(rows.map(r => r.size), ["671B", "", "1.5B", ""]);
+  assert.ok(rows.every(row => row.org === "DeepSeek"));
+  assert.equal(rows[0].link, "https://huggingface.co/" + id);
+  assert.equal(rows[3].link, "https://openrouter.ai/deepseek/deepseek-r1");
+  assert.equal(rows[0].offer, null);
+  assert.equal(directory.priceText(rows[3].offer), "入 $0.3 · 出 $1.2");
+  assert.equal(directory.priceText({ input: null, output: 0 }), "按实际路由计价");
+  assert.equal(directory.priceText({ request: .04, input: 0, output: 0 }), "$0.04 / 次");
+  assert.throws(() => directory.flatten({ invalid: { items: ["../outside"] } }));
+});
+
+test("uncached input length selects only one billable tier", () => {
+  const tier = { basis: "qwen", input: 1, output: 2, band: "0<Token≤32K" };
+  const second = { ...tier, band: "32K<Token≤1M" };
+  assert.equal(billing.covers(tier, 32768), true);
+  assert.equal(billing.covers(tier, 32769), false);
+  assert.equal(billing.covers(second, 32768), false);
+  assert.equal(billing.covers(second, 32769), true);
+  assert.equal(billing.covers(second, 1048577), false);
+  assert.equal(billing.estimate(tier, 20000, 5000), .03);
+  assert.notEqual(billing.matchName("X (720p)"), billing.matchName("X (1080p)"));
+  assert.notEqual(billing.matchName("Qwen3.5-0.8B"), billing.matchName("Qwen3.5-0.8B-Base"));
+});
+
+test("API cost estimates preserve per-second, minute, token, character and image denominators", () => {
+  for (const [basis, input, output, qty, billable, expected] of [
+    ["qwen-asr", null, 0.000035, 10, 0, 0.021],
+    ["qwen-tts", null, 0.13, 5000, 0, 0.065],
+    ["live", null, 0.02, 3, 0, 0.06],
+    ["wan-t2v", null, 0.15, 5, 0, 0.75],
+    ["happywan-video-generation", 0.31, 0.59, 10, 0, 5.90],
+    ["omni", null, 12, 10, 0, 0.69504],
+    ["image", 10, 20, 2000, 1000, 0.04],
+    ["qwen-image-generation-and-editing", 0.008, 0.024, 2, 4, 0.112],
+  ]) {
+    assert.ok(Math.abs(billing.estimate({ basis, input, output, tokens: 5792 }, qty, billable) - expected) < 1e-10, basis);
+  }
+  const sheets = require("../../blog/data/model_prices.json");
+  for (const entry of Object.values(sheets)) for (const rate of entry.rates) {
+    assert.ok(billing.types[rate.basis]);
+    assert.match(billing.rateDescription(rate), /\$|免费/);
+    assert.ok(Number.isFinite(billing.estimate(rate, 1, 1)));
+  }
+});
+
+test("image-to-video and edit tasks prefer relevant subjects over unrelated products", () => {
+  const res = evidence(["Gemini 大语言模型", "视频编辑的速度", "图生视频模型"], "Gemini Omni", "i2v");
+  assert.deepEqual(res.docs.map(r => r.title), ["视频编辑的速度", "图生视频模型"]);
+});
