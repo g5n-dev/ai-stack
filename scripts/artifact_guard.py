@@ -151,6 +151,7 @@ _PROFILES: Mapping[str, ArtifactPolicy] = {
         allowed_patterns=(
             "blog/content/posts/*.md",
             "blog/data/content_quality.json",
+            "data/model-events/feed.json",
             "blog/data/model_benchmarks.json",
             "blog/data/model_prices.json",
             "blog/static/data/model-catalog.json",

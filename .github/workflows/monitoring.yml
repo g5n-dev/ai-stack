@@ -270,3 +270,13 @@ jobs:
               exit 1
               ;;
           esac
+
+      # Only the existing serialized, healthy main monitor can create a
+      # fixed series entry. No token for the browser, refresh or Pages build.
+      - name: Register newly published model series for GitHub hearts
+        if: success() && github.repository == 'g5n-dev/ai-stack' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/model_cheers.py --sync

@@ -1,0 +1,48 @@
+{{- /* The full static table is always available, without paying for a second
+       copy of every name and score on each interactive visit. */ -}}
+<!doctype html>
+<html lang="{{ .Site.LanguageCode }}" class="dark">
+<head>
+  {{ partial "site-head.html" (dict "Page" . "Title" (printf "全部评测分数 · %s" .Site.Title)
+    "Description" "逐项查阅公开模型评测的完整成绩与来源。" "Noindex" true
+    "Canonical" ("models/scores/" | absURL)) }}
+  <style>
+    main.site-shell { max-width: 1050px; padding-block: 24px; }
+    main a { color: var(--site-accent-color); text-decoration: underline; text-underline-offset: 3px; }
+    main h1 { margin-block: 12px 6px; }
+    main ul { list-style: none; padding: 0; margin-top: 12px; }
+    main nav ul { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    main nav a { display: inline-block; padding-block: 6px; }
+    section { margin-top: 28px; padding-top: 14px; scroll-margin-block: calc(var(--site-header-height) + 12px); border-top: 1px solid var(--site-border-color); }
+    section ul { counter-reset: entry; font-variant-numeric: tabular-nums; }
+    section li { padding: 8px 10px; overflow-wrap: anywhere; }
+    section li:nth-child(odd) { background: #0d1b2b; }
+    section li::before { counter-increment: entry; content: counter(entry, decimal-leading-zero); display: inline-block; min-width: 4ch; margin-right: 12px; font: var(--site-caption-font); color: #95afc6; }
+    @media print {
+      html, body { height: auto; overflow: visible; }
+      [data-site-header], main nav, main > a { display: none; }
+      body, main *, main a, main section li:nth-child(odd), section li::before { color: #111; background: white; }
+      section li { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body data-pagefind-ignore="all">
+  {{ partial "site-header.html" . }}
+  <main id="main-content" class="site-shell">
+    <a href="{{ .RelPermalink }}">← 返回模型榜单</a>
+    <h1 class="site-page-title">全部评测分数</h1>
+    <p class="site-page-lead">序号按原榜顺序排列。分数相同时，名次以各榜的并列规则为准。</p>
+    <nav aria-label="跳到评测">
+      <ul>{{ range .Site.Data.model_tasks }}<li><a href="#{{ .key }}">{{ .title }} · {{ .label }}</a></li>{{ end }}</ul>
+    </nav>
+    {{- $scores := .Site.Data.model_benchmarks -}}
+    {{ range $task := .Site.Data.model_tasks }}{{ with index $scores .key }}
+      <section id="{{ $task.key }}">
+        <h2 class="site-section-title"><a href="{{ $task.url }}">{{ $task.title }} · {{ $task.label }} ↗</a></h2>
+        <p>{{ $task.metric }} · {{ if $task.lower }}越低越好{{ else }}越高越好{{ end }} · {{ .as_of }}{{ if .retained }} · 沿用上次数据{{ end }}</p>
+        <ul>{{ range .rows }}<li>{{ .name }} · {{ .score }}{{ $task.unit }}{{ if .author }}（作者报分）{{ end }}</li>{{ end }}</ul>
+      </section>
+    {{ end }}{{ end }}
+  </main>
+</body>
+</html>

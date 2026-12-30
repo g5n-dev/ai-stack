@@ -1,20 +1,46 @@
 <!doctype html>
 <html lang="{{ .Site.LanguageCode }}" class="dark">
 <head>
-  {{- $scores := .Site.Data.model_benchmarks | default dict -}}
+  {{- /* Keep the complete annual archive out of the initial HTML. */ -}}
+  {{- $visible := newScratch -}}
+  {{- range $key, $board := .Site.Data.model_benchmarks -}}
+    {{- if gt (len ($board.past_weeks | default slice)) 1 -}}
+      {{- $short := newScratch -}}
+      {{- range $k, $v := $board -}}
+        {{- if eq $k "past_weeks" -}}
+          {{- /* December can share a week with January. Show the prior
+                 calendar week, not an extra year-end archive point. */ -}}
+          {{- $day := time.AsTime $board.as_of -}}
+          {{- $back := sub 0 (mod (add (int $day.Weekday) 6) 7) -}}
+          {{- $monday := ($day.AddDate 0 0 $back).Format "2006-01-02" -}}
+          {{- $short.SetInMap "board" $k (last 1 (where $v "as_of" "lt" $monday)) -}}
+        {{- else -}}
+          {{- $short.SetInMap "board" $k $v -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $visible.SetInMap "scores" $key ($short.Get "board") -}}
+    {{- else -}}
+      {{- $visible.SetInMap "scores" $key $board -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $scores := $visible.Get "scores" | default dict -}}
   {{- $tasks := .Site.Data.model_tasks | default slice -}}
   {{- $window := partialCached "model-window.html" .Site .Site.Language.Lang -}}
-  {{- $styles := slice
-    (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css")))
-    (printf "%s?v=%s" ("css/model-board.css" | relURL) (md5 (readFile "static/css/model-board.css"))) -}}
-  {{- $scripts := slice
-    (printf "%s?v=%s" ("js/particles.js" | relURL) (md5 (readFile "static/js/particles.js")))
-    (printf "%s?v=%s" ("js/search.js" | relURL) (md5 (readFile "static/js/search.js")))
-    (printf "%s?v=%s" ("js/rank-orbits.js" | relURL) (md5 (readFile "static/js/rank-orbits.js")))
-    (printf "%s?v=%s" ("js/model-catalog.js" | relURL) (md5 (readFile "static/js/model-catalog.js")))
-    (printf "%s?v=%s" ("js/model-prices.js" | relURL) (md5 (readFile "static/js/model-prices.js")))
-    (printf "%s?v=%s" ("js/model-board.js" | relURL) (md5 (readFile "static/js/model-board.js"))) -}}
-  {{ partial "site-head.html" (dict "Page" . "Description" .Description "Styles" $styles "Scripts" $scripts) }}
+  {{- $annual := partial "browser-bundle.html" (dict "Path" "js/annual-chart.js" "Files" (slice "model-moments.js" "model-racers.js" "pilot-actions.js" "race-track.js" "model-year.js")) -}}
+  {{- $pilots := slice -}}
+  {{- range resources.Match "pilots/squad-*.webp" -}}
+    {{- /* All atlases have square 152px cells. Resize on a whole cell boundary. */ -}}
+    {{- $width := mul (div .Width 152) 64 -}}
+    {{- $small := .Resize (printf "%dx webp q88" $width) | fingerprint -}}
+    {{- $pilots = $pilots | append (dict "full" (. | fingerprint).RelPermalink "small" $small.RelPermalink) -}}
+  {{- end -}}
+  {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
+  {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
+    "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-board.js" "particles.js")) -}}
+  {{- $css := print (readFile "static/css/discovery.css") "\n" (readFile "static/css/model-board.css") -}}
+  {{- $sheet := resources.FromString "css/leaderboards.css" $css | minify | fingerprint -}}
+  {{ partial "site-head.html" (dict "Page" . "Description" .Description "Styles" (slice $sheet.RelPermalink)
+    "Scripts" (slice $bundle) "PrioritizeScripts" true "BundledMotion" true "ModelCheers" true) }}
   {{ partial "section-breadcrumb.html" . }}
   <script type="application/ld+json">{{ dict "@context" "https://schema.org" "@type" "CollectionPage" "name" .Title "description" .Description "url" .Permalink "inLanguage" .Site.LanguageCode }}</script>
 </head>
@@ -27,10 +53,16 @@
       <div class="pulse-hero__copy">
         <p class="site-page-kicker">MODEL LEADERBOARDS</p>
         <h1 class="site-page-title">{{ .Title }}</h1>
-        <p class="site-page-lead">{{ len $tasks }} 项公开评测，查阅模型规格、价格和原始数据。</p>
+        <p class="site-page-lead">{{ len $tasks }} 项公开评测，看升降、查规格、比价格。</p>
       </div>
     </header>
-    <nav id="rank-controls" class="rank-controls" aria-label="模型榜单分类">
+    <div class="rank-nav">
+      <button type="button" id="rank-all-groups" aria-label="展开所有榜单分类" aria-controls="rank-controls" aria-expanded="false" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="m5 8 5 5 5-5"/>
+        </svg>
+      </button>
+      <nav id="rank-controls" class="rank-controls" aria-label="模型榜单分类">
       <a href="{{ .RelPermalink }}" data-rank-group="公开评测">公开评测</a>
       {{- $page := . -}}
       {{- $seen := newScratch -}}
@@ -46,8 +78,17 @@
         <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15l5-6 4 3 7-9m-6 0h6v6"/></svg>
         站内热度
       </a>
-    </nav>
+      </nav>
+    </div>
+    {{- /* The Pagefind step inserts content hashes and the default article preview here. */ -}}
+    <template id="rank-reading">__AI_STACK_MODEL_READING__{{ sha256 (readFile "data/model_benchmarks.json") }}</template>
+    {{ partial "rank-awards.html" . }}
     <div id="rank-board" data-scores="{{ $scores | jsonify }}"
+         data-catalog-runtime="{{ "js/search.js" | relURL }}?v={{ md5 (readFile "static/js/search.js") }}"
+         data-cheers="{{ .Site.Data.model_cheers | jsonify }}"
+         data-cheer-counts="{{ (.Site.Data.model_cheer_counts | default dict) | jsonify }}"
+         data-pilots="{{ $pilots | jsonify }}" data-year-runtime="{{ $annual }}" data-year-sheet="{{ $yearCSS.RelPermalink }}"
+         data-reading-root="{{ "models/reading/" | relURL }}"
          data-window="{{ $window | jsonify }}" data-tasks="{{ $tasks | jsonify }}"
          data-search="{{ "search/" | relURL }}" data-trends="{{ "trends/" | relURL }}" hidden>
       <div id="rank-options" class="rank-options" role="group" aria-label="选择评测项目或统计周期"></div>
@@ -62,23 +103,70 @@
             跨榜查型号
           </button>
         </div>
-        <div class="rank-reading">
-          <p id="rank-explainer"></p>
-          <a id="rank-index" href="https://artificialanalysis.ai/leaderboards/models">另看 Artificial Analysis 智能指数 ↗</a>
-        </div>
-        <div id="rank-cost-info" hidden></div>
       </header>
+      <section id="rank-movement" class="rank-movement" aria-labelledby="rank-movement-title" hidden>
+        <div class="rank-period">
+          <h3 id="rank-movement-title">名次变化</h3>
+          <div id="rank-periods" role="group" aria-label="比较时段">
+            <button type="button" data-period="week" title="对比上个自然周最后一次发布">周榜</button>
+            <button type="button" data-period="recent">最近两期</button>
+            <button type="button" data-period="year" title="回看年内名次轨迹">年度走势</button>
+          </div>
+          <span id="rank-period"></span>
+          <a id="rank-archive" hidden>上期来源 ↗</a>
+          <button id="rank-replay" type="button" hidden>
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+              <path d="M4 7a7 7 0 1 1-.5 5M3 2v5h5"/>
+            </svg>回放
+          </button>
+        </div>
+        <template id="rank-year-template">{{ partial "model-year.html" . }}</template>
+        <div id="rank-lanes" class="rank-lanes" role="group" aria-label="按名次变化筛选，查看本期完整列表">
+          {{- range slice "up" "down" "new" -}}
+            <button type="button" class="rank-lane" data-move="{{ . }}" aria-controls="rank-rows"
+                    aria-label="{{ index (dict "up" "查看上升项" "down" "查看下降项" "new" "查看新上榜项") . }}" hidden>
+              <canvas class="rank-flight" aria-hidden="true"></canvas>
+              <span class="rank-kind"></span>
+              <span class="rank-impact">
+                <b></b>
+                <svg width="21" height="21" aria-hidden="true" viewBox="0 0 32 32">
+                  <use href="{{ index (dict "up" "#rank-cup" "down" "#rank-fall" "new" "#rank-nova") . }}"/>
+                </svg>
+              </span>
+              <strong></strong>
+              <span class="rank-track">
+                <span class="rank-span"></span>
+                <span class="rank-playback" aria-hidden="true"><span></span><span></span></span>
+              </span>
+            </button>
+          {{- end -}}
+        </div>
+        <div class="rank-foot">
+          <p id="rank-quiet" hidden></p>
+          <span>点选轨迹查看名单 ↓</span>
+        </div>
+      </section>
       <section id="rank-podium" aria-label="榜单前三席" class="rank-podium">
         {{- range seq 3 -}}
           <button type="button" class="rank-winner" data-place="{{ . }}" aria-controls="rank-detail"
                   aria-label="查看榜单第 {{ . }} 席" hidden>
             <canvas class="rank-orbit" aria-hidden="true"></canvas>
-            <span class="rank-medal" aria-hidden="true"></span>
+            <span class="rank-emblem" aria-hidden="true">
+              <svg class="rank-arm left" viewBox="0 0 48 48"><use href="#rank-arm"/></svg>
+              <span class="rank-medal"></span>
+              <svg class="rank-arm right" viewBox="0 0 48 48"><use href="#rank-arm" transform="translate(48 0) scale(-1 1)"/></svg>
+              <svg class="rank-trophy" viewBox="0 0 32 32"><use href="#rank-cup"/></svg>
+            </span>
             <strong class="rank-winner__name"></strong>
             <span class="rank-winner__result"></span>
           </button>
         {{- end -}}
       </section>
+      <div class="rank-reading">
+        <p id="rank-explainer"></p>
+        <a id="rank-index" href="https://artificialanalysis.ai/leaderboards/models">另看 Artificial Analysis 智能指数 ↗</a>
+      </div>
+      <div id="rank-cost-info" hidden></div>
       <div class="rank-layout">
       <section class="rank-table" aria-labelledby="rank-title">
         <div class="rank-tools">
@@ -91,11 +179,13 @@
           <button type="button" data-sort="price" aria-pressed="false">成本从低到高</button>
           </div>
         </div>
+        <div class="rank-filters" id="rank-filters" role="group" aria-label="筛选名次变化" hidden></div>
         <div id="rank-picks" aria-label="查找常见系列" role="group"></div>
         <div id="rank-scope" aria-live="polite" aria-atomic="true" hidden>
           <strong id="rank-current"></strong>
           <button type="button" id="rank-jump" aria-controls="rank-matches" hidden>查看其他评测 ↓</button>
         </div>
+        <p id="rank-filter-empty" hidden>当前筛选下没有对应变化。<button type="button" id="rank-filter-clear">查看全部名次</button></p>
         <p id="rank-unmatched" hidden>当前榜单无匹配记录。<a href="?board=catalog" id="rank-catalog-link">在模型库查找 ↗</a></p>
         <div class="rank-labels" id="rank-labels" aria-hidden="true"></div>
         <ol class="rank-rows" id="rank-rows" aria-labelledby="rank-title"></ol>
@@ -129,12 +219,13 @@
     </div>
     {{ partial "model-prices.html" . }}
     {{ partial "model-catalog.html" . }}
+    {{- $plain := partial "model-scores.html" . -}}
+    {{- $print := resources.FromString "models/scores/index.html" (string $plain) -}}
     <noscript>
-      <p>启用 JavaScript 可切换榜单和估算价格。以下为已收录的公开评测。</p>
+      <p>启用 JavaScript 可切换榜单和估算价格。<a href="{{ $print.RelPermalink }}">查看全部评测分数和来源</a></p>
       {{ range $task := $tasks }}{{ with index $scores .key }}
         <section><h2 class="site-section-title"><a href="{{ $task.url }}">{{ $task.title }} · {{ $task.label }} ↗</a></h2>
-          <p>{{ $task.metric }} · {{ if $task.lower }}越低越好{{ else }}越高越好{{ end }} · {{ .as_of }}{{ if .retained }} · 沿用上次数据{{ end }}</p>
-          <ol>{{ range .rows }}<li>{{ .name }} · {{ .score }}{{ $task.unit }}{{ if .author }}（作者报分）{{ end }}</li>{{ end }}</ol>
+          <ol>{{ range first 3 .rows }}<li>{{ .name }} · {{ .score }}{{ $task.unit }}</li>{{ end }}</ol>
         </section>
       {{ end }}{{ end }}
     </noscript>

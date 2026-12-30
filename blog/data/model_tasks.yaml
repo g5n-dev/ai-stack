@@ -7,6 +7,7 @@
   unit: ""
   feature: true
   url: https://arena.ai/leaderboard/chat/text
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_style_control
   method: https://arena.ai/leaderboard/methodology
   hint: 哪份回答更受用户欢迎？
   description: 用户对同一问题的两份匿名回答作选择。分数越高，回答越常受到偏爱。对战分不能换算成答对题目的比例。
@@ -17,6 +18,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/chat/text/chinese
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_style_control
   method: https://arena.ai/leaderboard/methodology
   hint: 中文对话中，哪些回答更受欢迎？
   description: 取 Text Arena 的中文子榜。它反映中文问题下的用户偏好，样本范围和总榜不同。
@@ -48,6 +50,7 @@
   lower: true
   feature: true
   url: https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  archive: https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
   hint: 中文转写有多少错字？
   description: 输出与参考文本相比，替换、遗漏和多出的字符数除以参考字数。按 Hugging Face 多语言表的 Chinese 列升序排列，跳过缺测项。
 - key: asr-en
@@ -58,6 +61,7 @@
   unit: "%"
   lower: true
   url: https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  archive: https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
   hint: 英文短音频转写时有多少词出错？
   description: 取 Hugging Face 英文短音频榜的 Average WER。各默认数据集等权，衡量转写时替换、遗漏或多出的词。
 - key: tts-zh
@@ -68,6 +72,7 @@
   unit: "%"
   lower: true
   url: https://huggingface.co/spaces/hf-audio/open_tts_leaderboard?languages=zh
+  archive: https://huggingface.co/spaces/hf-audio/open_tts_leaderboard
   hint: 合成中文语音，能否听清原稿内容？
   description: 选择中文、关闭声音克隆，取 Average ER。把合成语音转回文字并与原稿比较，衡量可懂度。音色和自然度需另行评估。
 - key: tts-en
@@ -78,6 +83,7 @@
   unit: "%"
   lower: true
   url: https://huggingface.co/spaces/hf-audio/open_tts_leaderboard?languages=en
+  archive: https://huggingface.co/spaces/hf-audio/open_tts_leaderboard
   hint: 英文朗读转回文字后，与原稿差多少？
   description: 选择英文、关闭声音克隆，取 Average ER。把合成语音转回文字并与原稿比较，衡量可懂度。音色和自然度需另行评估。
 - key: mmmu
@@ -88,6 +94,7 @@
   unit: "%"
   feature: true
   url: https://mmmu-benchmark.github.io/#leaderboard
+  archive: https://github.com/MMMU-Benchmark/MMMU-Benchmark.github.io/blob/d24e7bf13577b0858e45c9c24a721dc208577264/leaderboard_data.json
   hint: 看图读题，能答对多少？
   description: 取 MMMU-Pro 的 Overall 列，考查跨学科图文推理。排除人类、随机基线和明确标注使用工具或 Python 的成绩。作者提供的分数有单独标记。
 - key: vision
@@ -97,6 +104,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/chat/vision
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/vision_style_control
   method: https://arena.ai/leaderboard/methodology
   hint: 给同一张图提问，谁回答得更好？
   description: 用户上传图片，对两份匿名回答作选择。覆盖图片理解、图表解读和文字识别等任务，得分反映用户偏好。
@@ -107,6 +115,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/image/text-to-image
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_to_image
   method: https://arena.ai/leaderboard/methodology
   hint: 同一段描述生成的图片，哪张更好？
   description: 用户比较同一文字提示下生成的图像。对战分体现整体偏好，不能单独衡量画面质量、指令遵循或成本。
@@ -117,6 +126,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/image/image-edit/single-image
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/image_edit
   method: https://arena.ai/leaderboard/methodology
   hint: 按要求修改一张图，哪份结果更好？
   description: 取 Single Image Edit 子榜。用户比较同一张输入图和编辑要求下的生成结果。多图编辑另行评测。
@@ -128,6 +138,7 @@
   unit: ""
   feature: true
   url: https://arena.ai/leaderboard/video/text-to-video
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_to_video
   method: https://arena.ai/leaderboard/methodology
   hint: 同一段文字生成的视频，哪段更好？
   description: 取 Text-to-Video Arena 的用户对战分。用户比较生成的视频，模型名中的分辨率等设置保留原样。
@@ -138,6 +149,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/video/image-to-video
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/image_to_video
   method: https://arena.ai/leaderboard/methodology
   hint: 让静止图像动起来，哪段更自然？
   description: 取 Image-to-Video Arena 分数。用户比较相同起始图像下的生成视频。原榜给出了清晰度时，模型名称中保留这一信息。
@@ -148,6 +160,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/video/video-edit
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/video_edit
   method: https://arena.ai/leaderboard/methodology
   hint: 用指令改视频，哪个结果更受欢迎？
   description: 取 Video Edit Arena 的用户对战分。编辑以已有视频为输入，与直接从文字或图片生成的任务分开比较。
@@ -158,6 +171,7 @@
   metric: 问题解决率
   unit: "%"
   url: https://www.swebench.com/
+  archive: https://github.com/SWE-bench/swe-bench.github.io/blob/2c622f5b646072a4fa24c57bb759ab9a11cb19ff/data/leaderboards.json
   method: https://www.swebench.com/verified.html
   hint: 能修好多少个真实问题？
   description: Verified 含 500 个经人工筛选的代码问题。只比较 mini-SWE-agent 且无警告的提交，保留不同版本和推理设置。团队另行检查过的记录有标记。
@@ -168,6 +182,7 @@
   metric: 对战评分
   unit: ""
   url: https://arena.ai/leaderboard/code/webdev
+  archive: https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/webdev
   method: https://arena.ai/leaderboard/methodology
   hint: 同一个开发需求，哪个应用更受欢迎？
   description: 用户根据网页应用的实际效果进行两两选择。分数反映交互与呈现的综合偏好，不能当作代码单元测试通过率。

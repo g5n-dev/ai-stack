@@ -11,6 +11,7 @@ from collections.abc import Generator
 from contextlib import nullcontext
 from datetime import datetime, timedelta
 from functools import partial
+from html import escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
@@ -584,6 +585,11 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
     )
     assert _basic_wcag_violations(page) == []
     scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    for data in scores.values():
+        if len(data.get("past_weeks", [])) > 1:
+            published = datetime.fromisoformat(data["as_of"])
+            monday = (published - timedelta(days=published.weekday())).date().isoformat()
+            data["past_weeks"] = [p for p in data["past_weeks"] if p["as_of"] < monday][-1:]
     assert json.loads(panel.get_attribute("data-scores") or "{}") == scores
     tasks = json.loads(panel.get_attribute("data-tasks") or "[]")
     assert {t["key"] for t in tasks} == set(scores)
@@ -603,6 +609,9 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
         )
         assert ("沿用" in page.locator("#rank-caption").inner_text()) == scores[key]["retained"]
         expected = scores[key]["rows"]
+        expect(page.locator(".rank-entry")).to_have_count(min(len(expected), 25))
+        if len(expected) > 25:
+            page.locator("#rank-all").click()
         actual = page.locator(".rank-entry").evaluate_all(
             """rows => rows.map(row => [row.dataset.model,
               row.querySelector('.rank-value').textContent, !!row.querySelector('small')])"""
@@ -636,9 +645,695 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
             )
         page.go_back()
         expect(page.locator("#rank-model")).to_have_text(expected[0]["name"])
-    assert requests.count(f"{site_url}/pagefind/catalog.json") == 1
+    assert f"{site_url}/pagefind/catalog.json" not in requests
+    assert any("/models/reading/" in url for url in requests)
     assert all(url.startswith(site_url + "/") for url in requests)
     assert _basic_wcag_violations(page) == []
+
+
+def _model_movement(
+    page: Page, site_url: str, public_dir: Path, *, defending: bool = False
+) -> tuple[list[dict], str]:
+    # Use a fixed comparison in this browser only. Future source updates may
+    # have no new entrants. Keep the published order, links and scores intact.
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    rows = board["rows"]
+    published = datetime.fromisoformat(board["as_of"])
+    day = (published - timedelta(days=published.weekday() + 1)).date().isoformat()
+    missing = {"url": "/models/prior-only"}
+    before = (
+        [rows[0], rows[2], rows[1], missing, *rows[4:]]
+        if defending
+        else [rows[1], rows[0], missing, *rows[3:]]
+    )
+    board["previous"] = {
+        "source": "snapshot",
+        "edition": board["edition"],
+        "as_of": day,
+        "rows": [[r["url"].rsplit("/", 1)[1], rows[i]["score"]] for i, r in enumerate(before)],
+    }
+    board.pop("past_weeks", None)
+    scores["asr-zh"].pop("previous", None)
+    scores["asr-zh"].pop("past_weeks", None)
+    html = (public_dir / "models/index.html").read_text()
+    fixture = re.sub(
+        r"""data-scores=(["']).*?\1""",
+        lambda _: f'data-scores="{escape(json.dumps(scores))}"',
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    page.route(
+        f"{site_url}/models/",
+        lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"),
+    )
+    return rows, day
+
+
+def test_model_movement_filters_keep_real_places_and_honor_motion(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    rows, day = _model_movement(page, site_url, public_dir)
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.goto(f"{site_url}/models/")
+    expect(page.locator("#rank-period")).to_contain_text(day)
+    expect(page.locator('.rank-winner[data-win="crown"] .rank-badge')).to_have_text("登顶")
+    expect(page.locator(".rank-arm:visible")).to_have_count(0)
+    lanes = page.locator(".rank-lane")
+    expect(lanes).to_have_count(3)
+    expect(page.locator("#rank-replay")).to_be_hidden()
+    for i, key in enumerate(("up", "down", "new")):
+        lane = page.locator(f'.rank-lane[data-move="{key}"]')
+        expect(lane).to_be_visible()
+        expect(lane.locator("strong")).to_have_text(rows[i]["name"])
+        lane.press("Enter")
+        expect(page.locator(".rank-entry:focus")).to_have_attribute("data-position", str(i + 1))
+        expect(page.locator("#rank-model")).to_have_text(rows[i]["name"])
+        expect(page.locator(".rank-history")).to_have_attribute("data-move", key)
+        expect(page.locator("#rank-rows .rank-entry")).to_have_count(1)
+        assert parse_qs(urlparse(page.url).query)["move"] == [key]
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    expect(page.locator(".rank-history")).to_contain_text("未上榜")
+    expect(page.locator('.rank-lane[data-move="new"]')).to_contain_text("新晋前十")
+    page.go_back()
+    expect(page.locator(".rank-history")).to_have_attribute("data-move", "down")
+    page.go_forward()
+    expect(page.locator(".rank-history")).to_have_attribute("data-move", "new")
+    page.locator("#rank-filter").fill("no-such-version-000001")
+    expect(page.locator("#rank-filter-empty")).to_be_visible()
+    page.locator("#rank-filter-clear").click()
+    assert "move" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-unmatched")).to_be_visible()
+    page.locator("#rank-filter").fill("")
+    expect(page.locator(".rank-entry")).to_have_count(25)
+    page.emulate_media(reduced_motion="no-preference")
+    replay = page.locator("#rank-replay")
+    replay.click()
+    assert page.locator("#rank-movement").evaluate(
+        "e => e.getAnimations({subtree:true}).length > 0"
+    )
+    lane = lanes.first
+    canvas = lane.locator("canvas")
+    assert canvas.evaluate("c => c.width * c.height > 0 && c.width <= 2 * c.clientWidth")
+    frame = canvas.evaluate("c => c.toDataURL()")
+    page.wait_for_function(
+        "last => document.querySelector('.rank-flight').toDataURL() !== last", arg=frame
+    )
+    page.emulate_media(reduced_motion="reduce")
+    expect(replay).to_be_hidden()
+    assert page.locator("#rank-movement").evaluate("e => !e.getAnimations({subtree:true}).length")
+    page.locator('[data-rank-group="语音"]').click()
+    page.locator('.rank-task[data-key="asr-zh"] button').click()
+    expect(page.locator("#rank-period")).to_contain_text("暂无可比")
+    expect(page.locator("#rank-lanes")).to_be_hidden()
+    expect(page.locator("#rank-filters")).to_be_hidden()
+    expect(page.locator(".rank-shift")).to_have_count(0)
+
+
+def test_model_cards_and_names_fly_on_entry_and_only_a_defender_flexes(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    _model_movement(page, site_url, public_dir, defending=True)
+    page.set_viewport_size({"width": 1280, "height": 920})
+    page.emulate_media(reduced_motion="no-preference")
+    # Inspect native keyframes on the actual visible nodes. Avoid taking a
+    # screenshot at a prescribed millisecond on a shared CI runner.
+    page.add_init_script("""
+        const original = Element.prototype.animate;
+        window.flights = [];
+        Element.prototype.animate = function (...args) {
+          const animation = original.apply(this, args);
+          const frames = animation.effect.getKeyframes();
+          const lane = this.closest('.rank-lane');
+          const node = this.matches('.rank-lane') ? 'lane'
+            : this.matches('.rank-lane strong') ? 'name'
+            : this.matches('.rank-arm') ? 'arm'
+            : this.matches('.rank-trophy') ? 'cup'
+            : this.matches('#rank-rows li') ? 'row' : '';
+          if (node) window.flights.push({
+            node, direction: lane?.dataset.move || this.dataset.direction,
+            poses: frames.map(f => f.transform || ''),
+          });
+          return animation;
+        };
+    """)
+    page.goto(f"{site_url}/models/")
+    expect(page.locator('#rank-periods [aria-pressed="true"]')).to_have_text("周榜")
+    expect(page.locator('.rank-winner[data-win="defend"] .rank-badge')).to_have_text("卫冕")
+    page.locator("#rank-podium").scroll_into_view_if_needed()
+    page.wait_for_function("() => window.flights.filter(f => f.node === 'arm').length === 2")
+    flights = page.evaluate("flights")
+    for node in ("lane", "name"):
+        paths = {f["direction"]: f["poses"] for f in flights if f["node"] == node}
+        assert re.match(r"translateY\([1-9]", paths["up"][0])
+        assert re.match(r"translateY\(-", paths["down"][0])
+        assert re.match(r"translateY\([1-9]", paths["new"][0])
+        assert all(path[-1] == "none" for path in paths.values())
+    arms = [f["poses"] for f in flights if f["node"] == "arm"]
+    assert arms[0][0] != arms[1][0] and all(len(set(poses)) >= 5 for poses in arms)
+    assert sum(f["node"] == "cup" for f in flights) == 1
+    page.locator("#rank-rows li").nth(2).scroll_into_view_if_needed()
+    page.wait_for_function(
+        "() => window.flights.some(f => f.node === 'row' && f.direction === 'down')"
+    )
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("#rank-replay")).to_be_hidden()
+    expect(page.locator("#rank-rows .is-flying")).to_have_count(0)
+
+
+def test_model_year_draws_real_points_can_be_scrubbed_replayed_and_paused(
+    page: Page, site_url: str
+) -> None:
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026")
+    panel = page.locator("#rank-chart")
+    expect(panel).to_have_attribute("data-phase", "ready")
+    expect(page.locator("#rank-podium")).to_be_hidden()
+    expect(page.locator("#rank-lanes")).to_be_hidden()
+    canvas = page.locator("#rank-curve")
+    dates = page.locator("#rank-year-day")
+    last = dates.inner_text()
+    assert int(canvas.get_attribute("aria-valuemax") or "0") >= 90
+    assert canvas.evaluate("c => c.width <= 2*c.clientWidth && c.width > 0")
+    canvas.press("Home")
+    expect(dates).to_have_text("2026-01-09")
+    expect(canvas).to_have_attribute("aria-valuenow", "1")
+    expect(page.locator("#rank-year-leader strong")).to_have_text("gemini-3-pro")
+    canvas.hover(position={"x": 37, "y": 82})
+    page.locator("#rank-year-leader").click()
+    expect(dates).to_have_text("2026-01-09")
+    assert "track" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-event-title")).to_have_text("gemini-3-pro")
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
+    expect(page.locator("#rank-chart-key button").first).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#rank-year-count")).to_contain_text("每系一款")
+    canvas.press("ArrowRight")
+    expect(canvas).to_have_attribute("aria-valuenow", "2")
+    canvas.press("Escape")
+    expect(dates).to_have_text(last)
+    canvas.press("Home")
+    canvas.press("End")
+    expect(dates).to_have_text(last)
+    button = page.locator("#rank-chart-key button").first
+    button.click()
+    expect(button).to_have_attribute("aria-pressed", "true")
+    button.click()
+    expect(button).to_have_attribute("aria-pressed", "false")
+    page.locator("#rank-year-filters").click()
+    picker = page.locator("#rank-year-pick")
+    picker.fill("opus4.6")
+    picker.press("Enter")
+    expect(button.locator("strong")).to_contain_text(re.compile("opus", re.IGNORECASE))
+    assert parse_qs(urlparse(page.url).query)["track"] == [picker.input_value()]
+    assert page.locator("#rank-year-hints option").count() <= 12
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator("#rank-replay").click()
+    expect(panel).to_have_attribute("data-phase", "drawing")
+    frame = canvas.evaluate("c => c.toDataURL()")
+    page.wait_for_function(
+        "s => document.querySelector('#rank-curve').toDataURL() !== s", arg=frame
+    )
+    page.emulate_media(reduced_motion="reduce")
+    expect(panel).to_have_attribute("data-phase", "ready")
+    expect(dates).to_have_text(last)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('[data-period="week"]').click()
+    expect(page.locator("#rank-annual")).to_be_hidden()
+    expect(page.locator("#rank-podium")).to_be_visible()
+    assert "track" not in parse_qs(urlparse(page.url).query)
+    page.locator('[data-period="recent"]').click()
+    expect(page.locator("#rank-movement")).to_have_attribute("data-cadence", "recent")
+    assert errors == []
+
+
+def test_annual_relay_uses_published_ranks_and_allows_cast_selection(
+    page: Page, site_url: str
+) -> None:
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&track=GLM-5")
+    panel = page.locator("#rank-chart")
+    expect(panel).to_have_attribute("data-view", "race")
+    expect(page.locator("#rank-curve")).to_be_in_viewport()
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("relay")
+    events = page.locator("#rank-event-log button[data-kind=relay]")
+    expect(events.nth(0)).to_contain_text("2026-04-07")
+    expect(events.nth(1)).to_contain_text("2026-06-16")
+    expect(events.nth(2)).to_contain_text("2026-08-19")
+    events.first.click()
+    expect(page.locator("#rank-event-note")).to_contain_text(
+        "接棒 glm-5，首次记录为 1,467 · 第 14 名"
+    )
+    expect(page.locator("#rank-event-title")).to_have_text("glm-5.1")
+    for mode in ("score", "rank", "race"):
+        page.locator(f"#rank-year-view [data-view={mode}]").click()
+        expect(panel).to_have_attribute("data-view", mode)
+        expect(page.locator("#rank-year-day")).to_have_text("2026-04-07")
+        assert parse_qs(urlparse(page.url).query).get("chart", ["race"]) == [mode]
+    page.locator("#rank-cast").click()
+    gallery = page.locator("#rank-cast-modal")
+    expect(gallery).to_be_visible()
+    whale = gallery.locator("button", has_text="DeepSeek").first
+    expect(whale.locator("canvas")).to_have_attribute("data-ready", "true")
+    whale.click()
+    expect(gallery).to_be_hidden()
+    expect(page.locator("#rank-year-series")).to_have_value("")
+    expect(page.locator("#rank-pilot-play")).to_contain_text("鲸跃")
+    expect(page.locator("#rank-pilot-play")).to_have_attribute("data-role", "鲸鱼娘")
+    assert parse_qs(urlparse(page.url).query)["watch"] == ["DeepSeek"]
+    assert "track" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-year-day")).to_have_text("2026-04-07")
+    expect(page.locator("#rank-year-count")).to_have_text("追踪 DeepSeek · 20 款")
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
+    page.locator("#rank-key-all").click()
+    expect(page.locator("#rank-chart-key button")).to_have_count(20)
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("gpt", re.IGNORECASE))
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("gemini", re.IGNORECASE))
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("deepseek", re.IGNORECASE))
+    glm = page.locator('#rank-year-presets [data-family="GLM"]')
+    expect(glm).to_have_text("GLM")
+    for button in page.locator("#rank-year-presets button").all():
+        assert button.inner_text() == button.get_attribute("data-family")
+    glm.click()
+    expect(page.locator("#rank-year-count")).to_have_text("追踪 GLM · 20 款")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("relay")
+    events = page.locator("#rank-event-log button[data-kind=relay]")
+    events.filter(has_text="2026-06-16").click()
+    expect(page.locator("#rank-event-title")).to_have_text(re.compile("glm-5.2", re.IGNORECASE))
+    expect(page.locator("#rank-chart-key")).to_contain_text("glm-5.1")
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("gpt", re.IGNORECASE))
+    page.locator("#rank-year-reset").click()
+    expect(page.locator("#rank-year-count")).to_contain_text("每系一款")
+    page.locator("#rank-year-filters").click()
+    page.locator("#rank-year-unique").click()
+    expect(page.locator("#rank-year-count")).to_have_text("同场 20 款")
+    assert parse_qs(urlparse(page.url).query)["unique"] == ["0"]
+    page.locator("#rank-year-record").click()
+    assert parse_qs(urlparse(page.url).query)["sota"] == ["1"]
+    page.locator("#rank-year-pick").fill("certainly-no-such-model")
+    page.locator("#rank-year-pick").press("Enter")
+    expect(page.locator("#rank-year-empty")).to_be_visible()
+    page.locator("#rank-year-reset").click()
+    expect(page.locator("#rank-year-stage")).to_be_visible()
+    page.locator("#rank-all-groups").click()
+    page.locator('[data-rank-group="视频"]').click()
+    expect(page.locator("#rank-movement")).to_have_attribute("data-cadence", "year")
+    expect(page.locator("#rank-controls [aria-current]")).to_have_text("视频")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert _basic_wcag_violations(page) == []
+    assert not errors
+
+
+def test_annual_cast_replaces_thumbnails_and_shows_the_hovered_pose(
+    page: Page, site_url: str
+) -> None:
+    page.emulate_media(reduced_motion="no-preference")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.add_init_script("""(() => {
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function(source, ...args) {
+        if (source.src?.includes('/pilots/')) {
+          this.canvas.atlas = source.src.split('squad-')[1][0];
+        }
+        if (source.atlas && this.canvas.closest('#rank-cast-grid')) {
+          this.canvas.dataset.lastDraw = source.atlas + ':' + source.width;
+        }
+        return draw.apply(this, [source, ...args]);
+      };
+    })()""")
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026")
+    page.locator("#rank-cast").click()
+    gallery = page.locator("#rank-cast-grid")
+    seed = gallery.locator('button[data-role="豆包"]')
+    art = seed.locator("canvas")
+    expect(art).to_have_attribute("data-last-draw", "2:152")
+    expect(gallery.locator('canvas:not([data-ready="true"])')).to_have_count(0)
+    expect(gallery.locator('canvas[data-last-draw="7:152"]').first).to_be_attached()
+    expect(gallery.locator('canvas[data-last-draw="8:152"]').first).to_be_attached()
+    seed.hover()
+    expect(art).to_have_attribute("data-last-draw", "6:152")
+    page.locator("#rank-cast-close").hover()
+    expect(art).to_have_attribute("data-last-draw", "2:152")
+
+
+def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_url: str) -> None:
+    """Sample actual sprite draws, including the two different response frames."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""
+        const draw = CanvasRenderingContext2D.prototype.drawImage;
+        window.raceField = new Map();
+        CanvasRenderingContext2D.prototype.drawImage = function(image, ...args) {
+          if (image.src?.includes('/pilots/') && args.length === 8) {
+            const sheet = Number(image.src.split('squad-')[1][0]);
+            this.canvas.racer = [sheet, Math.round(args[0] / args[2]) +
+                Math.round(args[1] / args[3]) * (sheet === 5 ? 5 : 3)];
+          }
+          if (this.canvas.id === 'rank-curve' && args.length === 4) {
+            if (args[2] === this.canvas.clientWidth) raceField.clear();
+            if (image.racer && Math.abs(args[0] * 2 + args[2]) < .001) {
+              const [sheet, role] = image.racer;
+              const key = sheet === 1 || sheet === 5 || sheet === 6 ? role : sheet * 20 + role;
+              const {a,e,f} = this.getTransform();
+              if (key === 7 && a < -0.9) window.somersault = true;
+              raceField.set(key, {pose:sheet, x:e, y:f, size:args[2]});
+            }
+          }
+          return draw.apply(this,[image,...args]);
+        };
+    """)
+    page.clock.install()
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026", wait_until="networkidle")
+    panel = page.locator("#rank-chart")
+    expect(panel).to_have_attribute("data-phase", "drawing")
+    expect(page.locator("#rank-year-loop")).to_have_attribute("aria-pressed", "true")
+    page.locator("#rank-movement").evaluate("el => el.scrollIntoView({block:'start'})")
+    expect(page.locator("#rank-curve")).to_be_in_viewport()
+    page.clock.pause_at(datetime.fromtimestamp(page.evaluate("Date.now()") / 1000 + 0.5))
+    page.locator("#rank-replay").evaluate("e => e.click()")
+    # Give both optional atlases time to decode before the measured pass.
+    page.clock.run_for(2500)
+    page.wait_for_load_state("networkidle")
+    page.evaluate("""() => {
+      window.somersault = false;
+      window.days = [];
+      window.highlights = [];
+      const day = document.querySelector('#rank-year-day');
+      const card = document.querySelector('#rank-year-event');
+      new MutationObserver(() => days.push(day.textContent)).observe(day, {childList:true});
+      new MutationObserver(() => highlights.push(card.dataset.kind))
+        .observe(card, {attributeFilter:['data-kind']});
+    }""")
+    page.locator("#rank-replay").evaluate("e => e.click()")
+
+    def lineup():
+        return page.evaluate("() => [raceField.size, raceField.get(7), raceField.get(2)]")
+
+    page.clock.run_for(1680)
+    count, gpt, gemini = lineup()
+    assert count > 10 and gpt["x"] < gemini["x"], page.evaluate(
+        "()=>[Array.from(raceField),document.querySelector('#rank-chart').dataset.phase,"
+        " document.querySelector('#rank-year-day').textContent]"
+    )
+    page.clock.run_for(650)
+    _, gpt, gemini = lineup()
+    assert gpt["pose"] == 6 and gemini["pose"] == 5
+    assert abs(gpt["y"] - gemini["y"]) > (gpt["size"] + gemini["size"]) / 2
+    page.clock.run_for(730)
+    _, gpt, gemini = lineup()
+    assert gpt["x"] > gemini["x"]
+    assert page.evaluate("window.somersault")
+    page.clock.run_for(1260)
+    _, gpt, gemini = lineup()
+    assert gpt["pose"] == 5 and gemini["pose"] == 6
+    assert gpt["x"] < gemini["x"]
+    expect(page.locator("#rank-event-scene")).to_contain_text("银龙抱臂")
+    page.locator("#rank-year-play").evaluate("e => e.click()")
+    stopped = lineup()
+    page.clock.run_for(1600)
+    assert lineup() == stopped
+    page.locator("#rank-year-play").evaluate("e => e.click()")
+    # Re-arming the shared animation clock needs a native viewport signal.
+    # Advancing virtual time alone need not deliver IntersectionObserver.
+    expect(page.locator("#rank-curve")).to_be_in_viewport()
+    # Advance to the end of the opening, irrespective of new announcements.
+    for _ in range(55):
+        page.clock.run_for(1000)
+        if panel.get_attribute("data-sequence") == "cruise":
+            break
+    expect(panel).to_have_attribute("data-sequence", "cruise")
+    dates, kinds = page.evaluate("() => [days, highlights]")
+    count = int(page.locator("#rank-curve").get_attribute("aria-valuemax"))
+    assert len(dates) == count and dates == sorted(set(dates))
+    assert {"pass", "defend", "relay", "reset", "portrait", "guide", "voice"} <= set(kinds)
+    fixed = page.evaluate("() => Array.from(raceField.values(), e => e.x).sort()")
+    page.clock.run_for(4600)
+    assert fixed == page.evaluate("() => Array.from(raceField.values(), e => e.x).sort()")
+    expect(panel).to_have_attribute("data-sequence", "cruise")
+    page.clock.run_for(8100)
+    expect(panel).to_have_attribute("data-lap", "2")
+    expect(panel).to_have_attribute("data-sequence", "history")
+    expect(panel).to_have_attribute("data-phase", "drawing")
+    page.emulate_media(reduced_motion="reduce")
+    expect(panel).to_have_attribute("data-phase", "ready")
+    expect(page.locator("#rank-year-loop")).to_be_hidden()
+
+
+def test_model_cheers_persist_per_model_without_changing_scores_or_sending_votes(
+    page: Page, site_url: str
+) -> None:
+    calls: list[Request] = []
+    page.on("request", lambda request: calls.append(request))
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026")
+    vote = page.locator("#rank-year-cheer")
+    expect(vote.locator("output")).to_have_text("本机 0")
+    chosen = vote.get_attribute("data-name")
+    standings = page.locator("#rank-chart-key")
+    original = standings.text_content()
+    vote.click()
+    vote.click()
+    expect(vote.locator("output")).to_have_text("本机 2")
+    assert original == standings.text_content()
+    standings.locator("button").nth(1).click()
+    expect(vote.locator("output")).to_have_text("本机 0")
+    page.reload()
+    expect(vote.locator("output")).to_have_text("本机 2")
+    if chosen == page.locator("#rank-model").text_content():
+        expect(page.locator("#rank-summary .model-cheer output")).to_have_text("本机 2")
+    assert all(r.method == "GET" and r.url.startswith(site_url + "/") for r in calls)
+    page.add_init_script(
+        "Object.defineProperty(window,'localStorage',{get(){throw new Error('disabled')}})"
+    )
+    page.reload()
+    expect(vote.locator("output")).to_have_text("本页 0")
+    vote.click()
+    expect(vote.locator("output")).to_have_text("本页 1")
+
+
+def test_annual_chapters_keep_the_field_and_link_the_exact_dates(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&chapter=power")
+    chapters = page.locator("#rank-year-chapters")
+    expect(chapters).to_have_value("power")
+    expect(chapters).to_be_hidden()
+    expect(page.locator("button[data-chapter]")).to_have_count(0)
+
+    def choose(value: str) -> None:
+        page.locator("#rank-year-filters").click()
+        chapters.select_option(value)
+        page.locator("#rank-year-filters").click()
+
+    expect(page.locator("#rank-cast")).to_have_text("选角色")
+    names = page.locator("#rank-year-presets button").all_text_contents()
+    assert names[:2] == ["GLM", "DeepSeek"]
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
+    log = page.locator("#rank-event-log")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("price")
+    query = page.get_by_label("搜索回放事件")
+    query.fill("2026-07-30")
+    cards = log.locator("button[data-kind]")
+    expect(cards).to_have_count(2)
+    cards.filter(has_text="Luna").click()
+    expect(page.locator("#rank-event-note")).to_contain_text("80%")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-07-30")
+    page.locator("#rank-event-next").click()
+    expect(page.locator("#rank-event-note")).to_contain_text("20%")
+    assert "developers.openai.com" in page.locator("#rank-event-note a").get_attribute("href")
+    choose("arrival")
+    assert parse_qs(urlparse(page.url).query)["chapter"] == ["arrival"]
+    expect(log).to_be_hidden()
+    page.locator("#rank-year-events").click()
+    expect(cards).to_have_count(9)
+    page.get_by_label("筛选事件类型").select_option("launch")
+    query.fill("GLM 2026-02-12")
+    expect(cards).to_have_count(1)
+    cards.first.click()
+    expect(page.locator("#rank-event-date")).to_have_text("2026-02-12")
+    expect(page.locator("#rank-event-title")).to_have_text("GLM-5")
+    expect(page.locator("#rank-year-day")).not_to_have_text("2026-02-12")
+    expect(page.locator("#rank-event-scene")).to_contain_text("榜单对照期")
+    choose("report")
+    expect(page.locator("#rank-event-kind")).to_have_text("站内报道")
+    link = page.locator("#rank-event-note a")
+    assert (link.get_attribute("href") or "").startswith("/posts/")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator('[data-period=week]').click()
+    assert "chapter" not in parse_qs(urlparse(page.url).query)
+
+
+def test_product_chapter_replays_without_changing_the_observed_day(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 320, "height": 768})
+    page.goto(
+        f"{site_url}/models/?board=arena&period=year&year=2026&watch=GPT"
+        "&chapter=feature&event=2026-12-14.guide#rank-movement"
+    )
+    expect(page.locator("#rank-event-title")).to_have_text("ChatGPT Skydive")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-12-14")
+    expect(page.locator("#rank-event-scene")).to_contain_text("产品动态")
+    expect(page.locator("#rank-event-note a")).to_have_text("官方公告 ↗")
+    expect(page.locator("#rank-year-cheer")).to_have_attribute("data-name", "GPT")
+    day = page.locator("#rank-year-day")
+    expect(day).to_have_text("2026-12-15")
+    page.locator("#rank-pilot-play").click()
+    expect(day).to_have_text("2026-12-15")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("reset")
+    page.get_by_label("搜索回放事件").fill("2026-09-10")
+    page.locator("#rank-event-log [data-kind=reset]").click()
+    expect(page.locator("#rank-event-kind")).to_have_text("额度重置")
+    expect(page.locator("#rank-event-note a")).to_have_text("阅读原文 ↗")
+    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-10.reset"]
+    page.reload()
+    expect(page.locator("#rank-event-date")).to_have_text("2026-09-10")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#rank-year-presets [data-family=GLM]").click()
+    assert "event" not in parse_qs(urlparse(page.url).query)
+    expect(page.locator("#rank-year-chapters option[value=feature]")).to_be_enabled()
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("steer")
+    page.locator("#rank-event-log [data-kind=steer]").click()
+    expect(page.locator("#rank-event-title")).to_have_text("GLM Managed Agents")
+    expect(page.locator("#rank-event-note")).to_contain_text("追加要求")
+
+
+def test_shared_event_keeps_the_right_family_when_another_vendor_ships_the_same_day(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&chapter=feature")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("guide")
+    page.get_by_label("搜索回放事件").fill("2026-12-14")
+    choices = page.locator("#rank-event-log [data-kind=guide]")
+    expect(choices).to_have_count(2)
+    choices.filter(has_text="DeepSeek").click()
+    expect(page.locator("#rank-event-title")).to_contain_text("DeepSeek")
+    page.reload()
+    expect(page.locator("#rank-event-title")).to_contain_text("DeepSeek")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-12-14")
+    expect(page.locator("#rank-year-cheer")).to_have_attribute("data-name", "DeepSeek")
+    expect(page.locator("#rank-year-day")).to_have_text("2026-12-15")
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
+
+
+def test_model_github_hearts_are_opt_in_read_only_and_reversible(page: Page, site_url: str) -> None:
+    base = "https://api.github.com/repos/g5n-dev/ai-stack/issues/"
+    pinned = json.loads((ROOT / "blog/data/model_cheers.json").read_bytes())
+    calls = []
+    replies = [
+        {"reactions": {"heart": 37}, "body": "stranger text", "total_count": 81},
+        {"reactions": {"heart": 990}, "user": {"id": 999}},
+        {"reactions": {"heart": 0}},
+    ]
+
+    def github(route: Route):
+        req = route.request
+        calls.append(req)
+        route.fulfill(
+            json={"id": int(req.url.split("/")[-1]), "issue_url": base + "684",
+                  "user": {"id": 25024102}, **replies.pop(0)},
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    page.route("https://api.github.com/**", github)
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&watch=GLM")
+    support = page.locator("#rank-year-support")
+    link, refresh = support.locator("a"), support.locator("button")
+    expect(link).to_be_visible()
+    family = support.get_attribute("data-family")
+    assert family in pinned["comments"]
+    comment = str(pinned["comments"][family])
+    expect(link).to_have_attribute(
+        "href", "https://github.com/g5n-dev/ai-stack/issues/684#issuecomment-" + comment
+    )
+    assert not calls
+    refresh.click()
+    expect(link).to_have_text("GitHub ♥ 37 人 ↗")
+    assert "stranger text" not in page.locator("body").inner_text()
+    page.reload()
+    expect(link).to_have_text("GitHub ♥ 37 人 ↗")
+    assert len(calls) == 1
+    refresh.click()
+    expect(refresh).to_have_text("重试")
+    expect(link).to_have_text("GitHub ♥ 37 人 ↗")
+    refresh.click()
+    expect(link).to_have_text("GitHub ♥ 0 人 ↗")
+    assert len(calls) == 3
+    for call in calls:
+        assert call.method == "GET" and call.url == base + "comments/" + comment
+        assert not set(call.all_headers()).intersection({"authorization", "cookie", "referer"})
+    expect(page.locator("#rank-year-cheer output")).to_have_text("本机 0")
+
+
+def test_model_service_exit_is_scoped_to_provider_and_historical_scores_remain(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&track=chatgpt-4o-latest")
+    page.locator("#rank-year-events").click()
+    menu = page.get_by_label("筛选事件类型")
+    for kind, day, host in (
+        ("retire", "2026-02-13", "help.openai.com"),
+        ("shutdown", "2026-02-17", "developers.openai.com"),
+    ):
+        menu.select_option(kind)
+        page.locator(f"#rank-event-log [data-kind={kind}]").first.click()
+        expect(page.locator("#rank-event-date")).to_have_text(day)
+        link = page.locator("#rank-event-note a")
+        assert urlparse(link.get_attribute("href") or "").hostname == host
+    page.locator("#rank-curve").press("End")
+    expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("4o", re.IGNORECASE))
+
+
+def test_model_first_load_and_reading_continuation(page: Page, site_url: str) -> None:
+    requests: list[str] = []
+    page.on("request", lambda request: requests.append(urlparse(request.url).path))
+    page.goto(f"{site_url}/models/")
+    expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    assert not any(p.startswith(("/models/reading/", "/pagefind/")) for p in requests)
+    assert not any("annual-chart" in path or "/pilots/" in path for path in requests)
+    assert "/js/search.js" not in requests
+    seed = page.locator("#rank-reading").evaluate("e=>JSON.parse(e.content.textContent)")
+    assert len(seed["index"]) == 19
+    assert len(json.dumps(seed, ensure_ascii=False).encode()) < 9000
+    expect(page.locator("#rank-links a")).to_have_count(len(seed["preview"]["docs"]))
+    assert "暂时无法读取" not in page.locator("#rank-explanation").inner_text()
+    page.goto(f"{site_url}/models/?board=mmmu")
+    expect(page.locator("#rank-links a")).to_have_count(4)
+    before = page.locator("#rank-links a").all_text_contents()
+    page.locator("#rank-more button").click()
+    expect(page.locator("#rank-links a").nth(4)).to_be_focused()
+    assert page.locator("#rank-links a").all_text_contents()[:4] == before
+    assert len([r for r in requests if r.startswith("/models/reading/")]) == 2
+    assert "/pagefind/catalog.json" not in requests
+
+
+def test_model_plain_html_contains_all_scores(browser: Browser, site_url: str) -> None:
+    context = browser.new_context(java_script_enabled=False)
+    try:
+        page = context.new_page()
+        page.goto(f"{site_url}/models/")
+        page.get_by_role("link", name="查看全部评测分数和来源").click()
+        expect(page.locator("[data-site-header]")).to_have_count(1)
+        expect(page.locator("h1.site-page-title")).to_have_text("全部评测分数")
+        expect(page.locator('meta[name="robots"]')).to_have_attribute("content", "noindex, follow")
+        page.set_viewport_size({"width": 360, "height": 800})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+        for key, board in scores.items():
+            items = page.locator(f"section#{key} li")
+            expect(items).to_have_count(len(board["rows"]))
+            expect(items.last).to_contain_text(board["rows"][-1]["name"])
+    finally:
+        context.close()
 
 
 def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_url: str) -> None:
@@ -682,6 +1377,41 @@ def test_model_board_pagination_cost_order_and_same_name_links(page: Page, site_
         expect(chosen).to_be_visible()
         expect(chosen).to_have_attribute("aria-pressed", "true")
         expect(page.locator(".rank-outbound a").last).to_have_attribute("href", entries[0]["url"])
+
+
+def test_model_sort_cache_releases_expanded_rows_and_preserves_page_state(
+    page: Page, site_url: str
+) -> None:
+    page.goto(f"{site_url}/models/?board=arena")
+    entries = page.locator("#rank-rows .rank-entry")
+    expect(entries).to_have_count(25)
+    page.locator('[data-sort="price"]').click()
+    inactive = page.locator(".rank-rows[inert]")
+    expect(inactive).to_have_count(1)
+    expect(inactive.locator("button").first).to_be_hidden()
+    assert not inactive.evaluate("""list => {
+        list.querySelector('button').focus();
+        return list.contains(document.activeElement);
+    }""")
+    expect(page.locator("#rank-rows")).to_have_count(1)
+    expect(page.locator(".rank-rows").get_by_role("button")).to_have_count(25)
+    page.locator("#rank-all").click()
+    assert entries.count() > 25
+    page.locator("#rank-all").click()
+    expect(entries).to_have_count(25)
+    expect(page.locator(".rank-rows .rank-entry")).to_have_count(25)
+    page.locator('[data-sort="score"]').click()
+    expect(entries.first).to_be_visible()
+    expect(entries.first).to_have_attribute("data-position", "1")
+    page.locator("#rank-next").click()
+    expect(entries.first).to_have_attribute("data-position", "26")
+    page.locator("#rank-prev").click()
+    expect(entries.first).to_have_attribute("data-position", "1")
+    page.locator('[data-sort="price"]').click()
+    page.locator("#rank-filter").fill("DeepSeek")
+    expect(page.locator(".rank-rows")).to_have_count(1)
+    expect(entries.first).to_be_visible()
+    expect(entries.first).to_have_attribute("data-model", re.compile("deepseek", re.IGNORECASE))
 
 
 def test_model_lookup_from_an_empty_board_opens_the_right_configuration(
@@ -734,7 +1464,9 @@ def test_model_lookup_from_an_empty_board_opens_the_right_configuration(
     expect(field).to_have_value("opus5.6")
     expect(page.locator(".rank-entry:focus")).to_have_attribute("data-position", str(rank))
     expect(page.locator("#rank-model")).to_have_text(target["name"])
-    assert requests.count(f"{site_url}/pagefind/catalog.json") == 1
+    expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    assert f"{site_url}/pagefind/catalog.json" not in requests
+    assert any("/models/reading/" in url for url in requests)
     assert all(url.startswith(site_url + "/") for url in requests)
     page.go_back()
     expect(board).to_have_attribute("data-mode", "asr-zh")
@@ -892,6 +1624,40 @@ def test_model_prices_keep_parameter_and_resolution_filters_separate(
     expect(rows).to_have_count(0)
 
 
+def test_model_price_budget_keeps_ties_and_the_same_dollar_limit(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.goto(f"{site_url}/models/?board=prices&kind=video")
+    slider = page.locator("#price-ceiling")
+    rows = page.locator("#price-rows li")
+    costs = rows.locator("strong").all_text_contents()
+    expect(slider).to_be_visible()
+    assert len(set(costs)) > 1
+    slider.press("Home")
+    visible = page.locator("#price-rows li:visible")
+    expect(visible).to_have_count(costs.count(costs[0]))
+    assert set(visible.locator("strong").all_text_contents()) == {costs[0]}
+    amount = costs[0].split("$")[1].replace(",", "")
+    assert float(parse_qs(urlparse(page.url).query)["budget"][0]) == float(amount)
+    page.reload()
+    expect(visible).to_have_count(costs.count(costs[0]))
+    expect(slider).to_have_attribute("aria-valuetext", re.compile("≤"))
+    page.locator("#price-count").fill("15")
+    assert float(parse_qs(urlparse(page.url).query)["budget"][0]) == float(amount)
+    for text in visible.locator("strong").all_text_contents():
+        assert float(text.split("$")[1].replace(",", "")) <= float(amount)
+    if not visible.count():
+        expect(page.locator("#price-legend")).to_contain_text("当前预算内没有")
+    page.locator("#price-unlimited").click()
+    expect(visible).to_have_count(len(costs))
+    assert "budget" not in parse_qs(urlparse(page.url).query)
+    page.locator("#price-count").fill("")
+    expect(slider).to_be_hidden()
+    expect(visible.first.locator("strong")).to_have_text("—")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
 def test_model_prices_have_sources_context_and_units(page: Page, site_url: str) -> None:
     page.set_viewport_size({"width": 390, "height": 840})
     page.goto(f"{site_url}/models/?board=prices")
@@ -937,6 +1703,31 @@ def test_model_prices_have_sources_context_and_units(page: Page, site_url: str) 
     sizes = page.locator("#price-rows li > div:first-child small").all_text_contents()
     assert sizes and set(sizes) == {"720p"}
     assert _basic_wcag_violations(page) == []
+
+
+def test_model_catalog_direct_link_skips_hidden_ranking_effects_until_needed(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 390, "height": 720})
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(...args) {
+            if (this.matches(".rank-orbit,.rank-flight")) this.dataset.allocated = "1";
+            return getContext.apply(this, args);
+        };
+    """)
+    page.goto(f"{site_url}/models/?board=catalog&q=DeepSeek%20R1")
+    expect(page.locator("#catalog-list > li").first).to_contain_text(
+        re.compile(r"deepseek[_. -]?r1", re.I)
+    )
+    expect(page.locator("#rank-year-template")).to_have_count(1)
+    expect(page.locator("#rank-annual, #rank-board canvas[data-allocated]")).to_have_count(0)
+    page.locator('[data-rank-group="公开评测"]').click()
+    page.locator("#rank-podium").scroll_into_view_if_needed()
+    expect(page.locator(".rank-orbit[data-allocated]")).to_have_count(3)
+    page.wait_for_function("""() => [...document.querySelectorAll('.rank-orbit')].every(
+      e => e.getContext('2d').getImageData(0,0,e.width,e.height).data.some(x => x > 0))""")
 
 
 def test_model_catalog_filters_specs_without_borrowing_platform_prices(
@@ -997,11 +1788,15 @@ def test_model_catalog_filters_specs_without_borrowing_platform_prices(
     assert all(url.startswith(site_url + "/") for url in requests)
 
 
-def test_model_board_mobile_keeps_official_information_if_catalog_fails(
-    page: Page, site_url: str
+@pytest.mark.parametrize("status", [503, 200])
+def test_model_board_mobile_keeps_official_information_if_reading_fails(
+    page: Page, site_url: str, status: int
 ) -> None:
     page.set_viewport_size({"width": 360, "height": 740})
-    page.route("**/pagefind/catalog.json", lambda route: route.fulfill(status=503, body=""))
+    page.route(
+        "**/models/reading/*.json",
+        lambda route: route.fulfill(status=status, body='{"label":"wrong version","docs":[]}'),
+    )
     page.goto(f"{site_url}/models/?board=asr-zh")
     expect(page.locator("#rank-explanation")).to_contain_text("暂时无法读取")
     row = page.locator(".rank-entry").nth(2)

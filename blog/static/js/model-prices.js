@@ -43,8 +43,9 @@
     peak: "峰时 · 北京时间周一至五 09–12 时、14–18 时，中国法定节假日除外",
     "off-peak": "谷时 · 峰时以外，含周末及中国法定节假日",
   };
+  const dollars = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
   function money(value) {
-    return "$" + value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
+    return "$" + dollars.format(value);
   }
   function rateDescription(rate) {
     const kind = types[rate.basis];
@@ -82,7 +83,7 @@
     return name.toLowerCase().replace(/ \((?:high|medium|max|xhigh)\)$/i, "")
       .replace(/[\s-]/g, "");
   }
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = { types, money, estimate, rateDescription, matchName, covers };
     return;
   }
@@ -140,6 +141,92 @@
       elem("span", rateDescription(rate)), elem("small", details(rate)), caption);
     return el;
   }
+  // The slider snaps to distinct USD totals, not to an evenly spaced dollar
+  // axis. Preserve an explicit cap when quantity, family or resolution change.
+  const ceiling = byId("ceiling"), budget = byId("budget");
+  let cap = null, stops = [], totals = [], displayed = 0, legend = "";
+  function setBudget() {
+    const rows = byId("rows").children;
+    const end = cap == null ? totals.length : totals.findIndex(n => n > cap);
+    const n = end < 0 ? totals.length : end;
+    for (let i = Math.min(n, displayed); i < Math.max(n, displayed); i++) rows[i].hidden = i >= n;
+    displayed = n;
+    const current = cap == null ? stops.length : stops.indexOf(cap);
+    const label = cap == null ? "全部价位" : "≤ " + money(cap);
+    const count = n + " / " + totals.length + " 条";
+    ceiling.value = String(current);
+    ceiling.setAttribute("aria-valuetext", label + "，" + count);
+    byId("limit").textContent = label;
+    byId("in-range").textContent = count;
+    byId("legend").textContent = !n ? "当前预算内没有匹配的报价，可以提高上限或重置预算。" : legend;
+    byId("unlimited").disabled = cap == null;
+    budget.style.setProperty("--level", current * 100 / stops.length + "%");
+    byId("lit").style.clipPath = "inset(0 " + Math.max(0, 100 - (current + .45) * 100 / stops.length) + "% 0 0)";
+  }
+  function showBudget(prices, valid) {
+    const counts = new Map();
+    totals = valid ? prices.map(item => item.total) : [];
+    for (const n of totals) counts.set(n, (counts.get(n) || 0) + 1);
+    budget.hidden = !totals.length || (counts.size < 2 && cap == null);
+    if (budget.hidden) return;
+    if (cap != null && !counts.has(cap)) counts.set(cap, 0);
+    stops = [...counts.keys()].sort((a, b) => a - b);
+    ceiling.max = String(stops.length);
+    byId("low").textContent = "最低 " + money(totals[0]);
+    byId("high").textContent = "最高 " + money(totals[totals.length - 1]);
+    const peak = Math.max(...counts.values());
+    const marks = stops.map((v, i) => counts.get(v)
+      ? "M" + (i * 1000 / stops.length).toFixed(1) + " 38v-" + (36 * counts.get(v) / peak).toFixed(1)
+      : "").join("");
+    for (const key of ["bars", "lit"]) byId(key).setAttribute("d", marks);
+    displayed = prices.length;
+    setBudget();
+  }
+  ceiling.addEventListener("input", () => {
+    cap = stops[ceiling.valueAsNumber] ?? null;
+    setBudget();
+  });
+  ceiling.addEventListener("change", save);
+  byId("unlimited").addEventListener("click", () => {
+    cap = null;
+    setBudget();
+    save();
+    ceiling.focus();
+  });
+  // Tier labels, units and source links don't change as the estimate changes.
+  // Retain at most one row per published rate in the current billing mode.
+  const cards = new Map();
+  function priceRow(rate) {
+    if (cards.has(rate)) return cards.get(rate);
+    const li = elem("li");
+    li.dataset.basis = rate.basis;
+    const name = elem("a", rate.name);
+    name.href = room.dataset.search + "?" + new URLSearchParams({ q: rate.name });
+    name.title = "搜索 " + rate.name + " 的相关文章";
+    const model = elem("div"), unit = elem("div"), total = elem("div"), origin = elem("div");
+    model.append(name);
+    if (rate.resolution) model.append(elem("small", resolutionText(rate.resolution)));
+    if (kind === "text" && catalog.label(rate.spec)) {
+      const info = elem("small", catalog.label(rate.spec));
+      if (rate.spec.revision) {
+        const card = elem("a", "模型卡 ↗");
+        card.href = catalog.cardLink(rate.spec);
+        card.setAttribute("aria-label", rate.name + " 参数来源");
+        info.append(" ", card);
+      }
+      model.append(info);
+    }
+    unit.append(elem("span", rateDescription(rate)), elem("small", details(rate)));
+    const bar = elem("i");
+    bar.setAttribute("aria-hidden", "true");
+    const amount = elem("strong");
+    total.append(amount, bar);
+    origin.append(source(rate), checked(rate));
+    li.append(model, unit, total, origin);
+    const view = { li, amount, bar };
+    cards.set(rate, view);
+    return view;
+  }
   function update() {
     const first = count.valueAsNumber, second = output.valueAsNumber;
     const two = !byId("output-label").hidden;
@@ -151,11 +238,11 @@
       catalog.accepts(item.spec, parameters.value) &&
       (!term || matchName(item.name + " " + item.vendor).includes(term)) &&
       (!valid || covers(item, first))).map(item => ({
-      ...item, total: valid ? estimate(item, first, second) : null,
+      rate: item, total: valid ? Number(estimate(item, first, second).toFixed(8)) : null,
     }));
-    prices.sort((a, b) => a.total - b.total || a.name.localeCompare(b.name, "en"));
+    prices.sort((a, b) => a.total - b.total || a.rate.name.localeCompare(b.rate.name, "en"));
     const max = Math.max(...prices.map(item => item.total || 0));
-    const legend = valid ? prices.length + " 条费率，按本次估算费用升序排列。点击厂商名称查看原始价目表。" :
+    const message = valid ? prices.length + " 条费率，按本次估算费用升序排列。点击厂商名称查看原始价目表。" :
       "请输入 " + count.min + " 至 " + count.max + " 之间的整数" + (two ? "，输出为 0 至 " + output.max + " 的整数。" : "。");
     if (valid && !prices.length) {
       const lookup = elem("a", "在模型库核对版本和平台价 ↗");
@@ -165,48 +252,35 @@
       lookup.href = "?" + params;
       byId("legend").replaceChildren("没有匹配当前规格和输入量的直售报价。", lookup);
     } else {
-      byId("legend").textContent = legend + (kind === "text" ? " Qwen 按输入档位计算，K 按 1,024，M 按 1,024K。" : "");
+      legend = message + (kind === "text" ? " Qwen 按输入档位计算，K 按 1,024，M 按 1,024K。" : "");
+      byId("legend").textContent = legend;
     }
     for (const b of byId("quick").children) {
       b.setAttribute("aria-pressed", String(b.textContent === query.value));
     }
     const rows = byId("rows");
-    rows.replaceChildren();
-    for (const rate of prices) {
-      const li = elem("li");
-      li.dataset.basis = rate.basis;
-      const name = elem("a", rate.name);
-      name.href = room.dataset.search + "?" + new URLSearchParams({ q: rate.name });
-      name.title = "搜索 " + rate.name + " 的相关文章";
-      const model = elem("div"), unit = elem("div"), total = elem("div"), origin = elem("div");
-      model.append(name);
-      if (rate.resolution) model.append(elem("small", resolutionText(rate.resolution)));
-      if (kind === "text" && catalog.label(rate.spec)) {
-        const info = elem("small", catalog.label(rate.spec));
-        if (rate.spec.revision) {
-          const card = elem("a", "模型卡 ↗");
-          card.href = catalog.cardLink(rate.spec);
-          card.setAttribute("aria-label", rate.name + " 参数来源");
-          info.append(" ", card);
-        }
-        model.append(info);
-      }
-      unit.append(elem("span", rateDescription(rate)), elem("small", details(rate)));
-      const bar = elem("i");
-      bar.setAttribute("aria-hidden", "true");
-      bar.style.width = (max ? rate.total * 100 / max : 0) + "%";
-      total.append(elem("strong", valid ? "估算 " + money(rate.total) : "—"), bar);
-      origin.append(source(rate), checked(rate));
-      li.append(model, unit, total, origin);
-      rows.append(li);
+    const entries = prices.map(({ rate, total }) => {
+      const { li, amount, bar } = priceRow(rate);
+      const label = valid ? "估算 " + money(total) : "—";
+      if (label !== amount.textContent) amount.textContent = label;
+      bar.style.width = (max ? total * 100 / max : 0) + "%";
+      li.hidden = false;
+      return li;
+    });
+    if (rows.childElementCount !== entries.length || entries.some((el, i) => rows.children[i] !== el)) {
+      rows.replaceChildren(...entries);
     }
+    showBudget(prices, valid);
   }
   function resolutionText(v) {
     return v.includes("k") ? v.toUpperCase() : v;
   }
   function show(params) {
+    cards.clear();
     const requested = params.get("kind");
     kind = Object.hasOwn(kinds, requested) ? requested : "video";
+    const budgetParam = params.get("budget");
+    cap = /^\d{1,12}(?:\.\d{1,8})?$/.test(budgetParam) ? Number(budgetParam) : null;
     query.value = (params.get("q") || "").slice(0, 80);
     catalog.sizeOptions(parameters, all.filter(rate => kind === "text" && types[rate.basis] === kind)
       .map(rate => rate.spec), params);
@@ -253,6 +327,7 @@
   function save() {
     const params = new URLSearchParams({ board: "prices", kind });
     if (query.value) params.set("q", query.value);
+    if (cap != null) params.set("budget", cap.toFixed(8).replace(/\.?0+$/, ""));
     if (size.value) params.set("resolution", size.value);
     if (parameters.value) params.set(...parameters.value.split(":"));
     if (count.value && count.validity.valid && count.valueAsNumber !== kinds[kind][2]) params.set("count", count.value);

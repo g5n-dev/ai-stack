@@ -12,6 +12,7 @@
   };
   function specification(name) {
     const unknown = { size: "", active: "" };
+    if (!/\d[bmt]/i.test(name)) return unknown;
     // A checkpoint may name a host model, a training duration, or data volume.
     // Only a reviewed card can establish the weights of these artifacts.
     if (/^(?:data2vec-audio-|metaclip-|dfn\d+b-clip-|finemath-ablation-|gneissweb\.|gemma-scope-|kvzap-|ahn-)/i.test(name)) return unknown;
@@ -24,12 +25,20 @@
     // Training token counts (FlexOlmo-7x7B-1T), data sets (3M),
     // component sizes and expert counts cannot establish total parameters.
     if (/\d+(?:x|×|b)\d+[bm](?=$|[-_ :])|[-_ ]\d+e(?=$|[-_ :])|(?:^|[-_ ])molmoe[-_ ]/i.test(name)) return unknown;
-    const sizes = [...name.matchAll(/(?:^|[-_ ])(\d+(?:\.\d+)?[bmt])(?:[-_ ]?a(\d+(?:\.\d+)?[bmt]))?(?=$|[-_ :])/ig)];
-    const weights = sizes.filter(m => /b$/i.test(m[1]) || m[2]);
-    if (weights.length > 1) return unknown;
-    const chosen = weights[0] || (sizes.length === 1 && /m$/i.test(sizes[0][1]) ? sizes[0] : null);
-    const activeOnly = /(?:^|[-_ ])a(\d+(?:\.\d+)?[bmt])(?=$|[-_ :])/i.exec(name);
-    return { size: chosen?.[1].toUpperCase() || "", active: (chosen?.[2] || activeOnly?.[1] || "").toUpperCase() };
+    // One pass, stop on conflicting totals. Avoid allocating one iterator
+    // and two arrays per ID when the catalogue contains 10k+ checkpoints.
+    const units = /(?:^|[-_ ])(\d+(?:\.\d+)?[bmt])(?:[-_ ]?a(\d+(?:\.\d+)?[bmt]))?(?=$|[-_ :])/ig;
+    let chosen, only, count = 0, match;
+    while ((match = units.exec(name))) {
+      count++;
+      only = match;
+      if (!/b$/i.test(match[1]) && !match[2]) continue;
+      if (chosen) return unknown;
+      chosen = match;
+    }
+    if (!chosen && count === 1 && /m$/i.test(only[1])) chosen = only;
+    const activeOnly = chosen?.[2] || /(?:^|[-_ ])a(\d+(?:\.\d+)?[bmt])(?=$|[-_ :])/i.exec(name)?.[1];
+    return { size: chosen?.[1].toUpperCase() || "", active: activeOnly?.toUpperCase() || "" };
   }
   const bands = [
     ["small", "低于 1B", 1], ["1", "1–7B", 7], ["7", "7–14B", 14],
@@ -42,10 +51,11 @@
     const value = billions(size);
     return bands.find(([, , end]) => value < end)[0];
   }
+  const usd = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
   function priceText(row) {
     if (row.request != null) return "$" + row.request + " / 次";
     if (row.input == null || row.output == null) return "按实际路由计价";
-    const money = value => "$" + value.toLocaleString("en-US", { maximumFractionDigits: 8 });
+    const money = value => "$" + usd.format(value);
     return "入 " + money(row.input) + " · 出 " + money(row.output);
   }
   function normalize(text) {
@@ -106,22 +116,34 @@
     const records = [];
     for (const [vendor, sheet] of Object.entries(data)) {
       const channel = vendor === "OpenRouter";
+      const origin = channel ? "https://openrouter.ai/" : "https://huggingface.co/";
+      const source = channel ? "channel" : "publisher";
       for (const entry of sheet.items) {
         const id = channel ? entry.id : entry;
         if (!/^[\w~-][\w.~-]*\/[\w~-][\w.:~-]*$/.test(id) || id.includes("..")) throw Error("invalid ID");
-        const [prefix, name] = id.split("/");
-        const org = aliases[prefix.toLowerCase()] || prefix;
-        const origin = channel ? "https://openrouter.ai/" : "https://huggingface.co/";
-        const spec = !channel && specs[id] ? { ...specs[id] } : specification(name);
-        if (spec.source) spec.card = spec.source;
-        records.push({ id, name, org, ...spec, band: bandOf(spec.size), link: origin + id,
-          source: channel ? "channel" : "publisher", offer: channel ? entry : null,
-          checked: sheet.checked, retained: sheet.retained, match: normalize(id) + " " + normalize(org) });
+        const separator = id.indexOf("/");
+        const prefix = id.slice(0, separator), name = id.slice(separator + 1);
+        const lower = prefix.toLowerCase();
+        const org = Object.hasOwn(aliases, lower) ? aliases[lower] : prefix;
+        const card = !channel && specs[id];
+        const spec = card || specification(name);
+        // Keep the common row shape stable. Only reviewed cards have extra
+        // metadata, and their provenance never replaces the directory source.
+        const row = { id, name, org, size: spec.size, active: spec.active, band: bandOf(spec.size),
+          link: origin + id, source, offer: channel ? entry : null,
+          checked: sheet.checked, retained: sheet.retained, match: "" };
+        if (card) {
+          const { source: reference, ...details } = card;
+          Object.assign(row, details);
+          row.checked = sheet.checked;
+          if (reference) row.card = reference;
+        } else if (spec.effective) row.effective = spec.effective;
+        records.push(row);
       }
     }
     return records;
   }
-  if (typeof module === "object" && module.exports) {
+  if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
     module.exports = { specification, flatten, priceText, normalize, bandOf, cardIndex, cardLink, label, accepts };
     return;
   }
@@ -170,35 +192,49 @@
     li.append(model, params, context, offer, source);
     return li;
   }
+  function searchKey(row) {
+    // Most visits browse by vendor or size without using the text box.
+    return row.match ||= normalize(row.id) + " " + normalize(row.org);
+  }
   function update(save = true) {
     if (!rows) return;
     const { q, org, source, size, active } = inputs;
-    const term = normalize(q.value);
-    const subset = rows.filter(row => (!org.value || row.org === org.value) &&
-      (!source.value || row.source === source.value) && (!active.value || row.active === active.value) &&
-      (!term || row.match.includes(term)));
+    // Read the controls once. A scan of 10k releases must not cross the DOM
+    // boundary several times for every record or allocate two filtered lists.
+    const term = normalize(q.value), vendor = org.value, origin = source.value;
+    const activeSize = active.value, totalSize = size.value;
     const counts = new Map();
-    for (const r of subset) counts.set(r.band, (counts.get(r.band) || 0) + 1);
+    const results = [];
+    let matches = 0, offers = 0;
+    for (const row of rows) {
+      if ((vendor && row.org !== vendor) || (origin && row.source !== origin) ||
+          (activeSize && row.active !== activeSize) || (term && !searchKey(row).includes(term))) continue;
+      matches++;
+      counts.set(row.band, (counts.get(row.band) || 0) + 1);
+      if ((totalSize && row.size !== totalSize) || (band && row.band !== band)) continue;
+      results.push(row);
+      if (row.offer) offers++;
+    }
     const peak = Math.max(1, ...counts.values());
     for (const button of get("bands").children) {
       const key = button.dataset.band, n = counts.get(key) || 0;
       button.setAttribute("aria-pressed", String(band === key));
       button.disabled = !n && band !== key;
       button.querySelector("b").textContent = n;
+      button.title = button.firstElementChild.textContent + " · " + n + " 项" +
+        (matches ? " · 占筛选结果 " + (100 * n / matches).toFixed(1) + "%" : "");
       button.querySelector("i").style.width = 100 * n / peak + "%";
     }
-    const results = subset.filter(row => (!size.value || row.size === size.value) && (!band || row.band === band));
-    const n = results.filter(row => row.offer).length;
     const pages = Math.max(1, Math.ceil(results.length / limit));
     page = Math.min(pages, page);
-    get("status").textContent = results.length ? "发布方仓库 " + (results.length - n) +
-      " 条 · OpenRouter " + n + " 条。两类来源可能包含同一模型。" : "没有匹配的模型，可清除筛选或缩短型号。";
+    get("status").textContent = results.length ? "发布方仓库 " + (results.length - offers) +
+      " 条 · OpenRouter " + offers + " 条。两类来源可能包含同一模型。" : "没有匹配的模型，可清除筛选或缩短型号。";
     get("list").replaceChildren(...results.slice((page - 1) * limit, page * limit).map(entry));
     get("page").textContent = page + " / " + pages;
     get("prev").disabled = page === 1;
     get("next").disabled = page === pages;
     get("view").hidden = !results.length;
-    for (const b of quick.children) b.setAttribute("aria-pressed", String(b.textContent === org.value));
+    for (const b of quick.children) b.setAttribute("aria-pressed", String(b.textContent === vendor));
     if (save) {
       const params = new URLSearchParams({ board: "catalog" });
       if (band) params.set("band", band);
@@ -211,9 +247,10 @@
     rows = flatten(data, specs);
     const unique = key => [...new Set(rows.map(r => r[key]).filter(Boolean))];
     const orgs = unique("org").sort((a, b) => a.localeCompare(b, "en"));
-    for (const org of orgs) inputs.org.add(new Option(org, org));
+    inputs.org.append(...orgs.map(org => new Option(org, org)));
     for (const key of ["size", "active"]) {
-      for (const value of unique(key).sort((a, b) => billions(a) - billions(b))) inputs[key].add(new Option(value, value));
+      const sizes = unique(key).sort((a, b) => billions(a) - billions(b));
+      inputs[key].append(...sizes.map(value => new Option(value, value)));
     }
     for (const [id, label] of bands) {
       const button = elem("button");

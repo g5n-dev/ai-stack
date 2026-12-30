@@ -10,7 +10,7 @@ import sys
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -499,8 +499,136 @@ def fetch_tts(key="tts-en", config=None):
     return speech_scores(frame, "Average ER ⬇️", key, release(config), datasets=len(datasets))
 
 
+def ranking_snapshot(key, board):
+    """Flat observation only. Arena profile ids distinguish same-name runs."""
+    return {
+        "as_of": board["as_of"],
+        "edition": board["edition"],
+        "source": "snapshot",
+        "rows": [
+            [r["url"].rsplit("/", 1)[1] if key in ARENAS else r["name"], r["score"]]
+            for r in board["rows"]
+        ],
+    }
+
+
+def previous_period(key, board, last):
+    # A retry, a newer check time, or a changed price isn't a new ranking.
+    # A corrected table on the same date still compares to the original baseline.
+    if last.get("datasets") != board.get("datasets"):
+        return None
+    if last["edition"] != board["edition"]:
+        # HF minor versions may change the scoring protocol or corpus. Patch
+        # releases preserve it. A new HELM release needs a fresh baseline.
+        if (
+            key not in LOWER
+            or last["edition"].rsplit(".", 1)[0] != board["edition"].rsplit(".", 1)[0]
+        ):
+            return None
+    if last["as_of"] == board["as_of"]:
+        return last.get("previous")
+    return ranking_snapshot(key, last)
+
+
+def archive_week(stamp):
+    """Group by calendar year, then Monday. Retain the last December release
+    even when its week ends in January.
+    """
+    day = date.fromisoformat(stamp)
+    return day.year, day - timedelta(days=day.weekday())
+
+
+def closed_weeks(last, current, baseline):
+    """Retain the last published result per closed calendar week.
+
+    Keep the ongoing and previous calendar years for the annual chart.
+    The immediate comparison is already stored in previous, never duplicate it.
+    """
+    week = archive_week(current["as_of"])
+    latest = {}
+    for item in [*last.get("past_weeks", []), last.get("previous"), baseline]:
+        if item:
+            bucket = archive_week(item["as_of"])
+            if bucket[0] >= week[0] - 1 and bucket < week:
+                latest[bucket] = item
+    return [v for v in latest.values() if v != baseline]
+
+
+def validate_previous(key, board, old=None):
+    """Validate the bounded numeric history, never consume upstream HTML/links."""
+    if old is None:
+        old = board["previous"]
+    require(
+        isinstance(old, dict) and set(old) == {"source", "edition", "as_of", "rows"},
+        "invalid comparison",
+    )
+    stamp = old["as_of"]
+    require(
+        date.fromisoformat(stamp).isoformat() == stamp and stamp < board["as_of"],
+        "invalid comparison date",
+    )
+    archive = old["source"] == "archive"
+    require(archive or old["source"] == "snapshot", "unknown comparison source")
+    if key in LOWER or key == "helm":
+        require(re.fullmatch(VERSION, old["edition"]), "invalid comparison version")
+        require(
+            tuple(map(int, old["edition"][1:].split(".")))
+            <= tuple(map(int, board["edition"][1:].split("."))),
+            "reversed comparison version",
+        )
+    else:
+        require(old["edition"] == board["edition"], "wrong comparison metric")
+    rows = old["rows"]
+    require(
+        isinstance(rows, list) and (3 if key in ARENAS else LIMIT) <= len(rows) <= 3000,
+        "invalid comparison size",
+    )
+    seen = set()
+    last = None
+    for row in rows:
+        require(isinstance(row, list) and len(row) == 2, "invalid comparison result")
+        name, value = row
+        require(
+            isinstance(name, str)
+            and name
+            and name == name.strip()
+            and name.isprintable()
+            and len(name) <= 180
+            and "://" not in name
+            and not any(c in name for c in "<>{}"),
+            "invalid comparison model",
+        )
+        if key in ARENAS:
+            require(archive or PROFILE.fullmatch(name), "invalid comparison profile")
+            require(type(value) is int and value >= 100, "invalid comparison rating")
+        # Publisher archives only have names. Ambiguous labels are excluded
+        # from movement in the browser, not paired by row order.
+        require((archive and key in ARENAS) or name.casefold() not in seen, "duplicate comparison")
+        seen.add(name.casefold())
+        score = number(value, 4000 if key in ARENAS else 100)
+        if last is not None:
+            require(last <= score if key in LOWER else last >= score, "unsorted comparison")
+        last = score
+    require(rows[0][1] != rows[-1][1], "flat comparison")
+
+
 def validate_board(key, board, today):
     fields = {"edition", "as_of", "checked", "rows", "retained"}
+    if "previous" in board:
+        fields.add("previous")
+        validate_previous(key, board)
+    if "past_weeks" in board:
+        fields.add("past_weeks")
+        history = board["past_weeks"]
+        require(isinstance(history, list) and 1 <= len(history) <= 108, "invalid weekly history")
+        require("previous" in board, "missing recent comparison")
+        latest = archive_week(board["previous"]["as_of"])
+        for point in reversed(history):
+            require(isinstance(point, dict), "invalid weekly observation")
+            validate_previous(key, board, point)
+            week = archive_week(point["as_of"])
+            require(week < latest, "duplicate or unsorted week")
+            latest = week
     if key in ARENAS:
         fields.update(("cost_unit", "size"))
         require(board["cost_unit"] == cost_unit(key), "wrong cost denominator")
@@ -620,6 +748,9 @@ def refresh(previous, today, sources):
     for key, fetch in sources:
         try:
             board = dict(fetch(), checked=today.isoformat(), retained=False)
+            # Only our last validated snapshot can supply a comparison.
+            board.pop("previous", None)
+            board.pop("past_weeks", None)
             validate_board(key, board, today)
             if key in previous:
                 last = previous[key]
@@ -631,6 +762,12 @@ def refresh(previous, today, sources):
                         return tuple(map(int, data["edition"][1:].split(".")))
 
                     require(release_number(board) >= release_number(last), "older upstream version")
+                baseline = previous_period(key, board, last)
+                if baseline is not None:
+                    board["previous"] = baseline
+                    history = closed_weeks(last, board, baseline)
+                    if history:
+                        board["past_weeks"] = history
             print(
                 f"Model board {key}: {len(board['rows'])} rows {board['edition']} {board['as_of']}"
             )

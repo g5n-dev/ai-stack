@@ -2,7 +2,75 @@
 
 [项目首页](./README.md) · [操作指南](./docs/README.md#动态知识图谱) · [数据口径](./docs/系统设计文档.md) · [历史文章审计](./docs/HISTORICAL_CONTENT_QUALITY.md)
 
-本页截图来自完整的 Hugo、Pagefind 构建。手机关键词对比使用 2026 年 12 月 30 日的快照，趋势窗口截至北京时间 20:00。其余截图使用 12 月 29 日的仓库内容，趋势窗口截至北京时间 09:53。页头的最新内容时间和趋势截止时间分别来自文章与趋势快照。页面会根据实际时间判断新鲜度。
+本页截图来自完整的 Hugo、Pagefind 构建。模型榜单使用 2026 年 12 月 30 日的数据，12 月 31 日凌晨按北京时间截取。手机关键词对比使用 12 月 30 日的快照，趋势窗口截至北京时间 20:00。其余截图使用 12 月 29 日的仓库内容，趋势窗口截至北京时间 09:53。页头的最新内容时间和趋势截止时间分别来自文章与趋势快照。页面会根据实际时间判断新鲜度。
+
+## 模型榜单
+
+[打开 2026 年 Arena 回放](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement) · [动作与原文](./docs/model-avatars.md) · [年度快照来源](./docs/benchmarks/model-history-20261230.json) · [性能原始记录](./docs/benchmarks/model-performance-20261230.json)
+
+| 390 × 844 · 同场竞速 | 1280 × 920 · 选角色 |
+| --- | --- |
+| [![手机上查看同场竞速和事件日期](docs/assets/design-qa/model-year-phone.webp)](docs/assets/design-qa/model-year-phone.webp) | [![选择角色时保留同场的对手](docs/assets/design-qa/model-cast.webp)](docs/assets/design-qa/model-cast.webp) |
+
+1. **看开场。** 开启动态效果，直接进入年榜。2 月 17 日和 19 日，GPT 和 Gemini 先后反超。角色交换前后位置，一方翻身上冲，另一方侧身让开。播完 99 期后，最新一期的名次保持不变，星云和角色的表情继续动。约 12 秒后开始下一轮。
+2. **看接力。** 点 [GLM](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM#rank-movement) 可以追踪整个系列，其他选手仍在场。8 月 19 日 GLM-5.3 Max 接棒时，核对前后两代的型号、原榜名次和得分。切到分数视图后，同一条斜网格代表相同分数。
+3. **核对公告。** [豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement)的原文发布于 6 月 23 日，随后一次成绩在 25 日。两天分别标注。仅有产品动态时，不补写分数。
+4. **看周榜。** 切回周榜，滚到前三名。只有上周和本周都排名第一才举臂卫冕。系统开启减少动态效果后，奖牌保持静态，年榜直接展示最后一期，仍能逐期查看。
+5. **核对应援。** 浏览和本机打 call 均不向 GitHub 投票。自愿登录 GitHub 对[固定系列条目](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️ 才计入公开人数，可撤回。页面只显示经过来源校验的数字。
+
+### 冷加载和操作耗时
+
+对照主分支 `faeed79c` 和本次构建 `ef99f7e3`。两边使用相同的 12 月 30 日文章和评测快照。Chromium 143 模拟 393 × 840、DPR 2 手机和 1440 × 900、DPR 1 桌面，启用动画，不限制 CPU。模拟下载 5 Mbps、往返 80 毫秒。每个站点先预热一次压缩服务，再交替测 9 次，每次新开浏览器上下文。表中是中位数。
+
+首次内容绘制计到浏览器画出第一个内容元素。可用时间按各入口的实际内容判断，如主榜要求前三名、选中行和相关阅读都已出现。两项均从导航开始计时。
+
+| 入口 | 首次内容绘制，毫秒 | 内容可用，毫秒 | 已传输字节 |
+| --- | ---: | ---: | ---: |
+| 手机主榜 | 380 → 408 | 1,692 → 582.3 | 644,079 → 164,497 |
+| 桌面主榜 | 512 → 500 | 1,811 → 630.4 | 644,079 → 164,497 |
+| 手机查 opus5.6 | 376 → 400 | 1,578.7 → 910.9 | 644,079 → 168,303 |
+| 手机 API 价格 | 384 → 400 | 606.7 → 484.2 | 168,553 → 164,497 |
+| 手机模型库 | 384 → 416 | 906.3 → 848.1 | 231,694 → 227,638 |
+| 手机站内热度 | 384 → 404 | 573.2 → 570.7 | 168,553 → 164,497 |
+
+手机主榜的内容可用时间约为原来的 34%，首屏 DOM 元素从 4,515 个减到 818 个。站内热度可用时间接近持平。各手机入口首次内容绘制晚了 16 至 32 毫秒。跨榜查找、模型库和热度的长任务阻塞时间分别增加了 49、32 和 33 毫秒。拆分 DOM 与渲染工作仍有改进空间。
+
+**百倍目标只在部分环节达到。** 默认型号的相关文章从整份目录改为随 HTML 发送的预览。按两份数据各自 gzip 压缩后的大小计算，475,526 字节降到 2,763 字节，约缩小 172 倍。首屏整页传输量减少约 74%。首屏没有加载完整目录，切换型号时按内容哈希获取对应分片。手机切换价格与分数各 15 次，事件处理时间中位数从 83.9 降到 1.4 毫秒，点击到下一帧从 100.7 降到 20.75 毫秒。
+
+### 年榜的动画成本
+
+原主分支没有年榜。先固定同一组角色、事件和 99 个观测日，对比初版 `4a226b5e` 与缓存赛道后的 `9b2a0b10`。再将初版同包含新增立绘、公告和动作的 `ef99f7e3` 比较。每次按 GLM、DeepSeek、GPT、全部选手的顺序切换，共 8 轮。下面两组各自重测了初版。
+
+| 32 次切换 | 赛道准备累计 | 新建画布 | 处理点击的中位数 | 点击到下一帧的中位数 |
+| --- | ---: | ---: | ---: | ---: |
+| 相同内容，启用赛道复用 | 461.9 → 0.8 毫秒 | 64 → 0 | 73.5 → 14.45 毫秒 | 90.95 → 29.7 毫秒 |
+| 初版对本次构建 | 594.4 → 0.6 毫秒 | 64 → 0 | 87 → 7.5 毫秒 | 107.55 → 20.05 毫秒 |
+
+赛道准备只测绘图前的布局计算和底图准备。复用底图后，大部分调用会提前返回，单次计时接近浏览器的时钟精度。新构建在可见时每秒约绘制 30 次，绘制函数耗时中位数 1 毫秒，P95 为 4.05 毫秒。这里测到的是 JavaScript 提交绘图命令的时间。暂停和滚出视口时都测得 0 次绘制。
+
+手机直达年榜的冷加载中位数从初版 1,171 毫秒变为 1,177.3 毫秒，传输量从 234,300 字节增到 245,715 字节。年榜脚本、图集、样式和历史数据按需加载，打开周榜不请求它们。
+
+<details>
+<summary>复测模型榜单</summary>
+
+按[完整静态构建](./docs/README.md#完整静态构建)分别构建各版本，包含 Pagefind 步骤。下例中 `before`、`first`、`stage` 和 `current` 指向对应版本的 `blog/public`。使用本次提交中的测量脚本。
+
+```bash
+before=../main/blog/public       # faeed79c
+first=../prototype/blog/public   # 4a226b5e
+stage=../stage/blog/public       # 9b2a0b10
+current=blog/public              # ef99f7e3
+for route in models model-heat model-lookup model-prices model-catalog; do
+  python3 scripts/benchmark_graph.py "$before" "$current" --mobile --rtt 80 --runs 9 --route "$route"
+done
+python3 scripts/benchmark_graph.py "$before" "$current" --rtt 80 --runs 9 --route models
+python3 scripts/benchmark_models.py "$before" "$current" --runs 15
+python3 scripts/benchmark_graph.py "$first" "$current" --mobile --rtt 80 --runs 9 --route model-year
+python3 scripts/benchmark_race.py "$first" "$stage" --rounds 8
+python3 scripts/benchmark_race.py "$first" "$current" --rounds 8
+```
+
+</details>
 
 ## 选一条连线，核对它背后的五篇文章
 

@@ -2631,7 +2631,1758 @@
     "cost_unit": "task",
     "size": 437,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-24",
+      "edition": "Text Arena",
+      "source": "archive",
+      "rows": [
+        [
+          "GPT-6.3 Astra (Max)",
+          1552
+        ],
+        [
+          "Gemini 4 Carbon (High)",
+          1529
+        ],
+        [
+          "Gemini 4 Argon (High)",
+          1523
+        ],
+        [
+          "Gemini 4 Neon (xHigh)",
+          1518
+        ],
+        [
+          "Muse Wonder (Max)",
+          1515
+        ],
+        [
+          "Claude Fable 5.2 (Max)",
+          1505
+        ],
+        [
+          "Claude Fable 5 (High)",
+          1504
+        ],
+        [
+          "Claude Opus 4.6 (High)",
+          1503
+        ],
+        [
+          "Claude Opus 5.5 (High)",
+          1503
+        ],
+        [
+          "Claude Fable 5.1 (Max)",
+          1501
+        ],
+        [
+          "Claude Opus 4.7 (High)",
+          1501
+        ],
+        [
+          "Gemini 3.8 Flash (High)",
+          1498
+        ],
+        [
+          "Muse Spark 1.3 (Max)",
+          1497
+        ],
+        [
+          "Gemini Helium (xHigh)",
+          1497
+        ],
+        [
+          "Claude Opus 4.6",
+          1496
+        ],
+        [
+          "Gemini 4 Hydrogen (xHigh)",
+          1495
+        ],
+        [
+          "Claude Opus 4.7",
+          1494
+        ],
+        [
+          "Muse Spark 1.2 (xHigh)",
+          1494
+        ],
+        [
+          "Claude Opus 5.6 (Medium)",
+          1494
+        ],
+        [
+          "Claude Sonnet 5.6 (Medium)",
+          1492
+        ],
+        [
+          "Muse Spark 1.1",
+          1491
+        ],
+        [
+          "Gemini 3.7 Flash (High)",
+          1490
+        ],
+        [
+          "Claude Opus 5 (High)",
+          1490
+        ],
+        [
+          "Muse Spark",
+          1490
+        ],
+        [
+          "Claude Opus 5 (Max)",
+          1488
+        ],
+        [
+          "Kimi K3 (Max)",
+          1488
+        ],
+        [
+          "Gemini 3.1 Pro Preview",
+          1487
+        ],
+        [
+          "Gemini 3 Pro",
+          1486
+        ],
+        [
+          "GPT-5.6 Sol (xHigh)",
+          1485
+        ],
+        [
+          "Qwen3.8-Max",
+          1485
+        ],
+        [
+          "GLM-5.3 (Max)",
+          1483
+        ],
+        [
+          "Gemini 3.6 Flash (High)",
+          1483
+        ],
+        [
+          "GPT-6.1 Sol (Max)",
+          1482
+        ],
+        [
+          "Claude Opus 4.8 (High)",
+          1482
+        ],
+        [
+          "GPT-5.5 (High)",
+          1481
+        ],
+        [
+          "MiMo-V2.6-Pro",
+          1481
+        ],
+        [
+          "Kimi K3.1 Pro (Max)",
+          1480
+        ],
+        [
+          "Gemini 3.5 Flash (High)",
+          1478
+        ],
+        [
+          "GPT-6 Astra (Max)",
+          1478
+        ],
+        [
+          "Muse Ember 1.0 (Max)",
+          1477
+        ],
+        [
+          "GPT-5.5",
+          1476
+        ],
+        [
+          "Gemini 3.5 Flash (Medium)",
+          1476
+        ],
+        [
+          "GLM-5.2 (Max)",
+          1475
+        ],
+        [
+          "GPT-5.2 Chat (20260210)",
+          1475
+        ],
+        [
+          "GLM-5.3-Flash",
+          1475
+        ],
+        [
+          "Grok 4.20 Beta 1",
+          1475
+        ],
+        [
+          "GPT-5.4 (High)",
+          1475
+        ],
+        [
+          "GPT-6.1 Terra (Max)",
+          1474
+        ],
+        [
+          "Claude Opus 4.8",
+          1474
+        ],
+        [
+          "GPT-5.5 Instant",
+          1473
+        ],
+        [
+          "Claude Opus 4.5 (High, 32K, 20251101)",
+          1473
+        ],
+        [
+          "Qwen3.7-Max-Preview",
+          1473
+        ],
+        [
+          "Gemini 3 Flash",
+          1473
+        ],
+        [
+          "Claude Sonnet 5.5 (xHigh)",
+          1473
+        ],
+        [
+          "Grok 4.20 Beta (Reasoning, 0309)",
+          1472
+        ],
+        [
+          "Claude Sonnet 4.6",
+          1472
+        ],
+        [
+          "Grok 4.20 Multi-Agent Beta (0309)",
+          1471
+        ],
+        [
+          "Claude Opus 4.5 (20251101)",
+          1469
+        ],
+        [
+          "GPT-5.6 Terra (xHigh)",
+          1468
+        ],
+        [
+          "ERNIE 5.1",
+          1467
+        ],
+        [
+          "MiMo-V2.5-Pro",
+          1466
+        ],
+        [
+          "Grok 4.5",
+          1466
+        ],
+        [
+          "Grok 4.1 (Thinking)",
+          1465
+        ],
+        [
+          "GLM-5.1",
+          1465
+        ],
+        [
+          "Qwen3.5-Max-Preview",
+          1465
+        ],
+        [
+          "GPT-6.2 Sol (Max)",
+          1465
+        ],
+        [
+          "GPT-5.4",
+          1465
+        ],
+        [
+          "DeepSeek-V4-Pro (High, 20260813)",
+          1464
+        ],
+        [
+          "Kimi K2.6",
+          1462
+        ],
+        [
+          "Kimi K3.2 Flash (Max)",
+          1461
+        ],
+        [
+          "Claude Sonnet 5 (High)",
+          1461
+        ],
+        [
+          "GPT-6 Sol (Max)",
+          1460
+        ],
+        [
+          "Qwen3.6-Max-Preview",
+          1460
+        ],
+        [
+          "Grok 4.1",
+          1459
+        ],
+        [
+          "GPT-6.2 Astra (Max)",
+          1459
+        ],
+        [
+          "DeepSeek-V4-Pro",
+          1458
+        ],
+        [
+          "Gemini 3 Flash (Minimal)",
+          1458
+        ],
+        [
+          "GLM-5",
+          1457
+        ],
+        [
+          "Dola Seed 2.0 Pro",
+          1457
+        ],
+        [
+          "Grok 4.6 (High)",
+          1457
+        ],
+        [
+          "Hy3",
+          1456
+        ],
+        [
+          "Claude Sonnet 4.5 (High, 32K, 20250929)",
+          1456
+        ],
+        [
+          "GPT-5.1 (High)",
+          1455
+        ],
+        [
+          "Gemini 3.5 Flash-Lite",
+          1455
+        ],
+        [
+          "DeepSeek-V4-Pro Preview (High)",
+          1455
+        ],
+        [
+          "Qwen3.7-Plus",
+          1455
+        ],
+        [
+          "Claude Sonnet 4.5 (20250929)",
+          1455
+        ],
+        [
+          "MiniMax-M4",
+          1454
+        ],
+        [
+          "GPT-5.6 Luna (xHigh)",
+          1453
+        ],
+        [
+          "Gemma 4 31B",
+          1452
+        ],
+        [
+          "GPT-5.3 Chat",
+          1450
+        ],
+        [
+          "MiMo-V2.6-Flash",
+          1450
+        ],
+        [
+          "Claude Opus 4.1 (Thinking 16K, 20250805)",
+          1450
+        ],
+        [
+          "Kimi K2.5 (Thinking)",
+          1449
+        ],
+        [
+          "ERNIE-5.0-Preview (1203)",
+          1449
+        ],
+        [
+          "Step 5 Preview",
+          1448
+        ],
+        [
+          "Claude Opus 4.1 (20250805)",
+          1448
+        ],
+        [
+          "MiMo-V2-Pro",
+          1448
+        ],
+        [
+          "GPT-5.4 mini (High)",
+          1447
+        ],
+        [
+          "ERNIE 5.0 (0110)",
+          1446
+        ],
+        [
+          "Gemini 2.5 Pro",
+          1445
+        ],
+        [
+          "GPT-4.5 Preview (2025-02-27)",
+          1445
+        ],
+        [
+          "Mistral 5 Flash (max)",
+          1443
+        ],
+        [
+          "Qwen3.6-Plus",
+          1443
+        ],
+        [
+          "Grok 4.7 (xHigh)",
+          1443
+        ],
+        [
+          "ChatGPT-4o Latest (20250326)",
+          1442
+        ],
+        [
+          "Inkling",
+          1442
+        ],
+        [
+          "Grok 4.3",
+          1442
+        ],
+        [
+          "GLM-4.7",
+          1442
+        ],
+        [
+          "Qwen3.5-397B-A17B",
+          1441
+        ],
+        [
+          "GPT-6 Luna (Max)",
+          1441
+        ],
+        [
+          "DeepSeek-V4-Flash Preview (High)",
+          1439
+        ],
+        [
+          "GPT-5.1",
+          1438
+        ],
+        [
+          "Gemma 4 26B A4B",
+          1438
+        ],
+        [
+          "Qwen3.8-27B",
+          1438
+        ],
+        [
+          "GPT-5.2 (High)",
+          1437
+        ],
+        [
+          "LongCat-Flash-Chat Exp (2602)",
+          1436
+        ],
+        [
+          "DeepSeek-V4-Flash",
+          1436
+        ],
+        [
+          "GPT-5.2",
+          1435
+        ],
+        [
+          "GPT-5 (High)",
+          1435
+        ],
+        [
+          "Qwen3.8-27B",
+          1435
+        ],
+        [
+          "Qwen3-Max-Preview",
+          1434
+        ],
+        [
+          "MiMo-V2.5",
+          1434
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Preview",
+          1433
+        ],
+        [
+          "Beam 1.0 501B A23B",
+          1433
+        ],
+        [
+          "MiniMax-M3",
+          1432
+        ],
+        [
+          "o3 (2025-04-16)",
+          1432
+        ],
+        [
+          "Grok 4.1 Fast (Reasoning)",
+          1431
+        ],
+        [
+          "Kimi K2.5 (Instant)",
+          1431
+        ],
+        [
+          "MiMo-V2-Omni",
+          1430
+        ],
+        [
+          "Kimi K2 Thinking Turbo",
+          1430
+        ],
+        [
+          "amazon-nova-experimental-chat (26-02-10)",
+          1427
+        ],
+        [
+          "GPT-5 Chat",
+          1427
+        ],
+        [
+          "NVIDIA-Nemotron-3-Ultra-550B-A55B (NVFP4)",
+          1426
+        ],
+        [
+          "Claude Opus 4 (Thinking 16K, 20250514)",
+          1426
+        ],
+        [
+          "Mistral Medium 3.5",
+          1426
+        ],
+        [
+          "Muse Glimmer",
+          1425
+        ],
+        [
+          "DeepSeek-V3.2-Exp (Thinking)",
+          1425
+        ],
+        [
+          "DeepSeek-V3.2",
+          1425
+        ],
+        [
+          "GLM-4.6",
+          1424
+        ],
+        [
+          "Claude Haiku 5.5 (High)",
+          1424
+        ],
+        [
+          "Qwen3-Max (2025-09-23)",
+          1423
+        ],
+        [
+          "Mistral Large 4",
+          1423
+        ],
+        [
+          "DeepSeek-V3.2 (Thinking)",
+          1423
+        ],
+        [
+          "Qwen3-235B-A22B-Instruct (2507)",
+          1422
+        ],
+        [
+          "DeepSeek-V3.2-Exp",
+          1422
+        ],
+        [
+          "DeepSeek-R1 (0528)",
+          1421
+        ],
+        [
+          "Mistral 5 Nano (max)",
+          1419
+        ],
+        [
+          "Kimi K2 Preview (0905)",
+          1419
+        ],
+        [
+          "Kimi K2 Preview (0711)",
+          1418
+        ],
+        [
+          "Grok 4 Fast (Non-Reasoning)",
+          1418
+        ],
+        [
+          "ERNIE-5.0-Preview (1022)",
+          1417
+        ],
+        [
+          "DeepSeek-V3.1",
+          1417
+        ],
+        [
+          "Qwen3.5-122B-A10B",
+          1417
+        ],
+        [
+          "DeepSeek-V3.1 (Thinking)",
+          1416
+        ],
+        [
+          "DeepSeek-V3.1-Terminus (Thinking)",
+          1416
+        ],
+        [
+          "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)",
+          1415
+        ],
+        [
+          "MiniMax-M2.7",
+          1415
+        ],
+        [
+          "GPT-4.1 (2025-04-14)",
+          1415
+        ],
+        [
+          "Mistral Large 3",
+          1414
+        ],
+        [
+          "DeepSeek-V3.1-Terminus",
+          1414
+        ],
+        [
+          "Claude Opus 4 (20250514)",
+          1414
+        ],
+        [
+          "Claude Haiku 4.5 (20251001)",
+          1414
+        ],
+        [
+          "Qwen3-VL-235B-A22B-Instruct",
+          1413
+        ],
+        [
+          "Grok 3 Preview (02-24)",
+          1411
+        ],
+        [
+          "amazon-nova-experimental-chat (26-01-10)",
+          1411
+        ],
+        [
+          "Grok 4 (0709)",
+          1411
+        ],
+        [
+          "GLM-4.5",
+          1411
+        ],
+        [
+          "Inkling 2 Small",
+          1410
+        ],
+        [
+          "Gemini 2.5 Flash",
+          1409
+        ],
+        [
+          "Hy3 preview",
+          1409
+        ],
+        [
+          "Qwen3.5-27B",
+          1409
+        ],
+        [
+          "Mistral Medium 3.1 (2508)",
+          1408
+        ],
+        [
+          "Inkling-Small",
+          1405
+        ],
+        [
+          "Grok 4 Fast (Reasoning)",
+          1405
+        ],
+        [
+          "Gemini 2.5 Flash Preview (09-2025)",
+          1403
+        ],
+        [
+          "o1 (2024-12-17)",
+          1402
+        ],
+        [
+          "Claude Sonnet 4 (Thinking 32K, 20250514)",
+          1402
+        ],
+        [
+          "Qwen3-235B-A22B (Non-Thinking)",
+          1402
+        ],
+        [
+          "GPT-5.4 nano (High)",
+          1401
+        ],
+        [
+          "LongCat-Flash-Chat",
+          1400
+        ],
+        [
+          "Qwen3-235B-A22B-Thinking (2507)",
+          1400
+        ],
+        [
+          "Qwen3-Next-80B-A3B-Instruct",
+          1399
+        ],
+        [
+          "DeepSeek-R1",
+          1398
+        ],
+        [
+          "Qwen3.5-Flash",
+          1396
+        ],
+        [
+          "DeepSeek-V3 (0324)",
+          1395
+        ],
+        [
+          "Hunyuan Vision 1.5 Thinking",
+          1395
+        ],
+        [
+          "Qwen3-VL-235B-A22B-Thinking",
+          1394
+        ],
+        [
+          "Qwen3.5-35B-A3B",
+          1394
+        ],
+        [
+          "amazon-nova-experimental-chat (12-10)",
+          1393
+        ],
+        [
+          "Step-3.5-Flash",
+          1393
+        ],
+        [
+          "MiMo-V2-Flash (Non-Thinking)",
+          1392
+        ],
+        [
+          "o4-mini (2025-04-16)",
+          1391
+        ],
+        [
+          "Claude Sonnet 4 (20250514)",
+          1391
+        ],
+        [
+          "MiniMax-M2.5",
+          1391
+        ],
+        [
+          "GPT-5 mini (High)",
+          1390
+        ],
+        [
+          "o1-preview",
+          1389
+        ],
+        [
+          "Claude 3.7 Sonnet (Thinking 32K, 20250219)",
+          1389
+        ],
+        [
+          "Hunyuan T1 (20250711)",
+          1387
+        ],
+        [
+          "Qwen3-Coder-480B-A35B-Instruct",
+          1387
+        ],
+        [
+          "Mistral Medium 3 (2505)",
+          1387
+        ],
+        [
+          "Solar Pro 4",
+          1387
+        ],
+        [
+          "MiMo-V2-Flash (Thinking)",
+          1386
+        ],
+        [
+          "MiniMax-M2.1 Preview",
+          1385
+        ],
+        [
+          "Hunyuan TurboS (20250416)",
+          1383
+        ],
+        [
+          "GPT-4.1 mini (2025-04-14)",
+          1383
+        ],
+        [
+          "Qwen3-30B-A3B-Instruct (2507)",
+          1382
+        ],
+        [
+          "Gemini 2.5 Flash-Lite Preview (Non-Thinking, 09-2025)",
+          1379
+        ],
+        [
+          "Trinity Large Preview",
+          1379
+        ],
+        [
+          "GLM-4.6V",
+          1378
+        ],
+        [
+          "Gemini 2.5 Flash-Lite Preview (Thinking, 06-17)",
+          1375
+        ],
+        [
+          "Qwen3-235B-A22B",
+          1375
+        ],
+        [
+          "Claude 3.5 Sonnet (20241022)",
+          1374
+        ],
+        [
+          "Qwen2.5-Max",
+          1374
+        ],
+        [
+          "GLM-4.5-Air",
+          1373
+        ],
+        [
+          "Claude 3.7 Sonnet (20250219)",
+          1372
+        ],
+        [
+          "Qwen3-Next-80B-A3B-Thinking",
+          1369
+        ],
+        [
+          "Inkling 2 Mini",
+          1368
+        ],
+        [
+          "Trinity Large Thinking",
+          1367
+        ],
+        [
+          "Gemma 3 27B IT",
+          1365
+        ],
+        [
+          "GLM-4.7-Flash",
+          1365
+        ],
+        [
+          "o3-mini (High)",
+          1364
+        ],
+        [
+          "MiniMax-M1",
+          1364
+        ],
+        [
+          "Grok 3 Mini (High)",
+          1364
+        ],
+        [
+          "amazon-nova-experimental-chat (11-10)",
+          1363
+        ],
+        [
+          "Gemini 2.0 Flash (001)",
+          1360
+        ],
+        [
+          "NVIDIA-Nemotron-3-Super-120B-A12B",
+          1360
+        ],
+        [
+          "DeepSeek-V3",
+          1358
+        ],
+        [
+          "Grok 3 Mini Beta",
+          1358
+        ],
+        [
+          "Mistral Small 3.2 (2506)",
+          1356
+        ],
+        [
+          "INTELLECT-3",
+          1356
+        ],
+        [
+          "Command A (03-2025)",
+          1354
+        ],
+        [
+          "Gemini 2.0 Flash-Lite Preview (02-05)",
+          1354
+        ],
+        [
+          "GLM-4.5V",
+          1352
+        ],
+        [
+          "gpt-oss-120b",
+          1352
+        ],
+        [
+          "NVIDIA-Nemotron-3.5-Lightning-30B-A3B (NVFP4)",
+          1352
+        ],
+        [
+          "Gemini 1.5 Pro (002)",
+          1351
+        ],
+        [
+          "Hunyuan TurboS (20250226)",
+          1349
+        ],
+        [
+          "Step-3",
+          1349
+        ],
+        [
+          "o3-mini",
+          1348
+        ],
+        [
+          "amazon-nova-experimental-chat (10-20)",
+          1348
+        ],
+        [
+          "Llama 3.1 Nemotron Ultra 253B v1",
+          1348
+        ],
+        [
+          "Qwen3-32B",
+          1347
+        ],
+        [
+          "amazon-nova-experimental-chat (10-09)",
+          1346
+        ],
+        [
+          "GPT-4o (2024-05-13)",
+          1346
+        ],
+        [
+          "Qwen-Plus (0125)",
+          1346
+        ],
+        [
+          "Claude 3.5 Sonnet (20240620)",
+          1343
+        ],
+        [
+          "MiniMax-M2",
+          1343
+        ],
+        [
+          "Llama 3.3 Nemotron Super 49B v1.5",
+          1343
+        ],
+        [
+          "Ling-flash-2.0",
+          1343
+        ],
+        [
+          "Mercury 2",
+          1343
+        ],
+        [
+          "GLM-4-Plus (0111)",
+          1343
+        ],
+        [
+          "Gemma 3 12B IT",
+          1342
+        ],
+        [
+          "Hunyuan Turbo (0110)",
+          1341
+        ],
+        [
+          "Granite 4.2 30B",
+          1340
+        ],
+        [
+          "GPT-5 nano (High)",
+          1338
+        ],
+        [
+          "o1-mini",
+          1337
+        ],
+        [
+          "Gemini Advanced (0514)",
+          1336
+        ],
+        [
+          "GPT-4o (2024-08-06)",
+          1336
+        ],
+        [
+          "Grok 2 (2024-08-13)",
+          1336
+        ],
+        [
+          "Llama 3.1 405B Instruct (BF16)",
+          1336
+        ],
+        [
+          "QwQ-32B",
+          1335
+        ],
+        [
+          "Amazon Nova 2 Lite",
+          1335
+        ],
+        [
+          "Llama 3.1 405B Instruct (FP8)",
+          1334
+        ],
+        [
+          "Step-2 16K Exp (202412)",
+          1333
+        ],
+        [
+          "Olmo 3.1 32B Instruct",
+          1329
+        ],
+        [
+          "Yi Lightning",
+          1328
+        ],
+        [
+          "Llama 3.3 Nemotron Super 49B v1",
+          1328
+        ],
+        [
+          "Llama 4 Maverick 17B 128E Instruct",
+          1327
+        ],
+        [
+          "Qwen3-30B-A3B",
+          1326
+        ],
+        [
+          "Hunyuan Large (2025-02-10)",
+          1326
+        ],
+        [
+          "Claude 3.5 Haiku (20241022)",
+          1325
+        ],
+        [
+          "GPT-4 Turbo (2024-04-09)",
+          1325
+        ],
+        [
+          "Gemini 1.5 Pro (001)",
+          1324
+        ],
+        [
+          "DeepSeek-V2.5 (1210)",
+          1323
+        ],
+        [
+          "Claude 3 Opus (20240229)",
+          1322
+        ],
+        [
+          "GPT-4.1 nano (2025-04-14)",
+          1322
+        ],
+        [
+          "Ring-flash-2.0",
+          1322
+        ],
+        [
+          "Llama 4 Scout 17B 16E Instruct",
+          1321
+        ],
+        [
+          "Molmo 2 8B",
+          1321
+        ],
+        [
+          "Step-1o Turbo (202506)",
+          1320
+        ],
+        [
+          "GLM-4-Plus",
+          1319
+        ],
+        [
+          "Llama 3.3 70B Instruct",
+          1318
+        ],
+        [
+          "Qwen-Max (0919)",
+          1318
+        ],
+        [
+          "gpt-oss-20b",
+          1318
+        ],
+        [
+          "Gemma 3n E4B IT",
+          1318
+        ],
+        [
+          "GPT-4o mini (2024-07-18)",
+          1318
+        ],
+        [
+          "Qwen2.5-Plus (1127)",
+          1315
+        ],
+        [
+          "Mistral Large 2 (2407)",
+          1314
+        ],
+        [
+          "Athene V2 Chat",
+          1314
+        ],
+        [
+          "NVIDIA-Nemotron-3-Nano-30B-A3B (BF16)",
+          1314
+        ],
+        [
+          "GPT-4 Turbo Preview (0125)",
+          1313
+        ],
+        [
+          "GPT-4 Turbo Preview (1106)",
+          1313
+        ],
+        [
+          "Hunyuan Standard (2025-02-10)",
+          1311
+        ],
+        [
+          "Gemini 1.5 Flash (002)",
+          1309
+        ],
+        [
+          "Grok 2 mini (2024-08-13)",
+          1308
+        ],
+        [
+          "DeepSeek-V2.5",
+          1307
+        ],
+        [
+          "Athene 70B (0725)",
+          1307
+        ],
+        [
+          "Olmo 3 32B Think",
+          1306
+        ],
+        [
+          "Mistral Large (2411)",
+          1306
+        ],
+        [
+          "Mercury",
+          1305
+        ],
+        [
+          "Magistral Medium (2506)",
+          1305
+        ],
+        [
+          "Granite 4.1 8B",
+          1304
+        ],
+        [
+          "Gemma 3 4B IT",
+          1303
+        ],
+        [
+          "Qwen2.5-72B-Instruct",
+          1303
+        ],
+        [
+          "Mistral Small 3.1 24B Instruct (2503)",
+          1303
+        ],
+        [
+          "Llama 3.1 Nemotron 70B Instruct",
+          1299
+        ],
+        [
+          "Hunyuan Large Vision",
+          1294
+        ],
+        [
+          "Llama 3.1 70B Instruct",
+          1293
+        ],
+        [
+          "Granite 4.2 8B",
+          1290
+        ],
+        [
+          "Granite 4.2 3B",
+          1290
+        ],
+        [
+          "Amazon Nova Pro 1.0",
+          1290
+        ],
+        [
+          "Gemma 2 27B IT",
+          1290
+        ],
+        [
+          "Jamba 1.5 Large",
+          1290
+        ],
+        [
+          "Reka Core (20240904)",
+          1288
+        ],
+        [
+          "GPT-4 (0314)",
+          1288
+        ],
+        [
+          "Granite-4.0-H-Small",
+          1287
+        ],
+        [
+          "Llama 3.1 Nemotron 51B Instruct",
+          1287
+        ],
+        [
+          "Gemini 1.5 Flash (001)",
+          1287
+        ],
+        [
+          "Llama 3.1 Tulu 3 70B",
+          1286
+        ],
+        [
+          "Olmo 3.1 32B Think",
+          1286
+        ],
+        [
+          "Claude 3 Sonnet (20240229)",
+          1282
+        ],
+        [
+          "Gemma 2 9B IT SimPO",
+          1280
+        ],
+        [
+          "Nemotron-4 340B Instruct",
+          1277
+        ],
+        [
+          "Llama 3 70B Instruct",
+          1277
+        ],
+        [
+          "Command R+ (08-2024)",
+          1277
+        ],
+        [
+          "GPT-4 (0613)",
+          1277
+        ],
+        [
+          "Mistral Small 24B Instruct (2501)",
+          1274
+        ],
+        [
+          "GLM-4 (0520)",
+          1274
+        ],
+        [
+          "Reka Flash (20240904)",
+          1273
+        ],
+        [
+          "Qwen2.5-Coder-32B-Instruct",
+          1271
+        ],
+        [
+          "Aya Expanse 32B",
+          1267
+        ],
+        [
+          "Gemma 2 9B IT",
+          1267
+        ],
+        [
+          "DeepSeek-Coder-V2",
+          1266
+        ],
+        [
+          "Qwen2-72B-Instruct",
+          1262
+        ],
+        [
+          "Command R+",
+          1262
+        ],
+        [
+          "Claude 3 Haiku (20240307)",
+          1262
+        ],
+        [
+          "Amazon Nova Lite 1.0",
+          1260
+        ],
+        [
+          "Gemini 1.5 Flash-8B (001)",
+          1259
+        ],
+        [
+          "Phi-4",
+          1256
+        ],
+        [
+          "OLMo 2 32B Instruct (0325)",
+          1252
+        ],
+        [
+          "Command R (08-2024)",
+          1251
+        ],
+        [
+          "Mistral Large (2402)",
+          1243
+        ],
+        [
+          "Amazon Nova Micro 1.0",
+          1241
+        ],
+        [
+          "Jamba 1.5 Mini",
+          1240
+        ],
+        [
+          "Ministral 8B (2410)",
+          1238
+        ],
+        [
+          "Gemini Pro (Dev API)",
+          1237
+        ],
+        [
+          "Qwen1.5-110B-Chat",
+          1234
+        ],
+        [
+          "Reka Flash 21B (Online, 20240226)",
+          1234
+        ],
+        [
+          "Qwen1.5-72B-Chat",
+          1234
+        ],
+        [
+          "Hunyuan Standard 256K",
+          1233
+        ],
+        [
+          "Mixtral 8x22B Instruct v0.1",
+          1230
+        ],
+        [
+          "Command R",
+          1227
+        ],
+        [
+          "Reka Flash 21B (20240226)",
+          1227
+        ],
+        [
+          "GPT-3.5 Turbo (0125)",
+          1226
+        ],
+        [
+          "Llama 3 8B Instruct",
+          1224
+        ],
+        [
+          "Gemini Pro",
+          1224
+        ],
+        [
+          "Aya Expanse 8B",
+          1223
+        ],
+        [
+          "Mistral Medium",
+          1223
+        ],
+        [
+          "Llama 3.1 Tulu 3 8B",
+          1221
+        ],
+        [
+          "Zephyr ORPO 141B A35B v0.1",
+          1213
+        ],
+        [
+          "Yi 1.5 34B Chat",
+          1213
+        ],
+        [
+          "Llama 3.1 8B Instruct",
+          1211
+        ],
+        [
+          "Granite 3.1 8B Instruct",
+          1209
+        ],
+        [
+          "GPT-3.5 Turbo (1106)",
+          1205
+        ],
+        [
+          "Qwen1.5-32B-Chat",
+          1204
+        ],
+        [
+          "Gemma 2 2B IT",
+          1200
+        ],
+        [
+          "Phi-3 Medium 4K Instruct",
+          1198
+        ],
+        [
+          "Mixtral 8x7B Instruct v0.1",
+          1197
+        ],
+        [
+          "DBRX Instruct Preview",
+          1196
+        ],
+        [
+          "Qwen1.5-14B-Chat",
+          1191
+        ],
+        [
+          "InternLM2.5 20B Chat",
+          1191
+        ],
+        [
+          "DeepSeek LLM 67B Chat",
+          1185
+        ],
+        [
+          "WizardLM 70B",
+          1185
+        ],
+        [
+          "Yi 34B Chat",
+          1184
+        ],
+        [
+          "Granite 3.0 8B Instruct",
+          1183
+        ],
+        [
+          "OpenChat 3.5",
+          1183
+        ],
+        [
+          "OpenChat 3.5 (0106)",
+          1183
+        ],
+        [
+          "Gemma 1.1 7B IT",
+          1183
+        ],
+        [
+          "Snowflake Arctic Instruct",
+          1180
+        ],
+        [
+          "Granite 3.1 2B Instruct",
+          1179
+        ],
+        [
+          "Tulu 2 DPO 70B",
+          1178
+        ],
+        [
+          "OpenHermes 2.5 Mistral 7B",
+          1176
+        ],
+        [
+          "Vicuna 33B",
+          1173
+        ],
+        [
+          "Phi-3 Small 8K Instruct",
+          1171
+        ],
+        [
+          "Starling LM 7B Beta",
+          1171
+        ],
+        [
+          "Llama 2 70B Chat",
+          1171
+        ],
+        [
+          "Starling LM 7B Alpha",
+          1168
+        ],
+        [
+          "Llama 3.2 3B Instruct",
+          1167
+        ],
+        [
+          "Nous Hermes 2 Mixtral 8x7B DPO",
+          1165
+        ],
+        [
+          "Granite 3.0 2B Instruct",
+          1157
+        ],
+        [
+          "Llama 2 70B SteerLM Chat",
+          1155
+        ],
+        [
+          "QwQ-32B-Preview",
+          1154
+        ],
+        [
+          "SOLAR 10.7B Instruct v1.0",
+          1153
+        ],
+        [
+          "Dolphin 2.2.1 Mistral 7B",
+          1153
+        ],
+        [
+          "MPT 30B Chat",
+          1151
+        ],
+        [
+          "WizardLM 13B",
+          1150
+        ],
+        [
+          "Mistral 7B Instruct v0.2",
+          1150
+        ],
+        [
+          "Falcon 180B Chat",
+          1148
+        ],
+        [
+          "Qwen1.5-7B-Chat",
+          1144
+        ],
+        [
+          "Phi-3 Mini 4K Instruct (June 2024)",
+          1143
+        ],
+        [
+          "Vicuna 13B",
+          1142
+        ],
+        [
+          "Llama 2 13B Chat",
+          1142
+        ],
+        [
+          "Qwen-14B-Chat",
+          1140
+        ],
+        [
+          "PaLM 2",
+          1139
+        ],
+        [
+          "Gemma 7B IT",
+          1138
+        ],
+        [
+          "Code Llama 34B Instruct",
+          1137
+        ],
+        [
+          "Zephyr 7B Beta",
+          1131
+        ],
+        [
+          "Phi-3 Mini 128K Instruct",
+          1130
+        ],
+        [
+          "Phi-3 Mini 4K Instruct",
+          1128
+        ],
+        [
+          "Guanaco 33B",
+          1128
+        ],
+        [
+          "Zephyr 7B Alpha",
+          1127
+        ],
+        [
+          "StripedHyena Nous 7B",
+          1122
+        ],
+        [
+          "Code Llama 70B Instruct",
+          1119
+        ],
+        [
+          "Gemma 1.1 2B IT",
+          1117
+        ],
+        [
+          "Vicuna 7B",
+          1116
+        ],
+        [
+          "SmolLM2 1.7B Instruct",
+          1115
+        ],
+        [
+          "Llama 3.2 1B Instruct",
+          1111
+        ],
+        [
+          "Mistral 7B Instruct",
+          1111
+        ],
+        [
+          "Llama 2 7B Chat",
+          1108
+        ],
+        [
+          "Gemma 2B IT",
+          1094
+        ],
+        [
+          "Qwen1.5-4B-Chat",
+          1091
+        ],
+        [
+          "OLMo 7B Instruct",
+          1074
+        ],
+        [
+          "Koala 13B",
+          1071
+        ],
+        [
+          "Alpaca 13B",
+          1071
+        ],
+        [
+          "GPT4All 13B Snoozy",
+          1068
+        ],
+        [
+          "MPT 7B Chat",
+          1064
+        ],
+        [
+          "ChatGLM3 6B",
+          1057
+        ],
+        [
+          "RWKV-4 Raven 14B",
+          1043
+        ],
+        [
+          "ChatGLM2 6B",
+          1025
+        ],
+        [
+          "OpenAssistant Pythia 12B",
+          1024
+        ],
+        [
+          "ChatGLM 6B",
+          996
+        ],
+        [
+          "FastChat-T5 3B",
+          993
+        ],
+        [
+          "Dolly 2.0 12B",
+          983
+        ],
+        [
+          "LLaMA 13B",
+          975
+        ],
+        [
+          "StableLM Tuned Alpha 7B",
+          953
+        ]
+      ]
+    }
   },
   "arena-zh": {
     "as_of": "2026-12-28",
@@ -5089,7 +6840,1642 @@
     "cost_unit": "task",
     "size": 408,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-24",
+      "edition": "Best LLM for Chinese",
+      "source": "archive",
+      "rows": [
+        [
+          "Gemini 4 Argon (High)",
+          1588
+        ],
+        [
+          "Gemini 4 Carbon (High)",
+          1582
+        ],
+        [
+          "GPT-6.3 Astra (Max)",
+          1574
+        ],
+        [
+          "Gemini 4 Hydrogen (xHigh)",
+          1573
+        ],
+        [
+          "Claude Fable 5.1 (Max)",
+          1568
+        ],
+        [
+          "Gemini 4 Neon (xHigh)",
+          1568
+        ],
+        [
+          "Claude Opus 5.5 (High)",
+          1566
+        ],
+        [
+          "Claude Fable 5 (High)",
+          1556
+        ],
+        [
+          "Claude Opus 5.6 (Medium)",
+          1556
+        ],
+        [
+          "Gemini Helium (xHigh)",
+          1551
+        ],
+        [
+          "Gemini 3.7 Flash (High)",
+          1550
+        ],
+        [
+          "Gemini 3.8 Flash (High)",
+          1550
+        ],
+        [
+          "Claude Opus 5 (High)",
+          1549
+        ],
+        [
+          "Claude Opus 4.6 (High)",
+          1549
+        ],
+        [
+          "Claude Fable 5.2 (Max)",
+          1547
+        ],
+        [
+          "Muse Wonder (Max)",
+          1546
+        ],
+        [
+          "Claude Opus 5 (Max)",
+          1546
+        ],
+        [
+          "Claude Opus 4.6",
+          1542
+        ],
+        [
+          "Kimi K3 (Max)",
+          1541
+        ],
+        [
+          "Qwen3.8-Max",
+          1541
+        ],
+        [
+          "GLM-5.3 (Max)",
+          1541
+        ],
+        [
+          "GPT-5.6 Sol (xHigh)",
+          1540
+        ],
+        [
+          "Claude Opus 4.7 (High)",
+          1538
+        ],
+        [
+          "MiniMax-M4",
+          1536
+        ],
+        [
+          "Gemini 3.6 Flash (High)",
+          1534
+        ],
+        [
+          "Claude Opus 4.7",
+          1534
+        ],
+        [
+          "Claude Sonnet 5.5 (xHigh)",
+          1533
+        ],
+        [
+          "GLM-5.3-Flash",
+          1533
+        ],
+        [
+          "Muse Spark 1.3 (Max)",
+          1532
+        ],
+        [
+          "Muse Spark 1.1",
+          1530
+        ],
+        [
+          "Gemini 3.1 Pro Preview",
+          1528
+        ],
+        [
+          "GPT-6.1 Sol (Max)",
+          1528
+        ],
+        [
+          "Claude Sonnet 5.6 (Medium)",
+          1527
+        ],
+        [
+          "Claude Opus 4.8 (High)",
+          1526
+        ],
+        [
+          "Claude Opus 4.8",
+          1525
+        ],
+        [
+          "GLM-5.2 (Max)",
+          1525
+        ],
+        [
+          "GPT-5.5",
+          1524
+        ],
+        [
+          "Kimi K3.1 Pro (Max)",
+          1523
+        ],
+        [
+          "Muse Spark",
+          1523
+        ],
+        [
+          "GPT-6 Astra (Max)",
+          1522
+        ],
+        [
+          "Muse Spark 1.2 (xHigh)",
+          1522
+        ],
+        [
+          "Gemini 3 Pro",
+          1521
+        ],
+        [
+          "Kimi K2.6",
+          1518
+        ],
+        [
+          "Gemini 3.5 Flash (Medium)",
+          1518
+        ],
+        [
+          "Qwen3.7-Max-Preview",
+          1518
+        ],
+        [
+          "Qwen3.5-Max-Preview",
+          1517
+        ],
+        [
+          "Gemini 3 Flash",
+          1517
+        ],
+        [
+          "GLM-5",
+          1517
+        ],
+        [
+          "Muse Ember 1.0 (Max)",
+          1516
+        ],
+        [
+          "GPT-5.6 Terra (xHigh)",
+          1516
+        ],
+        [
+          "GLM-5.1",
+          1516
+        ],
+        [
+          "Gemini 3.5 Flash (High)",
+          1514
+        ],
+        [
+          "GPT-5.5 (High)",
+          1514
+        ],
+        [
+          "MiMo-V2.5-Pro",
+          1513
+        ],
+        [
+          "Grok 4.20 Beta 1",
+          1512
+        ],
+        [
+          "GPT-6.2 Sol (Max)",
+          1512
+        ],
+        [
+          "Hy3",
+          1511
+        ],
+        [
+          "Claude Sonnet 4.6",
+          1509
+        ],
+        [
+          "GPT-6.1 Terra (Max)",
+          1508
+        ],
+        [
+          "MiMo-V2.6-Pro",
+          1506
+        ],
+        [
+          "GPT-5.5 Instant",
+          1506
+        ],
+        [
+          "MiMo-V2.6-Flash",
+          1505
+        ],
+        [
+          "ERNIE 5.1",
+          1505
+        ],
+        [
+          "Grok 4.5",
+          1505
+        ],
+        [
+          "GPT-5.4 (High)",
+          1504
+        ],
+        [
+          "Grok 4.20 Beta (Reasoning, 0309)",
+          1502
+        ],
+        [
+          "Claude Opus 4.5 (High, 32K, 20251101)",
+          1501
+        ],
+        [
+          "DeepSeek-V4-Pro Preview (High)",
+          1501
+        ],
+        [
+          "Qwen3.7-Plus",
+          1500
+        ],
+        [
+          "GPT-5.3 Chat",
+          1500
+        ],
+        [
+          "Step 5 Preview",
+          1499
+        ],
+        [
+          "GPT-5.2 Chat (20260210)",
+          1499
+        ],
+        [
+          "GPT-5.1 (High)",
+          1498
+        ],
+        [
+          "Grok 4.6 (High)",
+          1496
+        ],
+        [
+          "Qwen3.5-397B-A17B",
+          1496
+        ],
+        [
+          "Claude Opus 4.5 (20251101)",
+          1496
+        ],
+        [
+          "Claude Sonnet 5 (High)",
+          1496
+        ],
+        [
+          "GLM-4.7",
+          1496
+        ],
+        [
+          "Dola Seed 2.0 Pro",
+          1495
+        ],
+        [
+          "Gemma 4 26B A4B",
+          1495
+        ],
+        [
+          "GPT-6.2 Astra (Max)",
+          1495
+        ],
+        [
+          "Grok 4.1",
+          1494
+        ],
+        [
+          "ERNIE-5.0-Preview (1203)",
+          1494
+        ],
+        [
+          "GPT-5.4",
+          1494
+        ],
+        [
+          "DeepSeek-V4-Pro (High, 20260813)",
+          1494
+        ],
+        [
+          "Kimi K2.5 (Thinking)",
+          1494
+        ],
+        [
+          "Grok 4.20 Multi-Agent Beta (0309)",
+          1494
+        ],
+        [
+          "Gemini 3 Flash (Minimal)",
+          1493
+        ],
+        [
+          "Grok 4.7 (xHigh)",
+          1492
+        ],
+        [
+          "ERNIE-5.0-Preview (1022)",
+          1489
+        ],
+        [
+          "Qwen3.6-Max-Preview",
+          1489
+        ],
+        [
+          "DeepSeek-V4-Pro",
+          1488
+        ],
+        [
+          "Grok 4.1 (Thinking)",
+          1488
+        ],
+        [
+          "Gemini 2.5 Pro",
+          1486
+        ],
+        [
+          "Qwen3.8-27B",
+          1486
+        ],
+        [
+          "Gemini 3.5 Flash-Lite",
+          1485
+        ],
+        [
+          "Mistral Large 4",
+          1485
+        ],
+        [
+          "ERNIE 5.0 (0110)",
+          1485
+        ],
+        [
+          "MiMo-V2.5",
+          1484
+        ],
+        [
+          "Qwen3.6-Plus",
+          1482
+        ],
+        [
+          "MiMo-V2-Pro",
+          1482
+        ],
+        [
+          "DeepSeek-V4-Flash Preview (High)",
+          1480
+        ],
+        [
+          "Claude Sonnet 4.5 (High, 32K, 20250929)",
+          1480
+        ],
+        [
+          "Gemma 4 31B",
+          1480
+        ],
+        [
+          "MiMo-V2-Omni",
+          1479
+        ],
+        [
+          "GPT-5.6 Luna (xHigh)",
+          1479
+        ],
+        [
+          "LongCat-Flash-Chat Exp (2602)",
+          1478
+        ],
+        [
+          "GLM-4.6",
+          1477
+        ],
+        [
+          "Claude Sonnet 4.5 (20250929)",
+          1477
+        ],
+        [
+          "Qwen3-Max-Preview",
+          1476
+        ],
+        [
+          "Grok 4.3",
+          1476
+        ],
+        [
+          "GPT-6 Sol (Max)",
+          1476
+        ],
+        [
+          "Inkling",
+          1475
+        ],
+        [
+          "Mistral 5 Flash (max)",
+          1475
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Preview",
+          1475
+        ],
+        [
+          "GPT-5.4 mini (High)",
+          1474
+        ],
+        [
+          "GPT-6 Luna (Max)",
+          1474
+        ],
+        [
+          "Qwen3.5-27B",
+          1474
+        ],
+        [
+          "Kimi K2 Thinking Turbo",
+          1472
+        ],
+        [
+          "GPT-5.1",
+          1471
+        ],
+        [
+          "DeepSeek-V3.1 (Thinking)",
+          1470
+        ],
+        [
+          "DeepSeek-V4-Flash",
+          1470
+        ],
+        [
+          "Claude Haiku 5.5 (High)",
+          1468
+        ],
+        [
+          "MiniMax-M3",
+          1468
+        ],
+        [
+          "Claude Opus 4.1 (Thinking 16K, 20250805)",
+          1468
+        ],
+        [
+          "ChatGPT-4o Latest (20250326)",
+          1467
+        ],
+        [
+          "Qwen3-235B-A22B-Instruct (2507)",
+          1467
+        ],
+        [
+          "Claude Opus 4.1 (20250805)",
+          1467
+        ],
+        [
+          "NVIDIA-Nemotron-3-Ultra-550B-A55B (NVFP4)",
+          1466
+        ],
+        [
+          "DeepSeek-V3.2-Exp",
+          1466
+        ],
+        [
+          "DeepSeek-V3.2-Exp (Thinking)",
+          1465
+        ],
+        [
+          "GPT-5.2 (High)",
+          1465
+        ],
+        [
+          "Grok 4 Fast (Non-Reasoning)",
+          1464
+        ],
+        [
+          "GPT-5.2",
+          1464
+        ],
+        [
+          "Kimi K2.5 (Instant)",
+          1463
+        ],
+        [
+          "Muse Glimmer",
+          1463
+        ],
+        [
+          "o3 (2025-04-16)",
+          1462
+        ],
+        [
+          "Grok 4.1 Fast (Reasoning)",
+          1461
+        ],
+        [
+          "Qwen3.5-122B-A10B",
+          1459
+        ],
+        [
+          "DeepSeek-V3.2",
+          1458
+        ],
+        [
+          "GPT-4.5 Preview (2025-02-27)",
+          1456
+        ],
+        [
+          "Kimi K2 Preview (0905)",
+          1456
+        ],
+        [
+          "DeepSeek-V3.1",
+          1455
+        ],
+        [
+          "Kimi K2 Preview (0711)",
+          1455
+        ],
+        [
+          "Hy3 preview",
+          1454
+        ],
+        [
+          "GPT-5 (High)",
+          1454
+        ],
+        [
+          "DeepSeek-V3.2 (Thinking)",
+          1454
+        ],
+        [
+          "Qwen3-235B-A22B-Thinking (2507)",
+          1453
+        ],
+        [
+          "Qwen3-VL-235B-A22B-Instruct",
+          1452
+        ],
+        [
+          "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)",
+          1452
+        ],
+        [
+          "Mistral 5 Nano (max)",
+          1449
+        ],
+        [
+          "Claude Opus 4 (Thinking 16K, 20250514)",
+          1448
+        ],
+        [
+          "GPT-5 Chat",
+          1448
+        ],
+        [
+          "Qwen3.5-35B-A3B",
+          1447
+        ],
+        [
+          "Mistral Medium 3.5",
+          1447
+        ],
+        [
+          "MiniMax-M2.7",
+          1446
+        ],
+        [
+          "Qwen3-Max (2025-09-23)",
+          1442
+        ],
+        [
+          "Claude Opus 4 (20250514)",
+          1441
+        ],
+        [
+          "Grok 4 Fast (Reasoning)",
+          1441
+        ],
+        [
+          "Qwen3.5-Flash",
+          1441
+        ],
+        [
+          "Gemini 2.5 Flash Preview (09-2025)",
+          1440
+        ],
+        [
+          "Qwen3-Next-80B-A3B-Instruct",
+          1439
+        ],
+        [
+          "MiMo-V2-Flash (Non-Thinking)",
+          1438
+        ],
+        [
+          "Gemini 2.5 Flash",
+          1437
+        ],
+        [
+          "Inkling-Small",
+          1436
+        ],
+        [
+          "Qwen3-235B-A22B (Non-Thinking)",
+          1435
+        ],
+        [
+          "LongCat-Flash-Chat",
+          1433
+        ],
+        [
+          "Claude Haiku 4.5 (20251001)",
+          1433
+        ],
+        [
+          "Qwen3-30B-A3B-Instruct (2507)",
+          1433
+        ],
+        [
+          "MiniMax-M2.5",
+          1432
+        ],
+        [
+          "amazon-nova-experimental-chat (26-02-10)",
+          1432
+        ],
+        [
+          "GLM-4.5",
+          1432
+        ],
+        [
+          "Grok 3 Preview (02-24)",
+          1432
+        ],
+        [
+          "Step-3.5-Flash",
+          1431
+        ],
+        [
+          "Mistral Large 3",
+          1430
+        ],
+        [
+          "o1 (2024-12-17)",
+          1430
+        ],
+        [
+          "Grok 4 (0709)",
+          1429
+        ],
+        [
+          "DeepSeek-R1",
+          1429
+        ],
+        [
+          "Hunyuan TurboS (20250416)",
+          1427
+        ],
+        [
+          "DeepSeek-R1 (0528)",
+          1427
+        ],
+        [
+          "Solar Pro 4",
+          1426
+        ],
+        [
+          "Mistral Medium 3.1 (2508)",
+          1426
+        ],
+        [
+          "Inkling 2 Mini",
+          1425
+        ],
+        [
+          "GLM-4.6V",
+          1425
+        ],
+        [
+          "Qwen3-VL-235B-A22B-Thinking",
+          1424
+        ],
+        [
+          "GPT-4.1 (2025-04-14)",
+          1423
+        ],
+        [
+          "GPT-5.4 nano (High)",
+          1423
+        ],
+        [
+          "MiMo-V2-Flash (Thinking)",
+          1419
+        ],
+        [
+          "DeepSeek-V3 (0324)",
+          1416
+        ],
+        [
+          "Claude Sonnet 4 (Thinking 32K, 20250514)",
+          1415
+        ],
+        [
+          "MiniMax-M2.1 Preview",
+          1414
+        ],
+        [
+          "o3-mini (High)",
+          1412
+        ],
+        [
+          "GLM-4.7-Flash",
+          1412
+        ],
+        [
+          "Hunyuan T1 (20250711)",
+          1410
+        ],
+        [
+          "GLM-4.5-Air",
+          1406
+        ],
+        [
+          "Claude Sonnet 4 (20250514)",
+          1406
+        ],
+        [
+          "Qwen3-Coder-480B-A35B-Instruct",
+          1406
+        ],
+        [
+          "o4-mini (2025-04-16)",
+          1404
+        ],
+        [
+          "GPT-5 mini (High)",
+          1404
+        ],
+        [
+          "Trinity Large Preview",
+          1403
+        ],
+        [
+          "Gemini 2.5 Flash-Lite Preview (Non-Thinking, 09-2025)",
+          1402
+        ],
+        [
+          "Qwen3-Next-80B-A3B-Thinking",
+          1402
+        ],
+        [
+          "Mercury 2",
+          1402
+        ],
+        [
+          "NVIDIA-Nemotron-3-Super-120B-A12B",
+          1401
+        ],
+        [
+          "GLM-4-Plus (0111)",
+          1401
+        ],
+        [
+          "Gemini 2.5 Flash-Lite Preview (Thinking, 06-17)",
+          1400
+        ],
+        [
+          "Trinity Large Thinking",
+          1400
+        ],
+        [
+          "Hunyuan Turbo (0110)",
+          1400
+        ],
+        [
+          "Qwen2.5-Max",
+          1397
+        ],
+        [
+          "amazon-nova-experimental-chat (12-10)",
+          1396
+        ],
+        [
+          "amazon-nova-experimental-chat (26-01-10)",
+          1393
+        ],
+        [
+          "Qwen3-235B-A22B",
+          1392
+        ],
+        [
+          "Claude 3.7 Sonnet (Thinking 32K, 20250219)",
+          1391
+        ],
+        [
+          "Granite 4.2 30B",
+          1390
+        ],
+        [
+          "Hunyuan Large (2025-02-10)",
+          1389
+        ],
+        [
+          "Ling-flash-2.0",
+          1389
+        ],
+        [
+          "Step-3",
+          1388
+        ],
+        [
+          "Grok 3 Mini (High)",
+          1388
+        ],
+        [
+          "NVIDIA-Nemotron-3.5-Lightning-30B-A3B (NVFP4)",
+          1388
+        ],
+        [
+          "o1-preview",
+          1388
+        ],
+        [
+          "MiniMax-M1",
+          1386
+        ],
+        [
+          "Mistral Medium 3 (2505)",
+          1385
+        ],
+        [
+          "GPT-4.1 mini (2025-04-14)",
+          1384
+        ],
+        [
+          "amazon-nova-experimental-chat (11-10)",
+          1384
+        ],
+        [
+          "Gemini 2.0 Flash (001)",
+          1383
+        ],
+        [
+          "Claude 3.7 Sonnet (20250219)",
+          1383
+        ],
+        [
+          "QwQ-32B",
+          1380
+        ],
+        [
+          "GPT-5 nano (High)",
+          1379
+        ],
+        [
+          "gpt-oss-120b",
+          1376
+        ],
+        [
+          "Qwen-Plus (0125)",
+          1375
+        ],
+        [
+          "Grok 3 Mini Beta",
+          1375
+        ],
+        [
+          "Gemini 1.5 Pro (002)",
+          1373
+        ],
+        [
+          "Step-1o Turbo (202506)",
+          1371
+        ],
+        [
+          "Gemma 3 27B IT",
+          1371
+        ],
+        [
+          "Ring-flash-2.0",
+          1371
+        ],
+        [
+          "Claude 3.5 Sonnet (20241022)",
+          1370
+        ],
+        [
+          "DeepSeek-V3",
+          1370
+        ],
+        [
+          "Gemini 2.0 Flash-Lite Preview (02-05)",
+          1368
+        ],
+        [
+          "Hunyuan TurboS (20250226)",
+          1367
+        ],
+        [
+          "Step-2 16K Exp (202412)",
+          1366
+        ],
+        [
+          "MiniMax-M2",
+          1366
+        ],
+        [
+          "INTELLECT-3",
+          1364
+        ],
+        [
+          "Yi Lightning",
+          1363
+        ],
+        [
+          "Qwen3-32B",
+          1362
+        ],
+        [
+          "Hunyuan Standard (2025-02-10)",
+          1361
+        ],
+        [
+          "Granite 4.1 8B",
+          1360
+        ],
+        [
+          "Command A (03-2025)",
+          1360
+        ],
+        [
+          "Qwen3-30B-A3B",
+          1359
+        ],
+        [
+          "o3-mini",
+          1358
+        ],
+        [
+          "DeepSeek-V2.5 (1210)",
+          1355
+        ],
+        [
+          "GLM-4.5V",
+          1355
+        ],
+        [
+          "Mistral Small 3.2 (2506)",
+          1353
+        ],
+        [
+          "gpt-oss-20b",
+          1353
+        ],
+        [
+          "o1-mini",
+          1350
+        ],
+        [
+          "Gemini Advanced (0514)",
+          1348
+        ],
+        [
+          "Claude 3.5 Sonnet (20240620)",
+          1347
+        ],
+        [
+          "amazon-nova-experimental-chat (10-20)",
+          1344
+        ],
+        [
+          "GLM-4-Plus",
+          1344
+        ],
+        [
+          "Gemini 1.5 Pro (001)",
+          1343
+        ],
+        [
+          "Grok 2 (2024-08-13)",
+          1343
+        ],
+        [
+          "NVIDIA-Nemotron-3-Nano-30B-A3B (BF16)",
+          1342
+        ],
+        [
+          "GPT-4o (2024-05-13)",
+          1340
+        ],
+        [
+          "Amazon Nova 2 Lite",
+          1335
+        ],
+        [
+          "Llama 4 Maverick 17B 128E Instruct",
+          1335
+        ],
+        [
+          "Athene V2 Chat",
+          1333
+        ],
+        [
+          "GPT-4o (2024-08-06)",
+          1332
+        ],
+        [
+          "Gemma 3n E4B IT",
+          1331
+        ],
+        [
+          "DeepSeek-V2.5",
+          1331
+        ],
+        [
+          "Hunyuan Large Vision",
+          1329
+        ],
+        [
+          "Granite 4.2 8B",
+          1329
+        ],
+        [
+          "Qwen2.5-Plus (1127)",
+          1328
+        ],
+        [
+          "Olmo 3.1 32B Instruct",
+          1327
+        ],
+        [
+          "Claude 3 Opus (20240229)",
+          1326
+        ],
+        [
+          "Llama 3.1 405B Instruct (BF16)",
+          1323
+        ],
+        [
+          "Qwen2.5-72B-Instruct",
+          1323
+        ],
+        [
+          "Claude 3.5 Haiku (20241022)",
+          1323
+        ],
+        [
+          "Gemini 1.5 Flash (002)",
+          1322
+        ],
+        [
+          "GPT-4.1 nano (2025-04-14)",
+          1321
+        ],
+        [
+          "GPT-4 Turbo (2024-04-09)",
+          1318
+        ],
+        [
+          "GPT-4o mini (2024-07-18)",
+          1317
+        ],
+        [
+          "Llama 3.1 405B Instruct (FP8)",
+          1317
+        ],
+        [
+          "GPT-4 Turbo Preview (1106)",
+          1316
+        ],
+        [
+          "Llama 4 Scout 17B 16E Instruct",
+          1315
+        ],
+        [
+          "Granite-4.0-H-Small",
+          1315
+        ],
+        [
+          "GPT-4 Turbo Preview (0125)",
+          1314
+        ],
+        [
+          "Grok 2 mini (2024-08-13)",
+          1313
+        ],
+        [
+          "Olmo 3 32B Think",
+          1312
+        ],
+        [
+          "Qwen-Max (0919)",
+          1312
+        ],
+        [
+          "amazon-nova-experimental-chat (10-09)",
+          1308
+        ],
+        [
+          "Llama 3.3 Nemotron Super 49B v1",
+          1307
+        ],
+        [
+          "Reka Core (20240904)",
+          1306
+        ],
+        [
+          "GLM-4 (0520)",
+          1305
+        ],
+        [
+          "Mistral Large 2 (2407)",
+          1305
+        ],
+        [
+          "Llama 3.1 Nemotron 70B Instruct",
+          1305
+        ],
+        [
+          "Athene 70B (0725)",
+          1303
+        ],
+        [
+          "Gemma 2 27B IT",
+          1301
+        ],
+        [
+          "Qwen2-72B-Instruct",
+          1300
+        ],
+        [
+          "Reka Flash (20240904)",
+          1300
+        ],
+        [
+          "Llama 3.1 Tulu 3 70B",
+          1298
+        ],
+        [
+          "Mistral Large (2411)",
+          1298
+        ],
+        [
+          "Gemini 1.5 Flash (001)",
+          1297
+        ],
+        [
+          "Hunyuan Standard 256K",
+          1296
+        ],
+        [
+          "Command R+ (08-2024)",
+          1294
+        ],
+        [
+          "Llama 3.3 70B Instruct",
+          1294
+        ],
+        [
+          "Mistral Small 3.1 24B Instruct (2503)",
+          1294
+        ],
+        [
+          "DeepSeek-Coder-V2",
+          1292
+        ],
+        [
+          "Amazon Nova Pro 1.0",
+          1291
+        ],
+        [
+          "Gemma 2 9B IT SimPO",
+          1291
+        ],
+        [
+          "Magistral Medium (2506)",
+          1290
+        ],
+        [
+          "GPT-4 (0314)",
+          1289
+        ],
+        [
+          "Nemotron-4 340B Instruct",
+          1289
+        ],
+        [
+          "Qwen1.5-72B-Chat",
+          1285
+        ],
+        [
+          "Qwen2.5-Coder-32B-Instruct",
+          1282
+        ],
+        [
+          "Qwen1.5-110B-Chat",
+          1281
+        ],
+        [
+          "Llama 3.1 Nemotron 51B Instruct",
+          1279
+        ],
+        [
+          "Jamba 1.5 Large",
+          1279
+        ],
+        [
+          "Claude 3 Sonnet (20240229)",
+          1278
+        ],
+        [
+          "Llama 3.1 70B Instruct",
+          1278
+        ],
+        [
+          "Yi 1.5 34B Chat",
+          1274
+        ],
+        [
+          "Amazon Nova Lite 1.0",
+          1273
+        ],
+        [
+          "Aya Expanse 32B",
+          1272
+        ],
+        [
+          "Gemini 1.5 Flash-8B (001)",
+          1272
+        ],
+        [
+          "Command R+",
+          1268
+        ],
+        [
+          "Phi-4",
+          1268
+        ],
+        [
+          "Qwen1.5-32B-Chat",
+          1268
+        ],
+        [
+          "Olmo 3.1 32B Think",
+          1268
+        ],
+        [
+          "Mistral Small 24B Instruct (2501)",
+          1267
+        ],
+        [
+          "Gemma 2 9B IT",
+          1266
+        ],
+        [
+          "Command R (08-2024)",
+          1263
+        ],
+        [
+          "GPT-4 (0613)",
+          1261
+        ],
+        [
+          "Amazon Nova Micro 1.0",
+          1260
+        ],
+        [
+          "Ministral 8B (2410)",
+          1257
+        ],
+        [
+          "Yi 34B Chat",
+          1251
+        ],
+        [
+          "Claude 3 Haiku (20240307)",
+          1251
+        ],
+        [
+          "InternLM2.5 20B Chat",
+          1246
+        ],
+        [
+          "Qwen1.5-14B-Chat",
+          1242
+        ],
+        [
+          "OLMo 2 32B Instruct (0325)",
+          1240
+        ],
+        [
+          "Command R",
+          1239
+        ],
+        [
+          "Gemini Pro (Dev API)",
+          1239
+        ],
+        [
+          "Reka Flash 21B (Online, 20240226)",
+          1239
+        ],
+        [
+          "DeepSeek LLM 67B Chat",
+          1237
+        ],
+        [
+          "Aya Expanse 8B",
+          1235
+        ],
+        [
+          "QwQ-32B-Preview",
+          1234
+        ],
+        [
+          "Qwen1.5-7B-Chat",
+          1230
+        ],
+        [
+          "Reka Flash 21B (20240226)",
+          1228
+        ],
+        [
+          "Gemini Pro",
+          1222
+        ],
+        [
+          "Llama 3.1 Tulu 3 8B",
+          1221
+        ],
+        [
+          "Jamba 1.5 Mini",
+          1220
+        ],
+        [
+          "Granite 3.1 8B Instruct",
+          1220
+        ],
+        [
+          "GPT-3.5 Turbo (0125)",
+          1214
+        ],
+        [
+          "Mixtral 8x22B Instruct v0.1",
+          1212
+        ],
+        [
+          "Mistral Large (2402)",
+          1211
+        ],
+        [
+          "Qwen-14B-Chat",
+          1210
+        ],
+        [
+          "Granite 3.1 2B Instruct",
+          1209
+        ],
+        [
+          "Llama 3.1 8B Instruct",
+          1204
+        ],
+        [
+          "Llama 3 70B Instruct",
+          1204
+        ],
+        [
+          "Phi-3 Medium 4K Instruct",
+          1203
+        ],
+        [
+          "Gemma 2 2B IT",
+          1200
+        ],
+        [
+          "Mistral Medium",
+          1197
+        ],
+        [
+          "Zephyr ORPO 141B A35B v0.1",
+          1189
+        ],
+        [
+          "Granite 3.0 2B Instruct",
+          1183
+        ],
+        [
+          "OpenChat 3.5 (0106)",
+          1181
+        ],
+        [
+          "DBRX Instruct Preview",
+          1181
+        ],
+        [
+          "Gemma 1.1 7B IT",
+          1181
+        ],
+        [
+          "Snowflake Arctic Instruct",
+          1180
+        ],
+        [
+          "OpenChat 3.5",
+          1179
+        ],
+        [
+          "Starling LM 7B Beta",
+          1176
+        ],
+        [
+          "ChatGLM3 6B",
+          1171
+        ],
+        [
+          "Llama 3 8B Instruct",
+          1169
+        ],
+        [
+          "ChatGLM 6B",
+          1168
+        ],
+        [
+          "Granite 3.0 8B Instruct",
+          1168
+        ],
+        [
+          "GPT-3.5 Turbo (1106)",
+          1166
+        ],
+        [
+          "Mixtral 8x7B Instruct v0.1",
+          1156
+        ],
+        [
+          "WizardLM 70B",
+          1154
+        ],
+        [
+          "Phi-3 Small 8K Instruct",
+          1152
+        ],
+        [
+          "Qwen1.5-4B-Chat",
+          1150
+        ],
+        [
+          "Vicuna 13B",
+          1149
+        ],
+        [
+          "Gemma 1.1 2B IT",
+          1144
+        ],
+        [
+          "Gemma 7B IT",
+          1141
+        ],
+        [
+          "Starling LM 7B Alpha",
+          1139
+        ],
+        [
+          "Vicuna 33B",
+          1135
+        ],
+        [
+          "Llama 3.2 3B Instruct",
+          1131
+        ],
+        [
+          "Phi-3 Mini 128K Instruct",
+          1128
+        ],
+        [
+          "Phi-3 Mini 4K Instruct (June 2024)",
+          1126
+        ],
+        [
+          "WizardLM 13B",
+          1122
+        ],
+        [
+          "OpenHermes 2.5 Mistral 7B",
+          1121
+        ],
+        [
+          "Phi-3 Mini 4K Instruct",
+          1114
+        ],
+        [
+          "Gemma 2B IT",
+          1106
+        ],
+        [
+          "Tulu 2 DPO 70B",
+          1105
+        ],
+        [
+          "Mistral 7B Instruct v0.2",
+          1102
+        ],
+        [
+          "Llama 2 13B Chat",
+          1094
+        ],
+        [
+          "MPT 7B Chat",
+          1092
+        ],
+        [
+          "Vicuna 7B",
+          1089
+        ],
+        [
+          "Code Llama 34B Instruct",
+          1089
+        ],
+        [
+          "Llama 2 70B Chat",
+          1084
+        ],
+        [
+          "PaLM 2",
+          1080
+        ],
+        [
+          "OLMo 7B Instruct",
+          1079
+        ],
+        [
+          "Llama 2 7B Chat",
+          1063
+        ],
+        [
+          "Zephyr 7B Beta",
+          1048
+        ],
+        [
+          "Llama 3.2 1B Instruct",
+          1047
+        ],
+        [
+          "Mistral 7B Instruct",
+          1041
+        ],
+        [
+          "RWKV-4 Raven 14B",
+          1035
+        ],
+        [
+          "Koala 13B",
+          1003
+        ],
+        [
+          "Dolly 2.0 12B",
+          1002
+        ],
+        [
+          "FastChat-T5 3B",
+          971
+        ],
+        [
+          "OpenAssistant Pythia 12B",
+          943
+        ],
+        [
+          "Alpaca 13B",
+          916
+        ]
+      ]
+    }
   },
   "vision": {
     "as_of": "2026-12-28",
@@ -6185,7 +9571,734 @@
     "cost_unit": "task",
     "size": 181,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-23",
+      "edition": "Vision Arena",
+      "source": "archive",
+      "rows": [
+        [
+          "GPT-6.3 Astra (Max)",
+          1364
+        ],
+        [
+          "Claude Fable 5 (High)",
+          1309
+        ],
+        [
+          "Muse Wonder (Max)",
+          1308
+        ],
+        [
+          "Claude Fable 5.2 (Max)",
+          1299
+        ],
+        [
+          "Claude Opus 4.6 (High)",
+          1298
+        ],
+        [
+          "Claude Opus 4.7 (High)",
+          1298
+        ],
+        [
+          "Claude Opus 4.7",
+          1297
+        ],
+        [
+          "Muse Spark",
+          1295
+        ],
+        [
+          "Qwen3.8-Max",
+          1294
+        ],
+        [
+          "Gemini 3.7 Flash (High)",
+          1293
+        ],
+        [
+          "Claude Opus 4.6",
+          1293
+        ],
+        [
+          "Gemini 3.8 Flash (High)",
+          1293
+        ],
+        [
+          "Muse Spark 1.2 (xHigh)",
+          1292
+        ],
+        [
+          "Claude Opus 5.5 (High)",
+          1292
+        ],
+        [
+          "GPT-6.1 Sol (Max)",
+          1290
+        ],
+        [
+          "Muse Spark 1.3 (Max)",
+          1290
+        ],
+        [
+          "Claude Fable 5.1 (Max)",
+          1290
+        ],
+        [
+          "Gemini 3 Pro",
+          1290
+        ],
+        [
+          "Muse Spark 1.3 (xHigh)",
+          1288
+        ],
+        [
+          "GPT-5.6 Sol (xHigh)",
+          1288
+        ],
+        [
+          "Claude Opus 5 (High)",
+          1286
+        ],
+        [
+          "GPT-6 Astra (Max)",
+          1285
+        ],
+        [
+          "Claude Opus 4.8 (High)",
+          1285
+        ],
+        [
+          "GPT-5.5",
+          1285
+        ],
+        [
+          "GPT-5.5 (High)",
+          1284
+        ],
+        [
+          "Gemini 3.5 Flash (Medium)",
+          1283
+        ],
+        [
+          "GPT-5.4 (High)",
+          1282
+        ],
+        [
+          "Kimi K3 (Max)",
+          1282
+        ],
+        [
+          "Gemini 3.1 Pro Preview",
+          1281
+        ],
+        [
+          "Gemini 3.5 Flash (High)",
+          1281
+        ],
+        [
+          "Gemini 3.6 Flash (High)",
+          1281
+        ],
+        [
+          "Grok 4.5",
+          1280
+        ],
+        [
+          "Muse Ember 1.0 (Max)",
+          1279
+        ],
+        [
+          "Muse Spark 1.1",
+          1279
+        ],
+        [
+          "DeepSeek-V4.1-Flash-20261214 (Max)",
+          1279
+        ],
+        [
+          "GPT-5.4",
+          1278
+        ],
+        [
+          "Claude Opus 4.8",
+          1278
+        ],
+        [
+          "GPT-5.2 Chat (20260210)",
+          1277
+        ],
+        [
+          "GPT-5.5 Instant",
+          1277
+        ],
+        [
+          "Claude Sonnet 4.6",
+          1275
+        ],
+        [
+          "GLM-5.3-Flash",
+          1275
+        ],
+        [
+          "Gemini 3 Flash",
+          1272
+        ],
+        [
+          "GPT-6.1 Terra (Max)",
+          1272
+        ],
+        [
+          "GLM-5.4 (Max)",
+          1272
+        ],
+        [
+          "GPT-6.2 Astra (Max)",
+          1269
+        ],
+        [
+          "GPT-5.6 Terra (xHigh)",
+          1268
+        ],
+        [
+          "Kimi K3.2 Flash (Max)",
+          1267
+        ],
+        [
+          "Gemini 3.5 Flash-Lite",
+          1267
+        ],
+        [
+          "Gemma 4 31B",
+          1265
+        ],
+        [
+          "Kimi K2.6",
+          1265
+        ],
+        [
+          "Grok 4.6 (High)",
+          1264
+        ],
+        [
+          "Claude Sonnet 5.5 (xHigh)",
+          1263
+        ],
+        [
+          "Qwen3.7-Plus",
+          1262
+        ],
+        [
+          "Claude Sonnet 5 (High)",
+          1261
+        ],
+        [
+          "Gemini 3 Flash (Minimal)",
+          1260
+        ],
+        [
+          "GPT-6 Sol (Max)",
+          1257
+        ],
+        [
+          "Dola Seed 2.0 Pro",
+          1257
+        ],
+        [
+          "GPT-5.6 Luna (xHigh)",
+          1256
+        ],
+        [
+          "Grok 4.20 Beta (Reasoning, 0309)",
+          1255
+        ],
+        [
+          "Kimi K2.5 (Thinking)",
+          1252
+        ],
+        [
+          "MiniMax-M4",
+          1252
+        ],
+        [
+          "Grok 4.20 Multi-Agent Beta (0309)",
+          1251
+        ],
+        [
+          "GPT-5.1 (High)",
+          1251
+        ],
+        [
+          "GPT-5.4 mini (High)",
+          1250
+        ],
+        [
+          "Grok 4.7 (xHigh)",
+          1249
+        ],
+        [
+          "Qwen3.8-27B",
+          1249
+        ],
+        [
+          "MiMo-V2.6-Pro",
+          1248
+        ],
+        [
+          "Gemini 2.5 Pro",
+          1247
+        ],
+        [
+          "Step 5 Preview",
+          1247
+        ],
+        [
+          "Qwen3.5-397B-A17B",
+          1245
+        ],
+        [
+          "Mistral 5 Flash (max)",
+          1245
+        ],
+        [
+          "MiMo-V2.6-Flash",
+          1244
+        ],
+        [
+          "GPT-5.2 (High)",
+          1243
+        ],
+        [
+          "Grok 4.3",
+          1242
+        ],
+        [
+          "Gemma 4 26B A4B",
+          1241
+        ],
+        [
+          "GPT-5.1",
+          1240
+        ],
+        [
+          "ChatGPT-4o Latest (20250326)",
+          1238
+        ],
+        [
+          "GPT-6 Luna (Max)",
+          1238
+        ],
+        [
+          "Kimi K2.5 (Instant)",
+          1235
+        ],
+        [
+          "MiMo-V2.5",
+          1234
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Preview",
+          1234
+        ],
+        [
+          "Mistral Large 4",
+          1232
+        ],
+        [
+          "MiniMax-M3",
+          1231
+        ],
+        [
+          "Gemini 2.5 Flash Preview (09-2025)",
+          1229
+        ],
+        [
+          "GPT-5.2",
+          1227
+        ],
+        [
+          "Qwen3.5-122B-A10B",
+          1226
+        ],
+        [
+          "GPT-5 Chat",
+          1226
+        ],
+        [
+          "GPT-4.5 Preview (2025-02-27)",
+          1225
+        ],
+        [
+          "Inkling 2 Small",
+          1222
+        ],
+        [
+          "Mistral 5 Nano (max)",
+          1221
+        ],
+        [
+          "ERNIE-5.0-Preview (1220)",
+          1218
+        ],
+        [
+          "MiMo-V2-Omni",
+          1216
+        ],
+        [
+          "o3 (2025-04-16)",
+          1216
+        ],
+        [
+          "Gemini 2.5 Flash",
+          1215
+        ],
+        [
+          "Qwen3.5-27B",
+          1215
+        ],
+        [
+          "Qwen3-VL-235B-A22B-Instruct",
+          1214
+        ],
+        [
+          "GPT-4.1 (2025-04-14)",
+          1214
+        ],
+        [
+          "GPT-5 (High)",
+          1211
+        ],
+        [
+          "Claude Opus 4 (Thinking 16K, 20250514)",
+          1208
+        ],
+        [
+          "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)",
+          1208
+        ],
+        [
+          "Inkling-Small",
+          1208
+        ],
+        [
+          "Claude Sonnet 4 (Thinking 32K, 20250514)",
+          1207
+        ],
+        [
+          "o4-mini (2025-04-16)",
+          1201
+        ],
+        [
+          "GPT-4.1 mini (2025-04-14)",
+          1201
+        ],
+        [
+          "Mistral Large 3",
+          1199
+        ],
+        [
+          "Mistral Medium 3.5",
+          1199
+        ],
+        [
+          "GPT-5.4 nano (High)",
+          1199
+        ],
+        [
+          "Grok 4.1 Fast (Reasoning)",
+          1197
+        ],
+        [
+          "o1 (2024-12-17)",
+          1193
+        ],
+        [
+          "Claude 3.7 Sonnet (Thinking 32K, 20250219)",
+          1193
+        ],
+        [
+          "Gemini 2.5 Flash-Lite Preview (Thinking, 06-17)",
+          1189
+        ],
+        [
+          "Claude Opus 4 (20250514)",
+          1189
+        ],
+        [
+          "Claude Sonnet 4 (20250514)",
+          1189
+        ],
+        [
+          "Qwen3-VL-235B-A22B-Thinking",
+          1188
+        ],
+        [
+          "GPT-5 mini (High)",
+          1185
+        ],
+        [
+          "Qwen-VL-Max (2025-08-13)",
+          1184
+        ],
+        [
+          "Grok 4 (0709)",
+          1184
+        ],
+        [
+          "Gemini 1.5 Pro (002)",
+          1180
+        ],
+        [
+          "Claude 3.7 Sonnet (20250219)",
+          1176
+        ],
+        [
+          "Gemini 2.5 Flash-Lite Preview (Non-Thinking, 09-2025)",
+          1174
+        ],
+        [
+          "Gemini 2.0 Flash (001)",
+          1172
+        ],
+        [
+          "Inkling 2 Mini",
+          1171
+        ],
+        [
+          "GPT-4o (2024-05-13)",
+          1162
+        ],
+        [
+          "Claude 3.5 Sonnet (20241022)",
+          1161
+        ],
+        [
+          "GLM-4.6V",
+          1160
+        ],
+        [
+          "Gemma 3 27B IT",
+          1160
+        ],
+        [
+          "Mistral Medium 3.1 (2508)",
+          1159
+        ],
+        [
+          "Mistral Medium 3 (2505)",
+          1155
+        ],
+        [
+          "Step-1o Turbo (202506)",
+          1155
+        ],
+        [
+          "Hunyuan Vision 1.5 Thinking",
+          1154
+        ],
+        [
+          "GLM-4.5V",
+          1153
+        ],
+        [
+          "Hunyuan Large Vision",
+          1150
+        ],
+        [
+          "GPT-5 nano (High)",
+          1148
+        ],
+        [
+          "Claude 3.5 Sonnet (20240620)",
+          1146
+        ],
+        [
+          "Llama 4 Maverick 17B 128E Instruct",
+          1146
+        ],
+        [
+          "Step-3",
+          1144
+        ],
+        [
+          "Gemini 1.5 Flash (002)",
+          1142
+        ],
+        [
+          "Mistral Small 3.2 (2506)",
+          1140
+        ],
+        [
+          "Gemini 2.0 Flash-Lite Preview (02-05)",
+          1136
+        ],
+        [
+          "Llama 4 Scout 17B 16E Instruct",
+          1128
+        ],
+        [
+          "Claude 3.5 Haiku (20241022)",
+          1127
+        ],
+        [
+          "Mistral Small 3.1 24B Instruct (2503)",
+          1127
+        ],
+        [
+          "Step-1o Vision 32K (High Res)",
+          1124
+        ],
+        [
+          "Qwen2.5-VL-72B-Instruct",
+          1121
+        ],
+        [
+          "Gemini 1.5 Pro (001)",
+          1120
+        ],
+        [
+          "GPT-4o (2024-08-06)",
+          1118
+        ],
+        [
+          "Qwen2.5-VL-32B-Instruct",
+          1118
+        ],
+        [
+          "Molmo 2 8B",
+          1113
+        ],
+        [
+          "GPT-4 Turbo (2024-04-09)",
+          1112
+        ],
+        [
+          "GPT-4o mini (2024-07-18)",
+          1097
+        ],
+        [
+          "Pixtral Large (2411)",
+          1095
+        ],
+        [
+          "GPT-4.1 nano (2025-04-14)",
+          1089
+        ],
+        [
+          "Qwen2-VL-72B",
+          1085
+        ],
+        [
+          "Qwen-VL-Max (1119)",
+          1085
+        ],
+        [
+          "Gemini 1.5 Flash-8B (001)",
+          1072
+        ],
+        [
+          "Step-1V 32K",
+          1064
+        ],
+        [
+          "Claude 3 Opus (20240229)",
+          1062
+        ],
+        [
+          "Gemini 1.5 Flash (001)",
+          1060
+        ],
+        [
+          "Molmo 72B (0924)",
+          1046
+        ],
+        [
+          "Hunyuan Standard Vision (2024-12-31)",
+          1042
+        ],
+        [
+          "Llama 3.2 90B Vision Instruct",
+          1033
+        ],
+        [
+          "Qwen2-VL-7B-Instruct",
+          1031
+        ],
+        [
+          "Pixtral 12B (2409)",
+          1025
+        ],
+        [
+          "InternVL2 26B",
+          1025
+        ],
+        [
+          "Amazon Nova Lite 1.0",
+          1019
+        ],
+        [
+          "Amazon Nova Pro 1.0",
+          1019
+        ],
+        [
+          "Claude 3 Sonnet (20240229)",
+          1017
+        ],
+        [
+          "Yi Vision",
+          1003
+        ],
+        [
+          "Aya Vision 32B",
+          1001
+        ],
+        [
+          "Claude 3 Haiku (20240307)",
+          1001
+        ],
+        [
+          "Molmo 7B-D (0924)",
+          995
+        ],
+        [
+          "Llama 3.2 11B Vision Instruct",
+          993
+        ],
+        [
+          "nvila-internal-15b-v1",
+          986
+        ],
+        [
+          "LLaVA-OneVision Qwen2 72B OV",
+          979
+        ],
+        [
+          "LLaVA 1.6 34B",
+          965
+        ],
+        [
+          "CogVLM2 Llama3 Chat 19B",
+          964
+        ],
+        [
+          "MiniCPM-V 2.6",
+          963
+        ],
+        [
+          "InternVL2 4B",
+          959
+        ],
+        [
+          "Phi-3.5 Vision Instruct",
+          920
+        ],
+        [
+          "Phi-3 Vision 128K Instruct",
+          881
+        ]
+      ]
+    }
   },
   "image": {
     "as_of": "2026-12-29",
@@ -6741,7 +10854,374 @@
     "cost_unit": "image",
     "size": 91,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-16",
+      "edition": "Text-to-Image",
+      "source": "archive",
+      "rows": [
+        [
+          "GPT-Image-2.5 Sunburst",
+          1428
+        ],
+        [
+          "GPT-Image-2.6 Sunburst (Medium)",
+          1415
+        ],
+        [
+          "GPT-Image-2.5 Flare",
+          1399
+        ],
+        [
+          "GPT-Image-2 (Medium)",
+          1380
+        ],
+        [
+          "MAI-Image-2.7",
+          1378
+        ],
+        [
+          "GPT-Image-2.6 Flare (Medium)",
+          1376
+        ],
+        [
+          "Muse Image 2",
+          1368
+        ],
+        [
+          "Gemini Nano Banana 3",
+          1341
+        ],
+        [
+          "MAI-Image-2.6",
+          1329
+        ],
+        [
+          "Grok Imagine Image 2.0",
+          1318
+        ],
+        [
+          "Gemini Nano Banana 2.1",
+          1303
+        ],
+        [
+          "Reve 2.1",
+          1302
+        ],
+        [
+          "Seedream 5.5",
+          1294
+        ],
+        [
+          "Grok Imagine Image 2.0 (20260801)",
+          1288
+        ],
+        [
+          "Reve 2.0",
+          1268
+        ],
+        [
+          "Muse Image",
+          1265
+        ],
+        [
+          "Gemini 3.1 Flash Image (nano-banana-2, Web Search)",
+          1256
+        ],
+        [
+          "Qwen-Image-3.0-Pro",
+          1253
+        ],
+        [
+          "MAI-Image-2.5",
+          1253
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Image (nano-banana-2-lite)",
+          1249
+        ],
+        [
+          "Seedream 5.0 Pro",
+          1247
+        ],
+        [
+          "Gemini 3 Pro Image (nano-banana-pro, 2K)",
+          1246
+        ],
+        [
+          "GPT-Image-1.5 (High Fidelity)",
+          1236
+        ],
+        [
+          "Gemini 3 Pro Image Preview (nano-banana-pro)",
+          1231
+        ],
+        [
+          "Qwen-Image-2.1",
+          1227
+        ],
+        [
+          "MiniMax H3-Image",
+          1200
+        ],
+        [
+          "Ideogram 4.0 (Quality)",
+          1196
+        ],
+        [
+          "Qwen-Image-2.0-Pro (2026-06-22)",
+          1190
+        ],
+        [
+          "UNI-1.1 Max",
+          1188
+        ],
+        [
+          "MAI-Image-2",
+          1183
+        ],
+        [
+          "UNI-1.1",
+          1181
+        ],
+        [
+          "Recraft V4.1 Utility Pro",
+          1170
+        ],
+        [
+          "Grok Imagine Image",
+          1169
+        ],
+        [
+          "Cosmos3-Super-Text2Image (Agentic)",
+          1165
+        ],
+        [
+          "FLUX.2 [max]",
+          1161
+        ],
+        [
+          "Grok Imagine Image Pro",
+          1160
+        ],
+        [
+          "FLUX.2 [flex]",
+          1157
+        ],
+        [
+          "Reve v1.5",
+          1154
+        ],
+        [
+          "FLUX.2 [pro]",
+          1153
+        ],
+        [
+          "HunyuanImage 3.0",
+          1152
+        ],
+        [
+          "Cosmos3-Super-Text2Image",
+          1149
+        ],
+        [
+          "Gemini 2.5 Flash Image Preview (nano-banana)",
+          1148
+        ],
+        [
+          "Seedream 4.5",
+          1148
+        ],
+        [
+          "Imagen 4 Ultra (generate-001)",
+          1146
+        ],
+        [
+          "FLUX.2 [dev]",
+          1145
+        ],
+        [
+          "Seedream 5.0 Lite",
+          1142
+        ],
+        [
+          "Wan 2.6",
+          1139
+        ],
+        [
+          "Seedream 4.0 (2K)",
+          1138
+        ],
+        [
+          "Recraft V4.1 Pro",
+          1131
+        ],
+        [
+          "Krea 2 Medium",
+          1131
+        ],
+        [
+          "Imagen 4 (generate-001)",
+          1128
+        ],
+        [
+          "Qwen-Image (2512)",
+          1124
+        ],
+        [
+          "Recraft V4",
+          1117
+        ],
+        [
+          "Wan 2.5 Preview",
+          1117
+        ],
+        [
+          "Seedream 4.0 (fal)",
+          1116
+        ],
+        [
+          "GPT-Image-1",
+          1115
+        ],
+        [
+          "Krea 2 Turbo",
+          1115
+        ],
+        [
+          "HiDream-O1-Image",
+          1114
+        ],
+        [
+          "Krea 2 Large",
+          1114
+        ],
+        [
+          "Seedream 4.0 (High Res, fal)",
+          1113
+        ],
+        [
+          "GPT-Image-1 mini",
+          1109
+        ],
+        [
+          "Wan 2.7 Image Pro",
+          1103
+        ],
+        [
+          "Wan 2.7 Image",
+          1100
+        ],
+        [
+          "Recraft V4.1 Flash V2",
+          1099
+        ],
+        [
+          "Recraft V4.1 Flash",
+          1099
+        ],
+        [
+          "MAI-Image-1",
+          1093
+        ],
+        [
+          "Z-Image-Turbo",
+          1081
+        ],
+        [
+          "Seedream 3.0",
+          1081
+        ],
+        [
+          "FLUX.1 Kontext [max]",
+          1075
+        ],
+        [
+          "FLUX.2 [klein] 9B",
+          1070
+        ],
+        [
+          "Qwen-Image (Prompt Extend)",
+          1062
+        ],
+        [
+          "FLUX.1 Kontext [pro]",
+          1059
+        ],
+        [
+          "Qwen-Image",
+          1057
+        ],
+        [
+          "Imagen 3 (generate-002)",
+          1057
+        ],
+        [
+          "Ideogram 3.0 (Quality)",
+          1049
+        ],
+        [
+          "Luma Photon",
+          1036
+        ],
+        [
+          "P-Image",
+          1033
+        ],
+        [
+          "FLUX.2 [klein] 4B",
+          1030
+        ],
+        [
+          "Runway Gen-4",
+          1024
+        ],
+        [
+          "Recraft V3",
+          1022
+        ],
+        [
+          "FLUX1.1 [pro]",
+          1016
+        ],
+        [
+          "Ideogram 2.0",
+          1013
+        ],
+        [
+          "Lucid Origin",
+          1013
+        ],
+        [
+          "GLM-Image",
+          1012
+        ],
+        [
+          "Gemini 2.0 Flash Preview Image Generation",
+          976
+        ],
+        [
+          "FLUX.1 [dev] (FP8)",
+          969
+        ],
+        [
+          "DALL-E 3",
+          968
+        ],
+        [
+          "FLUX.1 Kontext [dev]",
+          941
+        ],
+        [
+          "Stable Diffusion 3.5 Large",
+          938
+        ],
+        [
+          "BAGEL",
+          897
+        ]
+      ]
+    }
   },
   "image-edit": {
     "as_of": "2026-12-29",
@@ -7159,7 +11639,282 @@
     "cost_unit": "image",
     "size": 68,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-16",
+      "edition": "Best AI for Single-Image Editing",
+      "source": "archive",
+      "rows": [
+        [
+          "GPT-Image-2.5 Sunburst",
+          1518
+        ],
+        [
+          "GPT-Image-2.5 Flare",
+          1485
+        ],
+        [
+          "GPT-Image-2.6 Sunburst (Medium)",
+          1480
+        ],
+        [
+          "MAI-Image-2.7",
+          1475
+        ],
+        [
+          "Gemini Nano Banana 3",
+          1471
+        ],
+        [
+          "GPT-Image-2 (Medium)",
+          1460
+        ],
+        [
+          "Muse Image 2",
+          1459
+        ],
+        [
+          "GPT-Image-2.6 Flare (Medium)",
+          1455
+        ],
+        [
+          "Grok Imagine Image 2.0",
+          1438
+        ],
+        [
+          "MAI-Image-2.6",
+          1427
+        ],
+        [
+          "Seedream 5.5",
+          1420
+        ],
+        [
+          "Grok Imagine Image 2.0 (20260801)",
+          1419
+        ],
+        [
+          "Gemini Nano Banana 2.1",
+          1416
+        ],
+        [
+          "Krea 3 Ultra",
+          1411
+        ],
+        [
+          "MAI-Image-2.5",
+          1400
+        ],
+        [
+          "Muse Image",
+          1399
+        ],
+        [
+          "Seedream 5.0 Pro",
+          1392
+        ],
+        [
+          "Grok Imagine Image (Quality, 20260519)",
+          1392
+        ],
+        [
+          "Gemini 3 Pro Image (nano-banana-pro, 2K)",
+          1391
+        ],
+        [
+          "ChatGPT Image Latest (High Fidelity, 20251216)",
+          1388
+        ],
+        [
+          "Gemini 3.1 Flash Image (nano-banana-2, Web Search)",
+          1387
+        ],
+        [
+          "Gemini 3 Pro Image Preview (nano-banana-pro)",
+          1385
+        ],
+        [
+          "Reve 2.1",
+          1373
+        ],
+        [
+          "GPT-Image-1.5 (High Fidelity)",
+          1367
+        ],
+        [
+          "Qwen-Image-2.1",
+          1363
+        ],
+        [
+          "Reve 2.0",
+          1359
+        ],
+        [
+          "MiniMax H3-Image",
+          1358
+        ],
+        [
+          "Ideogram 4.5",
+          1342
+        ],
+        [
+          "UNI-1.1 Max",
+          1333
+        ],
+        [
+          "Grok Imagine Image",
+          1328
+        ],
+        [
+          "UNI-1.1",
+          1317
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Image (nano-banana-2-lite)",
+          1313
+        ],
+        [
+          "Qwen-Image-2.0-Pro (2026-06-22)",
+          1302
+        ],
+        [
+          "Seedream 4.5",
+          1302
+        ],
+        [
+          "Wan 2.7 Image Pro",
+          1302
+        ],
+        [
+          "HunyuanImage 3.0 Instruct",
+          1301
+        ],
+        [
+          "Wan 2.7 Image",
+          1301
+        ],
+        [
+          "Seedream 5.0 Lite",
+          1294
+        ],
+        [
+          "Gemini 2.5 Flash Image Preview (nano-banana)",
+          1292
+        ],
+        [
+          "Seedream 4.0 (2K)",
+          1267
+        ],
+        [
+          "FLUX.2 [max]",
+          1262
+        ],
+        [
+          "Reve v1.1",
+          1261
+        ],
+        [
+          "Kling Image O1",
+          1250
+        ],
+        [
+          "FLUX.2 [pro]",
+          1248
+        ],
+        [
+          "Qwen-Image-Edit",
+          1241
+        ],
+        [
+          "Reve v1",
+          1235
+        ],
+        [
+          "Qwen-Image-Edit (2511)",
+          1233
+        ],
+        [
+          "Wan 2.6 Image",
+          1231
+        ],
+        [
+          "FLUX.2 [flex]",
+          1224
+        ],
+        [
+          "FLUX.2 [klein] 9B",
+          1224
+        ],
+        [
+          "FLUX.2 [dev]",
+          1224
+        ],
+        [
+          "Seedream 4.0 (High Res, fal)",
+          1216
+        ],
+        [
+          "P-Image-Edit",
+          1210
+        ],
+        [
+          "Seedream 4.0 (fal)",
+          1209
+        ],
+        [
+          "Reve v1.1 Fast",
+          1207
+        ],
+        [
+          "Reve Edit Fast",
+          1198
+        ],
+        [
+          "FLUX.2 [klein] 4B",
+          1187
+        ],
+        [
+          "FLUX.1 Kontext [max]",
+          1182
+        ],
+        [
+          "Wan 2.5 Preview",
+          1180
+        ],
+        [
+          "FLUX.1 Kontext [pro]",
+          1177
+        ],
+        [
+          "FLUX.1 Kontext [dev]",
+          1150
+        ],
+        [
+          "SeedEdit 3.0",
+          1139
+        ],
+        [
+          "GPT-Image-1",
+          1139
+        ],
+        [
+          "GPT-Image-1 mini",
+          1124
+        ],
+        [
+          "Gemini 2.0 Flash Preview Image Generation",
+          1082
+        ],
+        [
+          "BAGEL",
+          1027
+        ],
+        [
+          "Step1X-Edit",
+          996
+        ]
+      ]
+    }
   },
   "video": {
     "as_of": "2026-12-21",
@@ -7487,7 +12242,222 @@
     "cost_unit": "video",
     "size": 53,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-16",
+      "edition": "Text-to-Video",
+      "source": "archive",
+      "rows": [
+        [
+          "Muse Video 2",
+          1595
+        ],
+        [
+          "Gemini Omni 1.2 Flash",
+          1539
+        ],
+        [
+          "Gemini Omni 1.1 Flash",
+          1513
+        ],
+        [
+          "Gemini Omni Flash",
+          1511
+        ],
+        [
+          "kling-4.0-20261103",
+          1507
+        ],
+        [
+          "Grok Imagine Video 1.5",
+          1488
+        ],
+        [
+          "Dreamina Seedance 2.5 (720p)",
+          1486
+        ],
+        [
+          "Dreamina Seedance 2.0 (720p)",
+          1480
+        ],
+        [
+          "Wan 3.0",
+          1476
+        ],
+        [
+          "SkyReels V4",
+          1458
+        ],
+        [
+          "FLUX 3 Video",
+          1457
+        ],
+        [
+          "Muse Video",
+          1457
+        ],
+        [
+          "MiniMax H3",
+          1455
+        ],
+        [
+          "HappyHorse 1.0",
+          1429
+        ],
+        [
+          "Sora 2 Pro",
+          1368
+        ],
+        [
+          "Veo 3.1 (Audio)",
+          1364
+        ],
+        [
+          "Veo 3.1 (Audio, 1080p)",
+          1362
+        ],
+        [
+          "Veo 3.1 Fast (Audio)",
+          1361
+        ],
+        [
+          "Veo 3.1 Fast (Audio, 1080p)",
+          1360
+        ],
+        [
+          "Veo 3 Fast (Audio)",
+          1348
+        ],
+        [
+          "Grok Imagine Video (720p)",
+          1343
+        ],
+        [
+          "Sora 2",
+          1343
+        ],
+        [
+          "Veo 3 (Audio)",
+          1341
+        ],
+        [
+          "Wan 2.7",
+          1338
+        ],
+        [
+          "Wan 2.6",
+          1325
+        ],
+        [
+          "Seedance 1.5 Pro",
+          1257
+        ],
+        [
+          "Veo 3",
+          1255
+        ],
+        [
+          "Veo 3 Fast",
+          1251
+        ],
+        [
+          "Wan 2.5 Preview",
+          1244
+        ],
+        [
+          "PixVerse V5.6",
+          1236
+        ],
+        [
+          "Runway Gen-4.5",
+          1224
+        ],
+        [
+          "Kling 2.5 Turbo (1080p)",
+          1220
+        ],
+        [
+          "Kling 2.6 Pro",
+          1217
+        ],
+        [
+          "P-Video",
+          1207
+        ],
+        [
+          "Luma Ray3",
+          1207
+        ],
+        [
+          "Hailuo 2.3",
+          1206
+        ],
+        [
+          "Kling O1 Pro",
+          1201
+        ],
+        [
+          "Hailuo 02 Pro",
+          1199
+        ],
+        [
+          "Seedance 1.0 Pro",
+          1192
+        ],
+        [
+          "Hailuo 02 Standard",
+          1182
+        ],
+        [
+          "Kandinsky 5.0 Video Pro",
+          1173
+        ],
+        [
+          "HunyuanVideo 1.5",
+          1166
+        ],
+        [
+          "Veo 2",
+          1165
+        ],
+        [
+          "Kling 2.1 Master",
+          1163
+        ],
+        [
+          "LTX-2 19B",
+          1156
+        ],
+        [
+          "Wan 2.2 A14B",
+          1132
+        ],
+        [
+          "Seedance 1.0 Lite",
+          1113
+        ],
+        [
+          "Kandinsky 5.0 Video Lite",
+          1113
+        ],
+        [
+          "Sora",
+          1070
+        ],
+        [
+          "Luma Ray2",
+          1066
+        ],
+        [
+          "Pika 2.2",
+          1010
+        ],
+        [
+          "Mochi 1",
+          1007
+        ]
+      ]
+    }
   },
   "i2v": {
     "as_of": "2026-12-21",
@@ -7815,7 +12785,222 @@
     "cost_unit": "video",
     "size": 53,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-16",
+      "edition": "Image-to-Video",
+      "source": "archive",
+      "rows": [
+        [
+          "Muse Video 2",
+          1580
+        ],
+        [
+          "Gemini Omni 1.2 Flash",
+          1508
+        ],
+        [
+          "kling-4.0-20261103",
+          1497
+        ],
+        [
+          "MiniMax H3",
+          1493
+        ],
+        [
+          "Dreamina Seedance 2.5 (720p)",
+          1489
+        ],
+        [
+          "Gemini Omni 1.1 Flash",
+          1488
+        ],
+        [
+          "Wan 3.0",
+          1483
+        ],
+        [
+          "Dreamina Seedance 2.0 (720p)",
+          1482
+        ],
+        [
+          "SkyReels V4",
+          1477
+        ],
+        [
+          "Gemini Omni Flash",
+          1469
+        ],
+        [
+          "HiDream-O1-Video-1.0",
+          1456
+        ],
+        [
+          "Grok Imagine Video 1.5 (720p)",
+          1455
+        ],
+        [
+          "FLUX 3 Video (20260811)",
+          1454
+        ],
+        [
+          "HappyHorse 1.0",
+          1444
+        ],
+        [
+          "Wan 2.7",
+          1429
+        ],
+        [
+          "Grok Imagine Video (720p)",
+          1408
+        ],
+        [
+          "Veo 3.1 (Audio)",
+          1399
+        ],
+        [
+          "Veo 3.1 (Audio, 1080p)",
+          1389
+        ],
+        [
+          "Veo 3.1 Fast (Audio)",
+          1386
+        ],
+        [
+          "Grok Imagine Video (480p)",
+          1386
+        ],
+        [
+          "Veo 3.1 Fast (Audio, 1080p)",
+          1373
+        ],
+        [
+          "Vidu Q3 Pro",
+          1363
+        ],
+        [
+          "Kling 3.0 Pro",
+          1353
+        ],
+        [
+          "Veo 3 (Audio)",
+          1332
+        ],
+        [
+          "Veo 3 Fast (Audio)",
+          1328
+        ],
+        [
+          "Wan 2.5 Preview",
+          1322
+        ],
+        [
+          "Wan 2.6",
+          1309
+        ],
+        [
+          "Seedance 1.5 Pro",
+          1307
+        ],
+        [
+          "PixVerse V5.6",
+          1299
+        ],
+        [
+          "Kling 2.6 Pro",
+          1294
+        ],
+        [
+          "Kling 2.5 Turbo (1080p)",
+          1277
+        ],
+        [
+          "Seedance 1.0 Pro",
+          1274
+        ],
+        [
+          "Hailuo 2.3",
+          1263
+        ],
+        [
+          "Veo 3",
+          1260
+        ],
+        [
+          "Veo 3 Fast",
+          1260
+        ],
+        [
+          "Vidu Q2 Turbo",
+          1245
+        ],
+        [
+          "P-Video",
+          1241
+        ],
+        [
+          "Kling 2.1 Master",
+          1236
+        ],
+        [
+          "Hailuo 02 Pro",
+          1230
+        ],
+        [
+          "Kling 2.1 Standard",
+          1230
+        ],
+        [
+          "Luma Ray3",
+          1227
+        ],
+        [
+          "Hailuo 02 Standard",
+          1225
+        ],
+        [
+          "Vidu Q2 Pro",
+          1225
+        ],
+        [
+          "HunyuanVideo 1.5",
+          1199
+        ],
+        [
+          "Hailuo 02 Fast",
+          1195
+        ],
+        [
+          "Seedance 1.0 Lite",
+          1187
+        ],
+        [
+          "Wan 2.2 A14B",
+          1172
+        ],
+        [
+          "Veo 2",
+          1167
+        ],
+        [
+          "LTX-2 19B",
+          1161
+        ],
+        [
+          "Luma Ray2",
+          1110
+        ],
+        [
+          "Runway Gen-4 Turbo",
+          1054
+        ],
+        [
+          "Pika 2.2",
+          999
+        ]
+      ]
+    }
   },
   "video-edit": {
     "as_of": "2026-12-21",
@@ -7909,7 +13094,66 @@
     "cost_unit": "video",
     "size": 14,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-16",
+      "edition": "Video Edit Arena",
+      "source": "archive",
+      "rows": [
+        [
+          "Muse Video 2",
+          1451
+        ],
+        [
+          "Wan 3.0",
+          1424
+        ],
+        [
+          "Dreamina Seedance 2.5 (720p)",
+          1413
+        ],
+        [
+          "Gemini Omni 1.2 Flash",
+          1391
+        ],
+        [
+          "MiniMax H3",
+          1390
+        ],
+        [
+          "Gemini Omni Flash",
+          1384
+        ],
+        [
+          "SkyReels V4",
+          1363
+        ],
+        [
+          "Dreamina Seedance 2.0 (720p)",
+          1363
+        ],
+        [
+          "HappyHorse 1.0",
+          1305
+        ],
+        [
+          "Kling O3 Pro",
+          1269
+        ],
+        [
+          "Grok Imagine Video",
+          1247
+        ],
+        [
+          "Kling O1 Pro",
+          1189
+        ],
+        [
+          "Runway Gen-4 Aleph",
+          1181
+        ]
+      ]
+    }
   },
   "webdev": {
     "as_of": "2026-12-29",
@@ -9001,7 +14245,1447 @@
     "cost_unit": "task",
     "size": 180,
     "checked": "2026-12-30",
-    "retained": true
+    "retained": true,
+    "previous": {
+      "as_of": "2026-12-28",
+      "edition": "WebDev Arena",
+      "source": "archive",
+      "rows": [
+        [
+          "GPT-6.3 Astra (Max)",
+          1936
+        ],
+        [
+          "Claude Opus 5.6 (High)",
+          1861
+        ],
+        [
+          "Claude Opus 5.5 (Max)",
+          1821
+        ],
+        [
+          "Claude Fable 5.2 (xHigh)",
+          1816
+        ],
+        [
+          "GPT-6.2 Astra (Max)",
+          1778
+        ],
+        [
+          "Kimi K3.2 Flash (Max)",
+          1773
+        ],
+        [
+          "Claude Sonnet 5.5 (xHigh)",
+          1770
+        ],
+        [
+          "GPT-6 Astra (Max)",
+          1766
+        ],
+        [
+          "Gemini 4 Neon (xHigh)",
+          1761
+        ],
+        [
+          "Gemini 4 Carbon (High)",
+          1759
+        ],
+        [
+          "GPT-6.2 Sol (Max)",
+          1756
+        ],
+        [
+          "Gemini Helium (xHigh)",
+          1755
+        ],
+        [
+          "GPT-6.1 Sol (Max)",
+          1750
+        ],
+        [
+          "Claude Fable 5.1 (Max)",
+          1741
+        ],
+        [
+          "MAI-Code-2.1",
+          1740
+        ],
+        [
+          "Qwen4-Max (xHigh)",
+          1735
+        ],
+        [
+          "MiniMax-M4",
+          1735
+        ],
+        [
+          "Muse Wonder Full (Max)",
+          1722
+        ],
+        [
+          "Claude Sonnet 5.5 (High)",
+          1710
+        ],
+        [
+          "Gemini 4 Hydrogen (xHigh)",
+          1697
+        ],
+        [
+          "DeepSeek-V4.1-Flash-20261214 (Max)",
+          1694
+        ],
+        [
+          "GLM-5.4 (Max)",
+          1694
+        ],
+        [
+          "GPT-6.1 Terra (Max)",
+          1694
+        ],
+        [
+          "Claude Opus 5 (Max)",
+          1692
+        ],
+        [
+          "Gemini 4 Argon (High)",
+          1684
+        ],
+        [
+          "Kimi K3.1 Pro (Max)",
+          1683
+        ],
+        [
+          "GPT-6 Sol (Max)",
+          1674
+        ],
+        [
+          "Seed-2.2-turbo",
+          1671
+        ],
+        [
+          "Qwen3.8-Max",
+          1671
+        ],
+        [
+          "Qwen3.8-Max (0902)",
+          1668
+        ],
+        [
+          "Kimi K3 (Max)",
+          1658
+        ],
+        [
+          "Mistral 5 Flash (max)",
+          1658
+        ],
+        [
+          "DeepSeek-V4.1-Flash-20261017 (Max)",
+          1657
+        ],
+        [
+          "Claude Opus 5 (High)",
+          1657
+        ],
+        [
+          "Muse Ember 1.1 (Max)",
+          1655
+        ],
+        [
+          "Muse Spark 1.3 (Max)",
+          1652
+        ],
+        [
+          "Hy4",
+          1651
+        ],
+        [
+          "Muse Wonder (Max)",
+          1642
+        ],
+        [
+          "Grok 4.7 (xHigh)",
+          1641
+        ],
+        [
+          "Inkling 2 Small",
+          1639
+        ],
+        [
+          "MiMo-V2.6-Flash",
+          1636
+        ],
+        [
+          "Hy4.1 Flash (High)",
+          1632
+        ],
+        [
+          "Hy4 preview",
+          1631
+        ],
+        [
+          "Qwen3.8-Flash-Next",
+          1628
+        ],
+        [
+          "MiMo-V2.6-Pro",
+          1627
+        ],
+        [
+          "Claude Fable 5 (High)",
+          1625
+        ],
+        [
+          "GLM-5.3 (Max)",
+          1620
+        ],
+        [
+          "Grok 4.6 (High)",
+          1619
+        ],
+        [
+          "Ernie 5.5 Flash Preview",
+          1618
+        ],
+        [
+          "Muse Spark 1.3 (xHigh)",
+          1617
+        ],
+        [
+          "GPT-5.6 Sol (xHigh, Codex Harness)",
+          1616
+        ],
+        [
+          "Ergo",
+          1612
+        ],
+        [
+          "GLM-5.3-Flash",
+          1612
+        ],
+        [
+          "GLM-5.2 (Max)",
+          1608
+        ],
+        [
+          "Mistral 5 Nano (max)",
+          1605
+        ],
+        [
+          "U2 Flash",
+          1604
+        ],
+        [
+          "Claude Haiku 5.5 (High)",
+          1593
+        ],
+        [
+          "Qwen3.8-27B",
+          1591
+        ],
+        [
+          "Muse Glimmer 1.5 (xhigh)",
+          1590
+        ],
+        [
+          "Gemini 3.7 Flash (High)",
+          1589
+        ],
+        [
+          "Gemini 3.8 Flash (High)",
+          1585
+        ],
+        [
+          "Hy4 Flash",
+          1584
+        ],
+        [
+          "Step 5 Preview (High)",
+          1582
+        ],
+        [
+          "DeepSeek-V4-Flash (High)",
+          1582
+        ],
+        [
+          "MiniMax-M3.1-Flash",
+          1582
+        ],
+        [
+          "DeepSeek-V4-Pro (High, 20260813)",
+          1582
+        ],
+        [
+          "GPT-6 Luna (Max)",
+          1581
+        ],
+        [
+          "Muse Ember 1.0 (Max)",
+          1581
+        ],
+        [
+          "Mistral Large 4",
+          1575
+        ],
+        [
+          "Qwen4-35B-A3B",
+          1564
+        ],
+        [
+          "Inkling 2 Mini",
+          1561
+        ],
+        [
+          "Claude Opus 4.7 (High)",
+          1558
+        ],
+        [
+          "Claude Opus 4.8 (High)",
+          1556
+        ],
+        [
+          "Claude Opus 4.7",
+          1556
+        ],
+        [
+          "Grok 4.5",
+          1553
+        ],
+        [
+          "Claude Opus 4.6 (High)",
+          1547
+        ],
+        [
+          "Muse Spark 1.1",
+          1541
+        ],
+        [
+          "Claude Sonnet 5 (High)",
+          1540
+        ],
+        [
+          "Gemini 3.6 Flash (High)",
+          1538
+        ],
+        [
+          "Claude Opus 4.8",
+          1537
+        ],
+        [
+          "Claude Opus 4.6",
+          1537
+        ],
+        [
+          "Muse Spark 1.2 (xHigh)",
+          1534
+        ],
+        [
+          "Claude Sonnet 4.6",
+          1522
+        ],
+        [
+          "Muse Spark Open (Max)",
+          1522
+        ],
+        [
+          "GPT-5.6 Terra (xHigh, Codex Harness)",
+          1521
+        ],
+        [
+          "GPT-5.6 Luna (xHigh, Codex Harness)",
+          1520
+        ],
+        [
+          "Seed2.1 Pro Preview",
+          1517
+        ],
+        [
+          "Qwen3.7-Max (20260517)",
+          1516
+        ],
+        [
+          "GPT-5.5 (xHigh, Codex Harness)",
+          1513
+        ],
+        [
+          "GLM-5.1",
+          1509
+        ],
+        [
+          "Kimi K2.6",
+          1509
+        ],
+        [
+          "Hy3",
+          1508
+        ],
+        [
+          "Gemini 3.5 Flash (High)",
+          1500
+        ],
+        [
+          "Claude Opus 4.5 (High, 32K, 20251101)",
+          1494
+        ],
+        [
+          "Gemini 3.5 Flash (Medium)",
+          1491
+        ],
+        [
+          "GPT-5.5 (High, Codex Harness)",
+          1488
+        ],
+        [
+          "Spark-X2.6",
+          1486
+        ],
+        [
+          "MiniMax-M3",
+          1484
+        ],
+        [
+          "Qwen3.6-Max-Preview",
+          1481
+        ],
+        [
+          "MiMo-V2.5-Pro",
+          1479
+        ],
+        [
+          "Kimi K2.7 Code",
+          1475
+        ],
+        [
+          "Claude Opus 4.5 (20251101)",
+          1469
+        ],
+        [
+          "DeepSeek-V4-Pro Preview (High)",
+          1464
+        ],
+        [
+          "Qwen3.6-Plus",
+          1463
+        ],
+        [
+          "GPT-5.4 (High, Codex Harness)",
+          1462
+        ],
+        [
+          "GPT-5.5 (Codex Harness)",
+          1456
+        ],
+        [
+          "DeepSeek-V4-Pro",
+          1449
+        ],
+        [
+          "Gemini 3.1 Pro Preview",
+          1447
+        ],
+        [
+          "GPT-5.4 (Medium, Codex Harness)",
+          1442
+        ],
+        [
+          "Gemini 3 Pro",
+          1442
+        ],
+        [
+          "Gemini 3 Flash",
+          1441
+        ],
+        [
+          "Beam 1.0 501B A23B",
+          1439
+        ],
+        [
+          "MiMo-V2.5",
+          1438
+        ],
+        [
+          "Kimi K2.5 (Thinking)",
+          1436
+        ],
+        [
+          "GLM-4.7",
+          1436
+        ],
+        [
+          "Gemini 3.5 Flash-Lite",
+          1435
+        ],
+        [
+          "GLM-5",
+          1435
+        ],
+        [
+          "MiMo-V2-Pro",
+          1435
+        ],
+        [
+          "DeepSeek-V4-Flash Preview (High)",
+          1431
+        ],
+        [
+          "GPT-5.2",
+          1419
+        ],
+        [
+          "GPT-5 (Medium)",
+          1418
+        ],
+        [
+          "Inkling",
+          1415
+        ],
+        [
+          "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)",
+          1409
+        ],
+        [
+          "Inkling-Small",
+          1408
+        ],
+        [
+          "GPT-5.3-Codex (Codex Harness)",
+          1406
+        ],
+        [
+          "Kimi K2.5 (Instant)",
+          1406
+        ],
+        [
+          "Qwen3.5-397B-A17B",
+          1400
+        ],
+        [
+          "GPT-5.4",
+          1399
+        ],
+        [
+          "MiniMax-M2.7",
+          1399
+        ],
+        [
+          "GPT-5.4 mini (High)",
+          1398
+        ],
+        [
+          "GPT-5.1 (Medium)",
+          1398
+        ],
+        [
+          "Claude Sonnet 4.5 (High, 32K, 20250929)",
+          1394
+        ],
+        [
+          "Claude Opus 4.1 (20250805)",
+          1391
+        ],
+        [
+          "MiniMax-M2.5",
+          1386
+        ],
+        [
+          "Gemini 3 Flash (Minimal)",
+          1385
+        ],
+        [
+          "Claude Sonnet 4.5 (20250929)",
+          1385
+        ],
+        [
+          "MiniMax-M2.1 Preview",
+          1384
+        ],
+        [
+          "Grok 4.20 Beta (Reasoning, 0309)",
+          1377
+        ],
+        [
+          "GPT-5.3-Codex (Codex Harness)",
+          1371
+        ],
+        [
+          "Gemma 4 31B",
+          1371
+        ],
+        [
+          "Solar Pro 4",
+          1370
+        ],
+        [
+          "DeepSeek-V3.2 (Thinking)",
+          1363
+        ],
+        [
+          "Qwen3.5-122B-A10B",
+          1361
+        ],
+        [
+          "Qwen3.5-27B",
+          1358
+        ],
+        [
+          "Hy3 preview",
+          1358
+        ],
+        [
+          "Grok 4.3",
+          1357
+        ],
+        [
+          "Gemma 4 26B A4B",
+          1357
+        ],
+        [
+          "Muse Glimmer",
+          1352
+        ],
+        [
+          "Laguna M.1",
+          1350
+        ],
+        [
+          "GPT-5.1",
+          1343
+        ],
+        [
+          "GLM-4.6",
+          1342
+        ],
+        [
+          "GPT-5.2-Codex",
+          1339
+        ],
+        [
+          "GPT-5.1-Codex",
+          1339
+        ],
+        [
+          "MiMo-V2-Flash (Non-Thinking)",
+          1333
+        ],
+        [
+          "Claude Haiku 4.5 (20251001)",
+          1330
+        ],
+        [
+          "DeepSeek-V3.2",
+          1326
+        ],
+        [
+          "Kimi K2 Thinking Turbo",
+          1322
+        ],
+        [
+          "Laguna XS.2",
+          1303
+        ],
+        [
+          "MiniMax-M2",
+          1299
+        ],
+        [
+          "MiMo-V2-Flash (Thinking)",
+          1291
+        ],
+        [
+          "Qwen3-Coder-480B-A35B-Instruct",
+          1275
+        ],
+        [
+          "DeepSeek-V3.2-Exp",
+          1272
+        ],
+        [
+          "Mistral Medium 3.5",
+          1263
+        ],
+        [
+          "KAT-Coder-Pro V1",
+          1257
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Preview",
+          1256
+        ],
+        [
+          "Qwen3.5-35B-A3B",
+          1253
+        ],
+        [
+          "GPT-5.1-Codex-Mini",
+          1244
+        ],
+        [
+          "Qwen3.5-Flash",
+          1243
+        ],
+        [
+          "Grok 4.1 Fast (Reasoning)",
+          1242
+        ],
+        [
+          "Trinity Large Thinking",
+          1237
+        ],
+        [
+          "Mistral Large 3",
+          1234
+        ],
+        [
+          "Gemini 2.5 Pro",
+          1227
+        ],
+        [
+          "Grok 4.1 (Thinking)",
+          1217
+        ],
+        [
+          "Devstral 2",
+          1196
+        ],
+        [
+          "Granite 4.1 8B",
+          1192
+        ],
+        [
+          "Mercury 2",
+          1169
+        ],
+        [
+          "Grok Code Fast 1",
+          1166
+        ],
+        [
+          "Grok 4 Fast (Reasoning)",
+          1158
+        ],
+        [
+          "Devstral Medium (2507)",
+          1072
+        ]
+      ]
+    },
+    "past_weeks": [
+      {
+        "as_of": "2026-12-23",
+        "edition": "WebDev Arena",
+        "source": "archive",
+        "rows": [
+          [
+            "GPT-6.3 Astra (Max)",
+            1938
+          ],
+          [
+            "Claude Opus 5.6 (High)",
+            1853
+          ],
+          [
+            "Claude Opus 5.5 (Max)",
+            1820
+          ],
+          [
+            "Claude Fable 5.2 (xHigh)",
+            1815
+          ],
+          [
+            "Kimi K3.2 Flash (Max)",
+            1780
+          ],
+          [
+            "GPT-6.2 Astra (Max)",
+            1779
+          ],
+          [
+            "Claude Sonnet 5.5 (xHigh)",
+            1771
+          ],
+          [
+            "GPT-6 Astra (Max)",
+            1766
+          ],
+          [
+            "Gemini 4 Neon (xHigh)",
+            1762
+          ],
+          [
+            "Gemini 4 Carbon (High)",
+            1758
+          ],
+          [
+            "Gemini Helium (xHigh)",
+            1756
+          ],
+          [
+            "GPT-6.2 Sol (Max)",
+            1756
+          ],
+          [
+            "GPT-6.1 Sol (Max)",
+            1750
+          ],
+          [
+            "Claude Fable 5.1 (Max)",
+            1742
+          ],
+          [
+            "MAI-Code-2.1",
+            1742
+          ],
+          [
+            "Qwen4-Max (xHigh)",
+            1736
+          ],
+          [
+            "MiniMax-M4",
+            1732
+          ],
+          [
+            "Muse Wonder Full (Max)",
+            1722
+          ],
+          [
+            "Claude Sonnet 5.5 (High)",
+            1710
+          ],
+          [
+            "DeepSeek-V4.1-Flash-20261214 (Max)",
+            1701
+          ],
+          [
+            "Gemini 4 Hydrogen (xHigh)",
+            1697
+          ],
+          [
+            "GPT-6.1 Terra (Max)",
+            1694
+          ],
+          [
+            "Claude Opus 5 (Max)",
+            1692
+          ],
+          [
+            "GLM-5.4 (Max)",
+            1692
+          ],
+          [
+            "Gemini 4 Argon (High)",
+            1684
+          ],
+          [
+            "Kimi K3.1 Pro (Max)",
+            1682
+          ],
+          [
+            "GPT-6 Sol (Max)",
+            1674
+          ],
+          [
+            "Seed-2.2-turbo",
+            1671
+          ],
+          [
+            "Qwen3.8-Max",
+            1671
+          ],
+          [
+            "Qwen3.8-Max (0902)",
+            1667
+          ],
+          [
+            "Kimi K3 (Max)",
+            1659
+          ],
+          [
+            "DeepSeek-V4.1-Flash-20261017 (Max)",
+            1657
+          ],
+          [
+            "Mistral 5 Flash (max)",
+            1657
+          ],
+          [
+            "Claude Opus 5 (High)",
+            1657
+          ],
+          [
+            "Muse Ember 1.1 (Max)",
+            1652
+          ],
+          [
+            "Hy4",
+            1652
+          ],
+          [
+            "Muse Spark 1.3 (Max)",
+            1651
+          ],
+          [
+            "Muse Wonder (Max)",
+            1644
+          ],
+          [
+            "Grok 4.7 (xHigh)",
+            1641
+          ],
+          [
+            "Inkling 2 Small",
+            1639
+          ],
+          [
+            "MiMo-V2.6-Flash",
+            1636
+          ],
+          [
+            "Hy4 preview",
+            1631
+          ],
+          [
+            "Qwen3.8-Flash-Next",
+            1628
+          ],
+          [
+            "Claude Fable 5 (High)",
+            1625
+          ],
+          [
+            "MiMo-V2.6-Pro",
+            1625
+          ],
+          [
+            "GLM-5.3 (Max)",
+            1620
+          ],
+          [
+            "Grok 4.6 (High)",
+            1619
+          ],
+          [
+            "Ernie 5.5 Flash Preview",
+            1617
+          ],
+          [
+            "Muse Spark 1.3 (xHigh)",
+            1617
+          ],
+          [
+            "GPT-5.6 Sol (xHigh, Codex Harness)",
+            1615
+          ],
+          [
+            "Ergo",
+            1614
+          ],
+          [
+            "GLM-5.3-Flash",
+            1612
+          ],
+          [
+            "GLM-5.2 (Max)",
+            1608
+          ],
+          [
+            "Mistral 5 Nano (max)",
+            1607
+          ],
+          [
+            "U2 Flash",
+            1604
+          ],
+          [
+            "Claude Haiku 5.5 (High)",
+            1595
+          ],
+          [
+            "Qwen3.8-27B",
+            1591
+          ],
+          [
+            "Gemini 3.7 Flash (High)",
+            1589
+          ],
+          [
+            "Gemini 3.8 Flash (High)",
+            1585
+          ],
+          [
+            "Muse Ember 1.0 (Max)",
+            1584
+          ],
+          [
+            "DeepSeek-V4-Flash (High)",
+            1582
+          ],
+          [
+            "DeepSeek-V4-Pro (High, 20260813)",
+            1582
+          ],
+          [
+            "MiniMax-M3.1-Flash",
+            1582
+          ],
+          [
+            "Step 5 Preview (High)",
+            1581
+          ],
+          [
+            "GPT-6 Luna (Max)",
+            1581
+          ],
+          [
+            "Hy4 Flash",
+            1578
+          ],
+          [
+            "Mistral Large 4",
+            1572
+          ],
+          [
+            "Qwen4-35B-A3B",
+            1564
+          ],
+          [
+            "Inkling 2 Mini",
+            1559
+          ],
+          [
+            "Claude Opus 4.7 (High)",
+            1557
+          ],
+          [
+            "Claude Opus 4.7",
+            1556
+          ],
+          [
+            "Claude Opus 4.8 (High)",
+            1556
+          ],
+          [
+            "Grok 4.5",
+            1553
+          ],
+          [
+            "Claude Opus 4.6 (High)",
+            1546
+          ],
+          [
+            "Muse Spark 1.1",
+            1541
+          ],
+          [
+            "Claude Sonnet 5 (High)",
+            1540
+          ],
+          [
+            "Gemini 3.6 Flash (High)",
+            1538
+          ],
+          [
+            "Claude Opus 4.8",
+            1537
+          ],
+          [
+            "Claude Opus 4.6",
+            1537
+          ],
+          [
+            "Muse Spark 1.2 (xHigh)",
+            1533
+          ],
+          [
+            "Claude Sonnet 4.6",
+            1522
+          ],
+          [
+            "GPT-5.6 Terra (xHigh, Codex Harness)",
+            1521
+          ],
+          [
+            "Muse Spark Open (Max)",
+            1521
+          ],
+          [
+            "GPT-5.6 Luna (xHigh, Codex Harness)",
+            1520
+          ],
+          [
+            "Seed2.1 Pro Preview",
+            1518
+          ],
+          [
+            "Qwen3.7-Max (20260517)",
+            1516
+          ],
+          [
+            "GPT-5.5 (xHigh, Codex Harness)",
+            1512
+          ],
+          [
+            "GLM-5.1",
+            1509
+          ],
+          [
+            "Kimi K2.6",
+            1509
+          ],
+          [
+            "Hy3",
+            1508
+          ],
+          [
+            "Gemini 3.5 Flash (High)",
+            1499
+          ],
+          [
+            "Claude Opus 4.5 (High, 32K, 20251101)",
+            1494
+          ],
+          [
+            "Gemini 3.5 Flash (Medium)",
+            1491
+          ],
+          [
+            "GPT-5.5 (High, Codex Harness)",
+            1488
+          ],
+          [
+            "Spark-X2.6",
+            1487
+          ],
+          [
+            "MiniMax-M3",
+            1484
+          ],
+          [
+            "Qwen3.6-Max-Preview",
+            1481
+          ],
+          [
+            "MiMo-V2.5-Pro",
+            1480
+          ],
+          [
+            "Kimi K2.7 Code",
+            1475
+          ],
+          [
+            "Claude Opus 4.5 (20251101)",
+            1469
+          ],
+          [
+            "DeepSeek-V4-Pro Preview (High)",
+            1464
+          ],
+          [
+            "Qwen3.6-Plus",
+            1462
+          ],
+          [
+            "GPT-5.4 (High, Codex Harness)",
+            1462
+          ],
+          [
+            "GPT-5.5 (Codex Harness)",
+            1456
+          ],
+          [
+            "DeepSeek-V4-Pro",
+            1449
+          ],
+          [
+            "Gemini 3.1 Pro Preview",
+            1447
+          ],
+          [
+            "GPT-5.4 (Medium, Codex Harness)",
+            1442
+          ],
+          [
+            "Gemini 3 Pro",
+            1441
+          ],
+          [
+            "Gemini 3 Flash",
+            1440
+          ],
+          [
+            "MiMo-V2.5",
+            1438
+          ],
+          [
+            "Beam 1.0 501B A23B",
+            1438
+          ],
+          [
+            "Kimi K2.5 (Thinking)",
+            1436
+          ],
+          [
+            "GLM-4.7",
+            1436
+          ],
+          [
+            "Gemini 3.5 Flash-Lite",
+            1435
+          ],
+          [
+            "GLM-5",
+            1435
+          ],
+          [
+            "MiMo-V2-Pro",
+            1435
+          ],
+          [
+            "DeepSeek-V4-Flash Preview (High)",
+            1431
+          ],
+          [
+            "GPT-5.2",
+            1419
+          ],
+          [
+            "GPT-5 (Medium)",
+            1418
+          ],
+          [
+            "Inkling",
+            1415
+          ],
+          [
+            "Inkling-Small",
+            1407
+          ],
+          [
+            "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)",
+            1407
+          ],
+          [
+            "GPT-5.3-Codex (Codex Harness)",
+            1406
+          ],
+          [
+            "Kimi K2.5 (Instant)",
+            1405
+          ],
+          [
+            "Qwen3.5-397B-A17B",
+            1400
+          ],
+          [
+            "MiniMax-M2.7",
+            1398
+          ],
+          [
+            "GPT-5.4",
+            1398
+          ],
+          [
+            "GPT-5.4 mini (High)",
+            1398
+          ],
+          [
+            "GPT-5.1 (Medium)",
+            1397
+          ],
+          [
+            "Claude Sonnet 4.5 (High, 32K, 20250929)",
+            1394
+          ],
+          [
+            "Claude Opus 4.1 (20250805)",
+            1391
+          ],
+          [
+            "MiniMax-M2.5",
+            1386
+          ],
+          [
+            "Claude Sonnet 4.5 (20250929)",
+            1385
+          ],
+          [
+            "Gemini 3 Flash (Minimal)",
+            1385
+          ],
+          [
+            "MiniMax-M2.1 Preview",
+            1384
+          ],
+          [
+            "Grok 4.20 Beta (Reasoning, 0309)",
+            1377
+          ],
+          [
+            "GPT-5.3-Codex (Codex Harness)",
+            1371
+          ],
+          [
+            "Gemma 4 31B",
+            1371
+          ],
+          [
+            "Solar Pro 4",
+            1370
+          ],
+          [
+            "DeepSeek-V3.2 (Thinking)",
+            1362
+          ],
+          [
+            "Qwen3.5-122B-A10B",
+            1360
+          ],
+          [
+            "Hy3 preview",
+            1358
+          ],
+          [
+            "Qwen3.5-27B",
+            1358
+          ],
+          [
+            "Grok 4.3",
+            1358
+          ],
+          [
+            "Gemma 4 26B A4B",
+            1357
+          ],
+          [
+            "Muse Glimmer",
+            1352
+          ],
+          [
+            "Laguna M.1",
+            1350
+          ],
+          [
+            "GPT-5.1",
+            1343
+          ],
+          [
+            "GLM-4.6",
+            1342
+          ],
+          [
+            "GPT-5.2-Codex",
+            1339
+          ],
+          [
+            "GPT-5.1-Codex",
+            1338
+          ],
+          [
+            "MiMo-V2-Flash (Non-Thinking)",
+            1332
+          ],
+          [
+            "Claude Haiku 4.5 (20251001)",
+            1330
+          ],
+          [
+            "DeepSeek-V3.2",
+            1326
+          ],
+          [
+            "Kimi K2 Thinking Turbo",
+            1322
+          ],
+          [
+            "Laguna XS.2",
+            1304
+          ],
+          [
+            "MiniMax-M2",
+            1299
+          ],
+          [
+            "MiMo-V2-Flash (Thinking)",
+            1291
+          ],
+          [
+            "Qwen3-Coder-480B-A35B-Instruct",
+            1274
+          ],
+          [
+            "DeepSeek-V3.2-Exp",
+            1272
+          ],
+          [
+            "Mistral Medium 3.5",
+            1263
+          ],
+          [
+            "KAT-Coder-Pro V1",
+            1257
+          ],
+          [
+            "Gemini 3.1 Flash-Lite Preview",
+            1256
+          ],
+          [
+            "Qwen3.5-35B-A3B",
+            1253
+          ],
+          [
+            "GPT-5.1-Codex-Mini",
+            1244
+          ],
+          [
+            "Qwen3.5-Flash",
+            1242
+          ],
+          [
+            "Grok 4.1 Fast (Reasoning)",
+            1242
+          ],
+          [
+            "Trinity Large Thinking",
+            1236
+          ],
+          [
+            "Mistral Large 3",
+            1234
+          ],
+          [
+            "Gemini 2.5 Pro",
+            1227
+          ],
+          [
+            "Grok 4.1 (Thinking)",
+            1216
+          ],
+          [
+            "Devstral 2",
+            1195
+          ],
+          [
+            "Granite 4.1 8B",
+            1192
+          ],
+          [
+            "Mercury 2",
+            1169
+          ],
+          [
+            "Grok Code Fast 1",
+            1166
+          ],
+          [
+            "Grok 4 Fast (Reasoning)",
+            1159
+          ],
+          [
+            "Devstral Medium (2507)",
+            1074
+          ]
+        ]
+      }
+    ]
   },
   "agent": {
     "as_of": "2026-12-28",
@@ -9965,7 +16649,318 @@
       }
     ],
     "checked": "2026-12-30",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2026-12-15",
+      "edition": "MMMU-Pro",
+      "source": "archive",
+      "rows": [
+        [
+          "iMed-6 Horus",
+          87.2
+        ],
+        [
+          "Chance Vision 1.5",
+          86.9
+        ],
+        [
+          "Gemini 3.5 Flash",
+          83.6
+        ],
+        [
+          "GPT-5.6 Sol w/o tools",
+          83.0
+        ],
+        [
+          "Gemini 3.0 Deep-Think",
+          81.5
+        ],
+        [
+          "GPT-5.5 w/o tools",
+          81.2
+        ],
+        [
+          "GPT-5.4 Thinking w/o tools",
+          81.2
+        ],
+        [
+          "Gemini 3.0 Flash",
+          81.2
+        ],
+        [
+          "Gemini 3.0 Pro",
+          81.0
+        ],
+        [
+          "GPT-5.6 Terra w/o tools",
+          80.7
+        ],
+        [
+          "Gemini 3.1 Pro Thinking (High)",
+          80.5
+        ],
+        [
+          "Muse Spark Thinking",
+          80.4
+        ],
+        [
+          "GPT-5.2 Thinking w/o tools",
+          79.5
+        ],
+        [
+          "GPT-5.1 Thinking",
+          79.0
+        ],
+        [
+          "GPT-5.6 Luna w/o tools",
+          78.4
+        ],
+        [
+          "GPT-5 w/ thinking",
+          78.4
+        ],
+        [
+          "Gemma 4 31B",
+          76.9
+        ],
+        [
+          "Gemini 3.1 Flash-Lite Thinking (High)",
+          76.8
+        ],
+        [
+          "GPT-5.4 mini w/o tools",
+          76.6
+        ],
+        [
+          "o3",
+          76.4
+        ],
+        [
+          "GPT-5.1",
+          76.0
+        ],
+        [
+          "Claude Sonnet 4.6 w/o tools",
+          74.5
+        ],
+        [
+          "Claude Opus 4.6 w/o tools",
+          73.9
+        ],
+        [
+          "Claude Opus 4.5",
+          73.9
+        ],
+        [
+          "Gemma 4 26B A4B",
+          73.8
+        ],
+        [
+          "dots.vlm1",
+          70.1
+        ],
+        [
+          "Claude Sonnet 4.5",
+          68.9
+        ],
+        [
+          "Qwen3-VL 235B-A22B",
+          68.1
+        ],
+        [
+          "Gemini 2.5 Pro 05-06",
+          68.0
+        ],
+        [
+          "Seed 1.5-VL Thinking",
+          67.6
+        ],
+        [
+          "Seed 1.6-Thinking",
+          66.4
+        ],
+        [
+          "GPT-5.4 nano w/o tools",
+          66.1
+        ],
+        [
+          "GLM-4.5V w/ Thinking",
+          65.2
+        ],
+        [
+          "Claude Sonnet 4.5 w/o tools",
+          63.4
+        ],
+        [
+          "GPT-5 w/o thinking",
+          62.7
+        ],
+        [
+          "Seed 1.5-VL",
+          59.9
+        ],
+        [
+          "GLM-4.1V w/ Thinking",
+          57.1
+        ],
+        [
+          "Skywork-R1V3-38B",
+          55.4
+        ],
+        [
+          "Gemma 4 E4B",
+          52.6
+        ],
+        [
+          "GPT-4o (0513)",
+          51.9
+        ],
+        [
+          "Claude 3.5 Sonnet",
+          51.5
+        ],
+        [
+          "InternVL2.5-78B",
+          48.6
+        ],
+        [
+          "Gemini 1.5 Pro (0801)",
+          46.9
+        ],
+        [
+          "Qwen2-VL-72B",
+          46.2
+        ],
+        [
+          "Qwen2.5-VL 72B",
+          46.2
+        ],
+        [
+          "InternVL2.5-38B",
+          46.0
+        ],
+        [
+          "Gemma 4 E2B",
+          44.2
+        ],
+        [
+          "EVLM-KTO",
+          43.8
+        ],
+        [
+          "Gemini 1.5 Pro (0523)",
+          43.5
+        ],
+        [
+          "MiMo-VL 7B-RL",
+          43.3
+        ],
+        [
+          "MiMo-VL 7B-SFT",
+          42.3
+        ],
+        [
+          "InternVL2-Llama3-76B",
+          40.0
+        ],
+        [
+          "Llama 3.2 90B",
+          39.5
+        ],
+        [
+          "Qwen2.5-VL 7B",
+          38.3
+        ],
+        [
+          "GPT-4o mini",
+          37.6
+        ],
+        [
+          "InternVL2.5-26B",
+          37.1
+        ],
+        [
+          "InternVL2.5-8B",
+          34.3
+        ],
+        [
+          "InternVL2-40B",
+          34.2
+        ],
+        [
+          "NVILA",
+          33.7
+        ],
+        [
+          "Qwen2.5-VL 3B",
+          31.6
+        ],
+        [
+          "LLaVA-OneVision-72B",
+          31.0
+        ],
+        [
+          "InternVL2-8B",
+          29.0
+        ],
+        [
+          "Llama 3.2 11B",
+          28.4
+        ],
+        [
+          "MiniCPM-V 2.6",
+          27.2
+        ],
+        [
+          "MAmmoTH-VL-8B",
+          25.3
+        ],
+        [
+          "LlaVA-NEXT-72B",
+          25.1
+        ],
+        [
+          "LLaVA-OneVision-7B",
+          24.1
+        ],
+        [
+          "LLaVA-NEXT-34B",
+          23.8
+        ],
+        [
+          "InternVL2.5-2B",
+          23.7
+        ],
+        [
+          "Idefics3-8B-Llama3",
+          22.9
+        ],
+        [
+          "Phi-3.5-Vision",
+          19.7
+        ],
+        [
+          "MiniCPM-Llama3-V 2.5",
+          19.6
+        ],
+        [
+          "InternVL2.5-1B",
+          19.4
+        ],
+        [
+          "LLaVA-NeXT-13B",
+          17.2
+        ],
+        [
+          "LLaVA-NeXT-mistral-7B",
+          17.0
+        ],
+        [
+          "LLaVA-NeXT-Vicuna-7B",
+          16.1
+        ]
+      ]
+    }
   },
   "arc2": {
     "as_of": "2026-12-21",
@@ -10941,7 +17936,198 @@
       }
     ],
     "checked": "2026-12-30",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2026-02-19",
+      "edition": "SWE-bench Verified",
+      "source": "archive",
+      "rows": [
+        [
+          "Claude 4.5 Opus (high)",
+          76.8
+        ],
+        [
+          "Gemini 3 Flash (high)",
+          75.8
+        ],
+        [
+          "MiniMax M2.5 (high)",
+          75.8
+        ],
+        [
+          "Claude 4.6 Opus",
+          75.6
+        ],
+        [
+          "Claude 4.5 Opus (20251101) (medium)",
+          74.4
+        ],
+        [
+          "Gemini 3 Pro Preview (2025-11-18)",
+          74.2
+        ],
+        [
+          "GLM 5 (high)",
+          72.8
+        ],
+        [
+          "GPT 5.2 (high)",
+          72.8
+        ],
+        [
+          "GPT 5.2 Codex",
+          72.8
+        ],
+        [
+          "GPT 5.2 (2025-12-11) (high)",
+          71.8
+        ],
+        [
+          "Claude 4.5 Sonnet (high)",
+          71.4
+        ],
+        [
+          "Kimi K2.5 (high)",
+          70.8
+        ],
+        [
+          "Claude 4.5 Sonnet (20250929)",
+          70.6
+        ],
+        [
+          "DeepSeek V3.2 (high)",
+          70.0
+        ],
+        [
+          "GPT 5.2 (2025-12-11)",
+          69.0
+        ],
+        [
+          "Claude 4 Opus (20250514)",
+          67.6
+        ],
+        [
+          "Claude 4.5 Haiku (high)",
+          66.6
+        ],
+        [
+          "GPT 5.1 Codex (medium)",
+          66.0
+        ],
+        [
+          "GPT 5.1 (2025-11-13) (medium)",
+          66.0
+        ],
+        [
+          "GPT 5 (2025-08-07) (medium)",
+          65.0
+        ],
+        [
+          "Claude 4 Sonnet (20250514)",
+          64.93
+        ],
+        [
+          "Kimi K2 Thinking",
+          63.4
+        ],
+        [
+          "MiniMax M2",
+          61.0
+        ],
+        [
+          "DeepSeek V3.2 Reasoner",
+          60.0
+        ],
+        [
+          "GPT 5 mini (2025-08-07) (medium)",
+          59.8
+        ],
+        [
+          "o3 (2025-04-16)",
+          58.4
+        ],
+        [
+          "Devstral Small (2512)",
+          56.4
+        ],
+        [
+          "GPT 5 mini",
+          56.2
+        ],
+        [
+          "Qwen3-Coder 480B/A35B Instruct",
+          55.4
+        ],
+        [
+          "GLM 4.6 (T=1)",
+          55.4
+        ],
+        [
+          "GLM 4.5 (2025-08-22)",
+          54.2
+        ],
+        [
+          "Devstral (2512)",
+          53.8
+        ],
+        [
+          "Gemini 2.5 Pro (2025-05-06)",
+          53.6
+        ],
+        [
+          "Claude 3.7 Sonnet (20250219)",
+          52.8
+        ],
+        [
+          "o4-mini (2025-04-16)",
+          45.0
+        ],
+        [
+          "Kimi K2 Instruct",
+          43.8
+        ],
+        [
+          "GPT 4.1 (2025-04-14)",
+          39.58
+        ],
+        [
+          "GPT 5 nano (2025-08-07) (medium)",
+          34.8
+        ],
+        [
+          "Gemini 2.5 Flash (2025-04-17)",
+          28.73
+        ],
+        [
+          "gpt-oss-120b",
+          26.0
+        ],
+        [
+          "GPT 4.1 mini (2025-04-14)",
+          23.94
+        ],
+        [
+          "GPT 4o (2024-11-20)",
+          21.62
+        ],
+        [
+          "Llama 4 Maverick Instruct",
+          21.04
+        ],
+        [
+          "Gemini 2.0 Flash",
+          13.52
+        ],
+        [
+          "Llama 4 Scout Instruct",
+          9.06
+        ],
+        [
+          "Qwen2.5-Coder 32B Instruct",
+          9.0
+        ]
+      ]
+    }
   },
   "helm": {
     "as_of": "2026-06-10",
@@ -11519,7 +18705,351 @@
       }
     ],
     "checked": "2026-12-30",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2026-12-29",
+      "edition": "v1.22.0",
+      "source": "archive",
+      "rows": [
+        [
+          "microsoft/azure-speech-09-2026",
+          1.89
+        ],
+        [
+          "sprag/symphony",
+          1.94
+        ],
+        [
+          "eesi-ai/nur-v1",
+          2.12
+        ],
+        [
+          "Qwen/Qwen3-ASR-1.7B-hf",
+          2.12
+        ],
+        [
+          "yoob/yoob-asr-pro-v1",
+          2.16
+        ],
+        [
+          "assemblyai/assemblyai-stt-3-7",
+          2.27
+        ],
+        [
+          "SperoAI/odesa-1-pro",
+          2.54
+        ],
+        [
+          "modulate/multilingual",
+          2.6
+        ],
+        [
+          "Qwen/Qwen3-ASR-0.6B-hf",
+          2.66
+        ],
+        [
+          "speechmatics/melia-1",
+          2.98
+        ],
+        [
+          "openai/gpt-transcribe",
+          3.04
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0",
+          3.16
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+          3.16
+        ],
+        [
+          "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+          3.16
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+          3.18
+        ],
+        [
+          "speechmatics/enhanced",
+          3.66
+        ],
+        [
+          "reson8/rumble-2",
+          3.69
+        ],
+        [
+          "microsoft/Phi-4-multimodal-instruct",
+          3.7
+        ],
+        [
+          "soniox/stt-async-v5",
+          3.74
+        ],
+        [
+          "Trelis/streaming-transcription-1",
+          3.77
+        ],
+        [
+          "gemini/gemini-transcribe-1",
+          3.92
+        ],
+        [
+          "TheStageAI/thewhisper-large-v3-turbo",
+          4.27
+        ],
+        [
+          "facebook/seamless-m4t-v2-large",
+          4.68
+        ],
+        [
+          "openai/whisper-large-v3",
+          4.78
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0-nano",
+          5.49
+        ],
+        [
+          "openai/whisper-large-v3-turbo",
+          5.5
+        ],
+        [
+          "TelegramMessenger/TinyASR",
+          5.55
+        ],
+        [
+          "meta/muse-voice-transcribe",
+          5.72
+        ],
+        [
+          "hf-audio/omniasr-llm-7b-v2",
+          6.18
+        ],
+        [
+          "Reson8/Rumble-2-Flash",
+          6.56
+        ],
+        [
+          "microsoft/VibeVoice-ASR-HF",
+          7.12
+        ],
+        [
+          "hf-audio/omniasr-llm-300m-v2",
+          7.66
+        ],
+        [
+          "hf-audio/omniasr-llm-1b-v2",
+          8.4
+        ],
+        [
+          "mistralai/Voxtral-Mini-4B-Realtime-2602",
+          10.47
+        ],
+        [
+          "hf-audio/omniasr-llm-3b-v2",
+          10.66
+        ],
+        [
+          "hf-audio/omniasr-ctc-3b-v2",
+          11.32
+        ],
+        [
+          "hf-audio/omniasr-ctc-7b-v2",
+          11.73
+        ],
+        [
+          "google/gemma-4-E4B-it",
+          13.96
+        ],
+        [
+          "hf-audio/omniasr-ctc-1b-v2",
+          15.42
+        ],
+        [
+          "nvidia/nemotron-3.5-asr-streaming-0.6b",
+          17.67
+        ],
+        [
+          "hf-audio/omniasr-ctc-300m-v2",
+          19.77
+        ]
+      ]
+    },
+    "past_weeks": [
+      {
+        "as_of": "2026-12-23",
+        "edition": "v1.21.0",
+        "source": "archive",
+        "rows": [
+          [
+            "microsoft/azure-speech-09-2026",
+            1.89
+          ],
+          [
+            "sprag/symphony",
+            1.94
+          ],
+          [
+            "eesi-ai/nur-v1",
+            2.12
+          ],
+          [
+            "Qwen/Qwen3-ASR-1.7B-hf",
+            2.12
+          ],
+          [
+            "yoob/yoob-asr-pro-v1",
+            2.16
+          ],
+          [
+            "assemblyai/assemblyai-stt-3-7",
+            2.27
+          ],
+          [
+            "SperoAI/odesa-1-pro",
+            2.54
+          ],
+          [
+            "modulate/multilingual",
+            2.6
+          ],
+          [
+            "Qwen/Qwen3-ASR-0.6B-hf",
+            2.66
+          ],
+          [
+            "speechmatics/melia-1",
+            2.98
+          ],
+          [
+            "openai/gpt-transcribe",
+            3.04
+          ],
+          [
+            "CohereLabs/cohere-transcribe-2.0",
+            3.16
+          ],
+          [
+            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+            3.16
+          ],
+          [
+            "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+            3.16
+          ],
+          [
+            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+            3.18
+          ],
+          [
+            "speechmatics/enhanced",
+            3.66
+          ],
+          [
+            "reson8/rumble-2",
+            3.69
+          ],
+          [
+            "microsoft/Phi-4-multimodal-instruct",
+            3.7
+          ],
+          [
+            "soniox/stt-async-v5",
+            3.74
+          ],
+          [
+            "Trelis/streaming-transcription-1",
+            3.77
+          ],
+          [
+            "gemini/gemini-transcribe-1",
+            3.92
+          ],
+          [
+            "TheStageAI/thewhisper-large-v3-turbo",
+            4.27
+          ],
+          [
+            "facebook/seamless-m4t-v2-large",
+            4.68
+          ],
+          [
+            "openai/whisper-large-v3",
+            4.78
+          ],
+          [
+            "CohereLabs/cohere-transcribe-2.0-nano",
+            5.49
+          ],
+          [
+            "openai/whisper-large-v3-turbo",
+            5.5
+          ],
+          [
+            "TelegramMessenger/TinyASR",
+            5.55
+          ],
+          [
+            "meta/muse-voice-transcribe",
+            5.72
+          ],
+          [
+            "hf-audio/omniasr-llm-7b-v2",
+            6.18
+          ],
+          [
+            "Reson8/Rumble-2-Flash",
+            6.56
+          ],
+          [
+            "microsoft/VibeVoice-ASR-HF",
+            7.12
+          ],
+          [
+            "hf-audio/omniasr-llm-300m-v2",
+            7.66
+          ],
+          [
+            "hf-audio/omniasr-llm-1b-v2",
+            8.4
+          ],
+          [
+            "mistralai/Voxtral-Mini-4B-Realtime-2602",
+            10.47
+          ],
+          [
+            "hf-audio/omniasr-llm-3b-v2",
+            10.66
+          ],
+          [
+            "hf-audio/omniasr-ctc-3b-v2",
+            11.32
+          ],
+          [
+            "hf-audio/omniasr-ctc-7b-v2",
+            11.73
+          ],
+          [
+            "google/gemma-4-E4B-it",
+            13.96
+          ],
+          [
+            "hf-audio/omniasr-ctc-1b-v2",
+            15.42
+          ],
+          [
+            "nvidia/nemotron-3.5-asr-streaming-0.6b",
+            17.67
+          ],
+          [
+            "hf-audio/omniasr-ctc-300m-v2",
+            19.77
+          ]
+        ]
+      }
+    ]
   },
   "asr-en": {
     "as_of": "2026-12-30",
@@ -11960,7 +19490,751 @@
       }
     ],
     "checked": "2026-12-30",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2026-12-29",
+      "edition": "v1.22.0",
+      "source": "archive",
+      "rows": [
+        [
+          "yoob/yoob-asr-pro-v1",
+          4.47
+        ],
+        [
+          "AISpeech/aispeech-ASR-pro-1212-hf",
+          4.7
+        ],
+        [
+          "kiefer/sophea-asr-k2",
+          4.8
+        ],
+        [
+          "oruk/oruk-flagship",
+          4.86
+        ],
+        [
+          "zoom/scribe_v2.1_pro",
+          4.87
+        ],
+        [
+          "SperoAI/odesa-1-pro",
+          4.96
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0",
+          4.97
+        ],
+        [
+          "milk-labs/one-percent_cohere-transcribe-2.0",
+          4.98
+        ],
+        [
+          "ishiki-labs/ishiki-asr-1.0",
+          5.02
+        ],
+        [
+          "eesi-ai/nur-v1",
+          5.07
+        ],
+        [
+          "OtterAI/speech-v3.1",
+          5.21
+        ],
+        [
+          "AISpeech/aispeech-ASR-1206-hf",
+          5.3
+        ],
+        [
+          "p99lab/audrey-1",
+          5.37
+        ],
+        [
+          "Sonaflow/bessel-consensus3-r1",
+          5.4
+        ],
+        [
+          "assemblyai/assemblyai-stt-3-7",
+          5.41
+        ],
+        [
+          "Banafo/KrokoMusci",
+          5.49
+        ],
+        [
+          "microsoft/azure-speech-09-2026",
+          5.5
+        ],
+        [
+          "oruk/oruk-fourier-2b",
+          5.52
+        ],
+        [
+          "SperoAI/odesa-1-mini",
+          5.53
+        ],
+        [
+          "modulate/velma-2-stt-batch",
+          5.57
+        ],
+        [
+          "TheStageAI/thewhisper-large-v3-turbo",
+          5.65
+        ],
+        [
+          "milk-labs/skim-0.5_cohere-transcribe-2.0-nano",
+          5.67
+        ],
+        [
+          "opusclip/steno-v1-preview",
+          5.67
+        ],
+        [
+          "Musci-research/Musci-ASR-qwen-1019-hf",
+          5.7
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0-nano",
+          5.77
+        ],
+        [
+          "SperoAI/odesa-1-fast",
+          5.83
+        ],
+        [
+          "qvac/TranscribePsy2-0.6B",
+          5.88
+        ],
+        [
+          "mistral/voxtral-small-transcribe-3",
+          5.89
+        ],
+        [
+          "OpenWhispr/ribbon-1",
+          5.92
+        ],
+        [
+          "mistral/voxtral-mini-transcribe-3",
+          5.93
+        ],
+        [
+          "elevenlabs/scribe_v2",
+          5.93
+        ],
+        [
+          "reson8/rumble-2",
+          5.95
+        ],
+        [
+          "salesforce-sovereign-intelligence/SOV-Transcribe-1",
+          5.96
+        ],
+        [
+          "HojoAI/Hojo-ASR-V1.5",
+          5.97
+        ],
+        [
+          "gabsy/gabsy-ear",
+          5.98
+        ],
+        [
+          "qvac/TranscribePsy2-0.6B (fast-gpu-asr)",
+          6.01
+        ],
+        [
+          "FluidVoice-Labs/fluid-speech-pro",
+          6.06
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+          6.12
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+          6.13
+        ],
+        [
+          "Qwen/Qwen3-ASR-1.7B-hf",
+          6.15
+        ],
+        [
+          "omi-health/omi-medical-2",
+          6.24
+        ],
+        [
+          "moondream/parakeet-ultra",
+          6.56
+        ],
+        [
+          "smallestai/pulse",
+          6.57
+        ],
+        [
+          "Banafo/Kroko-ASR-XL-EN-Offline (fast-gpu-asr)",
+          6.59
+        ],
+        [
+          "gemini/gemini-transcribe-1",
+          6.59
+        ],
+        [
+          "Reson8/Rumble-2-Flash",
+          6.6
+        ],
+        [
+          "ibm-granite/granite-speech-5.0-2b",
+          6.68
+        ],
+        [
+          "Edge0/ARK-ASR-0.6B",
+          6.75
+        ],
+        [
+          "openai/gpt-transcribe",
+          6.8
+        ],
+        [
+          "sprag/symphony",
+          6.85
+        ],
+        [
+          "speechmatics/melia-1",
+          6.86
+        ],
+        [
+          "gladia/solaria-3",
+          6.86
+        ],
+        [
+          "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+          6.91
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v2 (fast-gpu-asr)",
+          6.91
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v2",
+          6.93
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v3 (fast-gpu-asr)",
+          6.95
+        ],
+        [
+          "ibm-granite/granite-speech-5.0-470m-turboctc-nc",
+          6.98
+        ],
+        [
+          "meta/muse-voice-transcribe",
+          7.0
+        ],
+        [
+          "ibm-granite/granite-speech-4.1-2b",
+          7.03
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v3",
+          7.04
+        ],
+        [
+          "fonada/kapture-v3",
+          7.05
+        ],
+        [
+          "FermionResearch/Phonon-2.5-English",
+          7.05
+        ],
+        [
+          "Qwen/Qwen3-ASR-0.6B-hf",
+          7.07
+        ],
+        [
+          "speechmatics/enhanced",
+          7.12
+        ],
+        [
+          "ibm-granite/granite-speech-4.1-2b-nar",
+          7.16
+        ],
+        [
+          "FermionResearch/Phonon-2.5",
+          7.16
+        ],
+        [
+          "SpeedAudio261119/SpeedASR-v1-65M",
+          7.38
+        ],
+        [
+          "ibm-granite/granite-speech-5.0-470m-turboctc",
+          7.41
+        ],
+        [
+          "mistralai/Voxtral-Small-24B-2507",
+          7.44
+        ],
+        [
+          "ai-sage/GigaAM-Multilingual-v2",
+          7.44
+        ],
+        [
+          "nvidia/nemotron-speech-streaming-en-0.6b",
+          7.47
+        ],
+        [
+          "qvac/TranscribePsy2-250M-EU-sub",
+          7.85
+        ],
+        [
+          "qvac/TranscribePsy2-250M-EU-sub (fast-gpu-asr)",
+          7.86
+        ],
+        [
+          "soundsgoodai/Zipformer-cr-ctc-transducer-XL-290M (fast-gpu-asr, transducer_modified_beam_search)",
+          8.07
+        ],
+        [
+          "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
+          8.16
+        ],
+        [
+          "openai/whisper-large-v3",
+          8.24
+        ],
+        [
+          "mistralai/Voxtral-Mini-3B-2507",
+          8.32
+        ],
+        [
+          "voxnexusai/VoxNexus-ASR-en-24M-v1",
+          8.38
+        ],
+        [
+          "nvidia/canary-1b-v2",
+          8.43
+        ],
+        [
+          "OpenLLM-France/Luciole-8B-Audio-1.0",
+          8.73
+        ],
+        [
+          "openai/whisper-large-v3-turbo",
+          8.75
+        ],
+        [
+          "lokutor/conv-2.0",
+          9.22
+        ],
+        [
+          "espnet/owsm_ctc_v4_1B",
+          9.26
+        ],
+        [
+          "Trelis/streaming-transcription-1",
+          9.26
+        ],
+        [
+          "voxnexusai/VoxNexus-ASR-en-24M-v1-streaming",
+          9.41
+        ],
+        [
+          "hf-audio/omniasr-llm-7b-v2",
+          9.51
+        ],
+        [
+          "microsoft/VibeVoice-ASR-HF",
+          9.54
+        ],
+        [
+          "mistralai/Voxtral-Mini-4B-Realtime-2602",
+          9.72
+        ],
+        [
+          "nvidia/nemotron-3.5-asr-streaming-0.6b",
+          11.09
+        ],
+        [
+          "google/gemma-4-E4B-it",
+          13.2
+        ],
+        [
+          "TelegramMessenger/TinyASR",
+          15.07
+        ]
+      ]
+    },
+    "past_weeks": [
+      {
+        "as_of": "2026-12-23",
+        "edition": "v1.21.0",
+        "source": "archive",
+        "rows": [
+          [
+            "yoob/yoob-asr-pro-v1",
+            4.47
+          ],
+          [
+            "AISpeech/aispeech-ASR-pro-1212-hf",
+            4.7
+          ],
+          [
+            "kiefer/sophea-asr-k2",
+            4.8
+          ],
+          [
+            "oruk/oruk-flagship",
+            4.86
+          ],
+          [
+            "zoom/scribe_v2.1_pro",
+            4.87
+          ],
+          [
+            "SperoAI/odesa-1-pro",
+            4.96
+          ],
+          [
+            "CohereLabs/cohere-transcribe-2.0",
+            4.97
+          ],
+          [
+            "milk-labs/one-percent_cohere-transcribe-2.0",
+            4.98
+          ],
+          [
+            "ishiki-labs/ishiki-asr-1.0",
+            5.02
+          ],
+          [
+            "eesi-ai/nur-v1",
+            5.07
+          ],
+          [
+            "OtterAI/speech-v3.1",
+            5.21
+          ],
+          [
+            "AISpeech/aispeech-ASR-1206-hf",
+            5.3
+          ],
+          [
+            "p99lab/audrey-1",
+            5.37
+          ],
+          [
+            "Sonaflow/bessel-consensus3-r1",
+            5.4
+          ],
+          [
+            "assemblyai/assemblyai-stt-3-7",
+            5.41
+          ],
+          [
+            "Banafo/KrokoMusci",
+            5.49
+          ],
+          [
+            "microsoft/azure-speech-09-2026",
+            5.5
+          ],
+          [
+            "oruk/oruk-fourier-2b",
+            5.52
+          ],
+          [
+            "SperoAI/odesa-1-mini",
+            5.53
+          ],
+          [
+            "modulate/velma-2-stt-batch",
+            5.57
+          ],
+          [
+            "TheStageAI/thewhisper-large-v3-turbo",
+            5.65
+          ],
+          [
+            "milk-labs/skim-0.5_cohere-transcribe-2.0-nano",
+            5.67
+          ],
+          [
+            "opusclip/steno-v1-preview",
+            5.67
+          ],
+          [
+            "Musci-research/Musci-ASR-qwen-1019-hf",
+            5.7
+          ],
+          [
+            "CohereLabs/cohere-transcribe-2.0-nano",
+            5.77
+          ],
+          [
+            "SperoAI/odesa-1-fast",
+            5.83
+          ],
+          [
+            "qvac/TranscribePsy2-0.6B",
+            5.88
+          ],
+          [
+            "mistral/voxtral-small-transcribe-3",
+            5.89
+          ],
+          [
+            "OpenWhispr/ribbon-1",
+            5.92
+          ],
+          [
+            "mistral/voxtral-mini-transcribe-3",
+            5.93
+          ],
+          [
+            "elevenlabs/scribe_v2",
+            5.93
+          ],
+          [
+            "reson8/rumble-2",
+            5.95
+          ],
+          [
+            "salesforce-sovereign-intelligence/SOV-Transcribe-1",
+            5.96
+          ],
+          [
+            "HojoAI/Hojo-ASR-V1.5",
+            5.97
+          ],
+          [
+            "gabsy/gabsy-ear",
+            5.98
+          ],
+          [
+            "qvac/TranscribePsy2-0.6B (fast-gpu-asr)",
+            6.01
+          ],
+          [
+            "FluidVoice-Labs/fluid-speech-pro",
+            6.06
+          ],
+          [
+            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+            6.12
+          ],
+          [
+            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+            6.13
+          ],
+          [
+            "Qwen/Qwen3-ASR-1.7B-hf",
+            6.15
+          ],
+          [
+            "omi-health/omi-medical-2",
+            6.24
+          ],
+          [
+            "moondream/parakeet-ultra",
+            6.56
+          ],
+          [
+            "smallestai/pulse",
+            6.57
+          ],
+          [
+            "Banafo/Kroko-ASR-XL-EN-Offline (fast-gpu-asr)",
+            6.59
+          ],
+          [
+            "gemini/gemini-transcribe-1",
+            6.59
+          ],
+          [
+            "Reson8/Rumble-2-Flash",
+            6.6
+          ],
+          [
+            "ibm-granite/granite-speech-5.0-2b",
+            6.68
+          ],
+          [
+            "Edge0/ARK-ASR-0.6B",
+            6.75
+          ],
+          [
+            "openai/gpt-transcribe",
+            6.8
+          ],
+          [
+            "sprag/symphony",
+            6.85
+          ],
+          [
+            "speechmatics/melia-1",
+            6.86
+          ],
+          [
+            "gladia/solaria-3",
+            6.86
+          ],
+          [
+            "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+            6.91
+          ],
+          [
+            "nvidia/parakeet-tdt-0.6b-v2 (fast-gpu-asr)",
+            6.91
+          ],
+          [
+            "nvidia/parakeet-tdt-0.6b-v2",
+            6.93
+          ],
+          [
+            "nvidia/parakeet-tdt-0.6b-v3 (fast-gpu-asr)",
+            6.95
+          ],
+          [
+            "ibm-granite/granite-speech-5.0-470m-turboctc-nc",
+            6.98
+          ],
+          [
+            "meta/muse-voice-transcribe",
+            7.0
+          ],
+          [
+            "ibm-granite/granite-speech-4.1-2b",
+            7.03
+          ],
+          [
+            "nvidia/parakeet-tdt-0.6b-v3",
+            7.04
+          ],
+          [
+            "fonada/kapture-v3",
+            7.05
+          ],
+          [
+            "FermionResearch/Phonon-2.5-English",
+            7.05
+          ],
+          [
+            "Qwen/Qwen3-ASR-0.6B-hf",
+            7.07
+          ],
+          [
+            "speechmatics/enhanced",
+            7.12
+          ],
+          [
+            "ibm-granite/granite-speech-4.1-2b-nar",
+            7.16
+          ],
+          [
+            "FermionResearch/Phonon-2.5",
+            7.16
+          ],
+          [
+            "SpeedAudio261119/SpeedASR-v1-65M",
+            7.38
+          ],
+          [
+            "ibm-granite/granite-speech-5.0-470m-turboctc",
+            7.41
+          ],
+          [
+            "mistralai/Voxtral-Small-24B-2507",
+            7.44
+          ],
+          [
+            "ai-sage/GigaAM-Multilingual-v2",
+            7.44
+          ],
+          [
+            "nvidia/nemotron-speech-streaming-en-0.6b",
+            7.47
+          ],
+          [
+            "qvac/TranscribePsy2-250M-EU-sub",
+            7.85
+          ],
+          [
+            "qvac/TranscribePsy2-250M-EU-sub (fast-gpu-asr)",
+            7.86
+          ],
+          [
+            "soundsgoodai/Zipformer-cr-ctc-transducer-XL-290M (fast-gpu-asr, transducer_modified_beam_search)",
+            8.07
+          ],
+          [
+            "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
+            8.16
+          ],
+          [
+            "openai/whisper-large-v3",
+            8.24
+          ],
+          [
+            "mistralai/Voxtral-Mini-3B-2507",
+            8.32
+          ],
+          [
+            "voxnexusai/VoxNexus-ASR-en-24M-v1",
+            8.38
+          ],
+          [
+            "nvidia/canary-1b-v2",
+            8.43
+          ],
+          [
+            "OpenLLM-France/Luciole-8B-Audio-1.0",
+            8.73
+          ],
+          [
+            "openai/whisper-large-v3-turbo",
+            8.75
+          ],
+          [
+            "lokutor/conv-2.0",
+            9.22
+          ],
+          [
+            "espnet/owsm_ctc_v4_1B",
+            9.26
+          ],
+          [
+            "Trelis/streaming-transcription-1",
+            9.26
+          ],
+          [
+            "voxnexusai/VoxNexus-ASR-en-24M-v1-streaming",
+            9.41
+          ],
+          [
+            "hf-audio/omniasr-llm-7b-v2",
+            9.51
+          ],
+          [
+            "microsoft/VibeVoice-ASR-HF",
+            9.54
+          ],
+          [
+            "mistralai/Voxtral-Mini-4B-Realtime-2602",
+            9.72
+          ],
+          [
+            "nvidia/nemotron-3.5-asr-streaming-0.6b",
+            11.09
+          ],
+          [
+            "google/gemma-4-E4B-it",
+            13.2
+          ],
+          [
+            "TelegramMessenger/TinyASR",
+            15.07
+          ]
+        ]
+      }
+    ]
   },
   "tts-en": {
     "as_of": "2026-12-30",
@@ -12311,7 +20585,242 @@
     ],
     "datasets": 7,
     "checked": "2026-12-30",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2026-12-29",
+      "edition": "v1.12.0",
+      "source": "archive",
+      "rows": [
+        [
+          "neuphonic/neutts-mini-1",
+          1.07
+        ],
+        [
+          "oddadmix/tiny-voca-english",
+          1.1
+        ],
+        [
+          "oddadmix/micro-voca-english",
+          1.11
+        ],
+        [
+          "bgub/pokka",
+          1.44
+        ],
+        [
+          "bgub/pokka (Mini)",
+          1.5
+        ],
+        [
+          "software-mansion/Reverb-TTS",
+          1.59
+        ],
+        [
+          "N0t-Harshil/BHOLE",
+          1.61
+        ],
+        [
+          "gradium/phonon-31m-en",
+          1.66
+        ],
+        [
+          "gradium/phonon-13.3m-en",
+          1.66
+        ],
+        [
+          "ConwayResearch/Underdog-Woof",
+          1.67
+        ],
+        [
+          "gradium/phonon-40m-en",
+          1.75
+        ],
+        [
+          "hexgrad/Kokoro-82M",
+          1.84
+        ],
+        [
+          "sahilmahendrakar/Paradee-8M-v1.3",
+          1.93
+        ],
+        [
+          "gradium/phonon-6.8m-en",
+          1.95
+        ],
+        [
+          "maya-research/maya2-native",
+          2.12
+        ],
+        [
+          "drmhse/nano-edge-tts-standalone",
+          2.19
+        ],
+        [
+          "n4ze3m/tiny-voca (M2)",
+          2.2
+        ],
+        [
+          "n4ze3m/tiny-voca (F2)",
+          2.23
+        ],
+        [
+          "shadow-line/stealth-tts",
+          2.37
+        ],
+        [
+          "karlhajal/neural-concat-tts",
+          2.43
+        ],
+        [
+          "Zyphra/ZONOS3-Mini",
+          2.48
+        ],
+        [
+          "IndexTeam/IndexTTS-2.5",
+          2.72
+        ],
+        [
+          "spybyscript/scyllasband",
+          2.75
+        ],
+        [
+          "BreezeBlue/Breeze-TTS-2",
+          2.79
+        ],
+        [
+          "jordand/echo-tts-base",
+          2.83
+        ],
+        [
+          "lion-ai/wilga",
+          2.86
+        ],
+        [
+          "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+          2.87
+        ],
+        [
+          "inclusionAI/Ming-3.0-tts-0.5B",
+          3.1
+        ],
+        [
+          "kyutai/pocket-tts",
+          3.17
+        ],
+        [
+          "fishaudio/drama-3",
+          3.23
+        ],
+        [
+          "owensong/Inflect-Mini-v3",
+          3.29
+        ],
+        [
+          "bosonai/higgs-tts-3-4b",
+          3.31
+        ],
+        [
+          "ampixa/sanoTTS (heart)",
+          3.35
+        ],
+        [
+          "Edge0/Audio8-TTS-Realistic-0.6b",
+          3.41
+        ],
+        [
+          "ampixa/sanoTTS (heart-nano)",
+          3.42
+        ],
+        [
+          "microsoft/VibeVoice-Realtime-0.5B",
+          3.53
+        ],
+        [
+          "WhissleAI/steer-tts-edge",
+          3.53
+        ],
+        [
+          "Supertone/supertonic-3",
+          3.61
+        ],
+        [
+          "WhissleAI/steer-tts",
+          3.61
+        ],
+        [
+          "gradium/phonon-4.5m-en-9voices",
+          3.66
+        ],
+        [
+          "FunAudioLLM/Fun-CosyVoice3-0.5B-2512 (RL)",
+          3.68
+        ],
+        [
+          "Firoj112/pawp-tts-1.5m",
+          3.7
+        ],
+        [
+          "ResembleAI/chatterbox (ChatterboxTTS)",
+          3.75
+        ],
+        [
+          "pujan888/kaji-tts",
+          3.78
+        ],
+        [
+          "OpenMOSS-Team/MOSS-TTS",
+          3.8
+        ],
+        [
+          "TEQUILA123/suxin-light",
+          3.92
+        ],
+        [
+          "k2-fsa/OmniVoice",
+          3.94
+        ],
+        [
+          "mistralai/Voxtral-4B-TTS-2603",
+          3.96
+        ],
+        [
+          "empero-ai/PiVo-1.4M",
+          4.84
+        ],
+        [
+          "tencent/AuK",
+          5.07
+        ],
+        [
+          "openbmb/VoxCPM2",
+          5.27
+        ],
+        [
+          "facebook/seamless-m4t-v2-large",
+          5.56
+        ],
+        [
+          "LiquidAI/LFM3-Audio-2B",
+          5.64
+        ],
+        [
+          "microsoft/speecht5_tts",
+          8.13
+        ],
+        [
+          "vibevoice/VibeVoice-1.5B-hf",
+          8.22
+        ],
+        [
+          "nvidia/magpie_tts_multilingual_357m",
+          8.67
+        ],
+        [
+          "naklecha/caramel-2",
+          11.26
+        ]
+      ]
+    }
   },
   "tts-zh": {
     "as_of": "2026-12-30",
@@ -12458,6 +20967,105 @@
     ],
     "datasets": 7,
     "checked": "2026-12-30",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2026-12-29",
+      "edition": "v1.12.0",
+      "source": "archive",
+      "rows": [
+        [
+          "k2-fsa/OmniVoice",
+          1.08
+        ],
+        [
+          "FunAudioLLM/Fun-CosyVoice3-0.5B-2512 (RL)",
+          1.18
+        ],
+        [
+          "OpenMOSS-Team/MOSS-TTS",
+          1.43
+        ],
+        [
+          "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+          1.46
+        ],
+        [
+          "IndexTeam/IndexTTS-2.5",
+          1.64
+        ],
+        [
+          "tencent/AuK",
+          1.68
+        ],
+        [
+          "inclusionAI/Ming-3.0-tts-0.5B",
+          1.68
+        ],
+        [
+          "neuphonic/neutts-mini-1",
+          1.69
+        ],
+        [
+          "Edge0/Audio8-TTS-Realistic-0.6b",
+          1.69
+        ],
+        [
+          "bgub/pokka (Mini)",
+          1.75
+        ],
+        [
+          "bosonai/higgs-tts-3-4b",
+          1.82
+        ],
+        [
+          "BreezeBlue/Breeze-TTS-2",
+          1.83
+        ],
+        [
+          "openbmb/VoxCPM2",
+          1.84
+        ],
+        [
+          "bgub/pokka",
+          1.87
+        ],
+        [
+          "Zyphra/ZONOS3-Mini",
+          1.99
+        ],
+        [
+          "fishaudio/drama-3",
+          2.04
+        ],
+        [
+          "hexgrad/Kokoro-82M",
+          2.33
+        ],
+        [
+          "nvidia/magpie_tts_multilingual_357m",
+          2.44
+        ],
+        [
+          "TEQUILA123/suxin-light",
+          2.75
+        ],
+        [
+          "vibevoice/VibeVoice-1.5B-hf",
+          2.88
+        ],
+        [
+          "LiquidAI/LFM3-Audio-2B",
+          2.94
+        ],
+        [
+          "facebook/seamless-m4t-v2-large",
+          5.52
+        ],
+        [
+          "ResembleAI/chatterbox (ChatterboxMultilingualTTS)",
+          11.93
+        ]
+      ]
+    }
   }
 }

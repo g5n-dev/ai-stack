@@ -58,6 +58,10 @@ historical-capture*.json
 historical-rehydration-inventory*.json
 historical-rehydration-backup*/
 
+# Optional aggregate from the public GitHub reactions API, generated at build time.
+blog/data/model_cheer_counts.json
+blog/data/model_cheer_counts.tmp
+
 # Keep local training assets out of Git. Ship only the reviewed LoRA.
 *.safetensors
 *.gguf

@@ -33,6 +33,115 @@ def test_snapshot_and_validation_are_offline(monkeypatch, boards):
     assert {k for k in boards if k.startswith(("asr-", "tts-"))} == ranks.LOWER
 
 
+def test_snapshot_advances_without_nesting_or_trusting_a_remote_previous(boards):
+    today = datetime.now(UTC).date() + timedelta(days=1)
+    first = deepcopy(boards["arena"])
+    first["as_of"] = (today - timedelta(days=3)).isoformat()
+    first.pop("previous", None)
+    first.pop("past_weeks", None)
+    seeded = dict(boards, arena=first)
+
+    def crawl(source, candidate):
+        return ranks.refresh(
+            source,
+            today,
+            [(k, lambda k=k: candidate if k == "arena" else boards[k]) for k in ranks.SOURCES],
+        )
+
+    second = dict(
+        first, as_of=(today - timedelta(days=2)).isoformat(), previous={"source": "not our history"}
+    )
+    current = crawl(seeded, second)
+    prev = current["arena"]["previous"]
+    assert prev["as_of"] == first["as_of"] and prev["source"] == "snapshot"
+    assert prev["rows"] == [[row["url"].rsplit("/", 1)[1], row["score"]] for row in first["rows"]]
+    again = deepcopy(second)
+    again["rows"][0]["p50_usd"] = 0.07
+    assert crawl(current, again)["arena"]["previous"] == prev
+    failed = crawl(current, dict(again, rows=[]))
+    assert failed["arena"] == dict(current["arena"], retained=True)
+    third = crawl(failed, dict(second, as_of=today.isoformat()))
+    assert third["arena"]["previous"] == ranks.ranking_snapshot("arena", second)
+    assert "previous" not in third["arena"]["previous"]
+    assert not third["arena"]["retained"]
+
+
+def test_closed_weeks_keep_final_publication_not_checks_or_daily_duplicates(boards):
+    board = boards["arena"]
+    snapshot = ranks.ranking_snapshot("arena", board)
+
+    def day(stamp):
+        return dict(snapshot, as_of=stamp)
+
+    first = dict(previous=day("2026-12-23"), past_weeks=[day("2026-12-18")])
+    latest = day("2026-12-24")
+    current = day("2026-12-28")
+    assert ranks.closed_weeks(first, current, latest) == [day("2026-12-18")]
+    last = dict(first, previous=latest)
+    # Tuesday's comparison still has access to the previous week's Thursday.
+    assert ranks.closed_weeks(last, day("2026-12-29"), current) == [day("2026-12-18"), latest]
+    december = [day("2026-12-18"), latest]
+    assert ranks.closed_weeks(last, day("2027-01-01"), current) == december
+    # Friday and Thursday belong to the same week but different years.
+    split = dict(previous=day("2026-12-31"), past_weeks=december)
+    assert ranks.closed_weeks(split, day("2027-01-02"), day("2027-01-01")) == [
+        *december,
+        day("2026-12-31"),
+    ]
+    assert ranks.closed_weeks(last, day("2027-01-04"), current) == december
+    assert ranks.closed_weeks(last, day("2028-01-04"), current) == []
+    history = dict(
+        board, as_of="2026-12-29", checked="2026-12-30", previous=current, past_weeks=[latest]
+    )
+    ranks.validate_board("arena", history, datetime.fromisoformat("2026-12-30").date())
+    for invalid in ([current], [latest, latest], [None]):
+        with pytest.raises(ValueError):
+            ranks.validate_board(
+                "arena",
+                dict(history, past_weeks=invalid),
+                datetime.fromisoformat("2026-12-30").date(),
+            )
+
+
+def test_comparison_resets_on_protocol_or_dataset_change():
+    last = {
+        "edition": "v1.2.3",
+        "as_of": "2026-01-10",
+        "datasets": 7,
+        "rows": [{"name": "Speech", "score": 0.91}],
+    }
+    nxt = dict(last, as_of="2026-01-11", edition="v1.2.4")
+    assert ranks.previous_period("tts-zh", nxt, last)["rows"] == [["Speech", 0.91]]
+    assert ranks.previous_period("tts-zh", dict(nxt, datasets=8), last) is None
+    assert ranks.previous_period("tts-zh", dict(nxt, edition="v1.3.0"), last) is None
+    assert ranks.previous_period("helm", nxt, last) is None
+
+
+@pytest.mark.parametrize("bad", ["date", "label", "fields", "score", "order", "origin", "nested"])
+def test_previous_is_bounded_ordered_and_only_factual(boards, bad):
+    board = boards["arena"]
+    prior = ranks.ranking_snapshot("arena", board)
+    prior["as_of"] = "2024-01-01"
+    board["previous"] = prior
+    ranks.validate_previous("arena", board)
+    if bad == "date":
+        prior["as_of"] = board["as_of"]
+    if bad == "label":
+        prior["rows"][0][0] = "https://example.invalid/"
+    if bad == "fields":
+        prior["rows"][1].append("<img>")
+    if bad == "score":
+        prior["rows"][0][1] = float("inf")
+    if bad == "order":
+        prior["rows"].reverse()
+    if bad == "origin":
+        prior["source"] = "estimated"
+    if bad == "nested":
+        prior["previous"] = {}
+    with pytest.raises(ValueError):
+        ranks.validate_board("arena", board, datetime.now(UTC).date())
+
+
 def test_refresh_guard_and_handoff_cover_only_the_single_score_file():
     text = Path(".github/workflows/deploy.yml").read_text()
     validation = yaml.safe_load(text)["jobs"]["validate"]

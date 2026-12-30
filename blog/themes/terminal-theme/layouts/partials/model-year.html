@@ -1,0 +1,131 @@
+<div id="rank-annual" class="rank-annual" hidden>
+  <p id="rank-year-status" role="status"></p>
+  <div id="rank-chart" hidden>
+    <div class="rank-chart-head">
+      <strong id="rank-year-title"></strong>
+      <select id="rank-year-date" aria-label="选择年份"></select>
+      <div class="year-tabs" id="rank-year-view" role="group" aria-label="年度视图">
+        <button type="button" data-view="race">
+          <svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 16 6-8 4 3 7-8M14 3h6v6M3 21l6-8 4 3 7-7"/>
+          </svg>同场竞速
+        </button>
+        <button type="button" data-view="score">分数爬坡</button>
+        <button type="button" data-view="rank">名次曲线</button>
+      </div>
+      <button id="rank-year-leader" type="button" title="追踪当前领先型号">
+        <svg aria-hidden="true" width="20" height="20"><use href="#rank-cup"></use></svg>
+        <span>当期榜首</span><strong></strong>
+      </button>
+    </div>
+    <div class="year-toolbar">
+      <button type="button" id="rank-year-filters" aria-controls="rank-year-tools" aria-expanded="false">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 5h4m3 0h7M1 11h8m3 0h3"/><circle cx="6.5" cy="5" r="1.5"/><circle cx="10.5" cy="11" r="1.5"/>
+        </svg><span>筛选</span>
+      </button>
+      <button id="rank-cast" type="button" aria-haspopup="dialog" aria-controls="rank-cast-modal">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11a7 7 0 0 1 14 0v2a6 6 0 0 1-6 5H9a6 6 0 0 1-6-5zM3 10 2 3l5 3m6 0 5-3-1 7M7 11v1m6-1v1M9 14q1 1 2 0"/>
+        </svg>选角色
+      </button>
+      <div id="rank-year-presets" class="year-presets" role="group" aria-label="同场追踪一个系列，保留其他对手"></div>
+      <button type="button" id="rank-year-reset" hidden>清除筛选</button>
+    </div>
+    <dialog id="rank-cast-modal" aria-labelledby="rank-cast-title">
+      <div class="pilot-head">
+        <h3 class="site-section-title" id="rank-cast-title">选择角色</h3>
+        <button type="button" id="rank-cast-close" aria-label="关闭角色选择">✕</button>
+      </div>
+      <p id="rank-cast-note"></p>
+      <div id="rank-cast-grid"></div>
+    </dialog>
+    <div class="year-tools" id="rank-year-tools">
+      <select id="rank-year-series" aria-label="按模型系列筛选"></select>
+      <select id="rank-year-tier" aria-label="按版本或配置筛选"></select>
+      <select id="rank-year-limit" aria-label="每期最多显示的型号数">
+        <option value="10">10 款</option>
+        <option value="20" selected>20 款</option>
+        <option value="50">50 款</option>
+      </select>
+      <select id="rank-year-chapters" aria-label="回放内容">
+        <option value="">全程回放</option>
+        <option value="duel">追逐</option>
+        <option value="arrival">登场</option>
+        <option value="power">升级</option>
+        <option value="feature">功能</option>
+        <option value="sunset">谢幕</option>
+        <option value="report">报道</option>
+      </select>
+      <button id="rank-year-unique" type="button" aria-pressed="false"
+              title="每期同系列保留名次最高的一个型号，未识别的型号单列">每系一款</button>
+      <button id="rank-year-record" title="仅看刷新本榜年内最佳分数的型号" aria-pressed="false" type="button">SOTA</button>
+      <input id="rank-year-pick" type="search" list="rank-year-hints" placeholder="筛型号，可用逗号分隔"
+             aria-label="按型号筛选，多个关键词用逗号分隔" maxlength="180" autocomplete="off">
+      <datalist id="rank-year-hints"></datalist>
+      <button id="rank-year-clear" type="button">重置</button>
+    </div>
+    <p id="rank-year-empty" role="status" hidden>这组筛选条件下没有记录。试试其他型号，或重置筛选。</p>
+    <div id="rank-year-stage">
+      <div class="sr-only" id="rank-year-announcement" aria-live="polite"></div>
+      <div class="year-broadcast">
+        <div class="year-field">
+          <div class="year-overlay">
+            <time id="rank-year-day"></time>
+            <span id="rank-year-count"></span>
+          </div>
+          <div id="rank-year-flash" hidden aria-hidden="true"><b></b><span></span></div>
+          <canvas id="rank-curve" role="slider" tabindex="0" aria-label="按发布日期查看模型表现"
+                  aria-describedby="rank-year-help" aria-valuemin="1"></canvas>
+          <div class="year-scale"><span id="rank-year-unit"></span><span id="rank-year-position"></span></div>
+        </div>
+        <div class="year-board">
+          <div id="rank-year-event">
+            <button type="button" id="rank-pilot-play" aria-label="播放角色动作">
+              <canvas id="rank-event-avatar" width="152" height="152" aria-hidden="true"></canvas>
+              <span></span>
+            </button>
+            <div><b id="rank-event-kind"></b><time id="rank-event-date"></time></div>
+            <strong id="rank-event-title"></strong>
+            <div class="year-comment"><p id="rank-event-note"></p><p id="rank-event-scene" hidden></p></div>
+            <div class="year-activity">
+              <button type="button" id="rank-year-cheer" aria-label="为选中的型号打 call"></button>
+              <button type="button" id="rank-release" hidden>取消锁定</button>
+            </div>
+            <div id="rank-year-support" class="model-support" hidden></div>
+          </div>
+          <div class="year-standings"><strong id="rank-key-title">本期名次</strong>
+            <button id="rank-key-all" type="button" aria-expanded="false" aria-controls="rank-chart-key">查看全部</button>
+          </div>
+          <div class="rank-chart-key" id="rank-chart-key" role="group" aria-label="选择一个型号突出显示"></div>
+        </div>
+      </div>
+      <div class="year-transport">
+        <button type="button" id="rank-year-play" aria-label="暂停年度回放">暂停</button>
+        <button type="button" id="rank-year-loop" aria-label="循环回放" aria-pressed="true" title="循环回放">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m16 2 3 3-3 3M3 11V9q0-4 4-4h12m-11 17-3-3 3-3m13-3v2q0 4-4 4H5"/>
+          </svg>
+        </button>
+        <button type="button" id="rank-event-prev" aria-label="上一个关键事件" title="上一个关键事件">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 2h2v12H3zm11 0v12L6 8z"/></svg>
+        </button>
+        <div class="year-progress">
+          <div id="rank-year-stops" aria-hidden="true"></div>
+          <span class="year-spark" aria-hidden="true"></span>
+          <input type="range" id="rank-year-slider" min="0" max="1" step="1" aria-label="拖动查看每期发布">
+        </div>
+        <button type="button" id="rank-event-next" aria-label="下一个关键事件" title="下一个关键事件">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg>
+        </button>
+        <span id="rank-year-range"></span>
+      </div>
+      <div class="year-highlights">
+        <button type="button" id="rank-year-best">年度最佳</button>
+        <button type="button" aria-expanded="false" aria-controls="rank-event-log" id="rank-year-events">关键事件</button>
+      </div>
+      <div id="rank-event-log" hidden></div>
+      <p id="rank-year-help"></p>
+    </div>
+  </div>
+</div>

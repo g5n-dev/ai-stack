@@ -870,6 +870,54 @@ def _remove_fragment_directory(pagefind_root: Path, fragment_root: Path) -> None
         raise PagefindCatalogError("validated fragments could not be removed") from exc
 
 
+def _write_model_links(public: Path, catalog: bytes) -> None:
+    """Compile model reading pages in the same build as the verified search catalog."""
+    models = public / "models"
+    if not models.exists():
+        return
+    _require_directory(models, "models output")
+    home = models / "index.html"
+    html = _read_regular(home, MAX_CATALOG_BYTES, "models index")
+    slots = list(
+        re.finditer(rb'<template id=(?:"rank-reading"|rank-reading)>([^<]*)</template>', html)
+    )
+    if len(slots) != 1:
+        raise PagefindCatalogError("missing unique model reading slot")
+    slot = slots[0]
+    script = Path(__file__).resolve().parents[1] / "scripts" / "build_model_links.mjs"
+    result = subprocess.run(
+        ["node", str(script)], input=catalog, stdout=subprocess.PIPE, check=True, timeout=120
+    )
+    bundle = json.loads(result.stdout)
+    basis = _require_sha256(bundle["basis"], "scoreboard digest")
+    # An unchanged Hugo output can be indexed again after a Pagefind rebuild.
+    stamp = slot.group(1).decode("utf-8")
+    marker = "__AI_STACK_MODEL_READING__"
+    if stamp.startswith("{"):
+        stamp = marker + json.loads(stamp)["basis"]
+    if stamp != marker + basis:
+        raise PagefindCatalogError("rebuild Hugo for the current model scores")
+
+    output = models / "reading"
+    output.mkdir(exist_ok=True)
+    _require_directory(output, "model readings")
+    pages = dict(bundle.pop("pages"))
+    for name, data in pages.items():
+        digest = _require_sha256(name, "reading digest")
+        payload = data.encode("utf-8")
+        if hashlib.sha256(payload).hexdigest() != digest:
+            raise PagefindCatalogError("inconsistent model reading digest")
+        target = output / f"{digest}.json"
+        _ensure_replaceable_output(target)
+        _atomic_write(target, payload)
+
+    # Inline only the default preview. Escape text even inside the inert template.
+    # All other models and continuations use content-addressed, same-origin URLs.
+    bundle["preview"] = json.loads(pages[bundle["index"]["arena"][0]])
+    index = _canonical_json(bundle).replace(b"&", b"\\u0026").replace(b"<", b"\\u003c")
+    _atomic_write(home, html[: slot.start(1)] + index + html[slot.end(1) :])
+
+
 def convert_pagefind_fragments(
     public_root: Path | str,
     *,
@@ -924,6 +972,7 @@ def convert_pagefind_fragments(
     report = verify_catalog_artifact(catalog_path, manifest_path)
     if report.catalog_sha256 != catalog_digest:
         raise PagefindCatalogError("written catalog failed its integrity check")
+    _write_model_links(public, catalog_bytes)
     _verify_fragment_snapshot(pagefind_root, fragment_root, snapshots)
     _remove_fragment_directory(pagefind_root, fragment_root)
     return report

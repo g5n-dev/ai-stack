@@ -109,6 +109,58 @@ def test_source_preview_overrides_boilerplate_without_bypassing_text_limits(tmp_
     assert len(preview) == pagefind_catalog.SUMMARY_CODEPOINTS
 
 
+def test_model_preview_is_release_bound_html_safe_and_rebuildable(tmp_path: Path) -> None:
+    public = tmp_path / "public"
+    basis = _write_release_basis(tmp_path)
+    home = public / "models/index.html"
+    home.parent.mkdir(parents=True)
+    source = Path(__file__).resolve().parents[1] / "blog/data/model_benchmarks.json"
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    name = json.loads(source.read_bytes())["arena"]["rows"][0]["name"]
+    home.write_text(f"<template id=rank-reading>__AI_STACK_MODEL_READING__{digest}</template>")
+    for i in range(2):
+        title = f"{name} test {i} </template> & <img>"
+        _write_fragment(public, payload=_fragment_payload(title=title))
+        convert_pagefind_fragments(public, release_basis_path=basis)
+        html = home.read_text()
+        assert html.count("</template>") == 1
+        assert "<img>" not in html and "&" not in html
+        bundle = json.loads(html.split(">", 1)[1].split("<", 1)[0])
+        assert bundle["basis"] == digest
+        assert bundle["preview"]["docs"][0]["title"] == title
+        first, lookup = bundle["index"]["arena"]
+        for key in (first, lookup):
+            payload = (home.parent / "reading" / f"{key}.json").read_bytes()
+            assert hashlib.sha256(payload).hexdigest() == key
+        assert json.loads((home.parent / "reading" / f"{first}.json").read_bytes()) == bundle[
+            "preview"
+        ]
+
+
+def test_model_readings_reject_stale_builds_and_unsafe_output(tmp_path: Path) -> None:
+    public = tmp_path / "public"
+    basis = _write_release_basis(tmp_path)
+    fragment = _write_fragment(public)
+    home = public / "models/index.html"
+    home.parent.mkdir()
+    markup = '<template id="rank-reading">__AI_STACK_MODEL_READING__{}</template>'
+    home.write_text(markup.format("0" * 64))
+    with pytest.raises(PagefindCatalogError, match="rebuild Hugo"):
+        convert_pagefind_fragments(public, release_basis_path=basis)
+    assert fragment.exists()
+    source = Path(__file__).resolve().parents[1] / "blog/data/model_benchmarks.json"
+    original = markup.format(hashlib.sha256(source.read_bytes()).hexdigest())
+    home.write_text(original)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (home.parent / "reading").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(PagefindCatalogError):
+        convert_pagefind_fragments(public, release_basis_path=basis)
+    assert not list(outside.iterdir())
+    assert home.read_text() == original
+    assert fragment.exists()
+
+
 def test_converts_complete_catalog_binds_basis_then_removes_only_fragments(
     tmp_path: Path,
 ) -> None:

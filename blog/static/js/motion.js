@@ -23,7 +23,9 @@
       last = now;
       for (const field of active) field.draw(dt);
     }
-    frame = requestAnimationFrame(tick);
+    // A one-shot effect can unregister the last field from its draw call.
+    // Do not leave an empty frame loop running until the next scroll.
+    frame = active.length ? requestAnimationFrame(tick) : 0;
   }
 
   function schedule() {

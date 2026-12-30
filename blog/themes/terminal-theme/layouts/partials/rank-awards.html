@@ -1,0 +1,35 @@
+{{- /* Reuse the same small vector drawings across movement cards and podium. */ -}}
+<svg class="rank-symbols" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="rank-gold" x1=".16" y1=".07" x2=".84" y2=".93">
+      <stop stop-color="#fff9d8"/><stop offset=".31" stop-color="#ffdf82"/>
+      <stop offset=".67" stop-color="#ffa938"/><stop offset="1" stop-color="#c36923"/>
+    </linearGradient>
+    <symbol id="rank-cup" viewBox="0 0 32 32">
+      <path d="M9 7H3c0 7 3 10 9 10m11-10h6c0 7-3 10-9 10M16 19v6" stroke="#ffcc63" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+      <path d="M7 4h18q0 13-9 17Q7 17 7 4zm4 20h10l3 4H8z" fill="url(#rank-gold)" stroke="#ffe69d" stroke-width="1.2"/>
+      <path d="m16 6 1.5 3.3 3.6.5-2.6 2.5.6 3.6-3.1-1.7-3.1 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="#934711"/>
+      <path d="M7 4h18M9 28h14" stroke="#fff6c1" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="rank-fall" viewBox="0 0 32 32">
+      <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M16 4v21m-8-8 8 9 8-9" stroke-width="3"/>
+        <path d="M6 5v5m20-3v5M10 2v4m12 5v2" stroke-width="1.7" opacity=".8"/>
+      </g>
+    </symbol>
+    <symbol id="rank-nova" viewBox="0 0 32 32">
+      <path d="M15 2c2 10 4 12 13 14-9 2-11 4-13 14C13 20 11 18 2 16 11 14 13 12 15 2Z" fill="currentColor"/>
+      <path d="M25 1l1 4 5 1-5 1-1 5-1-5-5-1 5-1zm-9 10 2 5-3 5-2-5z" fill="white"/>
+    </symbol>
+    <symbol id="rank-arm" viewBox="0 0 48 48">
+      <g stroke="#ffe7a9" stroke-width="1.35" stroke-linejoin="round">
+        <path d="M44 29c-6-7-12-8-18-2l-4 4-5-14-10 2c-1 10 3 20 10 22 10 3 20 0 27-7Z" fill="#7e4d21"/>
+        <path d="M44 29c-4-5-14-9-19 1l-6 4-3-16-9 1c0 11 3 15 8 18 6 4 16 1 21-2l8-1Z" fill="url(#rank-gold)"/>
+        <path d="m6 18-2-7q-1-4 3-4 1-4 5-2 3-2 5 1 5-1 5 4v6l-5 4-9 1Z" fill="url(#rank-gold)"/>
+        <path d="M8 21l10-2 2 4-11 3Z" fill="#513943"/>
+      </g>
+      <path d="M8 7l1 5m3-6 1 5m3-4 1 4m5 0-5 1-2 3 4 2m2 16 6-3m4-2 3 1" stroke="#9f591e" fill="none" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M7 13l1 3m4 12 3 5m14-6 3-1" fill="none" stroke="#fff9e1" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
