@@ -9,6 +9,7 @@
 - [本地小模型与历史整理](#本地小模型与历史整理)
 - [配置](#配置)
 - [内容与历史质量](#内容与历史质量)
+- [模型榜单](#模型榜单)
 - [趋势洞察](#趋势洞察)
 - [动态知识图谱](#动态知识图谱)
 - [终端命令](#终端命令)
@@ -229,6 +230,53 @@ python3 scripts/verify_lineage.py --verify-hashes
 热词矩阵按近 30 天去重文档数选出最多 16 个技术主题、产品和版本。机构与品牌单列在常见组合下方，可以与矩阵里的词一起点选。选多个词时只看同时提到它们的文档，颜色和数字按实际命中篇数更新。仅有品牌可选时，矩阵仍可用。选择后复制浏览器地址即可分享组合。
 
 关联文档优先展示带有具体主题和摘句的文章。标为「原文」的句子来自页面收录的来源材料，标为「转写」的句子来自本站的转写正文。只有标题时不生成要点。点标题或摘句即可打开文档。继续输入关键词可在选定的范围内全文检索。
+
+## 模型榜单
+
+[模型榜单](https://ai-stack.site/models/)打开时先展示公开评测。19 项评测各自排名。点选指标，再点前三席或列表中的模型查看资料与文章。按名称匹配时保留版本号，只有同系列或同任务的背景材料时会单独注明。榜单每页 25 项，可展开全部。按型号查找或按成本排序时保留原名次，前三席始终按评测成绩展示。
+
+| 方向 | 来源和指标 | 怎么读 |
+| --- | --- | --- |
+| LLM 与推理 | [Arena](https://arena.ai/leaderboard/chat/text) 对话、中文对话，[斯坦福 HELM Lite](https://crfm.stanford.edu/helm/lite/latest/#/leaderboard) 平均胜率，[ARC-AGI-2](https://arcprize.org/leaderboard) 解题得分 | 区分用户偏好、模型间胜率与抽象推理得分。 |
+| 语音 | [Open ASR](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) 中文字错率、英文词错率，[Open TTS](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) 中文与英文合成错误率 | 均为越低越好。中文识别取多语言表的 Chinese 列重排。合成按语言分别筛选，关闭声音克隆，衡量能否听清原稿。 |
+| 多模态 | [MMMU-Pro](https://mmmu-benchmark.github.io/#leaderboard) 综合准确率，[Arena](https://arena.ai/leaderboard/chat/vision) 看图问答、文生图、图片编辑 | 图文推理去除人类、随机基线和明确标注工具辅助的提交。图片编辑比较同一张图上的修改效果。 |
+| 视频 | Arena [文生视频](https://arena.ai/leaderboard/video/text-to-video)、[图生视频](https://arena.ai/leaderboard/video/image-to-video)、[视频编辑](https://arena.ai/leaderboard/video/video-edit) | 三种任务各自比较用户偏好。保留模型名中的输出规格，按条列出美元成本中位数。 |
+| 编程与智能体 | [SWE-bench Verified](https://www.swebench.com/) 问题解决率，[Arena](https://arena.ai/leaderboard/agent) 网页开发、智能体任务，[ARC-AGI-3](https://arcprize.org/leaderboard) 交互得分 | 代码修复限定 mini-SWE-agent 且无警告，保留推理配置。交互推理取 Standard 列。 |
+
+[站内热度](https://ai-stack.site/models/?board=heat)与[搜索](https://ai-stack.site/search/)的模型热度使用相同的趋势快照。按标题和已核对的主题词匹配[系列名称](../blog/data/model_series.yaml)，同名产品计入系列，一篇文章对同一系列只计一次。单独出现 OpenAI 或 Anthropic 不计入 GPT 或 Claude。切换 7 天或 30 天可查看提及篇数、较前一个等长周期的增减和文章原文要点。
+
+### 规格与费用
+
+[模型库](https://ai-stack.site/models/?board=catalog)分别收录发布方在 Hugging Face 的公开仓库和 [OpenRouter 接口](https://openrouter.ai/api/v1/models)列出的模型及路由。相同型号的不同版本、量化方式或供应渠道均可能单独出现。输入型号、选择发布方或点击参数区间可缩小范围，例如 [Qwen 0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&size=0.8B) 和 [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B)。区间含下限，分布统计在选择总参数前按其余条件计算。
+
+M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标称值。对[已核查的型号](../blog/data/model_sizes.json)优先采用发布方模型卡并链接到指定版本。主干、有效、预填充激活、解码激活等单独标明。只有激活量时不会反推总参数。评测表有独立的 Size 字段时使用榜单口径。
+
+| 数值 | 口径和来源 |
+| --- | --- |
+| 成本中位数 | 取各 Arena 榜单的 P50，每次、每张或每条以美元显示，跟随原榜的两位小数和最低显示值 $0.01。计价样本少于 100、占比不到一半或缺测时留空。 |
+| [厂商 API 价格](https://ai-stack.site/models/?board=prices) | 按每行列出的厂商公开美元价估算。语言模型按未缓存输入和计费输出，Qwen 区分输入档位和思考模式，DeepSeek 区分峰谷时段。视频按时长和可用分辨率，语音按时长或字符，图像按张数或图像 token 计算。 |
+| [平台价](https://ai-stack.site/models/?board=catalog&source=channel) | OpenRouter 基础输入和输出价格换算为美元每百万 token。按次收费和动态路由单独标明，分档、附加费用与上下文上限请查看对应详情。 |
+
+以上是公开来源的可核验子集。静态站点不请求付费接口。价目表不等于实际账单，缓存、工具、税费、折扣及附加模态可能改变费用。无数据时显示「—」，不向其他尺寸或版本借用报价。
+
+### 评测同步
+
+[Build and Deploy](../.github/workflows/deploy.yml) 的定时数据刷新和勾选 `refresh_data` 的手动刷新在只读校验任务中运行 [同步脚本](../scripts/model_benchmarks.py)。同一来源能共用的响应只读取一次。Open TTS 按两种语言各读取一次界面返回的公开成绩，不生成语音。普通推送、PR 和静态构建使用仓库中的[成绩快照](../blog/data/model_benchmarks.json)，浏览器不向评测站发起后台请求。
+
+```bash
+python scripts/model_benchmarks.py --check
+python scripts/model_benchmarks.py --refresh
+python -m scripts.model_prices --check
+python -m scripts.model_prices --refresh
+python -m scripts.model_catalog --check
+python -m scripts.model_catalog --refresh
+python -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
+node --test tests/js/test_model_board.mjs
+```
+
+`--check` 仅离线验证。运行 `--refresh` 会请求官方站点并原子替换本地快照。若单项超时、表头变更、数据不全或版本倒退，会保留上次核验结果并标明沿用日期。没有合格的历史快照时停止发布。来源日期的含义由页面区分，包括榜单更新、文件更新和最新参评日期。指标说明和对外链接维护在[评测目录](../blog/data/model_tasks.yaml)中。
+
+Arena 展开列表只采纳公开结构化名单中名称、名次、模型链接一致的记录，并核对首屏分数和成本。Agent Arena 指数按 1,000 × (1 + 平均信号得分) 换算后核对首屏。来源脚本仅按 JSON 读取，构建不会执行外部代码。[价格采集](../scripts/model_prices.py)按厂商校验，[模型目录采集](../scripts/model_catalog.py)按来源校验。CI 将三份结果与当批文章、趋势和图谱一并持久化。普通代码发布不改快照。
 
 ## 趋势洞察
 

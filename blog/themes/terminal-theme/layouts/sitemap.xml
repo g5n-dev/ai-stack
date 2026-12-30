@@ -24,11 +24,11 @@
         {{- $stamp := time.AsTime . -}}
         {{- if $stamp.After $updated -}}{{- $updated = $stamp -}}{{- end -}}
       {{- end -}}
-    {{- else if eq .Section "trends" -}}
+    {{- else if in (slice "trends" "models") .Section -}}
       {{- with $snapshot.basis.as_of -}}{{- $updated = time.AsTime . -}}{{- end -}}
     {{- end -}}
     {{- if and .Permalink (not $blocked) -}}
-      {{- if and $updated.IsZero (in (slice "trends" "archive" "scenarios") .Section) -}}
+      {{- if and $updated.IsZero (in (slice "trends" "models" "archive" "scenarios") .Section) -}}
         {{- $updated = $latestPost -}}
       {{- end -}}
       {{- $frequency := .Sitemap.ChangeFreq -}}
@@ -37,7 +37,7 @@
         {{- $frequency = "hourly" -}}{{- $priority = 1.0 -}}
       {{- else if and .IsPage (eq .Section "posts") -}}
         {{- $frequency = "weekly" -}}{{- $priority = 0.8 -}}
-      {{- else if in (slice "posts" "trends" "scenarios" "archive") .Section -}}
+      {{- else if in (slice "posts" "trends" "models" "scenarios" "archive") .Section -}}
         {{- $frequency = "daily" -}}{{- $priority = 0.8 -}}
       {{- else if in (slice "taxonomy" "term") .Kind -}}
         {{- $frequency = "weekly" -}}{{- $priority = 0.4 -}}

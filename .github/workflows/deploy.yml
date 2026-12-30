@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh_data:
-        description: "Crawl and regenerate Post-derived data before deploy"
+        description: "Refresh articles and model leaderboards before deploy"
         required: false
         default: true
         type: boolean
@@ -216,6 +216,16 @@ jobs:
             cp -R /tmp/validated-refresh/data/lineage/. data/lineage/
           fi
 
+      # Same schedule and CAS as Posts. This read-only job receives no writer
+      # credentials. Ordinary builds and PR checks use the saved tables.
+      - name: Refresh public model leaderboards and vendor rates
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data) }}
+        timeout-minutes: 8
+        run: |
+          python3 scripts/model_benchmarks.py --refresh
+          python3 -m scripts.model_prices --refresh
+          python3 -m scripts.model_catalog --refresh
+
       - name: Rebuild and validate derived release data without secrets
         run: bash scripts/rebuild_release_data.sh
 
@@ -231,6 +241,9 @@ jobs:
           rsync -a --prune-empty-dirs --include='*/' --include='*.md' --exclude='*' \
             blog/content/posts/ "$root/blog/content/posts/"
           cp blog/data/content_quality.json "$root/blog/data/content_quality.json"
+          cp blog/data/model_benchmarks.json "$root/blog/data/model_benchmarks.json"
+          cp blog/data/model_prices.json "$root/blog/data/model_prices.json"
+          cp blog/static/data/model-catalog.json "$root/blog/static/data/model-catalog.json"
           rsync -a --prune-empty-dirs --include='*/' --include='*.json' --exclude='*' \
             blog/static/data/stack-trends/ "$root/blog/static/data/stack-trends/"
           rsync -a --prune-empty-dirs --include='*/' --include='*.json' --exclude='*' \
@@ -313,6 +326,9 @@ jobs:
           done
           mkdir -p blog/data
           cp /tmp/persist-input/blog/data/content_quality.json blog/data/content_quality.json
+          cp /tmp/persist-input/blog/data/model_benchmarks.json blog/data/model_benchmarks.json
+          cp /tmp/persist-input/blog/data/model_prices.json blog/data/model_prices.json
+          cp /tmp/persist-input/blog/static/data/model-catalog.json blog/static/data/model-catalog.json
           for path in data/lineage blog/static/data/lineage; do
             if [[ -d "/tmp/persist-input/$path" ]]; then
               rm -rf "$path"
@@ -339,6 +355,9 @@ jobs:
             --allowed-root data \
             --allowed-path 'blog/content/posts/*.md' \
             --allowed-path 'blog/data/content_quality.json' \
+            --allowed-path 'blog/data/model_benchmarks.json' \
+            --allowed-path 'blog/data/model_prices.json' \
+            --allowed-path 'blog/static/data/model-catalog.json' \
             --allowed-path 'blog/static/data/lineage/*.json' \
             --allowed-path 'blog/static/data/stack-trends/*.json' \
             --allowed-path 'blog/static/data/tag-graph/*.json' \
@@ -431,6 +450,9 @@ jobs:
             data/lineage \
             blog/content/posts \
             blog/data/content_quality.json \
+            blog/data/model_benchmarks.json \
+            blog/data/model_prices.json \
+            blog/static/data/model-catalog.json \
             blog/static/css/tailwind.css \
             blog/static/data/lineage \
             blog/static/data/stack-trends \

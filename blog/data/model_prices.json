@@ -1,0 +1,1120 @@
+{
+  "DeepSeek": {
+    "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+    "rates": [
+      {
+        "name": "DeepSeek-V4.1-Flash-1214",
+        "basis": "off-peak",
+        "input": 0.15,
+        "output": 0.6
+      },
+      {
+        "name": "DeepSeek-V4-Pro-0813",
+        "basis": "off-peak",
+        "input": 0.66,
+        "output": 1.98
+      },
+      {
+        "name": "DeepSeek-V4.1-Flash-1214",
+        "basis": "peak",
+        "input": 0.3,
+        "output": 1.2
+      },
+      {
+        "name": "DeepSeek-V4-Pro-0813",
+        "basis": "peak",
+        "input": 1.32,
+        "output": 3.96
+      }
+    ],
+    "checked": "2026-12-30",
+    "retained": false
+  },
+  "Z.ai": {
+    "source": "https://docs.z.ai/guides/overview/pricing",
+    "rates": [
+      {
+        "name": "GLM-5.4",
+        "basis": "glm",
+        "input": 1.4,
+        "output": 4.4
+      },
+      {
+        "name": "GLM-5.3",
+        "basis": "glm",
+        "input": 1.4,
+        "output": 4.4
+      },
+      {
+        "name": "GLM-5.3-Flash",
+        "basis": "glm",
+        "input": 0.15,
+        "output": 0.5
+      },
+      {
+        "name": "GLM-5.3-FlashX",
+        "basis": "glm",
+        "input": 0.37,
+        "output": 1.25
+      },
+      {
+        "name": "GLM-5.3-FlashX-Legal",
+        "basis": "glm",
+        "input": 0.37,
+        "output": 1.25
+      },
+      {
+        "name": "GLM-5.2",
+        "basis": "glm",
+        "input": 1.4,
+        "output": 4.4
+      },
+      {
+        "name": "GLM-5.1",
+        "basis": "glm",
+        "input": 1.4,
+        "output": 4.4
+      },
+      {
+        "name": "GLM-5",
+        "basis": "glm",
+        "input": 1.0,
+        "output": 3.2
+      },
+      {
+        "name": "GLM-4.7",
+        "basis": "glm",
+        "input": 0.6,
+        "output": 2.2
+      },
+      {
+        "name": "GLM-4.6",
+        "basis": "glm",
+        "input": 0.6,
+        "output": 2.2
+      },
+      {
+        "name": "GLM-4.7-FlashX",
+        "basis": "glm",
+        "input": 0.07,
+        "output": 0.4
+      },
+      {
+        "name": "GLM-4.5",
+        "basis": "glm",
+        "input": 0.6,
+        "output": 2.2
+      },
+      {
+        "name": "GLM-4.5-X",
+        "basis": "glm",
+        "input": 2.2,
+        "output": 8.9
+      },
+      {
+        "name": "GLM-4.5-Air",
+        "basis": "glm",
+        "input": 0.2,
+        "output": 1.1
+      },
+      {
+        "name": "GLM-4.5-AirX",
+        "basis": "glm",
+        "input": 1.1,
+        "output": 4.5
+      },
+      {
+        "name": "GLM-4-32B-0414-128K",
+        "basis": "glm",
+        "input": 0.1,
+        "output": 0.1
+      },
+      {
+        "name": "GLM-4.7-Flash",
+        "basis": "glm",
+        "input": 0,
+        "output": 0
+      },
+      {
+        "name": "GLM-4.5-Flash",
+        "basis": "glm",
+        "input": 0,
+        "output": 0
+      },
+      {
+        "name": "GLM-4.6V",
+        "basis": "glm",
+        "input": 0.3,
+        "output": 0.9
+      },
+      {
+        "name": "GLM-OCR",
+        "basis": "glm",
+        "input": 0.03,
+        "output": 0.03
+      },
+      {
+        "name": "GLM-4.6V-FlashX",
+        "basis": "glm",
+        "input": 0.04,
+        "output": 0.4
+      },
+      {
+        "name": "GLM-4.5V",
+        "basis": "glm",
+        "input": 0.6,
+        "output": 1.8
+      },
+      {
+        "name": "GLM-4.6V-Flash",
+        "basis": "glm",
+        "input": 0,
+        "output": 0
+      }
+    ],
+    "checked": "2026-12-30",
+    "retained": false
+  },
+  "MiniMax": {
+    "source": "https://platform.minimax.io/docs/pricing/overview",
+    "rates": [
+      {
+        "name": "MiniMax-M4",
+        "basis": "minimax",
+        "input": 0.8,
+        "output": 3.1
+      },
+      {
+        "name": "MiniMax-M4-Highspeed",
+        "basis": "minimax",
+        "input": 1.6,
+        "output": 6.2
+      },
+      {
+        "name": "MiniMax-M3.1-Flash",
+        "basis": "minimax",
+        "input": 0.15,
+        "output": 0.6
+      },
+      {
+        "name": "MiniMax-H3",
+        "basis": "h3",
+        "resolution": "2k",
+        "output": 0.13
+      },
+      {
+        "name": "MiniMax-H3",
+        "basis": "h3",
+        "resolution": "768p",
+        "output": 0.08
+      },
+      {
+        "name": "MiniMax-H3-Highspeed",
+        "basis": "h3",
+        "resolution": "768p",
+        "output": 0.06
+      },
+      {
+        "name": "MiniMax-H3-Highspeed",
+        "basis": "h3",
+        "resolution": "480p",
+        "output": 0.04
+      },
+      {
+        "name": "MiniMax-H3-Lite",
+        "basis": "h3",
+        "resolution": "768p",
+        "output": 0.04
+      },
+      {
+        "name": "MiniMax-H3-Lite",
+        "basis": "h3",
+        "resolution": "480p",
+        "output": 0.025
+      }
+    ],
+    "checked": "2026-12-30",
+    "retained": false
+  },
+  "OpenAI": {
+    "rates": [
+      {
+        "name": "gpt-6.3-astra",
+        "basis": "short",
+        "input": 8.0,
+        "output": 40.0
+      },
+      {
+        "name": "gpt-6.2-sol",
+        "basis": "short",
+        "input": 2.0,
+        "output": 10.0
+      },
+      {
+        "name": "gpt-6.1-terra",
+        "basis": "short",
+        "input": 1.0,
+        "output": 5.0
+      },
+      {
+        "name": "gpt-6-luna",
+        "basis": "short",
+        "input": 0.1,
+        "output": 0.5
+      },
+      {
+        "name": "gpt-image-2.6-sunburst",
+        "basis": "image",
+        "input": 8.0,
+        "output": 30.0
+      },
+      {
+        "name": "gpt-image-2.6-flare",
+        "basis": "image",
+        "input": 8.0,
+        "output": 30.0
+      },
+      {
+        "name": "gpt-live-1.2",
+        "basis": "live",
+        "output": 0.05
+      },
+      {
+        "name": "gpt-realtime-translate",
+        "basis": "translate",
+        "output": 0.034
+      },
+      {
+        "name": "gpt-live-transcribe",
+        "basis": "transcribe",
+        "output": 0.017
+      }
+    ],
+    "checked": "2026-12-30",
+    "source": "https://developers.openai.com/api/docs/pricing",
+    "retained": false
+  },
+  "Anthropic": {
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "rates": [
+      {
+        "name": "Claude Fable 5.2",
+        "basis": "base",
+        "input": 8.0,
+        "output": 40.0
+      },
+      {
+        "name": "Claude Opus 5.6",
+        "basis": "base",
+        "input": 4.0,
+        "output": 20.0
+      },
+      {
+        "name": "Claude Sonnet 5.6",
+        "basis": "base",
+        "input": 2.0,
+        "output": 10.0
+      }
+    ],
+    "checked": "2026-12-30",
+    "retained": false
+  },
+  "Google": {
+    "source": "https://aistudio.google.com/docs/pricing",
+    "rates": [
+      {
+        "name": "gemini-4-carbon",
+        "basis": "standard",
+        "input": 4.0,
+        "output": 20.0
+      },
+      {
+        "name": "gemini-4-neon",
+        "basis": "standard",
+        "input": 3.0,
+        "output": 15.0
+      },
+      {
+        "name": "gemini-4-hydrogen",
+        "basis": "standard",
+        "input": 1.5,
+        "output": 7.5
+      },
+      {
+        "name": "gemini-helium",
+        "basis": "standard",
+        "input": 1.5,
+        "output": 7.5
+      },
+      {
+        "name": "gemini-omni-1.2-flash",
+        "basis": "omni",
+        "resolution": "720p",
+        "tokens": 5792,
+        "output": 12.0
+      }
+    ],
+    "checked": "2026-12-30",
+    "retained": false
+  },
+  "Grok": {
+    "source": "https://docs.grok.com/developers/models/grok-imagine-video-1.5",
+    "rates": [
+      {
+        "name": "grok-imagine-video-1.5",
+        "basis": "output",
+        "output": 0.08
+      }
+    ],
+    "checked": "2026-12-30",
+    "retained": false
+  },
+  "Alibaba Cloud": {
+    "rates": [
+      {
+        "name": "qwen4-max",
+        "band": "0<Token≤1M",
+        "input": 1.5,
+        "basis": "qwen",
+        "output": 4.5
+      },
+      {
+        "name": "qwen3.8-max",
+        "band": "0<Token≤1M",
+        "input": 2.0,
+        "basis": "qwen",
+        "output": 6.0
+      },
+      {
+        "name": "qwen3.8-max-0902",
+        "band": "0<Token≤1M",
+        "input": 2.0,
+        "basis": "qwen",
+        "output": 6.0
+      },
+      {
+        "name": "qwen3.7-max",
+        "band": "0<Token≤1M",
+        "input": 2.5,
+        "basis": "qwen",
+        "output": 7.5
+      },
+      {
+        "name": "qwen3.7-max-2026-06-08",
+        "band": "0<Token≤1M",
+        "input": 2.5,
+        "basis": "qwen",
+        "output": 7.5
+      },
+      {
+        "name": "qwen3.7-max-2026-05-20",
+        "band": "0<Token≤1M",
+        "input": 2.5,
+        "basis": "qwen",
+        "output": 7.5
+      },
+      {
+        "name": "qwen3.7-max-preview",
+        "band": "0<Token≤1M",
+        "input": 2.5,
+        "basis": "qwen",
+        "output": 7.5
+      },
+      {
+        "name": "qwen3.7-max-2026-05-17",
+        "band": "0<Token≤1M",
+        "input": 2.5,
+        "basis": "qwen",
+        "output": 7.5
+      },
+      {
+        "name": "qwen3.7-plus-2026-05-26",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen",
+        "output": 1.6
+      },
+      {
+        "name": "qwen3.7-plus-2026-05-26",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen",
+        "output": 4.8
+      },
+      {
+        "name": "qwen3.6-plus",
+        "band": "0<Token≤256K",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 3.0
+      },
+      {
+        "name": "qwen3.6-plus",
+        "band": "256K<Token≤1M",
+        "input": 2.0,
+        "basis": "qwen",
+        "output": 6.0
+      },
+      {
+        "name": "qwen3.6-plus-2026-04-02",
+        "band": "0<Token≤256K",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 3.0
+      },
+      {
+        "name": "qwen3.6-plus-2026-04-02",
+        "band": "256K<Token≤1M",
+        "input": 2.0,
+        "basis": "qwen",
+        "output": 6.0
+      },
+      {
+        "name": "qwen3.5-plus",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen",
+        "output": 2.4
+      },
+      {
+        "name": "qwen3.5-plus",
+        "band": "256K<Token≤1M",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 3.0
+      },
+      {
+        "name": "qwen3.5-plus-2026-04-20",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen",
+        "output": 2.4
+      },
+      {
+        "name": "qwen3.5-plus-2026-04-20",
+        "band": "256K<Token≤1M",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 3.0
+      },
+      {
+        "name": "qwen3.5-plus-2026-02-15",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen",
+        "output": 2.4
+      },
+      {
+        "name": "qwen3.5-plus-2026-02-15",
+        "band": "256K<Token≤1M",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 3.0
+      },
+      {
+        "name": "qwen-plus",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen-plain",
+        "output": 1.2
+      },
+      {
+        "name": "qwen-plus",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen-thinking",
+        "output": 4.0
+      },
+      {
+        "name": "qwen-plus",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen-plain",
+        "output": 3.6
+      },
+      {
+        "name": "qwen-plus",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen-thinking",
+        "output": 12.0
+      },
+      {
+        "name": "qwen-plus-latest",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen-plain",
+        "output": 1.2
+      },
+      {
+        "name": "qwen-plus-latest",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen-thinking",
+        "output": 4.0
+      },
+      {
+        "name": "qwen-plus-latest",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen-plain",
+        "output": 3.6
+      },
+      {
+        "name": "qwen-plus-latest",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen-thinking",
+        "output": 12.0
+      },
+      {
+        "name": "qwen-plus-2025-12-01",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen-plain",
+        "output": 1.2
+      },
+      {
+        "name": "qwen-plus-2025-12-01",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen-thinking",
+        "output": 4.0
+      },
+      {
+        "name": "qwen-plus-2025-12-01",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen-plain",
+        "output": 3.6
+      },
+      {
+        "name": "qwen-plus-2025-12-01",
+        "band": "256K<Token≤1M",
+        "input": 1.2,
+        "basis": "qwen-thinking",
+        "output": 12.0
+      },
+      {
+        "name": "qwen3.8-flash",
+        "band": "0<Token≤1M",
+        "input": 0.15,
+        "basis": "qwen",
+        "output": 0.47
+      },
+      {
+        "name": "qwen3.7-flash",
+        "band": "0<Token≤32K",
+        "input": 0.03,
+        "basis": "qwen",
+        "output": 0.13
+      },
+      {
+        "name": "qwen3.7-flash",
+        "band": "32K<Token≤256K",
+        "input": 0.1,
+        "basis": "qwen",
+        "output": 0.4
+      },
+      {
+        "name": "qwen3.7-flash",
+        "band": "256K<Token≤1M",
+        "input": 0.2,
+        "basis": "qwen",
+        "output": 0.8
+      },
+      {
+        "name": "qwen3.7-flash-2026-07-15",
+        "band": "0<Token≤32K",
+        "input": 0.03,
+        "basis": "qwen",
+        "output": 0.13
+      },
+      {
+        "name": "qwen3.7-flash-2026-07-15",
+        "band": "32K<Token≤256K",
+        "input": 0.1,
+        "basis": "qwen",
+        "output": 0.4
+      },
+      {
+        "name": "qwen3.7-flash-2026-07-15",
+        "band": "256K<Token≤1M",
+        "input": 0.2,
+        "basis": "qwen",
+        "output": 0.8
+      },
+      {
+        "name": "qwen3.6-flash",
+        "band": "0<Token≤256K",
+        "input": 0.25,
+        "basis": "qwen",
+        "output": 1.5
+      },
+      {
+        "name": "qwen3.6-flash",
+        "band": "256K<Token≤1M",
+        "input": 1.0,
+        "basis": "qwen",
+        "output": 4.0
+      },
+      {
+        "name": "qwen3.6-flash-2026-04-16",
+        "band": "0<Token≤256K",
+        "input": 0.25,
+        "basis": "qwen",
+        "output": 1.5
+      },
+      {
+        "name": "qwen3.6-flash-2026-04-16",
+        "band": "256K<Token≤1M",
+        "input": 1.0,
+        "basis": "qwen",
+        "output": 4.0
+      },
+      {
+        "name": "qwen3.5-flash",
+        "band": "0<Token≤1M",
+        "input": 0.1,
+        "basis": "qwen",
+        "output": 0.4
+      },
+      {
+        "name": "qwen3.5-flash-2026-02-23",
+        "band": "0<Token≤1M",
+        "input": 0.1,
+        "basis": "qwen",
+        "output": 0.4
+      },
+      {
+        "name": "qwen-flash",
+        "band": "0<Token≤256K",
+        "input": 0.05,
+        "basis": "qwen",
+        "output": 0.4
+      },
+      {
+        "name": "qwen-flash",
+        "band": "256K<Token≤1M",
+        "input": 0.25,
+        "basis": "qwen",
+        "output": 2.0
+      },
+      {
+        "name": "qwen-flash-2025-07-28",
+        "band": "0<Token≤256K",
+        "input": 0.05,
+        "basis": "qwen",
+        "output": 0.4
+      },
+      {
+        "name": "qwen-flash-2025-07-28",
+        "band": "256K<Token≤1M",
+        "input": 0.25,
+        "basis": "qwen",
+        "output": 2.0
+      },
+      {
+        "name": "qwen3-coder-flash",
+        "band": "0<Token≤32K",
+        "input": 0.3,
+        "basis": "qwen",
+        "output": 1.5
+      },
+      {
+        "name": "qwen3-coder-flash",
+        "band": "32K<Token≤128K",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 2.5
+      },
+      {
+        "name": "qwen3-coder-flash",
+        "band": "128K<Token≤256K",
+        "input": 0.8,
+        "basis": "qwen",
+        "output": 4.0
+      },
+      {
+        "name": "qwen3-coder-flash",
+        "band": "256K<Token≤1M",
+        "input": 1.6,
+        "basis": "qwen",
+        "output": 9.6
+      },
+      {
+        "name": "qwen3-coder-flash-2025-07-28",
+        "band": "0<Token≤32K",
+        "input": 0.3,
+        "basis": "qwen",
+        "output": 1.5
+      },
+      {
+        "name": "qwen3-coder-flash-2025-07-28",
+        "band": "32K<Token≤128K",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 2.5
+      },
+      {
+        "name": "qwen3-coder-flash-2025-07-28",
+        "band": "128K<Token≤256K",
+        "input": 0.8,
+        "basis": "qwen",
+        "output": 4.0
+      },
+      {
+        "name": "qwen3-coder-flash-2025-07-28",
+        "band": "256K<Token≤1M",
+        "input": 1.6,
+        "basis": "qwen",
+        "output": 9.6
+      },
+      {
+        "name": "qwen4-35b-a3b",
+        "band": "0<Token≤1M",
+        "input": 0.06,
+        "basis": "qwen",
+        "output": 0.36
+      },
+      {
+        "name": "qwen3.8-2.4t-a95b",
+        "band": "0<Token≤1M",
+        "input": 2.0,
+        "basis": "qwen",
+        "output": 6.0
+      },
+      {
+        "name": "qwen3.8-27b",
+        "band": "0<Token≤1M",
+        "input": 0.5,
+        "basis": "qwen",
+        "output": 3.0
+      },
+      {
+        "name": "qwen3.6-35b-a3b",
+        "band": "0<Token≤256K",
+        "input": 0.375,
+        "basis": "qwen",
+        "output": 2.25
+      },
+      {
+        "name": "qwen3.6-27b",
+        "band": "0<Token≤256K",
+        "input": 0.6,
+        "basis": "qwen",
+        "output": 3.6
+      },
+      {
+        "name": "qwen3.5-397b-a17b",
+        "band": "0<Token≤256K",
+        "input": 0.6,
+        "basis": "qwen",
+        "output": 3.6
+      },
+      {
+        "name": "qwen3.5-122b-a10b",
+        "band": "0<Token≤256K",
+        "input": 0.4,
+        "basis": "qwen",
+        "output": 3.2
+      },
+      {
+        "name": "qwen3.5-27b",
+        "band": "0<Token≤256K",
+        "input": 0.3,
+        "basis": "qwen",
+        "output": 2.4
+      },
+      {
+        "name": "qwen3.5-35b-a3b",
+        "band": "0<Token≤256K",
+        "input": 0.25,
+        "basis": "qwen",
+        "output": 2.0
+      },
+      {
+        "name": "qwen3-asr-flash-filetrans",
+        "basis": "qwen-asr",
+        "output": 3.5e-05
+      },
+      {
+        "name": "qwen3-asr-flash",
+        "basis": "qwen-asr",
+        "output": 3.5e-05
+      },
+      {
+        "name": "qwen3-asr-flash-realtime",
+        "basis": "qwen-asr-realtime",
+        "output": 9e-05
+      },
+      {
+        "name": "qwen3-tts-flash",
+        "basis": "qwen-tts",
+        "output": 0.1
+      },
+      {
+        "name": "qwen3-tts-flash-realtime",
+        "basis": "qwen-tts-realtime",
+        "output": 0.13
+      },
+      {
+        "name": "wan2.7-t2v-2026-06-12",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.7-t2v-2026-06-12",
+        "basis": "wan-t2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "wan2.7-t2v-2026-04-25",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.7-t2v-2026-04-25",
+        "basis": "wan-t2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "wan2.7-t2v",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.7-t2v",
+        "basis": "wan-t2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "wan2.6-t2v",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.6-t2v",
+        "basis": "wan-t2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "wan2.5-t2v-preview",
+        "basis": "wan-t2v",
+        "resolution": "480p",
+        "output": 0.05
+      },
+      {
+        "name": "wan2.5-t2v-preview",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.5-t2v-preview",
+        "basis": "wan-t2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "wan2.2-t2v-plus",
+        "basis": "wan-t2v",
+        "resolution": "480p",
+        "output": 0.02
+      },
+      {
+        "name": "wan2.2-t2v-plus",
+        "basis": "wan-t2v",
+        "resolution": "1080p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.1-t2v-turbo",
+        "basis": "wan-t2v",
+        "resolution": "480p",
+        "output": 0.036
+      },
+      {
+        "name": "wan2.1-t2v-turbo",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.036
+      },
+      {
+        "name": "wan2.1-t2v-plus",
+        "basis": "wan-t2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.7-i2v-2026-04-25",
+        "basis": "wanx-i2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.7-i2v-2026-04-25",
+        "basis": "wanx-i2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "wan2.7-i2v",
+        "basis": "wanx-i2v",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan2.7-i2v",
+        "basis": "wanx-i2v",
+        "resolution": "1080p",
+        "output": 0.15
+      },
+      {
+        "name": "happywan-prime",
+        "basis": "happywan-video-generation",
+        "resolution": "480p",
+        "output": 0.068,
+        "input": 0.0408
+      },
+      {
+        "name": "happywan-prime",
+        "basis": "happywan-video-generation",
+        "resolution": "720p",
+        "output": 0.14,
+        "input": 0.084
+      },
+      {
+        "name": "happywan-prime",
+        "basis": "happywan-video-generation",
+        "resolution": "1080p",
+        "output": 0.28,
+        "input": 0.168
+      },
+      {
+        "name": "happywan-prime",
+        "basis": "happywan-video-generation",
+        "resolution": "4k",
+        "output": 0.51,
+        "input": 0.31
+      },
+      {
+        "name": "happywan-prime",
+        "basis": "happywan-video-generation",
+        "resolution": "4k hdr",
+        "output": 0.59,
+        "input": 0.31
+      },
+      {
+        "name": "happywan",
+        "basis": "happywan-video-generation",
+        "resolution": "480p",
+        "output": 0.05,
+        "input": 0.05
+      },
+      {
+        "name": "happywan",
+        "basis": "happywan-video-generation",
+        "resolution": "720p",
+        "output": 0.1,
+        "input": 0.1
+      },
+      {
+        "name": "happywan",
+        "basis": "happywan-video-generation",
+        "resolution": "1080p",
+        "output": 0.2,
+        "input": 0.2
+      },
+      {
+        "name": "qwen-image-3.5",
+        "basis": "qwen-image-generation-and-editing",
+        "resolution": "1k",
+        "output": 0.012,
+        "input": 0.008
+      },
+      {
+        "name": "qwen-image-3.5",
+        "basis": "qwen-image-generation-and-editing",
+        "resolution": "2k",
+        "output": 0.024,
+        "input": 0.008
+      },
+      {
+        "name": "qwen-image-3.0-pro",
+        "basis": "qwen-image-generation-and-editing",
+        "resolution": "1k",
+        "output": 0.04,
+        "input": 0.003
+      },
+      {
+        "name": "qwen-image-3.0-pro",
+        "basis": "qwen-image-generation-and-editing",
+        "resolution": "2k",
+        "output": 0.075,
+        "input": 0.003
+      },
+      {
+        "name": "qwen-image-3.0",
+        "basis": "qwen-image-generation-and-editing",
+        "resolution": "1k",
+        "output": 0.03,
+        "input": 0.003
+      },
+      {
+        "name": "qwen-image-3.0",
+        "basis": "qwen-image-generation-and-editing",
+        "resolution": "2k",
+        "output": 0.03,
+        "input": 0.003
+      },
+      {
+        "name": "wan3.0-video-prime",
+        "basis": "duration",
+        "resolution": "480p",
+        "output": 0.068
+      },
+      {
+        "name": "wan3.0-video-prime",
+        "basis": "duration",
+        "resolution": "720p",
+        "output": 0.14
+      },
+      {
+        "name": "wan3.0-video-prime",
+        "basis": "duration",
+        "resolution": "1080p",
+        "output": 0.28
+      },
+      {
+        "name": "wan3.0-video",
+        "basis": "duration",
+        "resolution": "480p",
+        "output": 0.05
+      },
+      {
+        "name": "wan3.0-video",
+        "basis": "duration",
+        "resolution": "720p",
+        "output": 0.1
+      },
+      {
+        "name": "wan3.0-video",
+        "basis": "duration",
+        "resolution": "1080p",
+        "output": 0.2
+      }
+    ],
+    "checked": "2026-12-30",
+    "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "retained": false
+  }
+}

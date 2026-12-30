@@ -1,0 +1,562 @@
+/* The archive and each benchmark have their own units, cutoffs and rank order. */
+(function (root) {
+  "use strict";
+
+  const DAY = 86400;
+  function heat(snapshot, days) {
+    const start = snapshot.end - days * DAY;
+    const results = new Map(), visited = new Set();
+    const sorted = [...snapshot.articles].sort((a, b) => b.at - a.at);
+    for (const doc of sorted) {
+      if (doc.at < start - days * DAY || doc.at > snapshot.end || visited.has(doc.url)) continue;
+      visited.add(doc.url);
+      for (const name of new Set(doc.models)) {
+        if (!results.has(name)) {
+          results.set(name, { name, count: 0, previous: 0, bins: Array(days).fill(0), docs: [] });
+        }
+        const item = results.get(name);
+        if (doc.at < start) item.previous++;
+        else {
+          item.count++;
+          item.docs.push(doc);
+          item.bins[Math.min(days - 1, Math.floor((doc.at - start) / DAY))]++;
+        }
+      }
+    }
+    return [...results.values()].filter(item => item.count)
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "en"));
+  }
+
+  // Match a version before falling back to a labelled family or topic.
+  // A mention of the provider alone never identifies the model.
+  function normal(text) {
+    return text.normalize("NFKC").toLowerCase().replace(/[‐‑‒–—−]/g, "-")
+      .replace(/([a-z])[- ](?=\d)/g, "$1").replace(/[^a-z0-9.\u4e00-\u9fff]+/g, " ").trim();
+  }
+  const categories = {
+    "asr-zh": /\b(asr|speech (recognition|to text)|transcrib\w*|transcript\w*|whisper\w*)\b|语音识别|语音转写/i,
+    agent: /\b(agentic|ai agents?|computer use|tool use|tool calling)\b|智能体|工具调用/i,
+    swe: /\b(swe bench|automated repair|coding agents?|bug fix\w*)\b|代码修复|编程智能体/i,
+    webdev: /\b(web apps?|web development|frontend|webdev|front end|react)\b|前端开发|网页生成/i,
+    image: /\b(text to image|image (generation|models?|editing)|stable diffusion|diffusion models?)\b|文生图|图像生成|图像编辑/i,
+    video: /\b((text|image) to video|video (models?|generation|generator|editing|diffusion))\b|文生视频|图生视频|视频生成|视频编辑|视频合成/i,
+    arc2: /\b(arc agi|abstract reasoning|visual reasoning|reasoning (models?|tasks?))\b|抽象推理|推理模型/i,
+    "tts-en": /\b(tts|text to speech|speech synthesis|voice synthesis)\b|语音合成|文字转语音/i,
+    mmmu: /\b(mmmu|multimodal|vision language|vlms?)\b|图文推理|多模态|视觉语言/i,
+    helm: /\b(helm|mmlu|gsm8k|benchmark\w*|llm evaluation)\b|模型评测|大模型评估/i,
+    arena: /\b(chatbot arena|lmarena|arena|human preference|preference model)\b|人类偏好|对战评测/i,
+  };
+  function modelQuery(name) {
+    const label = name.replace(/ w\/o tools$/i, "");
+    const short = label.replace(/^[a-z0-9_-]+\//i, "");
+    // Generic repository names alone would match unrelated articles.
+    if (label !== short && /^[a-z]+$/i.test(short)) return label;
+    return short.replace(/-hf$/i, "")
+      .replace(/^(Anthropic|Meta) /i, "").replace(/ \(.*\)$/i, "").trim();
+  }
+  function related(articles, item, key) {
+    const query = modelQuery(item.name);
+    const value = normal(query);
+    const alias = { "asr-en": "asr-zh", "tts-zh": "tts-en", "arena-zh": "arena", vision: "mmmu",
+      arc3: "arc2", i2v: "video", "video-edit": "video", "image-edit": "image" };
+    const topicKey = alias[key] || key;
+    const specialist = ["asr-zh", "tts-en", "image", "video"].includes(topicKey);
+    const family = /^(gpt|gemini|claude|deepseek|llama|gemma|qwen|mistral|amazon nova|kimi|grok|mimo|whisper)(?=[ \d.]|$)/.exec(value)?.[1];
+    const parts = (word) => word.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+    const model = new RegExp("(?:^|[^a-z0-9])" + parts(value) + "(?![a-z0-9]|\\.\\d)");
+    const series = family && new RegExp("(?:^|[^a-z0-9])" + parts(family) + "(?=$|[^a-z])");
+    const category = categories[topicKey];
+    const direct = [], broader = [], topic = [];
+    for (const article of articles) {
+      if (model.test(article.match)) direct.push(article);
+      else if (series?.test(article.match) && (!specialist || category?.test(article.match))) broader.push(article);
+      else if (category?.test(article.match)) topic.push(article);
+    }
+    if (direct.length) return { label: "标题含模型名", docs: direct };
+    if (broader.length) return { label: "同系列文章", docs: broader };
+    return { label: "相关任务文章", docs: topic };
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports = { heat, normal, related, modelQuery };
+    return;
+  }
+
+  const panel = document.getElementById("rank-board");
+  if (!panel) return;
+  const byId = name => document.getElementById("rank-" + name);
+  const snapshot = JSON.parse(panel.dataset.window);
+  const boards = JSON.parse(panel.dataset.scores);
+  const tasks = JSON.parse(panel.dataset.tasks);
+  const controls = [...document.querySelectorAll("[data-rank-group]")];
+  const options = byId("options"), list = byId("rows"), detail = byId("detail");
+  const models = { 7: heat(snapshot, 7), 30: heat(snapshot, 30) };
+  const sources = { arxiv: "arXiv", hacker_news: "Hacker News", blogs_podcasts: "博客与播客",
+    juejin: "掘金", github_trending: "GitHub" };
+  const winners = [...byId("podium").querySelectorAll(".rank-winner")];
+  let catalog, selected, days, task, featured, generation = 0;
+
+  function node(tag, style, text) {
+    const el = document.createElement(tag);
+    if (style) el.className = style;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function link(text, url) {
+    const el = node("a", "", text);
+    el.href = url;
+    return el;
+  }
+  function subpage(path, query) {
+    return path + "?" + new URLSearchParams(query).toString();
+  }
+  function getCatalog() {
+    if (!catalog) {
+      catalog = fetch("/pagefind/catalog.json", { cache: "no-cache", credentials: "same-origin" })
+        .then(response => {
+          if (!response.ok) throw Error("catalog unavailable");
+          return response.json();
+        }).then(data => Object.values(root.AIStackSearch.validateCatalog(data).records)
+          .filter(row => /^\/posts\/[^/?#]+\/$/.test(row.url))
+          .map(row => ({ ...row, match: normal(row.title) }))
+          .sort((a, b) => b.date.localeCompare(a.date)));
+    }
+    return catalog;
+  }
+  function docs(items, label, explanation, query) {
+    byId("evidence-title").textContent = label + (items.length ? " · " + items.length + " 篇" : "");
+    byId("explanation").textContent = explanation;
+    byId("explanation").hidden = !explanation;
+    const links = byId("links"), more = byId("more");
+    links.replaceChildren();
+    const search = link("全文搜索 " + query + " ↗", subpage(panel.dataset.search, { q: query }));
+    more.replaceChildren(search);
+    const next = node("button", "", "显示更多文章 ↓");
+    next.type = "button";
+    let page = 0;
+    function append() {
+      const first = page * 4;
+      for (const article of items.slice(first, first + 4)) {
+        const anchor = link("", article.url);
+        const source = sources[article.source] || article.source;
+        anchor.append(node("strong", "", article.title));
+        if (article.excerpt) {
+          const line = node("span", "rank-quote");
+          line.append(node("small", "", article.rewrite ? "转写" : "原文"), article.excerpt);
+          anchor.append(line);
+        }
+        if (article.summary && !article.summary.startsWith("仅收录标题")) {
+          anchor.append(node("span", "rank-quote", article.summary));
+        }
+        anchor.append(node("span", "site-meta-text", source + " · " + article.date));
+        const li = node("li");
+        li.append(anchor);
+        links.append(li);
+      }
+      next.hidden = ++page * 4 >= items.length;
+      if (page > 1) links.children[first]?.firstChild.focus();
+    }
+    next.addEventListener("click", append);
+    more.prepend(next);
+    append();
+  }
+  function displayScore(item) {
+    if (!task) return item.count + " 篇";
+    const digits = !task.unit ? 0 : ["mmmu", "swe", "arc2", "arc3"].includes(task.key) ? 1 : 2;
+    return item.score.toLocaleString("en", { minimumFractionDigits: digits, maximumFractionDigits: 6 }) + task.unit;
+  }
+  function identity(item) {
+    // A publisher can list several configurations with identical display names.
+    return item.record || item.name;
+  }
+  function sizeLabel(item) {
+    if (item.size_b) return "榜单规格 " + item.size_b + "B";
+    const spec = root.AIStackCatalog.specification(item.name.split("/").pop());
+    return [spec.size && "标称 " + spec.size, spec.active && "激活 " + spec.active,
+      spec.effective && "有效 " + spec.effective].filter(Boolean).join(" · ");
+  }
+  const costs = {
+    task: ["次", "text", "对话长度、工具和推理设置"],
+    image: ["张", "picture", "图像尺寸和质量"],
+    video: ["条", "video", "时长、分辨率和输入素材"],
+  };
+  function costLink(item, full = false) {
+    const board = boards[task.key];
+    const unit = costs[board.cost_unit][0];
+    const amount = item.p50_usd == null ? "—" : "$" + item.p50_usd.toLocaleString("en-US",
+      { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+    const label = item.p50_usd == null ? "未公开成本" : "成本中位数 " + amount + " / " + unit;
+    const date = (board.retained ? "沿用 " : "核验 ") + board.checked;
+    const anchor = link(full ? label : amount, task.url);
+    anchor.className = full ? "rank-observed" : "rank-cost";
+    anchor.append(node("small", "", full ? "Arena P50 ↗ · " + date : "Arena ↗"));
+    anchor.title = item.name + " · " + label + " · Arena P50 · " + date;
+    anchor.setAttribute("aria-label", anchor.title);
+    return anchor;
+  }
+  function change(item) {
+    const delta = item.count - item.previous;
+    return delta ? (delta > 0 ? "+" : "−") + Math.abs(delta) : "持平";
+  }
+  async function showDetails(item) {
+    const token = ++generation;
+    const summary = byId("summary");
+    summary.replaceChildren();
+    const label = task ? task.title + " · " + task.label : "近 " + days + " 天 · 模型系列";
+    const score = node("div", "rank-score");
+    score.append(node("strong", "", displayScore(item)));
+    summary.append(node("span", "rank-subtitle", label),
+      node("h2", "site-section-title", item.name), score);
+    summary.querySelector("h2").id = "rank-model";
+    if (!task) {
+      score.append(node("span", "", "前 " + days + " 天 " + item.previous + " 篇"));
+      docs(item.docs, "提及文章", "", item.name);
+      return;
+    }
+    const key = task.key;
+    if (sizeLabel(item)) summary.append(node("div", "rank-size", sizeLabel(item)));
+    if (item.record) summary.append(node("div", "rank-subtitle", "榜单条目 " + item.record));
+    score.append(node("span", "", task.metric + (task.lower ? " · 越低越好" : " · 越高越好")));
+    if (annotation(item)) summary.append(node("strong", "rank-subtitle", annotation(item)));
+    const outbound = node("div", "rank-outbound");
+    outbound.append(link("官方榜单 ↗", task.url));
+    if (item.url) outbound.append(link("模型资料 ↗", item.url));
+    summary.append(outbound);
+    const query = modelQuery(item.name);
+    if (boards[key].cost_unit) summary.append(costLink(item, true));
+    const rate = root.AIStackPrices.miniature(item.name);
+    if (rate) summary.append(rate);
+    const catalogLink = link("查找版本和参数量 ↗", subpage(location.pathname, { board: "catalog", q: query }));
+    catalogLink.className = "rank-specs";
+    summary.append(catalogLink);
+    docs([], "关联文章", "正在匹配站内标题…", query);
+    try {
+      const articles = await getCatalog();
+      if (token !== generation) return;
+      const results = related(articles, item, key);
+      const note = results.docs.length === 0 ? "暂无相关标题，可以继续检索文章正文。" :
+        results.label === "标题含模型名" ? "按名称匹配，文章中的版本和配置可能与评测不同。" :
+          "暂无该型号的标题命中。下列文章提供背景信息。";
+      docs(results.docs, results.label, note, query);
+    } catch {
+      catalog = null;
+      if (token === generation) docs([], "关联文章", "暂时无法读取文章目录。", query);
+    }
+  }
+  function select(item, focus) {
+    selected = identity(item);
+    for (const b of [...list.querySelectorAll("button"), ...winners]) {
+      b.setAttribute("aria-pressed", String(b.dataset.identity === selected));
+    }
+    detail.hidden = false;
+    detail.setAttribute("aria-labelledby", "rank-model");
+    showDetails(item);
+    if (focus && root.matchMedia("(max-width: 960px)").matches) {
+      byId("model").tabIndex = -1;
+      byId("model").focus({ preventScroll: true });
+      detail.scrollIntoView({ block: "start" });
+    } else if (focus && detail.getBoundingClientRect().top < 0) {
+      detail.scrollIntoView({ block: "start" });
+    }
+  }
+
+  function row(item, position, max) {
+    const entry = node("li");
+    const button = node("button", "rank-entry");
+    button.type = "button";
+    button.dataset.model = item.name;
+    button.dataset.identity = identity(item);
+    button.dataset.position = String(position);
+    button.setAttribute("aria-controls", "rank-detail");
+    const value = task ? [task.metric + " " + displayScore(item), annotation(item), sizeLabel(item),
+      item.record].filter(Boolean).join("，") :
+      displayScore(item) + "，较上期 " + change(item);
+    button.setAttribute("aria-label", "第 " + position + " 名，" + item.name + "，" + value);
+    button.append(node("span", "rank-number", String(position).padStart(2, "0")));
+    const title = node("span", "rank-name", item.name);
+    if (annotation(item)) title.append(node("small", "", annotation(item)));
+    if (task && sizeLabel(item)) title.append(node("span", "rank-size", sizeLabel(item)));
+    if (item.record) title.append(node("span", "rank-size", "榜单编号 " + item.record.split("-").pop()));
+    button.append(title);
+    const chart = node("span", task ? "rank-meter" : "rank-spark");
+    chart.setAttribute("aria-hidden", "true");
+    if (task) {
+      const fill = node("i");
+      fill.style.width = 100 * item.score / max + "%";
+      chart.append(fill);
+    } else {
+      const peak = Math.max(...item.bins);
+      for (const n of item.bins) {
+        const bar = node("i");
+        if (n) bar.style.height = 100 * n / peak + "%";
+        chart.append(bar);
+      }
+    }
+    button.append(chart, node("span", "rank-value", displayScore(item)));
+    if (!task) {
+      const color = item.count > item.previous ? "up" : item.count < item.previous ? "down" : "";
+      button.append(node("span", "rank-delta " + color, change(item)));
+    }
+    button.addEventListener("click", () => {
+      select(item, true);
+      address();
+    });
+    entry.append(button);
+    if (task && boards[task.key].cost_unit) entry.append(costLink(item));
+    return entry;
+  }
+
+  function address() {
+    const url = new URL(location.pathname, location.href);
+    url.searchParams.set("board", task ? task.key : "heat");
+    if (featured) url.searchParams.set("view", "featured");
+    if (!task && days === 7) url.searchParams.set("days", "7");
+    if (selected) url.searchParams.set("model", selected);
+    if (url.href !== location.href) history.pushState(null, "", url);
+  }
+
+  function annotation(item) {
+    if (item.author) return "作者报分";
+    if (item.preliminary) return "初步成绩";
+    if (item.team_checked) return "团队已核查";
+    return "";
+  }
+
+  function renderChoices(group) {
+    const choices = task ? tasks.filter(t => featured ? t.feature : t.group === group) :
+      [7, 30].map(n => ({ key: n, label: n + " 天" }));
+    options.replaceChildren();
+    for (const choice of choices) {
+      const active = choice.key === (task?.key || days);
+      const button = node("button", "", choice.label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(active));
+      button.setAttribute("aria-controls", "rank-podium rank-rows");
+      button.addEventListener("click", () => {
+        if (active) return;
+        const next = new URLSearchParams({ board: task ? choice.key : "heat" });
+        if (featured) next.set("view", "featured");
+        if (!task) {
+          next.set("days", String(choice.key));
+          if (selected) next.set("model", selected);
+        }
+        render(next);
+        address();
+        options.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      });
+      if (!task) {
+        options.append(button);
+        continue;
+      }
+      const frame = node("div", "rank-task");
+      frame.dataset.active = String(active);
+      frame.dataset.group = choice.group;
+      frame.dataset.key = choice.key;
+      const metric = choice.metric + (choice.lower ? " ↓" : " ↑");
+      button.append(node("span", "rank-unit", metric));
+      frame.append(button, node("p", "", choice.hint), link(choice.title + " ↗", choice.url));
+      frame.querySelector("a").setAttribute("aria-label", choice.label + " · " + choice.title + " 官方榜单");
+      const scores = boards[choice.key];
+      const stamp = node("span", "rank-stamp", scores.retained ? "沿用 " + scores.checked : scores.as_of);
+      if (scores.retained) stamp.classList.add("retained");
+      frame.append(stamp);
+      options.append(frame);
+    }
+  }
+
+  function showPodium(rows, positions) {
+    byId("podium").hidden = rows.length === 0;
+    winners.forEach((button, index) => {
+      const item = rows[index];
+      button.hidden = !item;
+      if (!item) return;
+      const place = positions[index];
+      const badge = annotation(item);
+      button.dataset.model = item.name;
+      button.dataset.identity = identity(item);
+      button.dataset.medal = String(place);
+      button.querySelector(".rank-medal").textContent = place;
+      const name = button.querySelector(".rank-winner__name");
+      name.textContent = item.name;
+      button.title = item.name;
+      const result = button.querySelector(".rank-winner__result");
+      result.replaceChildren(node("b", "", displayScore(item)));
+      const note = badge || (task ? task.metric : "较上期 " + change(item));
+      result.append(node("span", "", note));
+      button.setAttribute("aria-label", "第 " + place + " 名，" + item.name + "，" +
+        displayScore(item) + "，" + note + "，查看资料和文章");
+      button.onclick = () => {
+        select(item, true);
+        address();
+        if (!root.matchMedia("(max-width: 960px)").matches) {
+          byId("model").tabIndex = -1;
+          byId("model").focus({ preventScroll: true });
+          detail.scrollIntoView({ block: "start" });
+        }
+      };
+    });
+  }
+
+  function filterBoard(rows, positions, max, hasCost, start) {
+    const filter = byId("filter"), sort = byId("sort");
+    const picks = byId("picks"), limit = 25;
+    filter.value = "";
+    sort.hidden = !hasCost;
+    let order = "score", page = Math.max(0, Math.floor(start / limit)), expanded = false;
+    const normalize = text => normal(text).replace(/\s/g, "");
+    const indexed = rows.map((item, i) => ({ item, position: positions[i], match: normalize(item.name) }));
+    function paginate(move = false) {
+      const count = list.children.length, pages = Math.ceil(count / limit);
+      byId("pages").hidden = count <= limit;
+      byId("prev").disabled = expanded || page === 0;
+      byId("next").disabled = expanded || page >= pages - 1;
+      byId("all").textContent = expanded ? "分页显示" : "展开全部";
+      byId("page").textContent = expanded ? "共 " + count + " 条" : (page + 1) + " / " + pages;
+      Array.from(list.children).forEach((li, idx) => {
+        li.hidden = !expanded && Math.floor(idx / limit) !== page;
+      });
+      if (move) {
+        list.querySelector("li:not([hidden]) button")?.focus({ preventScroll: true });
+        filter.scrollIntoView({ block: "start" });
+      }
+    }
+    function paint() {
+      const term = normalize(filter.value);
+      const shown = indexed.filter(r => !term || r.match.includes(term));
+      if (order === "price") shown.sort((a, b) =>
+        (a.item.p50_usd ?? Infinity) - (b.item.p50_usd ?? Infinity) || a.position - b.position);
+      byId("total").textContent = (term ? shown.length + " / " : "共 ") + rows.length + " 项";
+      for (const b of picks.children) b.setAttribute("aria-pressed", String(normalize(b.textContent) === term));
+      byId("unmatched").hidden = !!shown.length || !rows.length;
+      byId("catalog-link").href = subpage(location.pathname, { board: "catalog", q: filter.value });
+      byId("labels").hidden = !shown.length;
+      for (const button of sort.children) button.setAttribute("aria-pressed", String(button.dataset.sort === order));
+      list.replaceChildren(...shown.map(r => {
+        const entry = row(r.item, r.position, max);
+        entry.querySelector("button").setAttribute("aria-pressed", String(selected === identity(r.item)));
+        return entry;
+      }));
+      paginate();
+    }
+    function resetPage() { page = 0; paint(); }
+    filter.oninput = event => { if (!event.isComposing) resetPage(); };
+    filter.oncompositionend = resetPage;
+    for (const button of sort.children) button.onclick = () => { order = button.dataset.sort; resetPage(); };
+    byId("prev").onclick = () => { page--; paginate(true); };
+    byId("next").onclick = () => { page++; paginate(true); };
+    byId("all").onclick = () => { expanded = !expanded; page = 0; paginate(true); };
+    picks.replaceChildren();
+    const families = ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "Gemini", "Claude", "GPT", "Wan", "Kling", "Seedance", "Veo", "Whisper"];
+    if (task) for (const family of families) {
+      if (!indexed.some(r => r.match.includes(normalize(family)))) continue;
+      const b = node("button", "", family);
+      b.type = "button";
+      b.onclick = () => {
+        filter.value = b.getAttribute("aria-pressed") === "true" ? "" : family;
+        resetPage();
+      };
+      picks.append(b);
+    }
+    paint();
+  }
+
+  function render(params) {
+    const requested = params.get("board");
+    const view = requested === "prices" ? "API 价格" : requested === "catalog" ? "模型库" : "";
+    panel.hidden = !!view;
+    document.getElementById("price-room").hidden = requested !== "prices";
+    document.getElementById("model-catalog").hidden = requested !== "catalog";
+    const isHeat = requested === "heat" || (!requested && params.has("days"));
+    const matching = tasks.find(t => t.key === requested && boards[t.key]);
+    featured = !isHeat && (!matching || (matching.feature && params.get("view") === "featured"));
+    task = isHeat ? null : matching || tasks.find(t => t.feature);
+    days = params.get("days") === "7" ? 7 : 30;
+    const group = view || (featured ? "公开评测" : task?.group || "站内热度");
+    for (const control of controls) {
+      if (control.dataset.rankGroup === group) control.setAttribute("aria-current", "page");
+      else control.removeAttribute("aria-current");
+    }
+    if (view) {
+      generation++;
+      if (requested === "prices") root.AIStackPrices.show(params);
+      else root.AIStackCatalog.show(params);
+      return;
+    }
+    const board = task && boards[task.key];
+    const rows = task ? board.rows : models[days];
+    panel.dataset.mode = task ? task.key : "heat";
+    panel.dataset.group = task?.group || "站内热度";
+    panel.dataset.cost = board?.cost_unit || "none";
+    byId("title").textContent = task ? task.title + " · " + task.label : "模型系列热度";
+    const caption = byId("caption"), source = byId("source");
+    renderChoices(group);
+    const labels = byId("labels");
+    const names = task ? ["名次", "模型", task.lower ? "错误率 ↓" : "分值 ↑", task.metric] :
+      ["名次", "模型系列", "每日提及", "篇数", "较上期"];
+    labels.replaceChildren(...names.map(text => node("span", "", text)));
+    const costInfo = byId("cost-info");
+    costInfo.hidden = !board?.cost_unit;
+    if (board?.cost_unit) {
+      const [unit, kind, factors] = costs[board.cost_unit];
+      labels.append(node("span", "rank-cost-label", "中位成本 / " + unit));
+      costInfo.replaceChildren(link("Arena 成本中位数 P50 ↗", task.url),
+        " 按美元 / " + unit + " 显示，受" + factors + "影响。另见",
+        link("厂商 API 价目表 ↗", subpage(location.pathname, { board: "prices", kind })));
+    }
+    const localOrder = task && ["asr-zh", "mmmu", "arc2", "arc3", "swe"].includes(task.key);
+    if (task) {
+      const version = board.edition.startsWith("v") ? board.edition + " · " : "";
+      const dateType = { helm: "文件更新", mmmu: "最新参评", arc2: "最新模型", arc3: "最新模型", swe: "最新提交" };
+      const date = (dateType[task.key] || (version ? "版本日期" : "榜单更新")) + " " + board.as_of;
+      caption.replaceChildren(node("span", "rank-direction", task.metric + (task.lower ? " ↓ 越低越好" : " ↑ 越高越好")),
+        node("span", "", version + date), link("官方榜单 ↗", task.url));
+      if (task.method) caption.append(link("评测方法 ↗", task.method));
+      if (board.retained) caption.append(node("strong", "", "沿用 " + board.checked + " 核验结果"));
+      const extra = board.datasets ? "官方筛选器选中 " + board.datasets + " 个数据集，按所选语言的可用结果统计。" : "";
+      const order = localOrder ? "按该指标重排，同分并列。" : "同分保留原榜顺序。";
+      byId("explainer").textContent = task.description;
+      const costNote = board.cost_unit ? " 成本按 Arena 显示精度保留两位小数，最低显示 $0.01。计价样本不足 100 个、覆盖率不到一半或缺测时显示「—」。" : "";
+      byId("note").textContent = extra + "收录 " + rows.length + " 条记录，" + order +
+        "条形从零起，长度表示数值。筛选和成本排序只影响下方列表，前三席保留原排名。" + costNote;
+      source.textContent = date + " · 最近核验 " + board.checked + " · ";
+      source.append(link(task.title + " ↗", task.url));
+    } else {
+      const date = snapshot.end ? new Date(snapshot.end * 1000).toLocaleString("zh-CN",
+        { timeZone: "Asia/Shanghai", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+      caption.replaceChildren(node("span", "", "按站内提及篇数排序 · 与前 " + days + " 天比较"),
+        node("span", "", date ? "截至 " + date + " 北京时间" : "暂无快照"));
+      byId("explainer").textContent = "按趋势看板的事件时间，匹配文章标题和已核对的主题词。站内讨论量受收录范围影响，不能衡量模型能力。";
+      byId("note").textContent = "同名产品也计入该系列。每篇每个系列只计一次，一篇可提及多个系列。同篇数并列。小图按各行峰值显示每天的篇数。";
+      source.replaceChildren(link("趋势看板 ↗", panel.dataset.trends));
+    }
+    const max = task && task.unit === "%" && !task.lower ? 100 : Math.max(...rows.map(r => r.score || 0), 1);
+    const metric = task ? "score" : "count";
+    let rank = 0;
+    const positions = rows.map((item, i) => {
+      if (!i || (task && !localOrder) || item[metric] !== rows[i - 1][metric]) rank = i + 1;
+      return rank;
+    });
+    showPodium(rows, positions);
+    const index = rows.findIndex(item => identity(item) === params.get("model"));
+    filterBoard(rows, positions, max, !!board?.cost_unit, index);
+    byId("empty").hidden = rows.length > 0;
+    const requestedRow = rows[index] || rows[0];
+    if (requestedRow) select(requestedRow, false);
+    else {
+      selected = null;
+      generation++;
+      detail.hidden = true;
+      detail.removeAttribute("aria-labelledby");
+    }
+  }
+  for (const control of controls) {
+    control.addEventListener("click", event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.href !== control.href) history.pushState(null, "", control.href);
+      render(new URL(control.href).searchParams);
+    });
+  }
+  root.addEventListener("popstate", () => render(new URLSearchParams(location.search)));
+  render(new URLSearchParams(location.search));
+})(globalThis);
