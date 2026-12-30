@@ -461,6 +461,8 @@ jobs:
       - name: Build exact Hugo and Pagefind site
         run: |
           set -euo pipefail
+          # Optional anonymous read. No CI job or site write for a visitor's reaction.
+          python3 scripts/model_cheers.py
           cd blog
           hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
           cd ..

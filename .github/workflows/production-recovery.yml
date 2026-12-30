@@ -149,6 +149,8 @@ jobs:
             blog/static/data/lineage \
             blog/static/data/stack-trends \
             blog/static/data/tag-graph)"
+          # Optional anonymous read. No CI job or site write for a visitor's reaction.
+          python3 scripts/model_cheers.py
           cd blog
           hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
           cd ..
