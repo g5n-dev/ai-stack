@@ -102,7 +102,7 @@ python3 scripts/prepare_reading_model.py "$AI_STACK_READING_MODEL_DIR"
 - **新增文章**在上面的环境中运行 `bash scripts/run_local.sh --skip-build`。选句结果写进新文章的 `reading_hint`。新来源快报优先用连续的原文组成段落，记录句子位置、关系和分段。两种断段都可行时，由 Qwen 选择，模型不可用时沿用默认分段。篇首最多一句「编辑观点」，与原文分开。原有的全文证据转写仍使用已配置的 Messages 接口，调用可能产生费用。
 - **历史文章**用下面的第一行重排公开材料、更新 `blog/data/reading_guides.json`。这一步无需远程生成密钥，不改旧文章、不重新采集。第二行只核对现有选句，可以在未安装可选依赖的离线环境中单独运行。
 - **PR 测试**校验固定版本和文件摘要，在 CPU 上运行多语言检索、中英文各一份写作探针、分段选择和服务回收检查。整批共用一个临时服务，两份导读分别最多重试一次，分段只选一次。写作探针需要提交内的适配器和清单，缺少任何一项都会失败。测试失败时查看[模型评测与门槛](./READING_MODELS.md)。更换编码器时要重新评测、校准阈值并重建历史索引。
-- **完整刷新**默认启用本轮 GTE 与 Qwen。通过校验的适配器可用时，第一篇符合条件的新稿会启动写作服务。设置仓库变量 `AI_STACK_WRITER=off` 可关闭本地写作，沿用已有的来源解读路径。`AI_STACK_LOCAL_READING=off` 会跳过 GTE，缺少语义核验时也会跳过本地写作。下载、校验或生成失败时仍有来源材料与规则选句。运行结束清理临时权重。
+- **完整刷新**默认启用本轮 GTE 与 Qwen。通过校验的适配器可用时，第一篇有两种可行分段的新稿会启动写作服务。材料不足时保留原文和已有摘句。整批只选分段，不写入 Qwen 自拟文案。设置仓库变量 `AI_STACK_WRITER=off` 可关闭本地写作，沿用已有的来源解读路径。`AI_STACK_LOCAL_READING=off` 会跳过 GTE，缺少语义核验时也会跳过本地写作。下载、校验或推理失败时仍有原文与默认分段。运行结束清理临时权重。
 - **本地试用**于 Linux x86-64 环境执行 `AI_STACK_WRITER=on bash scripts/run_local.sh --skip-build`。只想验证模型且不产生文章时，用 `python3 scripts/check_writer.py "$AI_STACK_READING_MODEL_DIR"`。如待验适配器保存在工作树外，加上 `--release "$work/release"`。参数训练和导出见[本地训练说明](./READING_MODELS.md#本地训练与参数发布)。
 
 ```bash

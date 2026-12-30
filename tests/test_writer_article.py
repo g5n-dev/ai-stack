@@ -36,6 +36,7 @@ from scripts import build_reading_guides as audit
 from scripts import evaluate_writer, score_writer
 from scripts.check_writer import LAYOUT_STORY as STORY
 from scripts.check_writer import LAYOUT_TITLE as TITLE
+from scripts.check_writer import PROBES
 from scripts.generate_content import SuperEnhancedContentGenerator
 from scripts.writer_corpus import Lesson
 from scripts.writer_readback import article_readback
@@ -402,6 +403,10 @@ def test_scoring_checks_replayed_layout_opinion_and_article_set(tmp_path, monkey
     for key in ("CI", "GITHUB_ACTIONS"):
         monkeypatch.delenv(key, raising=False)
     lessons = [Lesson("news", source(title=TITLE + str(i)), {"guide": "UNUSED"}) for i in range(2)]
+    title, text = PROBES[0]
+    short = source(text, title)
+    assert not exclusion_reason(short) and article_plan(short) is None
+    lessons.append(Lesson("news", short, {"guide": "UNUSED"}))
     for module in (evaluate_writer, score_writer):
         monkeypatch.setattr(module, "collect", lambda: lessons)
         monkeypatch.setattr(module, "split", lambda rows: {"dev": rows})
@@ -450,14 +455,26 @@ def test_scoring_checks_replayed_layout_opinion_and_article_set(tmp_path, monkey
     assert run["starts"] == int(variant == "student")
     assert run["requests"] == run["sample"]["model_layouts"] == 2 * run["starts"]
     assert run["sample"]["perspectives"] == run["sample"]["article_outcomes"]["article"] == 2
-    first, second = score_writer.candidates(run)
+    assert run["sample"]["article_outcomes"]["source"] == 1
+    last = run["attempts"][-1]
+    assert last["article"] == short.key and last["task"] == "article"
+    assert last["article_data"] is None and last["prompt_digest"] == ""
+    assert last["attempts"] == [{"text": "", "error": "source_only"}]
+    candidates = score_writer.candidates(run)
+    first, second = (k for k, row in candidates.items() if row["outcome"] == "article")
     grades = {first: [4, 2, 1, 2], second: [2, 2, 2, 2]}
     scored = score_writer.score(run, grades)
     assert scored["fact_zero"] == 1 and scored["points"] == 9
+    assert scored["possible_eligible"] == 30 and scored["possible_accepted"] == 20
+    assert scored["source_only"] == 1
     assert scored["articles"][second]["credit"] == 0
     assert scored["articles"][first]["editorial_perspective"]
     assert scored["articles"][first]["model_layout"] == (variant == "student")
     assert "编码规范" not in json.dumps(scored, ensure_ascii=False)
+    mixed = copy.deepcopy(run)
+    mixed["attempts"][-1]["task"] = "guide"
+    with pytest.raises(ValueError, match="free prose|complete --articles"):
+        score_writer.candidates(mixed)
     for key, value in (("text", "篡改原句"), ("figure", {"rate": ["命中率", "50", "A"]})):
         corrupted = copy.deepcopy(run)
         corrupted["attempts"][0]["attempts"][0][key] = value

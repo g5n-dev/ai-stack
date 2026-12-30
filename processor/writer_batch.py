@@ -30,7 +30,7 @@ def write_article(
     draft: Callable[[str, int], bool],
     has_time: Callable[[int], bool],
 ) -> None:
-    """Use the same evidence and fallback decisions in a refresh and local review.
+    """Run free-prose trials for the integration probes and offline comparisons.
 
     A callback saves accepted sections as they finish. If an optional diagram
     times out, the caller still has the checked feature.
@@ -87,18 +87,11 @@ class BatchWriter:
             self.saved["other"] += 1
         else:
             hint = meta.get("reading_hint")
-            writer = hint.get("writer") if isinstance(hint, dict) else None
             article = hint.get("article") if isinstance(hint, dict) else None
             if isinstance(article, dict) and article.get("spans"):
                 self.saved["article"] += 1
                 if self.adapter and article.get("adapter") == self.adapter:
                     self.saved["layout"] += 1
-            elif (
-                isinstance(writer, dict) and self.adapter and writer.get("adapter") == self.adapter
-            ):
-                self.saved["feature" if "feature" in writer else "guide"] += 1
-                if "diagram" in writer:
-                    self.saved["diagram"] += 1
             else:
                 self.saved["source"] += 1
 
@@ -108,21 +101,18 @@ class BatchWriter:
         counts, saved = self.articles, self.saved
         starts = self.server.starts if self.server else 0
         requests = self.server.requests if self.server else 0
-        total = sum(
-            saved[k] for k in ("metadata", "source", "guide", "feature", "article", "other")
-        )
+        total = sum(saved[k] for k in ("metadata", "source", "article", "other"))
         logger.info("Writing decisions: articles=%s saved=%s", dict(counts), dict(saved))
         if path := os.environ.get("GITHUB_STEP_SUMMARY"):
             lines = (
                 "\n### 新稿写入 · Qwen3.5-0.8B\n\n"
-                "| 证据合格且有抽取模型 | 已请求生成 | 通过复核 | 写入导读 | 写入短文 | 附图解 |\n"
-                "| --- | --- | --- | --- | --- | --- |\n"
+                "| 可选择分段 | 提交模型 | 有效选择 | 写入原文选读 | 采用模型分段 |\n"
+                "| --- | --- | --- | --- | --- |\n"
                 f"| {counts['eligible']} | {counts['submitted']} | {counts['accepted']} | "
-                f"{saved['guide']} | {saved['feature']} | {saved['diagram']} |\n\n"
+                f"{saved['article']} | {saved['layout']} |\n\n"
                 f"共写入 {total} 篇，含标题线索 {saved['metadata']} 篇、保留来源 "
                 f"{saved['source']} 篇、其他写作流程 {saved['other']} 篇。"
-                f"原文选读 {saved['article']} 篇，模型参与分段 {saved['layout']} 篇。"
-                "图解随短文写入，不另计篇数。\n\n"
+                f"原文选读 {saved['article']} 篇，模型参与分段 {saved['layout']} 篇。\n\n"
                 f"服务启动 {starts} 次，请求 {requests} 次，运行 {self.elapsed_s} 秒。"
                 f"中断 {counts['interrupted']} 次，缺少抽取模型 {counts['no_ranker']} 篇。"
                 "这里统计本轮写入，最终上线以部署验证为准。\n"
@@ -161,7 +151,10 @@ class BatchWriter:
 
     def organize(self, material: Material, article: Article, ranker) -> dict:
         """A failed or unavailable tie-break preserves the deterministic article."""
-        if len(article.options) < 2 or ranker is None or self.stopped:
+        if len(article.options) < 2 or self.stopped:
+            return article.seal(material)
+        if ranker is None:
+            self.articles["no_ranker"] += 1
             return article.seal(material)
         self.articles["eligible"] += 1
         before = self.server.requests if self.server else 0
@@ -184,6 +177,7 @@ class BatchWriter:
         return article.seal(material)
 
     def write(self, material: Material, ranker) -> dict | None:
+        """Exercise the generative path for review. Refreshes use organize()."""
         if ranker is None:
             self.articles["no_ranker"] += 1
             return None
@@ -228,16 +222,14 @@ class BatchWriter:
 
 
 def prepare_reading(material: Material, ranker, writer: BatchWriter | None) -> dict:
-    """Only called for a new public source brief after its archive checks."""
+    """Keep the original evidence when there is no coherent article to arrange."""
     article = article_plan(material)
-    if article:
-        data = writer.organize(material, article, ranker) if writer else article.seal(material)
-        return {"article": data}
-    # Disconnected long material needs the source, not an invented bridge.
-    if writer and not supports_feature(material):
-        if result := writer.write(material, ranker):
-            return {"writer": result}
-    return {}
+    if article is None:
+        # The caller already retains the capture and any verified highlights.
+        # Passing a format check cannot establish factual fidelity for a new claim.
+        return {}
+    data = writer.organize(material, article, ranker) if writer else article.seal(material)
+    return {"article": data}
 
 
 @contextmanager

@@ -35,6 +35,8 @@ def _verify_readbacks(run: dict) -> dict:
         if rows:
             raise ValueError("missing article mode")
         return {}
+    if len(rows) != len(run["attempts"]):
+        raise ValueError("free prose in a source article batch")
     cohort = split(collect())[run["split"]]
     material = {r.material.key: r.material for r in cohort if eligible(r.material)}
     if len(cohort) != sample["articles"] or sample["skipped"] != len(cohort) - len(material):

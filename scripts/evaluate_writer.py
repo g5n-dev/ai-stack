@@ -24,7 +24,6 @@ from processor.reading_article import VERSION as ARTICLE_VERSION  # noqa: E402
 from processor.reading_article import article_plan  # noqa: E402
 from processor.reading_model import local_ranker  # noqa: E402
 from processor.writer_batch import BatchWriter, prepare_reading, write_article  # noqa: E402
-from processor.writer_prompt import supports_feature  # noqa: E402
 from processor.writer_review import (  # noqa: E402
     eligible,
     exclusion_reason,
@@ -204,7 +203,7 @@ def evaluate(args):
             m = lesson.material
             if not eligible(m):
                 continue
-            if structured and (extractive or supports_feature(m)):
+            if structured:
                 before = time.monotonic()
                 count = server.requests
                 data = prepare_reading(m, ranker, writer).get("article")

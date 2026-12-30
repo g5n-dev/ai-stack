@@ -34,7 +34,7 @@ from processor.writing import (
     target,
 )
 from scripts import evaluate_writer
-from scripts.check_writer import PROBES
+from scripts.check_writer import LAYOUT_STORY, LAYOUT_TITLE, PROBES
 from scripts.evaluate_writer import public_report
 from scripts.export_writer import tensor_map
 from scripts.generate_content import SuperEnhancedContentGenerator
@@ -557,8 +557,13 @@ def test_two_items_use_one_service_and_failures_never_restart_it(enable, monkeyp
     assert writer.articles == {"eligible": 4, "submitted": 2, "accepted": 2, "interrupted": 1}
 
 
-def test_refresh_reports_written_posts_and_hides_prompts(enable, monkeypatch, tmp_path):
-    title, text = PROBES[0]
+@pytest.mark.parametrize(
+    ("title", "text", "layouts"),
+    [(LAYOUT_TITLE, LAYOUT_STORY, 1), (*PROBES[0], 0), (*PROBES[1], 0)],
+)
+def test_refresh_reports_written_posts_and_hides_prompts(
+    enable, monkeypatch, tmp_path, title, text, layouts
+):
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     monkeypatch.setattr("processor.reading_model.local_ranker", Ranker)
@@ -576,11 +581,18 @@ def test_refresh_reports_written_posts_and_hides_prompts(enable, monkeypatch, tm
     with batch.writing_batch() as cli._writer:
         assert cli._generate_posts({"arxiv": [item]}) == 1
         assert cli._generate_posts({"arxiv": [item]}) == 0
-        assert cli._writer.articles["accepted"] == 1
-        assert cli._writer.saved == {"guide": 1}
+        assert cli._writer.articles["accepted"] == layouts
+        if layouts:
+            assert cli._writer.saved == {"article": 1, "layout": 1}
+            assert cli._writer.server.tasks == [("layout", 0)]
+        else:
+            assert cli._writer.saved == {"source": 1}
+            assert cli._writer.server is None
     result = summary.read_text()
-    assert "共写入 1 篇" in result and "服务启动 1 次，请求 1 次" in result
-    assert title not in result and GUIDE["lead"] not in result
+    assert "共写入 1 篇" in result
+    assert f"服务启动 {layouts} 次，请求 {layouts} 次" in result
+    assert f"原文选读 {layouts} 篇，模型参与分段 {layouts} 篇" in result
+    assert title not in result and text not in result and GUIDE["lead"] not in result
 
 
 def test_refresh_zero_eligible_does_not_start_a_service(enable, monkeypatch, tmp_path):
@@ -1424,10 +1436,9 @@ def test_quota_approved_markdown_preserves_original_and_never_accepts_a_crawler_
     assert "forged" not in markdown and text in markdown
     assert not analyze_post(markdown).fatal_reasons
     hint = markdown_frontmatter(markdown)["reading_hint"]
-    assert hint["writer"]["guide"] == GUIDE
-    validate_generated(
-        Material(title, text, hint["spans"], hint.get("outline", {})), hint["writer"]
-    )
+    assert hint["spans"] and valid_spans(text, hint["spans"])
+    assert "writer" not in hint and "article" not in hint
+    assert cli._writer.server is None
 
 
 def test_hugo_checks_generated_copy_and_does_not_repeat_opening_or_decision(tmp_path):
