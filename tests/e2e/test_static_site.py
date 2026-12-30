@@ -728,15 +728,19 @@ def test_graph_and_trends_share_a_window_and_rendering(
     technical = _technical_order(page, base, index, data)
     by_id = {row[0]: row for row in rows}
     assert ranking("#signal-list [data-topic-id]", "small") == [by_id[key] for key in technical]
-    is_day = window == "24h" and not expected and data.get("basis", {}).get("current", {}).get("total")
-    if is_day:
+    total = data.get("basis", {}).get("current", {}).get("total")
+    if window == "24h" and not expected and total is not None:
         kinds = json.loads(page.locator("[data-matrix-words]").get_attribute("data-kinds") or "{}")
         brands = sum(kinds.get(item["name"]) in {"机构", "品牌"} for item in data["discovery"])
         expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(brands))
         expect(page.locator("#signal-message")).to_be_hidden()
         expect(page.locator("#trend-matrix")).to_be_hidden()
-        expect(page.locator(".orbit-total strong")).to_have_text(str(data["basis"]["current"]["total"]))
-        expect(page.locator(".orbit-preview")).to_be_visible()
+        expect(page.locator(".orbit-total strong")).to_have_text(str(total))
+        if total:
+            expect(page.locator(".orbit-preview")).to_be_visible()
+        else:
+            expect(page.locator(".orbit-summary")).to_be_visible()
+            expect(page.locator(".orbit-times button, .orbit-preview[href]")).to_have_count(0)
         return
     expect(page.locator("[data-signal-filter=brands] span")).to_have_text(str(len(rows) - len(technical)))
     if not technical:
@@ -775,13 +779,20 @@ def test_graph_and_trends_share_a_window_and_rendering(
     topic = json.loads((base / index["topics"][selected["id"]]["path"]).read_text())
     end = datetime.fromisoformat(data["basis"]["as_of"].replace("Z", "+00:00"))
     start = end - timedelta(days={"24h": 1, "7d": 7, "30d": 30}[window])
-    assert [unquote(path) for path in page.locator(".detail-article-link").evaluate_all(
-        "links => links.map(a => a.getAttribute('href'))"
-    )] == [
-        unquote(entry["internal_url"])
+    # The graph serialises Unicode slugs, while the evidence can contain
+    # literal Chinese. Compare browser destinations, including the origin,
+    # query and fragment. A reserved escape such as %2F must stay escaped.
+    article_paths = [
+        entry["internal_url"]
         for entry in topic["evidence"]
         if start <= datetime.fromisoformat(entry["published_at"].replace("Z", "+00:00")) <= end
     ][:6]
+    destinations = page.evaluate(
+        "paths => paths.map(path => new URL(path, location.origin).href)", article_paths
+    )
+    assert page.locator(".detail-article-link").evaluate_all(
+        "links => links.map(a => a.href)"
+    ) == destinations
     page.go_back()
     expect(page.locator("#signal-topic")).to_have_text(selected["topic"])
     expect(page.locator("#trend-matrix")).to_be_visible()
@@ -821,10 +832,14 @@ def test_sparse_day_clock_matches_event_archive_and_clears_on_switch(
     for _ in range((len(events) - 1) // 12):
         more.click()
     expect(more).to_be_hidden()
-    assert orbit.locator("ol a").evaluate_all("links => links.map(link => decodeURI(link.pathname))") == [
-        row["url"] for row in events
-    ]
-    assert all((public_dir / row["url"].strip("/") / "index.html").is_file() for row in events)
+    expected = page.evaluate(
+        "paths => paths.map(path => new URL(path, location.origin).href)",
+        [r["url"] for r in events],
+    )
+    assert orbit.locator("ol a").evaluate_all("links => links.map(link => link.href)") == expected
+    for url in expected:
+        path = unquote(urlparse(url).path).strip("/")
+        assert (public_dir / path / "index.html").is_file()
     buttons = orbit.locator(".orbit-times button")
     assert 0 < buttons.count() <= min(12, len(events))
     buttons.first.click()
@@ -836,6 +851,41 @@ def test_sparse_day_clock_matches_event_archive_and_clears_on_switch(
     expect(orbit).to_be_hidden()
     expect(orbit.locator("ol a, canvas.graph-nebula, .orbit-times button")).to_have_count(0)
     expect(orbit.locator(".orbit-preview")).not_to_have_attribute("href", re.compile(".+"))
+    expect(page.locator(f'[data-{prefix}-window="7d"]')).to_have_attribute("aria-pressed", "true")
+
+
+@pytest.mark.parametrize("route,prefix", [("scenarios", "graph"), ("trends", "trend")])
+def test_sparse_day_can_show_verified_totals_without_event_details(
+    page: Page, site_url: str, public_dir: Path, route: str, prefix: str
+) -> None:
+    base = public_dir / "data/stack-trends"
+    manifest = json.loads((base / "index.json").read_text())
+    day = json.loads((base / manifest["windows"]["24h"]["path"]).read_text())
+    if day["trends"] or not day.get("basis") or not manifest.get("history"):
+        pytest.skip("no sparse day with history")
+    current = day["basis"]["current"]["total"]
+    previous = day["basis"]["previous"]["total"]
+    page.set_viewport_size({"width": 320, "height": 740})
+    pending: list[Route] = []
+    pattern = "**/data/stack-trends/windows/keywords-*.json"
+    page.route(pattern, lambda route: pending.append(route))
+    with page.expect_request(pattern):
+        page.goto(site_url + f"/{route}/?window=24h", wait_until="domcontentloaded")
+    orbit = page.locator("[data-event-orbit]")
+    expect(orbit).to_be_visible()
+    expect(orbit.locator(".orbit-summary strong")).to_have_text(f"{previous} → {current}")
+    expect(orbit.locator(".orbit-total strong")).to_have_text(str(current))
+    expect(orbit.locator(".orbit-times button, a[href]")).to_have_count(0)
+    assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")
+    assert pending
+    for request in pending:
+        request.abort()
+    page.unroute(pattern)
+    page.wait_for_load_state("networkidle")
+    expect(orbit.locator(".orbit-summary")).to_be_visible()
+    expect(orbit.locator(".orbit-times button, a[href]")).to_have_count(0)
+    orbit.get_by_role("button", name="查看近 7 天").click()
+    expect(orbit).to_be_hidden()
     expect(page.locator(f'[data-{prefix}-window="7d"]')).to_have_attribute("aria-pressed", "true")
 
 

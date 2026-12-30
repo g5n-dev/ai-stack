@@ -104,6 +104,8 @@
 
 这期 [24 小时窗口](https://ai-stack.site/scenarios/?window=24h)有 5 条去重事件，每个主题都没凑够 3 条。图谱与趋势页改用事件时钟，点亮一个时段就能看到原题、出处和阅读问题。同一时段有多条事件时可以连续点按切换。
 
+明细还在路上时，时钟先显示两个时段已核对的收录数。等时间、链接和数量对上，再点亮对应时段。若本期确实为零或明细加载失败，仍能看到前后对比，也能直接切换到近 7 天。
+
 <p align="center">
   <a href="https://ai-stack.site/scenarios/?mode=overview&amp;window=7d"><img src="./docs/assets/design-qa/graph-layers-phone.webp" alt="手机上查看技术分层，粒子和星云同色" width="38%" /></a>
   <a href="https://ai-stack.site/scenarios/?window=24h"><picture>
