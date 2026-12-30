@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T02:43:20Z",
+  "generated_at": "2026-12-30T06:31:20Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -626,7 +626,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 1013,
+      "article_count": 1014,
       "category": "ai",
       "color": "#7aa6b8",
       "community_id": null,
@@ -639,11 +639,11 @@
       "legacy_id": "agent",
       "level": 4,
       "name": "AI Agent",
-      "rank": 125,
+      "rank": 126,
       "weighted_degree": 5
     },
     {
-      "article_count": 1064,
+      "article_count": 1065,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -656,7 +656,7 @@
       "legacy_id": "ai_ml",
       "level": 5,
       "name": "AI/ML项目",
-      "rank": 124,
+      "rank": 125,
       "weighted_degree": 5.4
     },
     {
@@ -1306,7 +1306,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 898,
+      "article_count": 900,
       "category": "nlp",
       "color": "#d97706",
       "community_id": null,
@@ -1323,7 +1323,7 @@
       "weighted_degree": 7.6
     },
     {
-      "article_count": 898,
+      "article_count": 900,
       "category": "ai",
       "color": "#cbd5e1",
       "community_id": null,
@@ -1438,7 +1438,7 @@
       "legacy_id": "nlp",
       "level": 3,
       "name": "自然语言处理",
-      "rank": 123,
+      "rank": 124,
       "weighted_degree": 5.6
     },
     {
@@ -1540,7 +1540,7 @@
       "legacy_id": "rag",
       "level": 4,
       "name": "RAG应用",
-      "rank": 115,
+      "rank": 116,
       "weighted_degree": 6.6
     },
     {
