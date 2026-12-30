@@ -10,10 +10,9 @@ import re
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from typing import Protocol, cast
 from urllib.parse import quote
-
 
 API_VERSION = "2026-03-10"
 _REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
@@ -38,6 +37,10 @@ _FAILED_TEST_CONCLUSIONS = frozenset(
 
 class ProtectedBranchMergeError(RuntimeError):
     """Raised before an unsafe dispatch, PR creation, or merge can continue."""
+
+
+class RunNotVisible(ProtectedBranchMergeError):
+    """A read of the run ID just acknowledged by dispatch returned 404."""
 
 
 class GitHubApi(Protocol):
@@ -91,6 +94,11 @@ class GhCliApi:
             raise ProtectedBranchMergeError("GitHub API transport failed") from exc
         if result.returncode != 0:
             status = re.search(r"\bHTTP ([0-9]{3})\b", result.stderr or "")
+            if (
+                status and status[1] == "404" and normalized == "GET"
+                and re.fullmatch(r"/repos/[^/]+/[^/]+/actions/runs/[1-9][0-9]*", endpoint)
+            ):
+                raise RunNotVisible("dispatched workflow run not visible (HTTP 404)")
             suffix = f" (HTTP {status.group(1)})" if status else ""
             raise ProtectedBranchMergeError(f"GitHub API request failed{suffix}")
         if not result.stdout.strip():
@@ -403,6 +411,27 @@ def _required_check_visible(
     return len(matches) == 1
 
 
+def _poll_dispatched_run(
+    api: GitHubApi, repository: str, run_id: int, attempts: int, poll_seconds: int,
+    sleep: Callable[[float], None],
+) -> Iterator[dict[str, object]]:
+    """Allow initial read-after-dispatch lag without submitting a second run."""
+    seen = False
+    for index in range(attempts):
+        if index:
+            sleep(poll_seconds)
+        try:
+            result = api.request("GET", f"/repos/{repository}/actions/runs/{run_id}")
+        except RunNotVisible:
+            # Consume the existing timeout. Stop if the run disappears after
+            # being visible or is still absent on the fourth read.
+            if seen or index >= 3 or index + 1 == attempts:
+                raise
+            continue
+        seen = True
+        yield _object(result, "dispatched workflow run")
+
+
 def _run_trusted_ci(
     api: GitHubApi,
     *,
@@ -412,7 +441,7 @@ def _run_trusted_ci(
     attempts: int,
     poll_seconds: int,
     sleep: Callable[[float], None],
-) -> tuple[int, str, str]:
+) -> tuple[int, str, str, str]:
     """Run the test definition from main while checking out one exact target SHA."""
 
     run_id = _dispatch_workflow(
@@ -423,11 +452,7 @@ def _run_trusted_ci(
     )
     completed: dict[str, object] | None = None
     expected_run_name = f"trusted-ci:{target_sha}"
-    for _ in range(attempts):
-        run = _object(
-            api.request("GET", f"/repos/{repository}/actions/runs/{run_id}"),
-            "trusted validation workflow run",
-        )
+    for run in _poll_dispatched_run(api, repository, run_id, attempts, poll_seconds, sleep):
         if (
             run.get("id") != run_id
             or run.get("path") != ".github/workflows/ci.yml"
@@ -447,12 +472,10 @@ def _run_trusted_ci(
             # GitHub may briefly expose the static workflow name immediately after
             # dispatch before materializing run-name. Immutable path/event/SHA
             # fields above must already match; only this presentation field waits.
-            sleep(poll_seconds)
             continue
         if run.get("status") == "completed":
             completed = run
             break
-        sleep(poll_seconds)
     if completed is None:
         raise ProtectedBranchMergeError("trusted validation workflow did not complete")
     raw_conclusion = completed.get("conclusion")
@@ -657,11 +680,7 @@ def dispatch_deploy_and_wait(
         },
     )
     completed: dict[str, object] | None = None
-    for _ in range(attempts):
-        run = _object(
-            api.request("GET", f"/repos/{repository}/actions/runs/{run_id}"),
-            "deploy workflow run",
-        )
+    for run in _poll_dispatched_run(api, repository, run_id, attempts, poll_seconds, sleep):
         if (
             run.get("id") != run_id
             or run.get("name") != "Build and Deploy"
@@ -674,7 +693,6 @@ def dispatch_deploy_and_wait(
         if run.get("status") == "completed":
             completed = run
             break
-        sleep(poll_seconds)
     if completed is None:
         raise ProtectedBranchMergeError("deploy workflow did not complete")
     if completed.get("conclusion") != "success":

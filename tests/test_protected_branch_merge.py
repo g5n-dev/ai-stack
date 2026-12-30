@@ -1,18 +1,21 @@
 from __future__ import annotations
 
 import copy
+import subprocess
 from collections.abc import Callable
 
 import pytest
 
 from scripts.protected_branch_merge import (
+    GhCliApi,
     ProtectedBranchMergeError,
+    RunNotVisible,
+    _poll_dispatched_run,
     _publish_required_check,
     dispatch_deploy_and_wait,
     merge_validated_branch,
     validate_pull_request,
 )
-
 
 REPOSITORY = "g5n-dev/ai-stack"
 BASE_SHA = "a" * 40
@@ -289,6 +292,72 @@ def test_wrong_check_app_fails_before_pr_creation() -> None:
             sleep=lambda _seconds: None,
         )
     assert not any(endpoint.endswith("/pulls") for _, endpoint, _ in api.calls)
+
+
+def test_just_dispatched_run_may_briefly_be_missing_without_dispatching_again():
+    responder, _state = _successful_responder()
+    reads = 0
+
+    def delayed(method, endpoint, body):
+        nonlocal reads
+        if endpoint.endswith("/actions/runs/99"):
+            reads += 1
+            if reads <= 2:
+                raise RunNotVisible("HTTP 404")
+        return responder(method, endpoint, body)
+
+    api = FakeApi(delayed)
+    delays = []
+    receipt = merge_validated_branch(
+        api, repository=REPOSITORY, branch=BRANCH, base_sha=BASE_SHA, head_sha=HEAD_SHA,
+        title="chore(data): persist validated release", body="Validated refresh.",
+        timeout_seconds=15, poll_seconds=5, sleep=delays.append,
+    )
+    assert receipt["run_id"] == 99 and reads == 3
+    assert delays[:2] == [5, 5]
+    assert sum(endpoint.endswith("/dispatches") for _, endpoint, _ in api.calls) == 1
+
+
+@pytest.mark.parametrize(("budget", "expected"), [(1, 1), (20, 4)])
+def test_missing_run_has_a_bound_and_never_searches_for_another_run(budget, expected):
+    def missing(method, endpoint, body):
+        assert (method, endpoint, body) == ("GET", f"/repos/{REPOSITORY}/actions/runs/99", None)
+        raise RunNotVisible("HTTP 404")
+
+    api = FakeApi(missing)
+    with pytest.raises(RunNotVisible):
+        list(_poll_dispatched_run(api, REPOSITORY, 99, budget, 5, lambda _: None))
+    assert len(api.calls) == expected
+
+
+def test_disappearing_run_is_fatal_after_the_first_successful_read():
+    def vanished(method, endpoint, body):
+        if len(api.calls) == 1:
+            return {"status": "queued"}
+        raise RunNotVisible("HTTP 404")
+
+    api = FakeApi(vanished)
+    with pytest.raises(RunNotVisible):
+        list(_poll_dispatched_run(api, REPOSITORY, 99, 9, 5, lambda _: None))
+    assert len(api.calls) == 2
+
+
+@pytest.mark.parametrize(("method", "path", "status", "retry"), [
+    ("GET", "actions/runs/99", 404, True),
+    ("GET", "actions/runs/99", 403, False),
+    ("GET", "git/ref/heads/main", 404, False),
+    ("POST", "actions/workflows/ci.yml/dispatches", 404, False),
+    ("PUT", "pulls/8/merge", 404, False),
+])
+def test_visibility_retry_is_only_for_missing_run_reads(monkeypatch, method, path, status, retry):
+    def gh(*args, **kwargs):
+        return subprocess.CompletedProcess([], 1, "", f"gh: hidden error (HTTP {status})")
+
+    monkeypatch.setattr(subprocess, "run", gh)
+    with pytest.raises(ProtectedBranchMergeError) as error:
+        GhCliApi().request(method, f"/repos/{REPOSITORY}/{path}")
+    assert isinstance(error.value, RunNotVisible) == retry
+    assert "hidden error" not in str(error.value)
 
 
 def test_trusted_dispatch_waits_for_dynamic_run_name_to_stabilize() -> None:
