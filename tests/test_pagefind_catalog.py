@@ -4,6 +4,8 @@ import gzip
 import hashlib
 import json
 import os
+import subprocess
+import sys
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -354,6 +356,31 @@ def test_rejects_release_basis_symlinks_and_fragments_outside_canonical_director
     with pytest.raises(PagefindCatalogError, match="release basis"):
         convert_pagefind_fragments(public, release_basis_path=linked_basis)
     assert fragment.exists()
+
+
+def test_npm_catalog_entrypoint_works_without_pythonpath(tmp_path: Path) -> None:
+    public = tmp_path / "public"
+    _write_fragment(public)
+    script = Path(__file__).resolve().parents[1] / "scripts" / "build_pagefind_catalog.py"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(script),
+            "--public-root",
+            str(public),
+            "--code-sha",
+            CODE_SHA,
+            "--content-sha",
+            CONTENT_SHA,
+        ],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(result.stdout)["record_count"] == 1
+    assert (public / "pagefind/catalog.json").is_file()
 
 
 def test_cli_and_automatic_repository_basis_are_executable(

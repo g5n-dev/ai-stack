@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="490" viewBox="0 0 1200 490" role="img" aria-labelledby="title desc">
-  <title id="title">AI Stack 从采集到静态发布</title>
-  <desc id="desc">每小时第 17 分钟及手动刷新时，采集五类来源，在采集端提取证据。直接推送 main 或关闭手动刷新时，沿用已有快照。两条路径都要经过校验、保存、构建和发布。读者打开页面只读取静态文件。</desc>
+  <title id="title">AI Stack 从文章与公开评测到静态发布</title>
+  <desc id="desc">每小时第 17 分钟及手动刷新时，从五类来源采集文章，按证据分段，并在校验时同步评测、模型库和价格。直接推送 main 或关闭手动刷新时，沿用已有快照。两条路径都要经过校验、保存、构建和发布。读者打开页面只读取静态文件。</desc>
   <defs>
     <linearGradient id="night" x2="1" y2=".6"><stop stop-color="#0d2230"/><stop offset=".56" stop-color="#091522"/><stop offset="1" stop-color="#080f1a"/></linearGradient>
     <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#447884" opacity=".27"/></pattern>
@@ -19,7 +19,7 @@
   <rect width="1200" height="490" rx="18" fill="url(#grid)"/>
   <g transform="translate(38 32)">
     <g fill="none" stroke="#68e1cf" stroke-width="2"><path d="M0 11 21 1 42 11 21 21Z"/><path d="m0 19 21 10 21-10M0 27l21 10 21-10"/></g>
-    <text x="62" y="29" class="title">一篇文章怎样进入 AI Stack</text>
+    <text x="62" y="29" class="title">文章和模型数据怎样进入 AI Stack</text>
     <text x="1123" y="27" text-anchor="end" class="tag">GITHUB ACTIONS  /  PAGES</text>
   </g>
   <path d="M38 88H1162" stroke="#284654"/>
@@ -40,14 +40,14 @@
     <text x="20" y="31" class="tag">02   READING</text>
     <text x="20" y="69" class="title">提取与整理</text>
     <text x="20" y="105">GTE 选句和匹配旧文</text>
-    <text x="20" y="134">Qwen 按证据批量解读</text>
+    <text x="20" y="134">Qwen 可选原文分段</text>
   </g>
   <g transform="translate(622 171)">
     <rect class="box" width="248" height="153" rx="10"/>
     <text x="20" y="31" class="tag">03   VALIDATE</text>
     <text x="20" y="69" class="title">校验与保存</text>
-    <text x="20" y="105">质量、谱系、趋势与图谱</text>
-    <text x="20" y="134">核对基准提交，保存快照</text>
+    <text x="20" y="105">文章、谱系、趋势与图谱</text>
+    <text x="20" y="134">评测、报价与模型库</text>
   </g>
   <g transform="translate(914 171)">
     <rect class="box" width="248" height="153" rx="10"/>
@@ -60,5 +60,5 @@
   <text x="42" y="395" class="amber">推送到 main 或手动关闭刷新时，从仓库快照开始校验</text>
   <path d="M38 420H1162" stroke="#284654"/>
   <text x="42" y="460" class="mint">读者端</text>
-  <text x="144" y="460">浏览器读取页面、图谱分片和搜索索引。打开文章或切换时间窗口都不会启动采集任务。</text>
+  <text x="144" y="460">浏览器读取静态页面、榜单、图谱分片和搜索索引。打开文章或切换榜单都不会调用模型。</text>
 </svg>

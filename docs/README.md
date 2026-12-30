@@ -1,6 +1,6 @@
 # AI Stack 使用文档
 
-想知道机器人换个房间还能不能抓住杯子？先到图谱找「机器人操作」，再看作者用了什么方法、在哪些环境里试过。本站把论文、项目、社区讨论和出处放进一份可查的静态档案。
+从[模型榜单](https://ai-stack.site/models/)查公开评测、规格和价格，从[热词矩阵](https://ai-stack.site/search/)找文章，再到[趋势](https://ai-stack.site/trends/)和[图谱](https://ai-stack.site/scenarios/)核对事件。只浏览站点可以直接打开这些链接，或在本地运行 Hugo。
 
 ## 导航
 
@@ -9,12 +9,13 @@
 - [本地小模型与历史整理](#本地小模型与历史整理)
 - [配置](#配置)
 - [内容与历史质量](#内容与历史质量)
-- [模型榜单](#模型榜单)
+- [搜索与热词](#搜索与热词)
+- [模型榜单](#模型榜单) · [规格与费用](#规格与费用) · [分享筛选条件](#分享筛选条件) · [评测同步](#评测同步)
 - [趋势洞察](#趋势洞察)
 - [动态知识图谱](#动态知识图谱)
 - [终端命令](#终端命令)
 - [搜索与标签](#搜索与标签)
-- [测试与构建](#测试与构建)
+- [测试与构建](#测试与构建) · [完整静态构建](#完整静态构建) · [更新页面截图](#更新页面截图)
 - [GitHub Actions](#github-actions)
 - [故障排查](#故障排查)
 - [安全与成本](#安全与成本)
@@ -24,15 +25,18 @@
 该路径只读取仓库中已经提交的 Markdown 和静态数据，不调用模型，也不需要 Python、数据库或容器。
 
 ```bash
-git clone https://github.com/g5n-dev/ai-stack.git
-cd ai-stack/blog
-hugo server -D
+git clone --filter=blob:none https://github.com/g5n-dev/ai-stack.git
+cd ai-stack
+hugo server --source blog -D
 ```
 
-在 [localhost:1313](http://localhost:1313/) 打开首页。Hugo 可以直接展示已提交的趋势、技术词条、归档和图谱。全文搜索另需 Pagefind 索引，见[完整静态构建](#完整静态构建)。
+在 [localhost:1313](http://localhost:1313/) 打开首页。Hugo Extended 0.153.4 可以直接展示已提交的榜单、技术词条、归档、趋势和图谱。全文搜索和按具体型号匹配文章另需 Pagefind 索引，见[完整静态构建](#完整静态构建)。
 
 | 想做什么 | 在线示例 |
 | --- | --- |
+| 比较模型在同一任务中的表现 | [公开评测](https://ai-stack.site/models/) · [视频编辑](https://ai-stack.site/models/?board=video-edit) · [中文识别](https://ai-stack.site/models/?board=asr-zh) |
+| 核对型号和费用 | [模型库](https://ai-stack.site/models/?board=catalog) · [API 价格](https://ai-stack.site/models/?board=prices) |
+| 从热门模型回到文章 | [近 7 天模型热度](https://ai-stack.site/models/?board=heat&days=7) · [AI Agent 与大语言模型](https://ai-stack.site/search/?hot=AI%20Agent&hot=大语言模型) |
 | 寻找首次出现或重新出现的技术 | [新出现与快速上升](https://ai-stack.site/trends/) |
 | 比较两个词，查看原文 | [RAG 与 MCP 最近 30 天](https://ai-stack.site/trends/?window=30d&word=RAG&word=MCP) |
 | 找到共同出现的主题 | [AI Agent 与机器人操作](https://ai-stack.site/scenarios/?topic=tag%3AAI%20Agent&peer=tag%3A机器人操作) |
@@ -51,7 +55,7 @@ hugo server -D
 ### 安装
 
 ```bash
-git clone https://github.com/g5n-dev/ai-stack.git
+git clone --filter=blob:none https://github.com/g5n-dev/ai-stack.git
 cd ai-stack
 bash scripts/setup.sh
 ```
@@ -71,13 +75,13 @@ source venv/bin/activate
 python3 scripts/preflight.py --require-hugo
 ```
 
-运行采集、处理、质量清单、趋势构建、Hugo 构建与本地服务：
+在仓库根目录执行以下命令，会采集文章并写入工作树，重建谱系、质量清单、趋势和图谱，再运行 Hugo。本地采集不刷新模型榜的外部数据。需要时另行[同步评测](#评测同步)。
 
 ```bash
 bash scripts/run_local.sh --serve
 ```
 
-只生成并校验内容、不执行 Hugo build：
+只生成和校验内容时可以跳过 Hugo 构建。
 
 ```bash
 bash scripts/run_local.sh --skip-build
@@ -231,9 +235,11 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 关联文档优先展示带有具体主题和摘句的文章。标为「原文」的句子来自页面收录的来源材料，标为「转写」的句子来自本站的转写正文。只有标题时不生成要点。点标题或摘句即可打开文档。继续输入关键词可在选定的范围内全文检索。
 
+热词组合用重复的 `hot` 参数分享，例如 [AI Agent × 大语言模型](https://ai-stack.site/search/?hot=AI%20Agent&hot=大语言模型)。热词浏览直接使用随页面发布的近 30 天数据，输入关键词执行全文检索时才需要 Pagefind。想查窗口外的文章，先清除热词，再用[标题和正文搜索](https://ai-stack.site/search/?q=DeepSeek)。
+
 ## 模型榜单
 
-[模型榜单](https://ai-stack.site/models/)打开时先展示公开评测。19 项评测各自排名。点选指标，再点前三席或列表中的模型查看资料与文章。按名称匹配时保留版本号，只有同系列或同任务的背景材料时会单独注明。榜单每页 25 项，可展开全部。按型号查找或按成本排序时保留原名次，前三席始终按评测成绩展示。
+[模型榜单](https://ai-stack.site/models/)打开时先展示公开评测。19 项评测各自排名。点选指标，再点前三席或列表中的模型查看资料与文章。按名称匹配时保留版本号，只有同系列或同任务的背景材料时会单独注明。评测列表每页 25 项，可展开全部。按型号查找或按成本排序时保留原名次，前三席始终按评测成绩展示。
 
 | 方向 | 来源和指标 | 怎么读 |
 | --- | --- | --- |
@@ -247,9 +253,16 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ### 规格与费用
 
-[模型库](https://ai-stack.site/models/?board=catalog)分别收录发布方在 Hugging Face 的公开仓库和 [OpenRouter 接口](https://openrouter.ai/api/v1/models)列出的模型及路由。相同型号的不同版本、量化方式或供应渠道均可能单独出现。输入型号、选择发布方或点击参数区间可缩小范围，例如 [Qwen 0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&size=0.8B) 和 [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B)。区间含下限，分布统计在选择总参数前按其余条件计算。
+[模型库](https://ai-stack.site/models/?board=catalog)分别收录发布方在 Hugging Face 的公开仓库和 [OpenRouter 接口](https://openrouter.ai/api/v1/models)列出的模型及路由。相同型号的不同版本、量化方式或供应渠道均可能单独出现。输入型号、选择发布方或点击参数区间可缩小范围，例如 [Qwen 0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&size=0.8B) 和 [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B)。区间含下限、不含上限。例如 7B 计入 7–14B。分布统计在选择总参数前按其余条件计算。可同时限定总量和激活量，点击型号可检索相关文章，点击来源可核对原始记录。
 
 M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标称值。对[已核查的型号](../blog/data/model_sizes.json)优先采用发布方模型卡并链接到指定版本。主干、有效、预填充激活、解码激活等单独标明。只有激活量时不会反推总参数。评测表有独立的 Size 字段时使用榜单口径。
+
+| 型号 | 模型卡给出的范围 | 怎样筛选 |
+| --- | --- | --- |
+| [Qwen3.5-35B-A3B](https://huggingface.co/Qwen/Qwen3.5-35B-A3B/blob/2508b2437e382c605eb0fc52b83f5545960f6b4a/README.md) | 总量 35B，每个 token 激活 3B | [同时指定总量和激活量](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.5&size=35B&active=3B) |
+| [DeepSeek-R1](https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/56d4cbbb4d29f4355bab4b9a39ccb717a14ad5ad/README.md) | 总量 671B，激活 37B | [查找激活量相同的版本](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B) |
+| [DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/README.md) | 主干 552B，预填充激活 8B，解码激活 16B | [用版本名检索](https://ai-stack.site/models/?board=catalog&org=DeepSeek&q=DeepSeek-V4.1-Flash)，分别保留两个阶段的值 |
+| [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/README.md) | 主干 125B，激活 6B，另列 N-gram 嵌入 51B 和 MTP 4B | [查具体型号](https://ai-stack.site/models/?board=catalog&org=Qwen&q=Qwen3.8-Flash-Next)，主干和组件不并入总量 |
 
 型号中的数字有时表示训练时长、训练数据量或配套的基座。比如 [Data2Vec Audio 的 10m](https://huggingface.co/facebook/data2vec-audio-base-10m) 指十分钟语音，[FineMath 的 160B](https://huggingface.co/HuggingFaceTB/finemath-ablation-3plus-160B) 指训练词元数，该模型有 3.21B 参数。[为 Qwen 14B 训练的 AHN-DN](https://huggingface.co/ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B) 只含 51.1M 参数的组件。组件单列，按完整模型总量筛选时不会混入基座的规格。
 
@@ -263,24 +276,52 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 
 以上是公开来源的可核验子集。静态站点不请求付费接口。价目表不等于实际账单，缓存、工具、税费、折扣及附加模态可能改变费用。无数据时显示「—」，不向其他尺寸或版本借用报价。
 
+厂商一栏直接链接到对应价目表。当前覆盖[阿里云国际版](https://www.alibabacloud.com/help/en/model-studio/model-pricing)、[DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/)、[Z.ai](https://docs.z.ai/guides/overview/pricing)、[MiniMax](https://platform.minimax.io/docs/pricing/overview)、[OpenAI](https://developers.openai.com/api/docs/pricing)、[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)、[Google](https://aistudio.google.com/docs/pricing) 与 [Grok 视频](https://docs.grok.com/developers/models/grok-imagine-video-1.5)。[查看已核验的费率快照](../blog/data/model_prices.json)。
+
+例如按 [Qwen3.5-35B-A3B](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B) 在 2026-12-30 的新加坡国际版报价，输入 10,000、输出 2,000，按美元计算为 `(10000 × 0.25 + 2000 × 2.00) / 1000000 = 0.0065`。换用分档计价的型号时先按输入量选价，推理 token 计入计费输出。若当前版本无报价，请核对厂商原表。
+
+### 分享筛选条件
+
+复制地址栏即可重现筛选条件。以下链接使用当前快照，更新后名次和费用可能变化。要重现历史数据，请一并记录[发布标记](https://ai-stack.site/ai_stack_release_v1.json)中的 `exact_sha` 和 `release_id`。
+
+| 页面 | 参数 | 例子 |
+| --- | --- | --- |
+| 公开评测 | `board` 选择[任务](../blog/data/model_tasks.yaml)，`q` 查找型号。可按 `size` 或 `active` 筛选。支持成本的榜单可选 `sort=price`。 | [以成本排列文生视频](https://ai-stack.site/models/?board=video&sort=price) |
+| 模型库 | `org` 选系列，`source=publisher` 只看发布方，`source=channel` 只看平台。可同时指定 `size` 与 `active`。 | [Qwen 的 0.8B 权重仓库](https://ai-stack.site/models/?board=catalog&source=publisher&org=Qwen&size=0.8B) |
+| 费用 | `kind` 选计费方式，`count` 和 `output` 的单位见输入框。语言模型支持参数筛选，视频的 `resolution` 表示输出分辨率。 | [10 秒 720p 视频](https://ai-stack.site/models/?board=prices&kind=video&resolution=720p&count=10) · [十万输入、三千输出](https://ai-stack.site/models/?board=prices&kind=text&q=DeepSeek&count=100000&output=3000) |
+| 站内热度 | `board=heat` 默认近 30 天，`days=7` 切换到近一周。 | [近一周的站内提及](https://ai-stack.site/models/?board=heat&days=7) |
+
 ### 评测同步
 
 [Build and Deploy](../.github/workflows/deploy.yml) 的定时数据刷新和勾选 `refresh_data` 的手动刷新在只读校验任务中运行 [同步脚本](../scripts/model_benchmarks.py)。同一来源能共用的响应只读取一次。Open TTS 按两种语言各读取一次界面返回的公开成绩，不生成语音。普通推送、PR 和静态构建使用仓库中的[成绩快照](../blog/data/model_benchmarks.json)，浏览器不向评测站发起后台请求。
 
+在已安装项目依赖的仓库根目录，先**离线校验**快照。下面的命令不更新文件。
+
 ```bash
-python scripts/model_benchmarks.py --check
-python scripts/model_benchmarks.py --refresh
-python -m scripts.model_prices --check
-python -m scripts.model_prices --refresh
-python -m scripts.model_catalog --check
-python -m scripts.model_catalog --refresh
-python -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
-node --test tests/js/test_model_board.mjs
+python3 scripts/model_benchmarks.py --check
+python3 -m scripts.model_prices --check
+python3 -m scripts.model_catalog --check
 ```
 
-`--check` 仅离线验证。运行 `--refresh` 会请求官方站点并原子替换本地快照。若单项超时、表头变更、数据不全或版本倒退，会保留上次核验结果并标明沿用日期。没有合格的历史快照时停止发布。来源日期的含义由页面区分，包括榜单更新、文件更新和最新参评日期。指标说明和对外链接维护在[评测目录](../blog/data/model_tasks.yaml)中。
+仅在需要**联网更新**时运行以下命令。三个脚本分别写入自己的快照，输出可在 Git 中逐项检查。
+
+```bash
+python3 scripts/model_benchmarks.py --refresh
+python3 -m scripts.model_prices --refresh
+python3 -m scripts.model_catalog --refresh
+git diff --stat -- blog/data/model_benchmarks.json blog/data/model_prices.json blog/static/data/model-catalog.json
+```
+
+`checked` 表示本站最近一次成功核验的日期，评测的 `as_of` 记录原榜日期，`retained` 为真表示本轮沿用早先的数据。若单项超时、表头变更、数据不全或版本倒退，会保留上次核验结果并标明沿用日期。没有合格的历史快照时停止发布。来源日期的含义由页面区分，包括榜单更新、文件更新和最新参评日期。指标说明和对外链接维护在[评测目录](../blog/data/model_tasks.yaml)中。
 
 Arena 展开列表只采纳公开结构化名单中名称、名次、模型链接一致的记录，并核对首屏分数和成本。Agent Arena 指数按 1,000 × (1 + 平均信号得分) 换算后核对首屏。来源脚本仅按 JSON 读取，构建不会执行外部代码。[价格采集](../scripts/model_prices.py)按厂商校验，[模型目录采集](../scripts/model_catalog.py)按来源校验。CI 将三份结果与当批文章、趋势和图谱一并持久化。普通代码发布不改快照。
+
+[模型库快照](../blog/static/data/model-catalog.json)中的发布方仓库和平台路由自动刷新。[模型卡参数](../blog/data/model_sizes.json)单独维护。补充型号时，请给出完整仓库名、固定版本和核验日期，分别核实总量、激活或组件的范围。模型卡更新后，重新跑以下检查，再按[完整静态构建](#完整静态构建)预览。
+
+```bash
+python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py
+node --test tests/js/test_model_board.mjs
+```
 
 ## 趋势洞察
 
@@ -313,7 +354,7 @@ Arena 展开列表只采纳公开结构化名单中名称、名次、模型链�
 
 [趋势矩阵](https://ai-stack.site/trends/?view=matrix#trend-stage-title)默认优先呈现技术主题，保留完整热度榜的编号。可搜索、对比或在列表中打开具体机构。图中内圈与辉光表示综合热度，圈径反映证据量，金色外环标记中心主题。虚线连接本期有共同事件的主题，流光方向没有因果含义。左右键切换主题，回车展开证据和图谱入口。手机默认使用列表，可主动切到矩阵。分享地址保留选词、窗口和筛选条件，数据随新版本更新。
 
-页头的粒子波响应鼠标和触屏。数据和动效各占一层画布。多束粒子沿光环和连线移动，粒子的方向和亮度没有额外的统计含义。指针可以拨开星尘，节点和文字的点击位置始终与数据层一致。离开可视区域后停止逐帧更新。导航、卡片、曲线、矩阵和图谱共用「暂停动效」开关。首次访问时遵循系统的「减少动态效果」。暂停后仍可查看曲线、打开主题和筛选文章。
+首页与趋势页的太阳沿弧线变速飞行，四颗行星一边自转一边绕日公转。每圈改变视角，约每两到三圈掠过一次镜头。越过右边界后会从左侧延续轨迹。其余页面的粒子波也可响应鼠标和触屏。数据和动效各占一层画布。多束粒子沿光环和连线移动，粒子的方向和亮度没有额外的统计含义。指针可以拨开星尘，节点和文字的点击位置始终与数据层一致。离开可视区域后停止逐帧更新。导航、卡片、曲线、矩阵和图谱共用「暂停动效」开关。首次访问时遵循系统的「减少动态效果」。暂停后仍可查看曲线、打开主题和筛选文章。
 
 首页的「最近归档」取最新文章时间。曲线的「趋势截止」与图谱的「数据截止」共用趋势快照的 `data_as_of`，统一按北京时间展示。文章进入归档后，需要等对应的趋势窗口重建，才可能出现在曲线和矩阵里。
 
@@ -396,13 +437,10 @@ AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest tests/e2e/test_static_s
 
 ## 搜索与标签
 
-Pagefind 在 Hugo 构建后生成浏览器端索引和受控结果 catalog：
+Pagefind 在 Hugo 构建后生成浏览器端索引和结果目录。首次使用请执行[完整静态构建](#完整静态构建)，之后从仓库根目录更新索引。
 
 ```bash
-cd blog
-hugo --minify --cleanDestinationDir
-cd ..
-cp blog/data/content_quality.json blog/public/data/content-quality.json
+hugo --source blog --minify --cleanDestinationDir
 npm run build:search
 ```
 
@@ -428,15 +466,12 @@ python3 -m pytest -q --ignore=tests/e2e
 
 ### 完整静态构建
 
-安装 Python 依赖与 Node.js 22 后，从仓库根目录运行。完成后通过 [localhost:8080](http://localhost:8080/) 验证搜索、词条和图表。
+在仓库根目录，用已安装 `requirements.txt` 的 Python 环境、Node.js 22 和 Hugo Extended 0.153.4 运行以下命令。完成后通过 [localhost:8080](http://localhost:8080/) 验证搜索、词条和图表。
 
 ```bash
 npm ci --ignore-scripts
 npm run build:css
-cd blog
-hugo --minify --cleanDestinationDir
-cd ..
-cp blog/data/content_quality.json blog/public/data/content-quality.json
+hugo --source blog --minify --cleanDestinationDir
 npm run build:search
 python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
 ```
@@ -444,11 +479,24 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
 要复现 CI 的浏览器检查，在已完成上述构建的仓库根目录另开终端运行。
 
 ```bash
+python3 -m pip install pytest==9.0.3
 python3 -m playwright install chromium
 node --test tests/js/*.mjs tests/js/graph-runtime.test.js
 AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest -q tests/e2e/test_static_site.py
 python3 scripts/verify_graph.py --public-dir blog/public
 ```
+
+### 更新页面截图
+
+完成静态构建后，安装 Playwright Chromium、中文字体和支持 `libwebp_anim` 的 FFmpeg。在仓库根目录运行[截图脚本](../scripts/capture_docs.py)，直接录制本地构建的页面。模型榜保留动图与减少动态效果的静帧。
+
+```bash
+python3 scripts/capture_docs.py --only readme/home readme/search-matrix \
+  readme/model-ranks readme/model-ranks-still readme/model-sizes readme/model-prices
+python3 -m pytest -q tests/test_v1_release_contract.py
+```
+
+核对图片中的日期、过滤条件和数值，再更新[项目首页](../README.md)对应的例子。早期图谱和文章示例保留了各自的快照日期。其余图示见[界面验收记录](../design-qa.md#更新截图与动图)。
 
 ### 发布清单
 
@@ -468,6 +516,8 @@ python3 scripts/verify_graph.py --public-dir blog/public
 1. PR 的 `Unit Tests` 必须对应当前提交。若期间主分支发生变化，先同步主分支并重新验证。
 2. 合并后打开 [Build and Deploy](https://github.com/g5n-dev/ai-stack/actions/workflows/deploy.yml)，确认 `deploy` 和 `production-verify` 都成功。主分支推送沿用已提交内容。定时任务和启用 `refresh_data` 的手动任务执行完整采集。
 3. 比对[生产标记](https://ai-stack.site/ai_stack_release_v1.json)的 `exact_sha`、`release_id` 与构建记录。若持久化阶段产生数据提交，使用构建实际检出的 SHA。再实测四词对比、矩阵、词条和搜索。站点地图见 [sitemap.xml](https://ai-stack.site/sitemap.xml)。
+4. 对照该提交新增的文章、线上正文和 [RSS](https://ai-stack.site/index.xml) 的标题、链接、日期及摘要。按质量清单判断应进入搜索的文章。检查[趋势索引](https://ai-stack.site/data/stack-trends/index.json)和[图谱索引](https://ai-stack.site/data/tag-graph/index.json)是否与构建产物同版。并非每条元数据都能匹配一个图谱主题。
+5. `notify` 在生产验证后按配置通知 Google Search Console、百度和 IndexNow。未配置时跳过。每个平台的提交条件、数量限制和所需配置见[部署说明](../DEPLOYMENT.md#3-github-actions-secrets-与-variables)。
 
 如果 `Protected PR Gate` 显示 `startup_failure` 且没有创建任何作业，先查看运行页的 Annotations。当前仓库只允许 `g5n-dev` 触发 `.github/workflows/pr-gate.yml` 的 `pull_request_target` 事件。若是公开仓库的事件限制，请按[部署指南中的 PR 检查配置](../DEPLOYMENT.md#pr-检查配置)核对触发者和路径。
 
@@ -479,6 +529,12 @@ python3 scripts/verify_graph.py --public-dir blog/public
 - 运行 `npm run build:css`。
 - 删除旧的 `blog/public` 后使用 `--cleanDestinationDir` 重建。
 - 线上问题要确认 PR 已合并且 Pages deployment 对应最新提交。
+
+### 榜单日期没变或找不到报价
+
+- 先看任务是否启用了 `refresh_data`。在 `validate` 作业中检查同步步骤，区分核验成功但原榜未更新和本次沿用历史快照。
+- 对照任务、地区、具体型号、输入档位与时间。如果只看到仓库记录，模型可能没有对应的公开 API 报价。参数空缺也不代表模型规模为零。
+- 若模型库正常但榜单看不到相关文章，先查看是否有对应版本的收录。再确认使用了完整静态构建，且 `pagefind/catalog.json` 存在并与该次构建的文章匹配。
 
 ### 图谱停在加载状态
 
@@ -500,7 +556,7 @@ python3 scripts/verify_graph.py --public-dir blog/public
 
 ### 定时任务成功但没有新增文章
 
-规范 URL 去重与跨 URL 事件谱系可能使本轮没有新候选，这是正常结果。查看 Actions Summary 的来源候选、重复、抓取错误和质量闸门统计。
+规范 URL 去重与跨 URL 事件谱系可能使本轮没有新候选。查看 Actions Summary 的来源候选、重复、抓取错误和质量闸门统计。
 
 ## 安全与成本
 

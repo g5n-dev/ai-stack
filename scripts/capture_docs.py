@@ -33,6 +33,10 @@ HEADLINE = (
 RELATION = "/scenarios/?window=30d&topic=tag%3AAI%20Agent&peer=tag%3A机器人操作"
 TRENDS = "/trends/?window=30d&word=AI%20Agent&word=强化学习"
 MATRIX = TRENDS + "&view=matrix#trend-stage-title"
+RANKS = "/models/"
+SIZES = "/models/?board=catalog&org=DeepSeek&active=37B"
+PRICES = "/models/?board=prices&kind=text&q=Qwen3.5&size=35B"
+SEARCH = "/search/"
 FOCUS = "/scenarios/?mode=focus&node=tag%3A强化学习&window=30d"
 
 
@@ -47,6 +51,11 @@ class Shot:
 
 SHOTS = {
     "readme/home": Shot("/"),
+    "readme/model-ranks": Shot(RANKS, 1280, 696, motion=True),
+    "readme/model-ranks-still": Shot(RANKS, 1280, 696),
+    "readme/model-sizes": Shot(SIZES, 1280, 876),
+    "readme/model-prices": Shot(PRICES, 1280, 740),
+    "readme/search-matrix": Shot(SEARCH, 1280, 1170),
     "readme/hero": Shot(RELATION, 1280, 660, motion=True, illustration=True),
     "readme/hero-still": Shot(RELATION, 1280, 660, illustration=True),
     "readme/graph-matrix": Shot(RELATION),
@@ -99,7 +108,23 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
         raise RuntimeError(f"missing page {shot.route}")
     page.evaluate("document.fonts.ready")
     graph = page.locator("#graph-workbench")
-    if "mode=focus" in shot.route:
+    if shot.route == RANKS:
+        expect(page.locator("#rank-board")).to_have_attribute("data-mode", "arena")
+        expect(page.locator(".rank-winner__name")).to_have_count(3)
+        expect(page.locator(".rank-entry").first).to_be_visible()
+        expect(page.locator("#rank-explanation")).not_to_contain_text("正在匹配")
+    elif shot.route == SIZES:
+        expect(page.locator("#catalog-active")).to_have_value("37B")
+        expect(page.locator("#catalog-list")).to_contain_text("DeepSeek-R1")
+        expect(page.locator("#catalog-list")).to_contain_text("激活 37B")
+    elif shot.route == PRICES:
+        expect(page.locator("#price-params")).to_have_value("size:35B")
+        expect(page.locator("#price-rows")).to_contain_text("qwen3.5-35b-a3b")
+        expect(page.locator('#price-rows a[aria-label$="官方价格"]').first).to_be_visible()
+    elif shot.route == SEARCH:
+        expect(page.locator(".heat-tile").first).to_be_visible()
+        expect(page.locator("#heat-docs a").first).to_be_visible()
+    elif "mode=focus" in shot.route:
         expect(page.locator("#detail-name")).to_have_text("强化学习", timeout=15_000)
     elif "mode=" in shot.route:
         page.locator(".graph-badges button").first.wait_for()
