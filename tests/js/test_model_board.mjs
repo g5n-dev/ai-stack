@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { compileEvents, coverage, eventLibrary, validateEvents } from "../../scripts/model_events.mjs";
 import { candidates } from "../../scripts/find_cheer_series.mjs";
@@ -18,6 +20,16 @@ test("cheer series are stable across versions and reject user content", () => {
     ["openai/GPT-7.1", "GPT"], ["ChatGPT-4o-latest", "GPT"], ["chatglm3", "GLM"],
     ["豆包-1.5", "Seed"], ["Doubao Seed 3.0", "Seed"], ["Dreamina Seedance 2.8", "Seedance"],
     ["Qwen/Qwen3-ASR-0.6B", "Qwen"], ["Mistralxyz", ""],
+    ["QwQ-32B-Preview", "QwQ"], ["yi-vision", "Yi"], ["Yi (34B)", "Yi"],
+    ["Yi-Chia Chen @ Fields Model", ""], ["InternLM2.5 20B Chat", "InternLM"],
+    ["internvl2_5-26b", "InternVL"], ["MiniCPM-V 2.6", "MiniCPM"],
+    ["合成 Ling-3", ""], ["Ling-flash-2.0", "Ling"], ["Ring-flash-2.0", "Ring"],
+    ["inclusionAI/Ming-3.0-tts-0.5B", "Ming"], ["CogVLM2", "CogVLM"],
+    ["混元3", "Hunyuan"], ["HunyuanImage 3.0", "Hunyuan"], ["HunyuanVideo-1.5", "Hunyuan"],
+    ["通义千问3.5", "Qwen"], ["可灵 3.0", "Kling"], ["通义万相2.2", "Wan"],
+    ["智谱 GLM-5.3", "GLM"], ["阶跃星辰 Step-5", "Step"], ["海螺 2.3", "Hailuo"],
+    ["seededit-3.0", "SeedEdit"], ["Seed-2.1", "Seed"], ["seedance-3", "Seedance"],
+    ["OpenAI/o3-mini", "OpenAI o"], ["openai/gpt-oss-20b", "GPT"], ["o3D", ""],
   ]) assert.equal(registry.familyOf(name), expected);
   const names = ["vendor/Polaris-4.7", "POLARIS-5", "灵犀2.3", "GPT-7", "@user", "Unknown",
     "https://example.org/", "my model", "Spam [x](y)", "Chat", "Old-5", "Test-5", "a/b/c/NotSafe-5"];
@@ -281,6 +293,62 @@ test("chapters rotate dated highlights, stay chronological and never isolate a r
   assert.ok(first.every((e, i) => !i || first[i - 1].tick < e.tick));
   assert.notDeepEqual(scenes(race, "power", 2), first);
   assert.equal(race.events.length, 37);
+});
+
+test("sprite sheets load once per size and recover from either missing resolution", () => {
+  const requests = [], draws = [];
+  const world = {
+    Image: class {
+      constructor() { requests.push(this); }
+      ready(width) { this.complete = true; this.naturalWidth = width; this.onload(); }
+    },
+    document: { createElement: () => ({
+      getContext: () => ({ drawImage: (image, x, y, w) => draws.push([image.src, x / w, y / w]) }),
+    }) },
+  };
+  const runtime = new URL("../../blog/static/js/model-racers.js", import.meta.url);
+  runInNewContext(readFileSync(runtime, "utf8"), world);
+  const paths = Array.from({ length: 8 }, (_, i) => ({ full: "f" + (i + 1), small: "s" + (i + 1) }));
+  const app = world.AIStackRacers(paths, "arena", () => {});
+  const q = { id: "qwq-32b", family: "QwQ" };
+  const s = { id: "seedream-5", family: "Seedream" };
+  const g = { id: "gpt-5", family: "GPT" };
+  assert.equal(requests.length, 0);
+  assert.equal(app.get(q, 14), null);
+  requests[0].onerror();
+  assert.equal(app.get(q, 15), null);
+  assert.equal(app.get(q, 152), null);
+  requests[1].ready(456);
+  assert.equal(app.get(q, 14).width, 64);
+  assert.equal(app.get(q, 152).width, 152);
+  app.get(s, 152);
+  requests[2].onerror();
+  app.get(s, 152);
+  requests[3].ready(192);
+  assert.equal(app.get(s, 152).width, 64);
+  assert.deepEqual(requests.map(x => x.src), ["s7", "f7", "f8", "s8"]);
+  assert.deepEqual(draws.at(-1), ["s8", 1, 0]);
+  app.get(g, 152, "win");
+  requests[4].ready(1672);
+  app.get(g, 152, "win");
+  assert.deepEqual(draws.at(-1), ["f6", 10, 0]);
+  app.get(g, 15, "win");
+  // The expression requests the running pose as a placeholder during decoding.
+  assert.deepEqual(requests.slice(4).map(i => i.src), ["f6", "f1"]);
+  app.destroy();
+  assert.ok(requests.every(r => !r.onload && !r.onerror));
+});
+
+test("family events stay within compatible tasks even if other tasks contain the same family", () => {
+  const source = { names: ["MiniCPM-V 2.6", "SkyReels V4"],
+    frames: [["2026-01-02", [0, 93, 1, 80]], ["2026-12-28", [1, 94, 0, 90]]] };
+  const library = eventLibrary();
+  const features = board => compileEvents(source, library, [], board)
+    .filter(row => typeof row[5] === "string").map(row => row[2]);
+  assert.deepEqual(features("video"), ["SkyReels-V3"]);
+  assert.ok(features("vision").includes("MiniCPM-OCR"));
+  assert.deepEqual(features("arena"), []);
+  assert.deepEqual(features("image"), []);
 });
 
 test("a product feature uses the family pilot and never adds a score or a dated sample", () => {

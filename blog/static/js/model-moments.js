@@ -315,7 +315,7 @@
     duel: ["pass", "lead", "defend", "record", "rise", "fall"],
     arrival: ["debut", "relay", "launch", "preview", "access"],
     power: ["boost", "open", "price"],
-    feature: ["guide", "reset", "voice", "portrait", "search", "swarm", "vision", "memory", "motion"],
+    feature: ["guide", "reset", "voice", "portrait", "search", "swarm", "steer", "vision", "memory", "motion"],
     sunset: ["sunset", "transfer", "retire", "shutdown"],
     report: ["report"],
   };
@@ -334,7 +334,7 @@
     // for different series, first considering the least represented ones.
     const pair = clips.filter(e => e.kind === "pass");
     const after = pair.length === 2 && pair[1].tick < race.end / 3 ? pair[1].tick : -1;
-    for (const kind of ["defend", "vision", "voice", "search", "swarm", "guide", "motion",
+    for (const kind of ["defend", "vision", "voice", "search", "steer", "swarm", "guide", "motion",
       "memory", "reset", "portrait"]) {
       if (clips.some(e => e.kind === kind)) continue;
       let best;

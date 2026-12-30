@@ -950,6 +950,38 @@ def test_annual_relay_uses_published_ranks_and_allows_cast_selection(
     assert not errors
 
 
+def test_annual_cast_replaces_thumbnails_and_shows_the_hovered_pose(
+    page: Page, site_url: str
+) -> None:
+    page.emulate_media(reduced_motion="no-preference")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.add_init_script("""(() => {
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function(source, ...args) {
+        if (source.src?.includes('/pilots/')) {
+          this.canvas.atlas = source.src.split('squad-')[1][0];
+        }
+        if (source.atlas && this.canvas.closest('#rank-cast-grid')) {
+          this.canvas.dataset.lastDraw = source.atlas + ':' + source.width;
+        }
+        return draw.apply(this, [source, ...args]);
+      };
+    })()""")
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026")
+    page.locator("#rank-cast").click()
+    gallery = page.locator("#rank-cast-grid")
+    seed = gallery.locator('button[data-role="豆包"]')
+    art = seed.locator("canvas")
+    expect(art).to_have_attribute("data-last-draw", "2:152")
+    expect(gallery.locator('canvas:not([data-ready="true"])')).to_have_count(0)
+    expect(gallery.locator('canvas[data-last-draw="7:152"]').first).to_be_attached()
+    expect(gallery.locator('canvas[data-last-draw="8:152"]').first).to_be_attached()
+    seed.hover()
+    expect(art).to_have_attribute("data-last-draw", "6:152")
+    page.locator("#rank-cast-close").hover()
+    expect(art).to_have_attribute("data-last-draw", "2:152")
+
+
 def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_url: str) -> None:
     """Sample actual sprite draws, including the two different response frames."""
     page.set_viewport_size({"width": 390, "height": 844})
@@ -967,7 +999,7 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
             if (args[2] === this.canvas.clientWidth) raceField.clear();
             if (image.racer && Math.abs(args[0] * 2 + args[2]) < .001) {
               const [sheet, role] = image.racer;
-              const key = sheet === 1 || sheet >= 5 ? role : sheet * 20 + role;
+              const key = sheet === 1 || sheet === 5 || sheet === 6 ? role : sheet * 20 + role;
               const {a,e,f} = this.getTransform();
               if (key === 7 && a < -0.9) window.somersault = true;
               raceField.set(key, {pose:sheet, x:e, y:f, size:args[2]});
@@ -1167,8 +1199,8 @@ def test_product_chapter_replays_without_changing_the_observed_day(
     assert "event" not in parse_qs(urlparse(page.url).query)
     expect(page.locator("#rank-year-chapters option[value=feature]")).to_be_enabled()
     page.locator("#rank-year-events").click()
-    page.get_by_label("筛选事件类型").select_option("swarm")
-    page.locator("#rank-event-log [data-kind=swarm]").click()
+    page.get_by_label("筛选事件类型").select_option("steer")
+    page.locator("#rank-event-log [data-kind=steer]").click()
     expect(page.locator("#rank-event-title")).to_have_text("GLM Managed Agents")
     expect(page.locator("#rank-event-note")).to_contain_text("追加要求")
 

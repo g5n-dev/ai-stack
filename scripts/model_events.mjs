@@ -6,11 +6,12 @@ import family from "../blog/static/js/model-family.js";
 const folder = new URL("../data/model-events/", import.meta.url);
 const day = /^\d{4}-\d\d-\d\d$/;
 const productKinds = new Set(["reset", "guide", "voice", "portrait",
-  "search", "swarm", "vision", "memory", "motion"]);
+  "search", "swarm", "steer", "vision", "memory", "motion"]);
 const videoBoards = new Set(["video", "i2v", "video-edit"]);
 const textBoards = new Set(["arena", "arena-zh", "swe", "webdev"]);
 function relevant(item, board) {
   if (item.kind === "motion") return videoBoards.has(board);
+  if (item.product === "MiniCPM") return board === "vision" || board === "mmmu";
   if (item.product === "Seedream") return board === "image" || board === "image-edit";
   return textBoards.has(board);
 }

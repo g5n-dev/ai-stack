@@ -1,4 +1,4 @@
-/* Four 3×3 rosters and two on-demand action sheets. The annual entry starts no image
+/* Six 3×3 rosters and two on-demand action sheets. The annual entry starts no image
    requests until the first dated lineup is known. A missing sheet never
    prevents a score, event or hit target from being drawn. */
 (function (root) {
@@ -22,6 +22,15 @@
     ["Phi", "#be98ff", "蝶翼", "fan"], ["Granite", "#ffa1c3", "星笔", "blink"],
     ["Command", "#58e9e5", "蓄力", "ring"], ["Phoenix", "#ffb967", "焰羽", "dragon"],
     ["LongCat", "#fb8cf1", "猫步", "bounce"], ["OLMo", "#b8e989", "绿野", "bloom"],
+    ["QwQ", "#b894ff", "拨珠", "abacus"], ["Ling", "#92ef89", "叶舞", "bloom"],
+    ["Ring", "#fe587d", "金环", "ring"], ["Ming", "#ffbd56", "莺歌", "music"],
+    ["InternLM", "#88caf7", "落笔", "ink", "书生浦语"], ["InternVL", "#99eaff", "观星", "lens"],
+    ["MiniCPM", "#ff9f59", "点火", "rocket"], ["Yi", "#ff97ae", "梅影", "bloom", "零一万物"],
+    ["CogVLM", "#ff77ad", "齿轮", "gear"], ["MOSS", "#82e396", "萌芽", "bloom"],
+    ["Seedream", "#fba7ff", "绘梦", "ink"], ["SeedEdit", "#999fff", "裁光", "cross"],
+    ["PixVerse", "#df89ff", "折射", "prism"], ["SkyReels", "#71ceff", "卷云", "ring"],
+    ["Hailuo", "#ff7769", "螺音", "bubble", "海螺"], ["RWKV", "#5df3ad", "回响", "wave"],
+    ["OpenAI o", "#e1dfff", "星轨", "twin"], ["Stable Diffusion", "#cb83ff", "幻彩", "prism"],
   ];
   const index = new Map(pilots.map(([family], i) => [family, i]));
   // A stable guest from the same discipline for unclassified families.
@@ -42,7 +51,7 @@
   }
 
   root.AIStackRacers = (urls, task, refresh) => {
-    const sheets = new Map(), cache = new WeakMap(), tiles = new Map();
+    const sheets = new Map(), failed = new Set(), cache = new WeakMap(), tiles = new Map();
     function suit(row) {
       if (!cache.has(row)) {
         let seed = 0;
@@ -62,7 +71,8 @@
       // The ten featured pilots share a reaction sheet and a skill
       // sheet. A running sprite stays visible during download or failure.
       const custom = (slot < 9 || slot === 14) && pose;
-      const sheet = custom ? pose === "react" ? 4 : 5 : Math.floor(slot / 9);
+      // Sheets 5 and 6 contain expressions; later rosters skip the pair.
+      const sheet = custom ? pose === "react" ? 4 : 5 : Math.floor(slot / 9) + (slot >= 36 ? 2 : 0);
       const cellIndex = custom ? slot === 14 ? 9 : pose === "win" && slot === 7 ? 10 : slot : slot % 9;
       const small = size <= 64;
       const key = (sheet * 12 + cellIndex) * 2 + Number(small);
@@ -72,18 +82,17 @@
       // Portraits may already have requested the original. Never fetch
       // a second copy of the same atlas for a smaller tile in that case.
       const base = sheet * 2;
-      const compact = small && !sheets.has(base);
-      const id = compact ? base + 1 : base;
+      // At most one request per size, even if the compact image fails
+      // and a portrait requests the full sheet during fallback.
+      let id = small && !sheets.has(base) ? base + 1 : base;
+      if (failed.has(id)) id ^= 1;
       let image = sheets.get(id);
       if (!image) {
         image = new Image();
         image.decoding = "async";
         image.onload = refresh;
-        if (compact) image.onerror = () => {
-          image.onerror = null;
-          image.src = spec.full;
-        };
-        image.src = compact ? spec.small : spec.full;
+        image.onerror = () => { failed.add(id); refresh(); };
+        image.src = id === base ? spec.full : spec.small;
         sheets.set(id, image);
       }
       if (!image.naturalWidth || !image.complete) {

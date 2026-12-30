@@ -270,12 +270,17 @@ GLM-5.4 新一代旗舰模型上线
 
 * 原生视觉编程，结合视觉理解
 
+**2026-11-23**
+Managed Agents 运行中引导
+通过 Session Events 追加要求。
+
 **2026-12-02**
 GLM-5.4 模型 API 上线
 """)
     ) == [
         ("2026-11-23", "access", "GLM-5.4"),
         ("2026-11-23", "vision", "GLM-5.4 Vision"),
+        ("2026-11-23", "steer", "GLM Managed Agents"),
         ("2026-12-02", "access", "GLM-5.4"),
     ]
     assert pairs(
@@ -384,6 +389,36 @@ def test_feature_collectors_keep_local_context_and_no_guessed_dates():
     ]
 
 
+def test_openbmb_and_skyreels_require_both_version_and_published_capability():
+    lines = """
+- **2026-12-29** We open source **MiniCPM-o 5.5**. Here are the model weights.
+- **2026-12-23** We release **MiniCPM-o 5.5 API**, which can listen, watch and speak.
+- **2026-10-28** We open-source the MiniCPM-OCR suite for result verification.
+- **2026-10-12** MiniCPM-V 4.7 released — an open-source MoE for on-device use.
+- **2026-05-17** · Released [API access](./docs/api.md) for MiniCPM-V 4.6.
+- **2026-05-11** Released MiniCPM-V 4.6, with mixed 4×/16× visual token compression.
+- **2026-04-01** We plan to open source MiniCPM-o 5.4.
+### Community milestones
+- **2026-01-01** We open source MiniCPM-o 5.0. Here are the model weights.
+"""
+    found = list(china.minicpm(lines))
+    assert [(x.kind, x.model) for x in found] == [
+        ("open", "MiniCPM-o 5.5"),
+        ("vision", "MiniCPM-o 5.5 API"),
+        ("vision", "MiniCPM-OCR"),
+        ("vision", "MiniCPM-V 4.7"),
+        ("access", "MiniCPM-V 4.6"),
+        ("vision", "MiniCPM-V 4.6"),
+    ]
+    assert "手机" not in found[-1].note
+    assert all(x.family == "MiniCPM" for x in found if x.kind == "vision")
+    weights = "* Jan 29, 2026: We release the inference code and model weights of [SkyReels-V3]."
+    intro = "SkyReels V3 natively supports video generation guided by audio.\n"
+    assert pairs(china.skyreels(weights)) == []
+    assert pairs(china.skyreels(intro + weights.replace("V3]", "V2]"))) == []
+    assert pairs(china.skyreels(intro + weights)) == [("2026-01-29", "motion", "SkyReels-V3")]
+
+
 def test_saved_evidence_and_ci_scope():
     data = json.loads(FILE.read_bytes())
     validate(data, date.max)
@@ -396,6 +431,7 @@ def test_saved_evidence_and_ci_scope():
         "vision",
         "search",
         "swarm",
+        "steer",
         "motion",
         "memory",
         "access",

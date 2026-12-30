@@ -9,7 +9,18 @@ from datetime import date, datetime
 from html import unescape
 
 MONTH = r"[A-Z][a-z]{2,8} \d{1,2}, 20\d{2}"
-PRODUCTS = {"reset", "guide", "voice", "portrait", "swarm", "search", "vision", "memory", "motion"}
+PRODUCTS = {
+    "reset",
+    "guide",
+    "voice",
+    "portrait",
+    "swarm",
+    "steer",
+    "search",
+    "vision",
+    "memory",
+    "motion",
+}
 KINDS = {
     *PRODUCTS,
     "launch",

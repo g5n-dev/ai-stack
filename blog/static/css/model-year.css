@@ -450,8 +450,13 @@
   #rank-year-stage { margin-top: 6px; }
   .year-tabs button { flex: 1 0 auto; padding-inline: 4px; min-height: 34px; font-size: 13px; gap: 4px; }
   .year-toolbar { gap: 6px; }
-  .year-presets { scrollbar-width: none; }
+  .year-presets {
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+    scroll-padding-inline-end: 16px;
+  }
   .year-presets button { padding-inline: 7px; }
+  .year-presets button:last-child { margin-inline-end: 16px; }
   #rank-year-reset { padding-inline: 4px; }
   .year-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   #rank-year-pick { grid-column: 1/-1; grid-row: 3; }

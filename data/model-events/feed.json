@@ -74,6 +74,15 @@
     },
     {
       "date": "2026-01-29",
+      "family": "SkyReels",
+      "kind": "motion",
+      "model": "SkyReels-V3",
+      "note": "先给一段声音，画面跟着走。团队发布支持音频引导视频生成的 V3 推理代码和权重。",
+      "proof": "Jan 29, 2026: 🎉 We release the inference code and model weights of [SkyReels-V3] SkyReels V3 natively supports three core generative capabilities: 1) multi-subject video generation from reference images, 2) video generation guided by audio, and 3) video-to-vid",
+      "source": "skyreels-v3"
+    },
+    {
+      "date": "2026-01-29",
       "kind": "open",
       "model": "Qwen3-ASR",
       "note": "项目仓库公布新权重和获取方式。",
@@ -759,6 +768,23 @@
       "note": "百度文心的产品更新页公布了这一版本。",
       "proof": "ERNIE 5.1 officially released, topping multiple leaderboards — A model that writes better and understands you more Product updates May 9, 2026",
       "source": "ernie"
+    },
+    {
+      "date": "2026-05-11",
+      "family": "MiniCPM",
+      "kind": "vision",
+      "model": "MiniCPM-V 4.6",
+      "note": "图片太大，手机吃不消？这个版本用混合压缩减少图像占用的词元，支持移动端部署。",
+      "proof": "Released MiniCPM-V 4.6, with mixed 4×/16× visual token compression and mobile deployment support.",
+      "source": "minicpm"
+    },
+    {
+      "date": "2026-05-17",
+      "kind": "access",
+      "model": "MiniCPM-V 4.6",
+      "note": "开发团队为这一型号开放了 API。",
+      "proof": "Released API access for MiniCPM-V 4.6.",
+      "source": "minicpm"
     },
     {
       "date": "2026-05-19",
@@ -1803,6 +1829,15 @@
       "source": "claude"
     },
     {
+      "date": "2026-10-12",
+      "family": "MiniCPM",
+      "kind": "vision",
+      "model": "MiniCPM-V 4.7",
+      "note": "识图也能用上端侧的混合专家模型。看看开发团队怎样在本机处理视觉输入。",
+      "proof": "MiniCPM-V 4.7 released — the first open-source MoE model to run smoothly on-device without compromising performance, setting a new multimodal performance–efficiency Pareto frontier. See what's new.",
+      "source": "minicpm"
+    },
+    {
       "date": "2026-10-13",
       "kind": "launch",
       "model": "gemini-4-argon",
@@ -2126,6 +2161,15 @@
       "source": "gemini"
     },
     {
+      "date": "2026-10-28",
+      "family": "MiniCPM",
+      "kind": "vision",
+      "model": "MiniCPM-OCR",
+      "note": "扫描件里的字读完了，怎么知道有没有读错？这套工具把文档解析和结果核验交给两个模型。",
+      "proof": "We open-source the MiniCPM-OCR suite, pairing two models for fast, accurate parsing and result verification: MiniCPM-OCR 1.0 (based on MiniCPM-V 4.6, SOTA on Real5-OmniDocBench and OCRBench v2) and MiniCPM-OCR Jev for result correctness checks.",
+      "source": "minicpm"
+    },
+    {
       "date": "2026-11-02",
       "kind": "launch",
       "model": "LongCat-2.5",
@@ -2315,20 +2359,20 @@
     },
     {
       "date": "2026-11-23",
+      "family": "GLM",
+      "kind": "steer",
+      "model": "GLM Managed Agents",
+      "note": "任务跑到一半想改主意？开发者可以追加要求，符合条件的消息可在下次请求前进入当前轮。",
+      "proof": "Managed Agents 运行中引导 通过 Session Events 追加要求，符合条件的消息可在下一次模型请求前进入当前轮。通过成员消息追踪协作进度。",
+      "source": "bigmodel"
+    },
+    {
+      "date": "2026-11-23",
       "kind": "sunset",
       "model": "claude-opus-4-5-20251101",
       "note": "Claude API 将此版本列为待退役，开发者可着手迁移。",
       "proof": "| claude-opus-4-5-20251101 | Deprecated | November 23, 2026 | January 22, 2027 |",
       "source": "claude-endpoints"
-    },
-    {
-      "date": "2026-11-23",
-      "family": "GLM",
-      "kind": "swarm",
-      "model": "GLM Managed Agents",
-      "note": "任务跑到一半想改主意？开发者可以追加要求，符合条件的消息可在下次请求前进入当前轮。",
-      "proof": "Managed Agents 运行中引导 通过 Session Events 追加要求，符合条件的消息可在下一次模型请求前进入当前轮。通过成员消息追踪协作进度。",
-      "source": "bigmodel"
     },
     {
       "date": "2026-11-23",
@@ -2714,6 +2758,15 @@
       "source": "kimi"
     },
     {
+      "date": "2026-12-23",
+      "family": "MiniCPM",
+      "kind": "vision",
+      "model": "MiniCPM-o 5.5 API",
+      "note": "边看画面边听你提问，还能开口回应。团队宣布开放这一多模态接口。",
+      "proof": "📢📢📢 We release MiniCPM-o 5.5 API, the world's first native full-duplex omni-modal agent model that can listen, watch and speak while thinking and acting. Try MiniCPM-o 5.5 on the Official Platform or follow the API Guide to integrate it into your application.",
+      "source": "minicpm"
+    },
+    {
       "date": "2026-12-25",
       "family": "DeepSeek",
       "kind": "search",
@@ -2730,6 +2783,14 @@
       "note": "阶跃星辰把 StepAudio 3 系列接入 Step Plan，支持实时对话和语音合成。",
       "proof": "北京时间 2026 年 12 月 28 日，Step Plan 新增支持 StepAudio 3 系列语音模型，涵盖实时语音对话、语音对话、语音合成、音频生成、音乐生成与语音识别能力。已订阅 Step Plan 的用户可直接通过 Step Plan 专属路径调用，费用从套餐 Credit 额度中扣减。",
       "source": "step-plan-voice"
+    },
+    {
+      "date": "2026-12-29",
+      "kind": "open",
+      "model": "MiniCPM-o 5.5",
+      "note": "开发团队公布了模型权重和部署资料。",
+      "proof": "🔥🔥🔥 We open source MiniCPM-o 5.5. The blog, model weights, and deployment guides are now available! See released resources.",
+      "source": "minicpm"
     }
   ],
   "schema": 1,
@@ -2754,6 +2815,7 @@
     "longcat": "https://longcat.chat/platform/docs/zh/change-log",
     "mimo": "https://mimo.mi.com/docs/en-US/updates/model",
     "mimo-routing": "https://mimo.mi.com/docs/en-US/updates/deprecate",
+    "minicpm": "https://github.com/OpenBMB/MiniCPM-V",
     "minimax": "https://platform.minimax.cn/docs/release-notes/models",
     "moss-tts": "https://github.com/OpenMOSS/MOSS-TTS#news",
     "openai": "https://developers.openai.com/api/docs/changelog",
@@ -2770,6 +2832,7 @@
     "seed:78d1ddb7f4572678": "https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
     "seed:90620ce33a88f519": "https://seed.bytedance.com/en/blog/seed-2-0-official-launch",
     "seed:fbaad63d3a07d36c": "https://seed.bytedance.com/en/blog/beyond-generation-it-understands-design-introducing-seedream-5-0-pro",
+    "skyreels-v3": "https://github.com/SkyworkAI/SkyReels-V3",
     "step-plan-5": "https://platform.stepfun.com/docs/zh/announcements/step-5-preview-retirement",
     "step-plan-voice": "https://platform.stepfun.com/docs/zh/announcements/step-plan-stepaudio-3",
     "tencent-hunyuanimage-3.0": "https://github.com/Tencent-Hunyuan/HunyuanImage-3.0",

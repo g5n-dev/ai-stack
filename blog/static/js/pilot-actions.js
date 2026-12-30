@@ -100,6 +100,62 @@
             } else star(x + dx, y + dy, 7, ice);
           }
           break;
+        case "abacus":
+          // Slide beads up the rods at uneven intervals, then settle them.
+          for (let i = -3; i <= 3; i++) {
+            const u = x + i * r * .31, v = y + r * (i * -.08 + .64);
+            const a = clamp((t - .08 * (i + 3)) * 3.2);
+            c.lineWidth = 1;
+            c.beginPath(); c.moveTo(u, v - .65 * r); c.lineTo(u, v + r * .26); c.stroke();
+            for (let k = 0; k < 2; k++) {
+              const w = v + (k * .21 - .46 * a) * r;
+              c.fillStyle = k ? gold : color;
+              c.beginPath(); c.ellipse(u, w, r * .13, r * .08, 0, 0, tau); c.fill();
+            }
+          }
+          break;
+        case "lens":
+        case "gear": {
+          const gear = effect === "gear", n = gear ? 12 : 4;
+          ring(x, y, r, color, gear ? 3.2 : 1.4);
+          ring(x, y, .78 * r, ice, 1, 1, 0, t * tau, t * tau + 1.7);
+          c.translate(x, y);
+          c.rotate(t * (gear ? 3 : -PI));
+          for (let i = 0; i < n; i++) {
+            c.rotate(tau / n);
+            if (gear) c.fillRect(-.1 * r, .96 * r, .2 * r, .21 * r);
+            else star(0, r, 4.6, i % 2 ? ice : gold);
+          }
+          break;
+        }
+        case "rocket": {
+          const a = clamp(t * 1.26), u = x + (.29 + a * .54) * r, v = y - a * a * r * 1.32;
+          for (let i = 0; i < 11; i++) {
+            const d = i * .065;
+            star(u - d * r * .38, v + r * d, 4.4 - .37 * i, i % 2 ? color : gold);
+          }
+          star(u, v, 7, ice);
+          if (a > .94) sparks(u, v, r * .68, clamp((t - .74) / .26), gold, 13);
+          break;
+        }
+        case "cross":
+        case "prism": {
+          const cuts = effect === "cross";
+          for (let i = -1; i <= 1; i += cuts ? 2 : 1) {
+            const a = (cuts ? cos(PI * t * 2) * .53 : .33 + t * .37) * i - .25;
+            const u = x + r * cos(a) * 1.25, v = y + r * sin(a) * 1.25;
+            c.lineWidth = cuts ? 2.8 : 2;
+            c.strokeStyle = cuts ? ice : i < 0 ? "#73eefe" : i ? "#ffa061" : color;
+            c.beginPath();
+            c.moveTo(x - r * .92, y + r * .42);
+            c.lineTo(x + r * .28, y);
+            c.lineTo(u, v);
+            c.stroke();
+            star(u, v, 4.2, i ? gold : ice);
+          }
+          if (cuts && t > .24 && t < .58) sparks(x + r, y - .23 * r, r, (t - .24) / .34, ice, 11);
+          break;
+        }
         case "axe":
           // Grok's two flashes cross, then break apart.
           for (let i = -1; i <= 1; i += 2) {
@@ -117,10 +173,10 @@
           }
           break;
         case "ink":
-          // Ink dots follow the stroke of Wenxin's brush.
+          // Tinted ink follows each painter's brush.
           for (let i = 0; i < 29; ++i) {
             const a = t * 7 - .17 * i;
-            c.fillStyle = i % 3 ? "#7799f5" : ice;
+            c.fillStyle = i % 3 ? color : ice;
             c.beginPath();
             c.arc(x + r * cos(a), y + r * sin(a) * .76, .55 + 3.8 * (1 - i / 29), 0, tau);
             c.fill();
@@ -388,6 +444,43 @@
       }
       if (t > .73) sparks(x, y, s * 1.5, (t - .73) / .27, gold, 13);
     }
+    // A mid-flight instruction replaces the destination. Only the little
+    // waypoint moves across the guide, never the rank or a rival's path.
+    function steer(p, t, width) {
+      const { x, y, size, color } = p;
+      const dir = x < width / 2 ? 1 : -1;
+      const s = size * .91;
+      const bend = clamp((t - .28) / .36);
+      const ease = bend * bend * (3 - 2 * bend);
+      p.tilt = dir * (.25 - .63 * ease) * pulse(t);
+      p.pose = t > .74 ? "win" : "cast";
+      c.save();
+      c.translate(x, y);
+      c.scale(dir, 1);
+      const tip = 1.32 * s;
+      const end = (.51 - 1.5 * ease) * s;
+      c.lineWidth = 1.6;
+      c.strokeStyle = color;
+      c.beginPath();
+      c.moveTo(-.8 * s, .6 * s);
+      c.quadraticCurveTo(.53 * s, .17 * s, tip, end);
+      c.stroke();
+      const r = 4 + pulse(bend) * 4;
+      ring(tip, end, r, gold, 1.3);
+      star(tip, end, r * .87, ice);
+      if (t < .42) {
+        const d = t / .42;
+        star((d - .7) * s, -s + d * s, 4.3, gold);
+      } else {
+        const a = clamp((t - .42) * 2.28), b = 1 - a;
+        const u = (1.06 * a * b + 1.32 * a * a) * s;
+        const v = .34 * s * a * b + a * a * end;
+        glow(u, v, 13, color, .89);
+        star(u, v, 4.4, ice);
+      }
+      if (t > .82) sparks(tip, end, s * .76, (t - .82) / .18, gold, 10);
+      c.restore();
+    }
     function scan(p, t, search) {
       const { x, y, size: s, color } = p;
       const r = .82 * s, a = tau * t - PI;
@@ -457,7 +550,7 @@
     function feature(p, kind, t, width, height) {
       const s = p.size, f = pulse(t);
       const r = s * .87;
-      p.margin = kind === "guide" ? .55 : ["motion", "swarm", "memory", "search"].includes(kind) ? 1.35 : .96;
+      p.margin = kind === "guide" ? .55 : ["motion", "swarm", "steer", "memory", "search"].includes(kind) ? 1.35 : .96;
       p.y += f * (max(42 + r, min(height - 41 - r, p.y - r * .55)) - p.y);
       p.x += f * (max(r, min(width - r, p.x)) - p.x);
       const { x, y, color } = p;
@@ -466,6 +559,7 @@
       c.lineJoin = "round";
       glow(x, y, s * 1.7, color, f * .58);
       if (kind === "swarm") swarm(p, t);
+      else if (kind === "steer") steer(p, t, width);
       else if (kind === "memory") recall(p, t);
       else if (kind === "vision" || kind === "search") scan(p, t, kind === "search");
       else if (kind === "motion") film(p, t);

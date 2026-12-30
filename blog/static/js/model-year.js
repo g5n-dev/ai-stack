@@ -9,7 +9,8 @@
     launch: "正式发布", access: "平台上架", preview: "抢先预览", open: "开放权重", boost: "能力升级",
     price: "价格下调", report: "站内报道", sunset: "迁移预告",
     reset: "额度重置", guide: "桌面操作", voice: "语音交互", portrait: "图像编辑",
-    search: "联网检索", swarm: "多智能体协作", vision: "视觉理解", memory: "记忆接续", motion: "视频创作",
+    search: "联网检索", swarm: "多智能体协作", steer: "运行中引导",
+    vision: "视觉理解", memory: "记忆接续", motion: "视频创作",
     retire: "产品退场", shutdown: "接口关闭", transfer: "服务交接",
     focus: "正在追踪", now: "当期成绩", cheer: "打 call",
   };
@@ -515,14 +516,20 @@
       more.onclick = append;
       search();
     }
+    function paintRole(button) {
+      const art = button.firstElementChild;
+      const tile = racers.get(button.pilot, art.width, button.pose);
+      // A cached 64px sprite is just a placeholder. Replace it in place
+      // when the full atlas or the currently hovered pose finishes decoding.
+      if (!tile || tile === art.tile) return;
+      const ctx = art.getContext("2d");
+      ctx.clearRect(0, 0, art.width, art.height);
+      ctx.drawImage(tile, 0, 0, art.width, art.height);
+      art.tile = tile;
+      art.dataset.ready = tile.width >= art.width ? "true" : "preview";
+    }
     function paintGallery() {
-      for (const button of gallery.children) {
-        const art = button.firstElementChild, image = racers.get(button.pilot);
-        if (image && !art.dataset.ready) {
-          art.getContext("2d").drawImage(image, 0, 0, art.width, art.height);
-          art.dataset.ready = "true";
-        }
-      }
+      for (const button of gallery.children) paintRole(button);
     }
     function watch(subject, inspect = false) {
       const tick = state.tick;
@@ -581,11 +588,8 @@
           node("small", example.family && role ? role + " · " + ability : ability + (example.family ? " · " + names + " 款" : "")));
         button.setAttribute("aria-label", button.title + " · " + ability);
         function showPose(pose) {
-          const tile = racers.get(example, art.width, pose);
-          if (!tile) return;
-          const ctx = art.getContext("2d");
-          ctx.clearRect(0, 0, art.width, art.height);
-          ctx.drawImage(tile, 0, 0, art.width, art.height);
+          button.pose = pose;
+          paintRole(button);
         }
         button.onpointerenter = e => { if (e.pointerType === "mouse" && motion.enabled) showPose("win"); };
         button.onpointerleave = () => showPose();

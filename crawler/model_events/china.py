@@ -35,7 +35,7 @@ def bigmodel(body: str):
         elif title == "Managed Agents 运行中引导" and "追加要求" in block:
             yield Observation(
                 date,
-                "swarm",
+                "steer",
                 "GLM Managed Agents",
                 "任务跑到一半想改主意？开发者可以追加要求，符合条件的消息可在下次请求前进入当前轮。",
                 block,
@@ -345,11 +345,89 @@ def step(body: str):
             )
 
 
+def minicpm(body: str):
+    # A dated release has to identify the model *and* what shipped. Ignore
+    # benchmarks, dates embedded in model names, community posts and plans.
+    news = body.partition("### Community milestones")[0]
+    for hit in re.finditer(r"^- \*\*(20\d\d-\d\d-\d\d)\*\* ([^\n]+)$", news, re.M):
+        line = text(hit[2]).lstrip("· ")
+        version = re.search(r"\bMiniCPM-([Vo]) \d+(?:\.\d+)?\b", line)
+        if "open-source the MiniCPM-OCR suite" in line and "result verification" in line:
+            yield Observation(
+                hit[1],
+                "vision",
+                "MiniCPM-OCR",
+                "扫描件里的字读完了，怎么知道有没有读错？这套工具把文档解析和结果核验交给两个模型。",
+                line,
+                family="MiniCPM",
+            )
+        elif version:
+            model = version[0]
+            if f"Released {model}, with mixed" in line and "visual token compression" in line:
+                yield Observation(
+                    hit[1],
+                    "vision",
+                    model,
+                    "图片太大，手机吃不消？这个版本用混合压缩减少图像占用的词元，支持移动端部署。"
+                    if "mobile deployment support" in line
+                    else "这个版本引入了混合视觉词元压缩。",
+                    line,
+                    family="MiniCPM",
+                )
+            elif f"{model} released" in line and "open-source MoE" in line and "on-device" in line:
+                yield Observation(
+                    hit[1],
+                    "vision",
+                    model,
+                    "识图也能用上端侧的混合专家模型。看看开发团队怎样在本机处理视觉输入。",
+                    line,
+                    family="MiniCPM",
+                )
+            elif f"We release {model} API" in line and "listen, watch and speak" in line:
+                yield Observation(
+                    hit[1],
+                    "vision",
+                    model + " API",
+                    "边看画面边听你提问，还能开口回应。团队宣布开放这一多模态接口。",
+                    line,
+                    family="MiniCPM",
+                )
+            elif f"We open source {model}." in line and "model weights" in line:
+                yield Observation(hit[1], "open", model, "开发团队公布了模型权重和部署资料。", line)
+            elif line.startswith(f"Released API access for {model}."):
+                yield Observation(hit[1], "access", model, "开发团队为这一型号开放了 API。", line)
+
+
+def skyreels(body: str):
+    features = re.search(r"SkyReels V3 natively supports [^\n]+", body)
+    if not features or "video generation guided by audio" not in features[0]:
+        return
+    for hit in re.finditer(
+        r"^\* ([A-Z][a-z]{2} \d{1,2}, 20\d\d): [^\n]*?We release the inference code "
+        r"and model weights of \[SkyReels-V3\]",
+        body,
+        re.M,
+    ):
+        yield Observation(
+            day(hit[1]),
+            "motion",
+            "SkyReels-V3",
+            "先给一段声音，画面跟着走。团队发布支持音频引导视频生成的 V3 推理代码和权重。",
+            hit[0] + " " + features[0],
+            family="SkyReels",
+        )
+
+
 def docs(base: str, parse) -> Feed:
     return Feed(base + ".md", parse, base)
 
 
 FEEDS = {
+    "minicpm": Feed(
+        "https://raw.githubusercontent.com/OpenBMB/MiniCPM-V/main/README.md",
+        minicpm,
+        "https://github.com/OpenBMB/MiniCPM-V",
+    ),
     "bigmodel": docs("https://docs.bigmodel.cn/cn/update/new-releases", bigmodel),
     "bailian": docs("https://help.aliyun.com/zh/model-studio/newly-released-models", bailian),
     "ernie": Feed("https://ernie.baidu.com/research/", ernie),
@@ -361,6 +439,11 @@ FEEDS = {
 # Specific notices and model repositories have a fixed scope. Read them on
 # a full history import, not on each scheduled refresh.
 BACKFILL = {
+    "skyreels-v3": Feed(
+        "https://raw.githubusercontent.com/SkyworkAI/SkyReels-V3/main/README.md",
+        skyreels,
+        "https://github.com/SkyworkAI/SkyReels-V3",
+    ),
     "step-plan-voice": docs(
         "https://platform.stepfun.com/docs/zh/announcements/step-plan-stepaudio-3", step
     ),

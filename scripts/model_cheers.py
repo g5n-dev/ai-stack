@@ -24,7 +24,7 @@ ISSUE = f"/repos/{REPO}/issues/684"
 API = "https://api.github.com"
 AUTHOR_ID = 25024102
 ACTIONS_ID = 41898282
-SAFE_NAME = re.compile(r"(?:[A-Za-z]{3,24}|[\u3400-\u9fff]{2,12})\Z")
+SAFE_NAME = re.compile(r"(?:OpenAI o|Yi|[A-Za-z]{3,24}|[\u3400-\u9fff]{2,12})\Z")
 MARKER = "<!-- ai-stack-cheer:v2:"
 MAX_NEW = 3
 
