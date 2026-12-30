@@ -549,7 +549,7 @@
         if (image) {
           c.drawImage(image, -size / 2, -size / 2, size, size);
         } else star(0, 0, size * .33, color);
-        if (entry.rank === 1 && !p.ghost) {
+        if (entry.rank === 1 && !p.ghost && !p.feature) {
           const s = size * .21;
           c.translate(0, -size * .47);
           c.beginPath();
@@ -589,17 +589,17 @@
       for (const p of actors) if (p.panel) obstacles.push(p.panel);
       for (const p of sorted) {
         if (labels.length >= limit) break;
-        if (p.ghost || p.alpha < .3 || (p.dot && !p.spotlight)) continue;
+        if ((p.ghost && !p.feature) || p.alpha < .3 || (p.dot && !p.spotlight)) continue;
         const important = p.entry.rank === 1 || p === first || p.partner;
         const key = p.row.slot * 2 + Number(important);
         let title = names.get(key);
-        if (title?.entry !== p.entry) {
-          const text = p.entry.name;
+        if (title?.entry !== p.entry || title.feature !== p.feature) {
+          const text = p.feature || p.entry.name;
           // The card retains the exact published name. Keep family and
           // version legible on the character even in a narrow viewport.
           const maxWidth = small ? min(116, w * .38) : 195;
-          const prefix = "#" + p.entry.rank + " ";
-          const score = important ? " · " + format(p.entry.score) : "";
+          const prefix = p.feature ? "" : "#" + p.entry.rank + " ";
+          const score = important && !p.feature ? " · " + format(p.entry.score) : "";
           let short = text;
           if (c.measureText(prefix + short + score).width > maxWidth) {
             short = text.replace(/[- ]20\d{6}/g, "").replace(/\s*\([^()]*\)$/, "");
@@ -614,7 +614,8 @@
             short = short.slice(0, -2) + "…";
             length = c.measureText(prefix + short + score).width;
           }
-          title = { short: prefix + short + score, width: length + (small ? 10 : 14), entry: p.entry };
+          title = { short: prefix + short + score, width: length + (small ? 10 : 14),
+            entry: p.entry, feature: p.feature };
           names.set(key, title);
         }
         const side = p.size * (p.margin || .5) + 4, ww = title.width;
@@ -634,7 +635,7 @@
         if (!placed) continue;
         labels.push(placed);
         const { x, y } = placed;
-        const color = p.entry.rank === 1 ? gold : p.color;
+        const color = p.entry.rank === 1 && !p.feature ? gold : p.color;
         c.fillStyle = "#061023e8";
         c.strokeStyle = color + (p.bright || p.spotlight ? "b0" : "55");
         c.lineWidth = .8;
@@ -671,6 +672,12 @@
       }
       actions(actors, event, age, w, h, view === "race" && state.playing ? time : 0);
       for (const p of actors) {
+        // Product news can differ from the version in that day's rankings.
+        // Never print a prior model's score on top of the guest capability.
+        if (view === "race" && state.featureLabel && event?.tick === state.tick && p.row === event.entry.row) {
+          p.feature = state.featureLabel;
+          p.spotlight = true;
+        }
         if (p.row === selected) p.spotlight = true;
         if (p.spotlight) {
           if (p.row === selected && p.row !== event?.entry.row) p.alpha = 1;

@@ -64,22 +64,36 @@
       const custom = (slot < 9 || slot === 14) && pose;
       const sheet = custom ? pose === "react" ? 4 : 5 : Math.floor(slot / 9);
       const cellIndex = custom ? slot === 14 ? 9 : pose === "win" && slot === 7 ? 10 : slot : slot % 9;
-      const small = size <= 45;
+      const small = size <= 64;
       const key = (sheet * 12 + cellIndex) * 2 + Number(small);
       if (tiles.has(key)) return tiles.get(key);
-      if (!sheets.has(sheet) && urls[sheet]) {
-        const image = new Image();
+      const spec = urls[sheet];
+      if (!spec) return custom ? get(row, size) : null;
+      // Portraits may already have requested the original. Never fetch
+      // a second copy of the same atlas for a smaller tile in that case.
+      const base = sheet * 2;
+      const compact = small && !sheets.has(base);
+      const id = compact ? base + 1 : base;
+      let image = sheets.get(id);
+      if (!image) {
+        image = new Image();
         image.decoding = "async";
         image.onload = refresh;
-        image.src = urls[sheet];
-        sheets.set(sheet, image);
+        if (compact) image.onerror = () => {
+          image.onerror = null;
+          image.src = spec.full;
+        };
+        image.src = compact ? spec.small : spec.full;
+        sheets.set(id, image);
       }
-      const image = sheets.get(sheet);
-      if (!image?.naturalWidth || !image.complete) return custom ? get(row, size) : null;
+      if (!image.naturalWidth || !image.complete) {
+        // The reduced tile stays visible while a close-up is decoding.
+        return tiles.get(key | 1) || (custom ? get(row, size) : null);
+      }
       const tile = document.createElement("canvas");
       const cols = sheet === 5 ? 11 : sheet === 4 ? 5 : 3;
       const cell = image.naturalWidth / cols;
-      tile.width = tile.height = small ? 44 : cell;
+      tile.width = tile.height = small ? 64 : cell;
       const c = tile.getContext("2d");
       c.imageSmoothingQuality = "high";
       const x = cellIndex % cols, y = Math.floor(cellIndex / cols);
@@ -89,7 +103,7 @@
     }
     return {
       get, suit, color: row => suit(row).color,
-      destroy() { sheets.forEach(image => { image.onload = null; }); },
+      destroy() { sheets.forEach(image => { image.onload = image.onerror = null; }); },
     };
   };
 })(globalThis);

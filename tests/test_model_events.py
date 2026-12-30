@@ -11,7 +11,7 @@ import pytest
 import requests
 import yaml
 
-from crawler.model_events import lifecycle, products, releases, seed
+from crawler.model_events import china, lifecycle, products, releases, seed
 from crawler.model_events.archive import FILE, canonical, collect, validate
 
 TODAY = date(2026, 12, 30)
@@ -242,6 +242,148 @@ GLM-6
         validate(data, TODAY)
 
 
+def test_separate_regional_listings_from_releases_and_product_changes():
+    records = china.bailian("""
+    <Tab title="其他地域">
+        ### 2026-06-05
+        #### qwen3.7-plus
+    </Tab>
+    <Tab title="华北2（北京）">
+        ### 2026-06-01
+        #### qwen3.7-plus
+        #### qwen3.7-plus-2026-05-26
+        #### other-model
+        <p>可替代 qwen3.6-plus</p>
+        ### 2026-09-21
+        #### qwen3.8-omni-flash-realtime
+        <p>支持实时音视频交互。</p>
+    </Tab>""")
+    assert pairs(records) == [
+        ("2026-06-01", "access", "qwen3.7-plus"),
+        ("2026-09-21", "voice", "qwen3.8-omni-flash-realtime"),
+    ]
+    assert pairs(
+        china.bigmodel("""
+**2026-11-23**
+
+GLM-5.4 新一代旗舰模型上线
+
+* 原生视觉编程，结合视觉理解
+
+**2026-12-02**
+GLM-5.4 模型 API 上线
+""")
+    ) == [
+        ("2026-11-23", "access", "GLM-5.4"),
+        ("2026-11-23", "vision", "GLM-5.4 Vision"),
+        ("2026-12-02", "access", "GLM-5.4"),
+    ]
+    assert pairs(
+        china.ernie("""
+      <a href="/post"><h3>ERNIE 5.5 Flash Preview</h3>Product updates Nov 11, 2026</a>
+      <a href="/paper"><h3>ERNIE 6.0</h3>Research Dec 15, 2026</a>""")
+    ) == [("2026-11-11", "preview", "ERNIE 5.5 Flash Preview")]
+    assert pairs(
+        china.hunyuan(
+            "* **[2026-04-23]** We open-source **Hy3 preview** model weights on "
+            "[Hugging Face](https://huggingface.co/tencent/Hy3-preview)"
+        )
+    ) == [("2026-04-23", "open", "Hy3 preview")]
+    assert pairs(
+        releases.repository(
+            "- 2026-03-02: Qwen3.5-2B, and Qwen3.5-0.8B are now available on "
+            "[Hugging Face Hub](https://huggingface.co/collections/Qwen/qwen35)"
+        )
+    ) == [("2026-03-02", "open", "Qwen3.5-2B"), ("2026-03-02", "open", "Qwen3.5-0.8B")]
+
+
+def test_routing_shutdown_and_plan_retirement_have_different_stages():
+    assert pairs(
+        china.mimo("""
+        <h2>2026-09-22 MiMo-V2.6 Series Release</h2>
+        <ul><li>mimo-v2.6-pro：main</li><li>mimo-v2.6-flash:fast</li>
+        <li>mimo-v2.5:old</li></ul>
+    """)
+    ) == [
+        ("2026-09-22", "launch", "mimo-v2.6-pro"),
+        ("2026-09-22", "launch", "mimo-v2.6-flash"),
+    ]
+    grid = """
+      <table>
+        <tr><th>Deprecated Model</th><th>Deprecated Time</th>
+        <th>System replacement time</th><th>System Replacement Model</th></tr>
+        <tr><td>mimo-v2.5-pro</td><td>10:00, October 21,2026 (UTC+8)</td>
+        <td>10:00, October 14,2026 (UTC+8)</td><td>mimo-v2.6-pro</td></tr>
+      </table>"""
+    start, end = china.mimo_routes(grid)
+    assert (start.kind, start.date, start.to) == ("transfer", "2026-10-14", "mimo-v2.6-pro")
+    assert (end.kind, end.date, end.model) == ("shutdown", "2026-10-21", "mimo-v2.5-pro")
+    assert not list(china.mimo_routes(grid.replace("October 14", "October 22")))
+    assert not list(china.mimo_routes(grid.replace("Deprecated Time", "Target Date")))
+    assert pairs(
+        china.step(
+            "step-5-preview 已于 2026 年 12 月 18 日 12:00（北京时间）在 Step Plan 停止服务。"
+        )
+    ) == [("2026-12-18", "retire", "step-5-preview")]
+    assert pairs(
+        china.longcat("""
+      <h2>版本: 2026-05-29</h2><h3>LongCat 部分模型服务下线</h3>
+      <ul><li>自 2026年5月29日 起，平台将停止以下 1 个模型的调用服务：</li>
+      <li>LongCat-Flash-Chat</li></ul><p>LongCat-2.0-Preview</p>""")
+    ) == [("2026-05-29", "sunset", "LongCat-Flash-Chat")]
+
+
+def test_feature_collectors_keep_local_context_and_no_guessed_dates():
+    cases = [
+        (
+            releases.deepseek,
+            "## 时间: 2026-12-25\n### Search API 支持图片搜索\n以图搜图，支持指定区域。",
+            "DeepSeek",
+            "search",
+        ),
+        (
+            releases.kimi,
+            '<div class="card-body"><h2 class="card-title">Agent Swarm</h2>'
+            '<p class="card-date">2026-02-09</p></div>',
+            "Kimi",
+            "swarm",
+        ),
+        (
+            china.kling,
+            "<article><time>2026-03-04</time>Kling VIDEO 3.0 Motion Control: Major Launch!"
+            " Professional Motion Capture</article>",
+            "Kling",
+            "motion",
+        ),
+        (
+            products.gemini,
+            "<div><h2>2026.11.19</h2><h3>Get tasks done across your Mac apps and the "
+            "web with Computer use</h3></div>",
+            "Gemini",
+            "guide",
+        ),
+        (
+            products.claude_code,
+            "February 28, 2026\n* Project configs & auto memory now shared across "
+            "git worktrees of the same repository",
+            "Claude",
+            "memory",
+        ),
+    ]
+    for collector, markup, family, action in cases:
+        (row,) = collector(markup)
+        assert (row.family, row.kind) == (family, action)
+        assert not any(r.date for r in collector(markup.replace("2026", "")))
+
+    notice = """
+    <header><p>Jun 23, 2026</p><h1>Seed2.1 Officially Released</h1></header>
+    <p>We improve visual and video understanding.</p>"""
+    assert pairs(seed.parse(notice)) == [
+        ("2026-06-23", "launch", "Seed 2.1"),
+        ("2026-06-23", "vision", "Seed 2.1"),
+    ]
+
+
 def test_saved_evidence_and_ci_scope():
     data = json.loads(FILE.read_bytes())
     validate(data, date.max)
@@ -251,6 +393,12 @@ def test_saved_evidence_and_ci_scope():
         "guide",
         "voice",
         "portrait",
+        "vision",
+        "search",
+        "swarm",
+        "motion",
+        "memory",
+        "access",
         "price",
         "boost",
         "open",

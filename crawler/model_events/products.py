@@ -9,7 +9,7 @@ from email.utils import parsedate_to_datetime
 from bs4 import BeautifulSoup
 from lxml import etree
 
-from .types import Feed, Observation, day, text
+from .types import MONTH, Feed, Observation, day, sections, text
 
 CHAT = "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
 PUBLICATION = r"https://latent\.space/p/ainews-[a-z0-9-]{1,180}/?"
@@ -92,6 +92,85 @@ def chatgpt(body: str):
             )
 
 
+def gemini(body: str):
+    for card in BeautifulSoup(body, "lxml").find_all("h2"):
+        stamp = day(card.get_text(" "))
+        if not stamp:
+            continue
+        for heading in card.parent.find_all("h3"):
+            title = text(heading.get_text(" "))
+            if title == "Get tasks done across your Mac apps and the web with Computer use":
+                yield Observation(
+                    stamp,
+                    "guide",
+                    "Gemini Computer Use",
+                    "Gemini 在 Mac 上支持跨应用点击和输入。用英语分批推送，受账号和套餐限制。",
+                    title,
+                    family="Gemini",
+                )
+            elif (
+                title
+                == "Make the switch: Seamlessly bring your AI memories and chat history to Gemini"
+            ):
+                yield Observation(
+                    stamp,
+                    "memory",
+                    "Gemini Memory",
+                    "换助手时不必把偏好重讲一遍。Gemini 介绍了从其他应用导入记忆和对话历史的方式。",
+                    title,
+                    family="Gemini",
+                )
+            elif (
+                title
+                == "Create and edit with your voice, anywhere on your desktop with Gemini on macOS"
+            ):
+                yield Observation(
+                    stamp,
+                    "voice",
+                    "Gemini on macOS",
+                    "在 Mac 上口述想法、修改文本，Gemini 把语音编辑带到桌面应用中。",
+                    title,
+                    family="Gemini",
+                )
+
+
+def claude_code(body: str):
+    for heading, details in sections(body, rf"^({MONTH})$"):
+        for item in details.splitlines():
+            if not item.startswith("* "):
+                continue
+            line = text(item)
+            if line.startswith(
+                "Added research preview agent teams feature for multi-agent collaboration"
+            ):
+                yield Observation(
+                    day(heading[1]),
+                    "swarm",
+                    "Claude Code Agent Teams",
+                    "Claude Code 推出团队协作研究预览。需要手动开启，多名助手并行会多用一些额度。",
+                    line,
+                    family="Claude",
+                )
+            elif line.startswith("Project configs & auto memory now shared across git worktrees"):
+                yield Observation(
+                    day(heading[1]),
+                    "memory",
+                    "Claude Code Memory",
+                    "同一个仓库的不同工作树可以共享项目配置和自动记忆，换工作目录也能接着做。",
+                    line,
+                    family="Claude",
+                )
+            elif line.startswith("Added Voice STT support for 10 new languages"):
+                yield Observation(
+                    day(heading[1]),
+                    "voice",
+                    "Claude Code Voice",
+                    "Claude Code 把语音转写扩展到更多语言，新增俄语、波兰语等十种语言。",
+                    line,
+                    family="Claude",
+                )
+
+
 def reports(stamp: str, body: str, url: str = ""):
     # Limit the search to the actual editorial paragraphs. A code change
     # named 'reset', a user wish or a quota countdown is insufficient.
@@ -149,6 +228,12 @@ def archive(body: str):
 
 FEEDS = {
     "chatgpt": Feed(CHAT, chatgpt),
+    "gemini-app": Feed("https://gemini.google/release-notes/", gemini),
+    "claude-code": Feed(
+        "https://code.claude.com/docs/en/changelog.md",
+        claude_code,
+        "https://code.claude.com/docs/en/changelog",
+    ),
     "ainews": Feed("https://latent.space/feed", news, article=PUBLICATION),
 }
 

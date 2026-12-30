@@ -29,7 +29,10 @@
   {{- $annual := partial "browser-bundle.html" (dict "Path" "js/annual-chart.js" "Files" (slice "model-moments.js" "model-racers.js" "pilot-actions.js" "race-track.js" "model-year.js")) -}}
   {{- $pilots := slice -}}
   {{- range resources.Match "pilots/squad-*.webp" -}}
-    {{- $pilots = $pilots | append (. | fingerprint).RelPermalink -}}
+    {{- /* All atlases have square 152px cells. Resize on a whole cell boundary. */ -}}
+    {{- $width := mul (div .Width 152) 64 -}}
+    {{- $small := .Resize (printf "%dx webp q88" $width) | fingerprint -}}
+    {{- $pilots = $pilots | append (dict "full" (. | fingerprint).RelPermalink "small" $small.RelPermalink) -}}
   {{- end -}}
   {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"

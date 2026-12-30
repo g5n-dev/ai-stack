@@ -14,12 +14,12 @@ from pathlib import Path
 import requests
 from lxml.etree import XMLSyntaxError
 
-from . import lifecycle, products, releases, seed
+from . import china, lifecycle, products, releases, seed
 from .types import Feed, Observation, check_row
 
 FILE = Path("data/model-events/feed.json")
-FEEDS = {**releases.FEEDS, **lifecycle.FEEDS, **products.FEEDS, "seed": seed.FEED}
-SOURCES = {**FEEDS, **products.BACKFILL}
+FEEDS = {**releases.FEEDS, **china.FEEDS, **lifecycle.FEEDS, **products.FEEDS, "seed": seed.FEED}
+SOURCES = {**FEEDS, **china.BACKFILL, **products.BACKFILL}
 LOG = logging.getLogger("model-events")
 MAX_BYTES = 3 * 1024 * 1024
 
@@ -45,7 +45,9 @@ def download(url: str) -> str:
 
 
 def source_id(key: str, feed: Feed, link: str) -> str:
-    return key if not feed.article else key + ":" + hashlib.sha256(link.encode()).hexdigest()[:16]
+    if not feed.article or link == (feed.link or feed.url):
+        return key
+    return key + ":" + hashlib.sha256(link.encode()).hexdigest()[:16]
 
 
 def validate(data: dict, today: date) -> None:
@@ -97,7 +99,8 @@ def collect(
     if "seed" in sources:
         try:
             index = read(seed.INDEX)
-            pages = seed.discover(index, set(links.values()), 12 if backfill else 3)
+            known = set() if backfill else set(links.values())
+            pages = seed.discover(index, known, 12 if backfill else 3)
             jobs.extend(("seed", page) for page in pages)
         except (requests.RequestException, ValueError) as err:
             LOG.warning("seed index unavailable (%s), keeping history", type(err).__name__)

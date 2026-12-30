@@ -369,10 +369,95 @@
       c.restore();
     }
 
+    // Tiny echoes represent work being divided, not extra leaderboard rows.
+    function swarm(p, t) {
+      const { x, y, size: s, color } = p;
+      const spread = pulse(t), d = .53 * s, tile = racers.get(p.row, d, "cast");
+      p.pose = t > .76 ? "win" : "cast";
+      for (let i = 0; i < 3; ++i) {
+        const angle = tau * (i / 3 + .35 * t) - .7;
+        const u = x + cos(angle) * s * spread * 1.19;
+        const v = y + sin(angle) * s * spread * .96;
+        c.strokeStyle = color; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(u, v); c.stroke();
+        const a = (t * 3 + i / 3) % 1;
+        star(x + (u - x) * a, y + (v - y) * a, 2.8, gold);
+        glow(u, v, d, color, .78);
+        if (tile) c.drawImage(tile, u - d / 2, v - d / 2, d, d);
+        else star(u, v, d * .46, ice);
+      }
+      if (t > .73) sparks(x, y, s * 1.5, (t - .73) / .27, gold, 13);
+    }
+    function scan(p, t, search) {
+      const { x, y, size: s, color } = p;
+      const r = .82 * s, a = tau * t - PI;
+      p.pose = t > .65 ? "win" : "cast";
+      if (search) {
+        // Sweep with a glass, focus on one result, then flash the match.
+        const u = x + r * cos(a), v = y + r * sin(a) * .86;
+        ring(x, y, r, color, 1.3, .86, 0, a - 2, a);
+        c.strokeStyle = gold;
+        c.lineWidth = 3;
+        c.beginPath(); c.moveTo(u + r * .2, v + r * .2);
+        c.lineTo(u + r * .41, v + r * .41); c.stroke();
+        ring(u, v, .32 * r, ice, 1.9);
+        star(u, v, 2.5 + 3 * pulse((t - .42) * 3), gold);
+      } else {
+        // A moving light plane scans the field of view between two lenses.
+        const v = y + r * .83 * sin(a);
+        for (let i = 0; i < 2; ++i) {
+          ring(x, y, r, i ? ice : color, 2.1, .78, 0, i * PI - 1.2, i * PI + 1.2);
+          const tip = x + (i ? 1 : -1) * r * .98;
+          glow(tip, v, 11, color, .95);
+          star(tip, v, 4, ice);
+        }
+        c.fillStyle = "#8affff";
+        c.fillRect(x - r, v, 2 * r, 1.45);
+        for (let i = -2; i <= 2; ++i) c.fillRect(x + r * .36 * i, v - 4, 1, 4);
+      }
+    }
+    function recall(p, t) {
+      const { x, y, size: s, color } = p;
+      // Two notes bookmark the previous state, fold and return to the pilot.
+      p.pose = t < .54 ? "react" : "win";
+      for (let i = -1; i <= 1; i += 2) {
+        const a = 4.2 * t, lift = pulse(t);
+        const u = x + i * s * lift, v = y - s * .57 * sin(a + i * .59);
+        c.save(); c.translate(u, v); c.rotate(i * .37 * sin(a));
+        c.fillStyle = "#0a1938"; c.strokeStyle = color; c.lineWidth = 1.6;
+        c.beginPath(); c.roundRect(-.27 * s, -.35 * s, .54 * s, .7 * s, 3); c.fill(); c.stroke();
+        c.fillStyle = ice;
+        for (let j = 0; j < 3; ++j) c.fillRect(-s * .18, (j - 1) * s * .14, s * (j === 2 ? .21 : .36), 1.2);
+        star(s * .23, -s * .3, 3, gold);
+        c.restore();
+      }
+    }
+    function film(p, t) {
+      const { x, y, size: s, color } = p;
+      p.tilt = .32 * sin(t * tau);
+      c.save(); c.translate(x, y); c.rotate(-.29);
+      const tile = racers.get(p.row, s);
+      for (const side of [-1, 1]) {
+        const v = side * s * .69;
+        c.fillStyle = color; c.fillRect(-s * 1.4, v, s * 2.8, 1.5);
+        c.fillStyle = ice;
+        for (let j = 0; j < 12; ++j) {
+          const u = ((j / 12 + t * .47) % 1 - .5) * s * 2.7;
+          c.fillRect(u, v + side * s * .13, s * .09, s * .07);
+        }
+        if (tile) {
+          c.save(); c.globalAlpha *= .48;
+          c.drawImage(tile, side * s - s * .32, s * (-.31 + .18 * sin(12*t + side)), s * .64, s * .64);
+          c.restore();
+        }
+      }
+      c.restore();
+    }
+
     function feature(p, kind, t, width, height) {
       const s = p.size, f = pulse(t);
       const r = s * .87;
-      p.margin = kind === "guide" ? .55 : .96;
+      p.margin = kind === "guide" ? .55 : ["motion", "swarm", "memory", "search"].includes(kind) ? 1.35 : .96;
       p.y += f * (max(42 + r, min(height - 41 - r, p.y - r * .55)) - p.y);
       p.x += f * (max(r, min(width - r, p.x)) - p.x);
       const { x, y, color } = p;
@@ -380,7 +465,11 @@
       c.globalAlpha = min(1, f * 4);
       c.lineJoin = "round";
       glow(x, y, s * 1.7, color, f * .58);
-      if (kind === "guide") {
+      if (kind === "swarm") swarm(p, t);
+      else if (kind === "memory") recall(p, t);
+      else if (kind === "vision" || kind === "search") scan(p, t, kind === "search");
+      else if (kind === "motion") film(p, t);
+      else if (kind === "guide") {
         p.tilt = (x < width / 2 ? .17 : -.17) * sin(tau * t);
         guide(p, t, width, height);
       } else if (kind === "reset") {
@@ -503,6 +592,19 @@
         }
         glow(x, y, size * 1.9, color, .83 * f);
         p.tilt = sin(tau * t) * .18;
+      } else if (kind === "access") {
+        // Platform availability: two doors part, revealing the pilot.
+        const door = size * (.14 + .64 * clamp(t * 2.1));
+        c.strokeStyle = color;
+        c.lineWidth = 1.8;
+        for (const side of [-1, 1]) {
+          const dx = x + door * side;
+          c.beginPath(); c.moveTo(x + side * door * .52, y - size * .72);
+          c.lineTo(dx, y - size * .72); c.lineTo(dx, y + size * .65);
+          c.lineTo(x + side * door * .52, y + size * .65);
+          c.stroke();
+          star(dx, y + size * (.65 - t * 1.37), 4, ice);
+        }
       } else if (kind === "preview") {
         // Scan the silhouette before it solidifies.
         p.alpha *= .48 + .52 * clamp(t * 1.8);

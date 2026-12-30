@@ -6,9 +6,10 @@
   const kinds = {
     start: "首期领跑", debut: "年内初登场", relay: "版本接力", pass: "反超",
     lead: "登顶", defend: "卫冕", record: "刷新纪录", rise: "上升", fall: "回落",
-    launch: "正式发布", preview: "抢先预览", open: "开放权重", boost: "能力升级",
+    launch: "正式发布", access: "平台上架", preview: "抢先预览", open: "开放权重", boost: "能力升级",
     price: "价格下调", report: "站内报道", sunset: "迁移预告",
-    reset: "额度重置", guide: "桌面引导", voice: "实时语音", portrait: "图像编辑",
+    reset: "额度重置", guide: "桌面操作", voice: "语音交互", portrait: "图像编辑",
+    search: "联网检索", swarm: "多智能体协作", vision: "视觉理解", memory: "记忆接续", motion: "视频创作",
     retire: "产品退场", shutdown: "接口关闭", transfer: "服务交接",
     focus: "正在追踪", now: "当期成绩", cheer: "打 call",
   };
@@ -75,12 +76,17 @@
       el.hidden = el.options.length < 2;
     };
     const state = { time: 0, age: Infinity, tick: 0, fraction: 0, focus: null, hover: null, event: null };
+    let decoded = 0;
     const racers = root.AIStackRacers(JSON.parse(byId("board").dataset.pilots || "[]"), task.key, () => {
-      if (controller.signal.aborted) return;
-      if (cast.open) paintGallery();
-      if (!race) return;
-      portrait();
-      render();
+      if (decoded || controller.signal.aborted) return;
+      decoded = requestAnimationFrame(() => {
+        decoded = 0;
+        if (cast.open) paintGallery();
+        if (!race) return;
+        portrait();
+        // An active field will draw the new cells on its next visible frame.
+        if (!offClock || paused) render();
+      });
     });
     const scene = root.AIStackRaceTrack(canvas, racers);
     const years = chartYears(source);
@@ -111,7 +117,7 @@
       ctx.clearRect(0, 0, art.width, art.height);
       const kind = state.event?.kind;
       const pose = kind === "fall" ? "react" : ["defend", "lead", "record", "cheer"].includes(kind) ?
-        "win" : ["pass", "debut", "rise", "relay", "launch", "open", "boost", "price", "guide", "portrait", "voice"].includes(kind) ? "cast" : "";
+        "win" : ["pass", "debut", "rise", "relay", "launch", "access", "open", "boost", "price", ...groups.feature].includes(kind) ? "cast" : "";
       const tile = active() && racers.get(active(), art.width, pose);
       if (tile) ctx.drawImage(tile, 0, 0, art.width, art.height);
     }
@@ -146,6 +152,8 @@
     }
     function story(event, animate = true) {
       state.event = event;
+      state.featureLabel = event?.product ?
+        (event.product === "Seed" ? "豆包" : event.product) + " · " + kinds[event.kind] : "";
       flash.hidden = sceneNote.hidden = true;
       state.age = animate && event && motion.enabled ? 0 : Infinity;
       byId("release").hidden = !state.focus;
@@ -436,6 +444,13 @@
       else aim = [...events].reverse().find(e => e.tick < state.tick) || events[events.length - 1];
       if (aim) visit(aim.tick, aim);
     }
+    function eventKey(e) {
+      const base = e.date + "." + e.kind;
+      // Two vendors can ship the same capability on the same day. Keep
+      // short legacy links where unique, disambiguate the others by name.
+      return playlist.some(p => p !== e && p.product && p.date === e.date && p.kind === e.kind) ?
+        base + "." + e.model : base;
+    }
     function showLog(show) {
       expanded(openLog, show);
       log.hidden = !show;
@@ -469,7 +484,7 @@
           item.onclick = () => {
             if (e.product || new URLSearchParams(location.search).has("event")) {
               const url = new URL(location.href);
-              if (e.product) url.searchParams.set("event", e.date + "." + e.kind);
+              if (e.product) url.searchParams.set("event", eventKey(e));
               else url.searchParams.delete("event");
               history.replaceState(null, "", url);
             }
@@ -638,13 +653,27 @@
       filter.setAttribute("aria-label", activeCount ? "筛选 · " + filter.title : "筛选");
       byId("year-reset").title = follow ? "结束追踪 " + watchName() : activeCount ? "清除 " + filter.title : "";
     }
+    // Only retain a few unmodified family comparisons for this year.
+    // User-entered searches and the 50-runner view are never retained.
+    const comparisons = new Map();
+    function projection(filters) {
+      const simple = filters.limit === 20 && !filters.query && !filters.series && !filters.tier &&
+        !filters.sota && filters.unique === mixed;
+      if (!simple) return raceFor(stats, filters);
+      const previous = comparisons.get(filters.follow);
+      const result = previous || raceFor(stats, filters);
+      if (previous) comparisons.delete(filters.follow);
+      if (result) comparisons.set(filters.follow, result);
+      if (comparisons.size > 4) comparisons.delete(comparisons.keys().next().value);
+      return result;
+    }
     function apply(remember = true, preserve = -1) {
       clearTimeout(timer);
       const filters = settings();
       for (const button of presets.children) {
         pressed(button, button.dataset.family === follow);
       }
-      race = raceFor(stats, filters);
+      race = projection(filters);
       if (race) selectChapter();
       filterSummary(filters);
       byId("year-stage").hidden = !race;
@@ -678,7 +707,8 @@
       resetFocus();
       layout(false); // start and visit draw the selected frame immediately.
       const cue = !remember && params.get("event");
-      const moment = cue && playlist.find(e => e.product && e.date + "." + e.kind === cue);
+      const moment = cue && playlist.find(e => e.product &&
+        (e.date + "." + e.kind === cue || e.date + "." + e.kind + "." + e.model === cue));
       if (moment) {
         markScenes();
         visit(moment.tick, moment);
@@ -697,8 +727,11 @@
       pressed(unique, mixed);
       hints();
     }
+    let lastHint;
     function hints() {
       const last = picker.value.split(/[,，、]/).pop().toLowerCase().replace(/[\s\-_()]/g, "");
+      if (last === lastHint) return;
+      lastHint = last;
       const matches = [];
       for (const row of stats.all) {
         if (!row.search.includes(last)) continue;
@@ -710,6 +743,8 @@
       byId("year-hints").replaceChildren(...matches);
     }
     function chooseYear(initial) {
+      comparisons.clear();
+      lastHint = undefined;
       stats = seriesFor(source, date.value, ties, !!task.lower);
       mixed = stats.families.length >= 6;
       follow = "";
@@ -914,11 +949,13 @@
       destroy() {
         clearTimeout(timer);
         controller.abort();
+        cancelAnimationFrame(decoded);
         observer.disconnect();
         cast.close();
         gallery.replaceChildren();
         if (offClock) offClock();
         racers.destroy();
+        comparisons.clear();
         key.replaceChildren();
         log.replaceChildren();
         playlist = archive = [];

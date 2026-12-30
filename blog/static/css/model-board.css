@@ -665,6 +665,14 @@
 .rank-labels :nth-child(n+4), .rank-value, .rank-delta { text-align: right; font-variant-numeric: tabular-nums; }
 .rank-rows, .rank-links { list-style: none; margin: 0; padding: 0; }
 .rank-rows li, .rank-links li + li { border-top: 1px solid var(--pulse-border); }
+/* Retain only the previous sort order. Suppress paint, search, hit
+   testing and keyboard focus, keeping its measured layout for re-entry. */
+.rank-rows[inert] {
+  visibility: hidden;
+  height: 0;
+  overflow: clip;
+  content-visibility: hidden;
+}
 /* Avoid layout and paint for distant rows while retaining native find,
    tab order and the complete expanded list. Restore measured heights on return. */
 .rank-rows > li:nth-child(n+10), #price-rows > li:nth-child(n+10) {

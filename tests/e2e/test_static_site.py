@@ -1030,7 +1030,11 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
     # Re-arming the shared animation clock needs a native viewport signal.
     # Advancing virtual time alone need not deliver IntersectionObserver.
     expect(page.locator("#rank-curve")).to_be_in_viewport()
-    page.clock.run_for(34500)
+    # Advance to the end of the opening, irrespective of new announcements.
+    for _ in range(55):
+        page.clock.run_for(1000)
+        if panel.get_attribute("data-sequence") == "cruise":
+            break
     expect(panel).to_have_attribute("data-sequence", "cruise")
     dates, kinds = page.evaluate("() => [days, highlights]")
     count = int(page.locator("#rank-curve").get_attribute("aria-valuemax"))
@@ -1040,7 +1044,7 @@ def test_annual_rivals_trade_places_and_the_whole_field_loops(page: Page, site_u
     page.clock.run_for(4600)
     assert fixed == page.evaluate("() => Array.from(raceField.values(), e => e.x).sort()")
     expect(panel).to_have_attribute("data-sequence", "cruise")
-    page.clock.run_for(7200)
+    page.clock.run_for(8100)
     expect(panel).to_have_attribute("data-lap", "2")
     expect(panel).to_have_attribute("data-sequence", "history")
     expect(panel).to_have_attribute("data-phase", "drawing")
@@ -1161,7 +1165,32 @@ def test_product_chapter_replays_without_changing_the_observed_day(
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#rank-year-presets [data-family=GLM]").click()
     assert "event" not in parse_qs(urlparse(page.url).query)
-    expect(page.locator("#rank-year-chapters option[value=feature]")).to_be_disabled()
+    expect(page.locator("#rank-year-chapters option[value=feature]")).to_be_enabled()
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("swarm")
+    page.locator("#rank-event-log [data-kind=swarm]").click()
+    expect(page.locator("#rank-event-title")).to_have_text("GLM Managed Agents")
+    expect(page.locator("#rank-event-note")).to_contain_text("追加要求")
+
+
+def test_shared_event_keeps_the_right_family_when_another_vendor_ships_the_same_day(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{site_url}/models/?board=arena&period=year&year=2026&chapter=feature")
+    page.locator("#rank-year-events").click()
+    page.get_by_label("筛选事件类型").select_option("guide")
+    page.get_by_label("搜索回放事件").fill("2026-12-14")
+    choices = page.locator("#rank-event-log [data-kind=guide]")
+    expect(choices).to_have_count(2)
+    choices.filter(has_text="DeepSeek").click()
+    expect(page.locator("#rank-event-title")).to_contain_text("DeepSeek")
+    page.reload()
+    expect(page.locator("#rank-event-title")).to_contain_text("DeepSeek")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-12-14")
+    expect(page.locator("#rank-year-cheer")).to_have_attribute("data-name", "DeepSeek")
+    expect(page.locator("#rank-year-day")).to_have_text("2026-12-15")
+    expect(page.locator("#rank-chart-key button")).to_have_count(5)
 
 
 def test_model_github_hearts_are_opt_in_read_only_and_reversible(page: Page, site_url: str) -> None:
@@ -1320,6 +1349,15 @@ def test_model_sort_cache_releases_expanded_rows_and_preserves_page_state(
     entries = page.locator("#rank-rows .rank-entry")
     expect(entries).to_have_count(25)
     page.locator('[data-sort="price"]').click()
+    inactive = page.locator(".rank-rows[inert]")
+    expect(inactive).to_have_count(1)
+    expect(inactive.locator("button").first).to_be_hidden()
+    assert not inactive.evaluate("""list => {
+        list.querySelector('button').focus();
+        return list.contains(document.activeElement);
+    }""")
+    expect(page.locator("#rank-rows")).to_have_count(1)
+    expect(page.locator(".rank-rows").get_by_role("button")).to_have_count(25)
     page.locator("#rank-all").click()
     assert entries.count() > 25
     page.locator("#rank-all").click()

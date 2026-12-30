@@ -194,7 +194,7 @@
     parked.remove();
     // The detached list may still be in the two-page cache.
     parked.id = "rank-rows";
-    parked.hidden = false;
+    parked.removeAttribute("inert");
     parked = null;
   }
   const models = {};
@@ -932,16 +932,16 @@
         // visibility avoids detaching every descendant from the document.
         if (next === parked) {
           parked = list;
-          list.hidden = true;
+          list.setAttribute("inert", "");
           list.removeAttribute("id");
           next.id = "rank-rows";
-          next.hidden = false;
+          next.removeAttribute("inert");
         } else {
           unpark();
           const other = (order === "price" ? "score:" : "price:") + page;
           if (!expanded && recent.get(other) === list) {
             parked = list;
-            list.hidden = true;
+            list.setAttribute("inert", "");
             list.removeAttribute("id");
             list.after(next);
           } else list.replaceWith(next);

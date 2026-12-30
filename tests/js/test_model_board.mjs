@@ -302,9 +302,55 @@ test("a product feature uses the family pilot and never adds a score or a dated 
   assert.equal(scenes(projection, "feature", 1).some(e => e.kind === "guide"), true);
   assert.equal(news.filter(e => e[1] === "launch" && e[0] === "2026-12-11").length, 1);
   assert.equal(compileEvents(board, library, [], "image").some(e => e[1] === "guide"), false);
-  for (const filters of [{ query: "GPT-6.3" }, { series: "GLM" }, { tier: "Max" }]) {
+  const glm = raceFor(stats, { series: "GLM" }).events.filter(e => e.product);
+  assert.ok(glm.some(e => e.kind === "vision" && e.model === "GLM-5.4 Vision"));
+  assert.ok(glm.every(e => e.product === "GLM"));
+  for (const filters of [{ query: "GPT-6.3" }, { query: "GLM-5.1" }, { tier: "Max" }]) {
     assert.equal(raceFor(stats, filters).events.some(e => e.product), false);
   }
+});
+
+test("a frequent publisher cannot crowd out the other families on every lap", () => {
+  const entries = [], lineup = ["GPT", "GLM", "Seed", "MiMo", "Qwen", "Kimi", "DeepSeek",
+    "Hunyuan", "Step", "ERNIE", "Claude", "Gemini", "MiniMax", "Grok", "Mistral"];
+  const push = (tick, family, kind) => entries.push({ tick, kind, entry: { row: { family } } });
+  for (let tick = 0; tick < 50; ++tick) push(tick, "GPT", tick % 2 ? "fall" : "launch");
+  lineup.slice(1).forEach((family, i) => push(50 + i, family, "debut"));
+  push(65, "GLM", "vision");
+  push(66, "DeepSeek", "search");
+  const race = { events: entries, featured: [entries[0]], end: 66 };
+  const opening = scenes(race, "", 1);
+  assert.equal(new Set(opening.map(e => e.entry.row.family)).size, lineup.length);
+  assert.equal(new Set(opening.map(e => e.tick)).size, opening.length);
+  const later = [2, 3].flatMap(lap => scenes(race, "", lap));
+  assert.deepEqual(new Set(later.map(e => e.entry.row.family)), new Set(lineup));
+  assert.ok(later.every(e => entries.includes(e)));
+  assert.deepEqual(scenes(race, "feature", 1).map(e => e.kind), ["vision", "search"]);
+});
+
+test("a product story is limited to its field and never creates a ranked edition", () => {
+  const board = {
+    names: ["DeepSeek-V4-Pro", "Seed 2.0 Pro", "Kling 4.0", "Wan 3.0", "Kimi K3", "Qwen3.8-Max", "GPT-6.3 Astra"],
+    frames: [["2026-01-01", [0, 95, 1, 94]], ["2026-12-28", [0, 99, 1, 96, 2, 95, 3, 93, 4, 90, 5, 89, 6, 88]]],
+  };
+  const library = eventLibrary();
+  const news = compileEvents(board, library, [], "arena");
+  const products = news.filter(e => typeof e[5] === "string");
+  assert.ok(products.some(([,, model,,, role]) => model === "Seed 2.1" && role === "Seed"));
+  assert.ok(products.some(([,, model,,, role]) => model === "Kimi Agent Swarm" && role === "Kimi"));
+  assert.ok(products.some(([, kind,,,, role]) => kind === "voice" && role === "Qwen"));
+  assert.ok(!products.some(([, kind]) => kind === "motion"));
+  const sameDay = products.filter(([d, kind]) => d === "2026-12-14" && kind === "guide");
+  assert.deepEqual(new Set(sameDay.map(e => e[5])), new Set(["DeepSeek", "GPT"]));
+  const video = compileEvents(board, library, [], "video").filter(e => typeof e[5] === "string");
+  assert.ok(video.length > 0 && video.every(([, kind]) => kind === "motion"));
+  assert.deepEqual(new Set(video.map(e => e[5])), new Set(["Kling", "Wan"]));
+  const stats = seriesFor({ ...board, news }, "2026", true);
+  assert.equal(stats.all.length, board.names.length);
+  assert.equal(stats.all.some(e => e.name === "Seed 2.1"), false);
+  const filtered = raceFor(stats, { follow: "DeepSeek" }).events.filter(e => e.product);
+  assert.ok(filtered.some(e => e.kind === "search"));
+  assert.ok(filtered.every(e => e.product === "DeepSeek"));
 });
 
 test("going missing is not retirement; a provider's different product and API dates survive", () => {

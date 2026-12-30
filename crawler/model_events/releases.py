@@ -105,6 +105,39 @@ def deepseek(body: str):
     for heading, section in sections(body, r"^## 时间[:：] *(20\d\d-\d\d-\d\d)$"):
         for name, detail in sections(section, r"^### (.+)$"):
             title = text(name[1])
+            if title == "开放自研搜索 API" and "DeepSeek 搜索引擎" in detail:
+                yield Observation(
+                    heading[1],
+                    "search",
+                    "DeepSeek Search API",
+                    "DeepSeek 将自研搜索引擎开放给开发者，程序可以直接检索网页。",
+                    title + " " + detail,
+                    family="DeepSeek",
+                )
+            elif (
+                title == "Search API 支持图片搜索" and "以图搜图" in detail and "指定区域" in detail
+            ):
+                yield Observation(
+                    heading[1],
+                    "search",
+                    "DeepSeek Image Search",
+                    "只想找照片里的椅子？DeepSeek 搜索 API 支持以图搜图，也可以只圈出一角。",
+                    title + " " + detail,
+                    family="DeepSeek",
+                )
+            elif title == "发布全家桶应用 API" and "ASR" in detail and "TTS" in detail:
+                line = next(
+                    (row for row in detail.splitlines() if "ASR" in row and "TTS" in row), ""
+                )
+                if line:
+                    yield Observation(
+                        heading[1],
+                        "voice",
+                        "DeepSeek ASR / TTS",
+                        "DeepSeek 开放语音识别和合成接口。能把声音转成文字，再把回复念出来。",
+                        title + " " + line,
+                        family="DeepSeek",
+                    )
             match = re.fullmatch(r"(DeepSeek-[A-Za-z0-9.-]+) (发布|更新|预览)", title)
             if not match:
                 continue
@@ -115,6 +148,15 @@ def deepseek(body: str):
             }[match[2]]
             yield Observation(heading[1], kind, match[1], note, title)
             for part in detail.splitlines():
+                if part.startswith(match[1] + " ") and "操作电脑" in part and "读取屏幕" in part:
+                    yield Observation(
+                        heading[1],
+                        "guide",
+                        match[1] + " Computer Use",
+                        "得到授权后，DeepSeek 能借助 Agent 框架读取屏幕、操作电脑，完成多步任务。",
+                        part,
+                        family="DeepSeek",
+                    )
                 if re.search(re.escape(match[1]) + r" 上线，API 价格(?:同步)?下调", part):
                     yield Observation(
                         heading[1], "price", match[1], "新版本上线，API 价格同步下调。", part
@@ -153,6 +195,16 @@ def kimi(body: str):
         stamp = card.select_one(".card-date")
         if heading and stamp:
             line = text(heading.get_text(" "))
+            if line == "Agent Swarm":
+                yield Observation(
+                    day(stamp.get_text()),
+                    "swarm",
+                    "Kimi Agent Swarm",
+                    "拆开大问题，并行查资料，再合成一份答案。Kimi 公开了多智能体协作的方式。",
+                    line,
+                    family="Kimi",
+                    url="https://www.kimi.com/en/blog/agent-swarm",
+                )
             if re.fullmatch(r"Kimi K\d+(?:\.\d+)*(?: (?:Pro|Flash|Thinking))?", line):
                 yield Observation(
                     day(stamp.get_text()), "launch", line, "月之暗面发布了该版本的技术介绍。", line
@@ -168,7 +220,19 @@ def repository(body: str):
             r"((?:Qwen|MOSS-)[a-zA-Z0-9.-]+)(?=[, ]|$)",
             line,
         )
-        if weights:
+        multiple = re.match(
+            r"^(Qwen[\w.-]+(?:, (?:and )?Qwen[\w.-]+)+) are (?:released|now available)", line
+        )
+        if multiple and "huggingface.co/collections/Qwen/" in desc:
+            for name in re.findall(r"Qwen[\w.-]+", multiple[1]):
+                yield Observation(
+                    day(stamp),
+                    "open",
+                    name,
+                    "千问在同一批次开放多个尺寸的权重，具体许可和部署条件见模型卡。",
+                    line,
+                )
+        elif weights:
             yield Observation(
                 day(stamp),
                 "open",
@@ -223,7 +287,11 @@ FEEDS = {
         minimax,
         "https://platform.minimax.cn/docs/release-notes/models",
     ),
-    "kimi": Feed("https://www.kimi.com/blog/", kimi),
+    "kimi": Feed(
+        "https://www.kimi.com/blog/",
+        kimi,
+        article=r"https://www\.kimi\.com/(?:blog/|en/blog/agent-swarm)",
+    ),
 }
 for repo in (
     "QwenLM/Qwen3.5",

@@ -36,6 +36,7 @@
   function seriesFor(source, year, ties, lower = false) {
     const dates = [], leaders = [], models = new Map(), frames = [], records = new Map();
     const better = (a, b) => lower ? a < b : a > b;
+    const ids = source.names.map(n => n.toLowerCase());
     let record;
     for (const [date, frame] of source.frames) {
       if (!date.startsWith(year + "-")) continue;
@@ -45,7 +46,7 @@
       for (let i = 0; i < frame.length; i += 2) {
         const name = source.names[frame[i]], score = frame[i + 1];
         if (!i || !ties || score !== frame[i - 1]) rank = i / 2 + 1;
-        const id = name.toLowerCase();
+        const id = ids[frame[i]];
         seen.set(id, seen.has(id) ? null : { name, tick, rank, score });
       }
       const entries = [];
@@ -84,7 +85,7 @@
     }
     const available = families.filter(f => all.some(r => r.family === f));
     const tiers = variants.filter(v => all.some(r => r.tiers.includes(v)));
-    const resolve = ids => ids.map(i => models.get(source.names[i].toLowerCase())).filter(Boolean);
+    const resolve = indexes => indexes.map(i => models.get(ids[i])).filter(Boolean);
     const news = (source.news || []).filter(([date]) => date.startsWith(year + "-") && date <= dates.at(-1))
       .map(([date, kind, model, note, url, ids, to = []]) =>
         ({ date, kind, model, note, url, product: typeof ids === "string" ? ids : "",
@@ -295,8 +296,9 @@
     for (const kind of reel) {
       if (featured.length === 8) break;
       if (featured.some(e => e.kind === kind)) continue;
-      const event = ordered.find(e => e.kind === kind &&
+      const candidates = ordered.filter(e => e.kind === kind &&
         !featured.some(p => Math.abs(positions[p.tick] - positions[e.tick]) < .065));
+      const event = candidates.find(e => owner(e) && !featured.some(p => owner(p) === owner(e))) || candidates[0];
       if (event) featured.push(event);
     }
     for (const event of ordered) {
@@ -311,51 +313,90 @@
   // of the benchmark, selection or scores when the viewer changes the reel.
   const chapters = {
     duel: ["pass", "lead", "defend", "record", "rise", "fall"],
-    arrival: ["debut", "relay", "launch", "preview"],
+    arrival: ["debut", "relay", "launch", "preview", "access"],
     power: ["boost", "open", "price"],
-    feature: ["guide", "reset", "voice", "portrait"],
+    feature: ["guide", "reset", "voice", "portrait", "search", "swarm", "vision", "memory", "motion"],
     sunset: ["sunset", "transfer", "retire", "shutdown"],
     report: ["report"],
   };
-  function scenes(race, track, lap) {
-    if (!track && lap === 1) {
-      // The opening plays the measured rivalry plus the first example of
-      // each product action. Do not require users to open a feature menu.
-      const clips = [...race.featured];
-      for (const kind of [...chapters.feature, "defend"]) {
-        if (clips.some(e => e.kind === kind)) continue;
-        const example = race.events.find(e => e.kind === kind && !clips.some(p => p.tick === e.tick) &&
-          (kind !== "defend" || !clips.length || e.tick > clips[0].tick));
-        if (example) clips.push(example);
-      }
-      return clips.sort((a, b) => a.tick - b.tick);
-    }
-    const kinds = chapters[track] || ["launch", "boost", "transfer", "pass", "open", "defend",
-      "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview", ...chapters.feature];
-    // Rotate through real events on later laps. Prefer different kinds
-    // and families. Shared dates stay separate in the searchable archive.
-    const eligible = race.events.filter(e => kinds.includes(e.kind));
-    if (!eligible.length) return race.featured;
-    const rotation = lap - (track ? 1 : 2);
-    const clips = [], used = new Set();
-    const start = (rotation * 8) % eligible.length;
-    const add = event => {
-      if (clips.length >= 8 || used.has(event.tick)) return;
-      used.add(event.tick);
-      clips.push(event);
+  const owner = e => e.product || e.entry.row.family || "";
+  function opening(race) {
+    const clips = [...race.featured];
+    const used = new Set(clips.map(e => e.tick)), roles = new Map();
+    const count = e => roles.get(owner(e)) || 0;
+    for (const e of clips) roles.set(owner(e), count(e) + 1);
+    const add = e => {
+      clips.push(e);
+      used.add(e.tick);
+      roles.set(owner(e), count(e) + 1);
     };
-    // One scene of each kind before filling the remaining slots. Rotate
-    // the order and the start index so even a small family has variety.
-    for (let i = 0; i < kinds.length && clips.length < 8; i++) {
-      const kind = kinds[(rotation * 3 + i) % kinds.length];
-      for (let j = 0; j < eligible.length; ++j) {
-        const e = eligible[(start + j) % eligible.length];
-        if (e.kind === kind && !used.has(e.tick)) { add(e); break; }
+    // Keep a measured two-way pass together. Reserve the other scenes
+    // for different series, first considering the least represented ones.
+    const pair = clips.filter(e => e.kind === "pass");
+    const after = pair.length === 2 && pair[1].tick < race.end / 3 ? pair[1].tick : -1;
+    for (const kind of ["defend", "vision", "voice", "search", "swarm", "guide", "motion",
+      "memory", "reset", "portrait"]) {
+      if (clips.some(e => e.kind === kind)) continue;
+      let best;
+      for (const e of race.events) {
+        if (e.kind !== kind || used.has(e.tick) || e.tick <= after) continue;
+        if (!best || count(e) < count(best)) best = e;
+        if (!count(e)) break;
       }
+      if (best) add(best);
     }
-    const count = Math.min(8, eligible.length);
-    for (let i = 0; i < count; ++i) add(eligible[(start + Math.floor(i * eligible.length / count)) % eligible.length]);
-    for (let i = 0; i < eligible.length && clips.length < 8; ++i) add(eligible[(start + i) % eligible.length]);
+    // A family with just one result can still get a close-up. No score or
+    // announcement is added to fill a slot. Cap the opening on long boards.
+    for (const kind of ["open", "relay", "launch", "pass", "rise", "debut"]) {
+      for (const e of race.events) {
+        if (clips.length >= 18) break;
+        if (e.kind === kind && owner(e) && !count(e) && !used.has(e.tick) && e.tick > after) add(e);
+      }
+      if (clips.length >= 18) break;
+    }
+    return clips.sort((a, b) => a.tick - b.tick);
+  }
+
+  function scenes(race, track, lap) {
+    if (!track && lap === 1) return opening(race);
+    const kinds = chapters[track] || ["launch", "boost", "transfer", "pass", "open", "defend",
+      "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview", ...chapters.feature,
+      "rise", "fall", "sunset", "report", "access"];
+    const rotation = lap - (track ? 1 : 2);
+    const byFamily = new Map();
+    // Give each family a turn before selecting a second event from one
+    // publisher. A long list of deprecations must not buy more screen time.
+    for (const e of race.events) {
+      if (!kinds.includes(e.kind)) continue;
+      const family = owner(e);
+      if (!byFamily.has(family)) byFamily.set(family, []);
+      byFamily.get(family).push(e);
+    }
+    if (!byFamily.size) return race.featured;
+    const clips = [], used = new Set(), played = new Set();
+    const buckets = [...byFamily.values()];
+    const turn = rotation * 8;
+    let skipped = 0;
+    for (let i = 0; clips.length < 8 && skipped < buckets.length; i++) {
+      const group = buckets[(turn + i) % buckets.length];
+      const offset = Math.floor((turn + i) / buckets.length);
+      let pick;
+      for (let j = 0; j < group.length; ++j) {
+        const candidate = group[(offset + j) % group.length];
+        if (used.has(candidate.tick)) continue;
+        if (!pick) pick = candidate;
+        if (!played.has(candidate.kind)) {
+          pick = candidate;
+          break;
+        }
+      }
+      if (pick) {
+        skipped = 0;
+        clips.push(pick);
+        played.add(pick.kind);
+        used.add(pick.tick);
+      } else skipped++;
+    }
     return clips.sort((a, b) => a.tick - b.tick);
   }
   const api = { chartYears, seriesFor, raceFor, modelInfo, chapters, scenes };

@@ -31,7 +31,8 @@ def discover(index: str, known: set[str], limit: int) -> Iterator[str]:
 
 
 def parse(body: str):
-    title = BeautifulSoup(body, "lxml").select_one("header h1")
+    soup = BeautifulSoup(body, "lxml")
+    title = soup.select_one("header h1")
     if not title:
         return
     header = title.find_parent("header")
@@ -46,6 +47,27 @@ def parse(body: str):
             "字节 Seed 团队公布了新版本与适用场景。",
             line,
         )
+        # Scope the additional capability to the product. Dates always
+        # come from the article, never the date of the sitemap crawl.
+        paragraphs = (text(p.get_text(" ")) for p in soup.find_all("p"))
+        for detail in paragraphs:
+            if model[1] == "Seed" and "visual and video understanding" in detail:
+                kind = "vision"
+                note = "豆包 Seed 展示了看图和理解视频的能力。画面里发生了什么，可以直接问。"
+            elif (
+                model[1] == "Seedream" and "pixel-level" in detail.lower() and "unedited" in detail
+            ):
+                kind = "portrait"
+                note = "Seedream 可以在多次编辑时尽量保留没动过的区域。试着只换背景，看看人物细节。"
+            elif model[1] == "Seedance" and "four input modalities" in detail:
+                kind = "motion"
+                note = "Seedance 可以把文字、图片、声音和视频参考放到同一段创作里。"
+            else:
+                continue
+            yield Observation(
+                day(stamp), kind, model[1] + " " + model[2], note, detail, family=model[1]
+            )
+            break
 
 
 FEED = Feed(INDEX, parse, article=ARTICLE)

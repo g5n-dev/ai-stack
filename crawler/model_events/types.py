@@ -9,16 +9,15 @@ from datetime import date, datetime
 from html import unescape
 
 MONTH = r"[A-Z][a-z]{2,8} \d{1,2}, 20\d{2}"
+PRODUCTS = {"reset", "guide", "voice", "portrait", "swarm", "search", "vision", "memory", "motion"}
 KINDS = {
+    *PRODUCTS,
     "launch",
+    "access",
     "preview",
     "open",
     "boost",
     "price",
-    "reset",
-    "guide",
-    "voice",
-    "portrait",
     "sunset",
     "retire",
     "shutdown",
@@ -98,7 +97,7 @@ def check_row(row: dict[str, str], as_of: date) -> None:
     fields = {"date", "kind", "model", "note", "source", "proof"}
     if row.get("kind") == "transfer":
         fields.add("to")
-    if row.get("kind") in {"reset", "guide", "voice", "portrait"}:
+    if row.get("kind") in PRODUCTS:
         fields.add("family")
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9 -]{0,36}", row.get("family", "")):
             raise ValueError("missing affected family")

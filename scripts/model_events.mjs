@@ -5,8 +5,16 @@ import family from "../blog/static/js/model-family.js";
 
 const folder = new URL("../data/model-events/", import.meta.url);
 const day = /^\d{4}-\d\d-\d\d$/;
-const productKinds = new Set(["reset", "guide", "voice", "portrait"]);
-const kinds = new Set([...productKinds, "launch", "preview", "boost", "open", "price", "sunset",
+const productKinds = new Set(["reset", "guide", "voice", "portrait",
+  "search", "swarm", "vision", "memory", "motion"]);
+const videoBoards = new Set(["video", "i2v", "video-edit"]);
+const textBoards = new Set(["arena", "arena-zh", "swe", "webdev"]);
+function relevant(item, board) {
+  if (item.kind === "motion") return videoBoards.has(board);
+  if (item.product === "Seedream") return board === "image" || board === "image-edit";
+  return textBoards.has(board);
+}
+const kinds = new Set([...productKinds, "launch", "access", "preview", "boost", "open", "price", "sunset",
   "retire", "shutdown", "transfer"]);
 const plain = (s, max) => typeof s === "string" && s.length && s.length <= max &&
   s === s.trim() && !/[\x00-\x1f\x7f<>]/u.test(s);
@@ -95,17 +103,16 @@ export function compileEvents(record, library, readings = [], board = "") {
     return ids;
   };
   const reports = new Set(), result = [], covered = new Set();
-  const products = ["arena", "arena-zh", "swe", "webdev"].includes(board) ?
-    new Set(record.names.map(family.familyOf)) : new Set();
+  const products = new Set(record.names.map(family.familyOf));
   for (const item of [...library, ...readings]) {
     if (!years.has(item.date.slice(0, 4))) continue;
     // A consumer feature affects a product, not a particular benchmark row.
     // Carry only the family name in the wire format, never a guessed model.
-    if (item.product && !products.has(item.product)) continue;
+    if (item.product && (!products.has(item.product) || !relevant(item, board))) continue;
     const ids = item.product || [...new Set(matches(item.labels))];
     if (!ids.length) continue;
     if (item.kind !== "report") {
-      const group = ["preview", "open", "launch"].includes(item.kind) ? "release" : item.kind;
+      const group = ["preview", "open", "launch", "access"].includes(item.kind) ? "release" : item.kind;
       const slots = item.product ? [item.model] : [key(item.model), ...ids];
       const claims = slots.map(id => item.date + ":" + group + ":" + id);
       // Reviewed aliases and scope take precedence over a matching notice.
