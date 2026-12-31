@@ -29,7 +29,7 @@ description: "当前保存的是 RSS 或来源节选，不代表原文全文。�
 external_url: https://latent.space/p/ainews-gemini-4-breach
 reading_hint: {"digest": "2ad2ed282fe8e4b7fc6ac796d1d487a5f4a58abe0242b8241017d5e802912ec6", "spans": [[1477, 121]], "branches": [["20260809-juejin-大模型工具调用与-mcp格式并行与安全边界-0-a615c96476", "985f350858b62aaa95a46bb1711b4505b036fdd007aee64081ce2947466ca82b", "MCP"], ["20260730-blogs_podcasts-generate-autonomous-business-insights-with-ai-agen-0-89bc6f5296", "dca1c55f14b4911fff67090754da9e23e8d14bcd55b74bafb918b58ea7153545", "MCP"], ["20260716-blogs_podcasts-agentic-vision-building-visual-intelligence-with-a-0-ad37a98413", "dd85648964e3e8db000a3fc351a18d2de2c48d79b513b53f5e828801273eaa32", "MCP"], ["20260611-juejin-cli-mcp-skill2026年ai-agent开发的三大范式-0", "5924a54317583483d509348f586c3cafd37909adb28d654508ec4e617ba09c7f", "MCP"], ["20260314-juejin-codex-工程化实践指南深入理解-agentsmdskillmd-与-mcp-0", "3979ed282c8a7bda0892cfd21c10e6a26f4533e26edc6d805d25c5712c18331b", "MCP"], ["20260311-juejin-mcp-初识到实操打造-ai-的usb-c接口让大模型真正手眼通天-2", "e947247a826293e34b71310a1c3d936ae533ee14fff88acd45154be2415c4ccb", "MCP"], ["20260227-juejin-spring-ai-mcp-实战将你的服务升级为-ai-可调用的智能工具-1", "b9f9544066c3e25f54a55da0f979302e41af99619bb58f1c057382adb0f61765", "MCP"], ["20260222-juejin-spring-ai-mcp-之-sse-webflux-实战从零构建-ai-天气助手-4", "2789e434eb6e427500bdb68b8c411c4f49d4c585067b78933d2e0d72790c0dcd", "MCP"]]}
 parent_observation_id: null
-last_seen_at: 2026-12-30T11:59:10.995690Z
+last_seen_at: 2026-12-31T00:00:00Z
 ---
 
 ## 基本信息

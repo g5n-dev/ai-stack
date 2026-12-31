@@ -1,5 +1,5 @@
 {
-  "active_count": 3501,
+  "active_count": 3505,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25598,11 +25598,26 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261231-arxiv-from-mathcala-to-mathcala-mid-boldsymbols-state-co-0-8af4752009.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261231-arxiv-trojan-workers-in-decentralized-llm-inference-6-0df45fd703.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261231-blogs_podcasts-amazon-sagemaker-optimized-generative-ai-inference-0-7383b16ce4.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     },
     "posts/20261231-blogs_podcasts-how-senpex-built-a-logistics-mcp-server-on-amazon--0-6e70aac713.md": {
       "reasons": [
@@ -25615,6 +25630,21 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261231-hacker_news-shroomsmd-recreational-drugs-for-your-agent-7-0c33e5b94b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-juejin-禁止-claude-的mit10-天就改版了17-万个仓库跟风的-mitnc其实挡不住下载还把自己踢-0-c542f884b3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -25649,11 +25679,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2944,
-  "source_file_count": 3777,
-  "source_tree_sha256": "79ce6b1fa5c89655800fae14ac9236320fb6c615befc0c3ddd8d73031796a405",
-  "verified_provenance_count": 3501,
+  "source_brief_count": 2948,
+  "source_file_count": 3781,
+  "source_tree_sha256": "3e0df9a657064b02396e313cf28579c6ae6fb8ca54e7d2b4eaca41358e2969a0",
+  "verified_provenance_count": 3505,
   "warning_counts": {
-    "source_excerpt_truncated": 861
+    "source_excerpt_truncated": 863
   }
 }

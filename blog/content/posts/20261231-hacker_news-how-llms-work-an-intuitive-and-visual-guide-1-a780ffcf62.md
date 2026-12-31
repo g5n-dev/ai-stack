@@ -27,7 +27,7 @@ source_title_chars_original: 44
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://www.jonathanlhuang.com/llms
 parent_observation_id: null
-last_seen_at: 2026-12-30T20:14:59.304821Z
+last_seen_at: 2026-12-31T00:00:00Z
 ---
 
 ## 基本信息
