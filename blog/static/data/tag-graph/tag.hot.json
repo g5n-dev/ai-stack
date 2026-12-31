@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T20:16:32Z",
+  "generated_at": "2026-12-31T02:41:46Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -3048,6 +3048,14 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Amazon SageMaker AI->tag:Amazon SageMaker HyperPod",
+      "source": "tag:Amazon SageMaker AI",
+      "strength": 0.5,
+      "target": "tag:Amazon SageMaker HyperPod",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Amazon SageMaker AI->tag:Claude Code",
       "source": "tag:Amazon SageMaker AI",
       "strength": 0.5,
@@ -3077,7 +3085,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 4
+      "weight": 5
     },
     {
       "id": "edge:cooccurrence:tag:Amazon SageMaker AI->tag:工具调用",
@@ -3094,6 +3102,14 @@
       "target": "tag:强化学习",
       "type": "cooccurrence",
       "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon SageMaker AI->tag:推理加速",
+      "source": "tag:Amazon SageMaker AI",
+      "strength": 0.5,
+      "target": "tag:推理加速",
+      "type": "cooccurrence",
+      "weight": 1
     },
     {
       "id": "edge:cooccurrence:tag:Amazon SageMaker AI->tag:机器学习",
@@ -3125,7 +3141,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 2
+      "weight": 3
     },
     {
       "id": "edge:cooccurrence:tag:Amazon SageMaker AI->tag:语音合成",
@@ -3197,7 +3213,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:Amazon SageMaker HyperPod->tag:工具调用",
@@ -3210,16 +3226,24 @@
     {
       "id": "edge:cooccurrence:tag:Amazon SageMaker HyperPod->tag:推理加速",
       "source": "tag:Amazon SageMaker HyperPod",
-      "strength": 0.5,
+      "strength": 1,
       "target": "tag:推理加速",
       "type": "cooccurrence",
-      "weight": 1
+      "weight": 2
     },
     {
       "id": "edge:cooccurrence:tag:Amazon SageMaker HyperPod->tag:机器学习",
       "source": "tag:Amazon SageMaker HyperPod",
       "strength": 0.5,
       "target": "tag:机器学习",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon SageMaker HyperPod->tag:生成式 AI",
+      "source": "tag:Amazon SageMaker HyperPod",
+      "strength": 0.5,
+      "target": "tag:生成式 AI",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -8805,7 +8829,7 @@
       "strength": 1,
       "target": "tag:推理加速",
       "type": "cooccurrence",
-      "weight": 8
+      "weight": 9
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:数据库",
@@ -8901,7 +8925,7 @@
       "strength": 1,
       "target": "tag:生成式 AI",
       "type": "cooccurrence",
-      "weight": 19
+      "weight": 20
     },
     {
       "id": "edge:cooccurrence:tag:大语言模型->tag:知识图谱",
@@ -9310,6 +9334,14 @@
       "target": "tag:模型推理",
       "type": "cooccurrence",
       "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:推理加速->tag:生成式 AI",
+      "source": "tag:推理加速",
+      "strength": 0.5,
+      "target": "tag:生成式 AI",
+      "type": "cooccurrence",
+      "weight": 1
     },
     {
       "id": "edge:cooccurrence:tag:数据库->tag:机器学习",
@@ -9892,7 +9924,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1016,
+      "article_count": 1017,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10074,7 +10106,7 @@
       "legacy_id": "Amazon Bedrock Knowledge Bases",
       "level": 6,
       "name": "Amazon Bedrock Knowledge Bases",
-      "rank": 63,
+      "rank": 65,
       "related_count": 9,
       "weighted_degree": 21
     },
@@ -10351,11 +10383,11 @@
       "weighted_degree": 14
     },
     {
-      "article_count": 20,
+      "article_count": 21,
       "category": "平台",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
-      "degree": 18,
+      "degree": 20,
       "description": "托管的机器学习服务，覆盖模型开发、训练、调优和推理部署。",
       "id": "tag:Amazon SageMaker AI",
       "layer": "tag",
@@ -10363,9 +10395,9 @@
       "legacy_id": "Amazon SageMaker AI",
       "level": 6,
       "name": "Amazon SageMaker AI",
-      "rank": 42,
-      "related_count": 18,
-      "weighted_degree": 41
+      "rank": 39,
+      "related_count": 20,
+      "weighted_degree": 45
     },
     {
       "article_count": 1,
@@ -10385,11 +10417,11 @@
       "weighted_degree": 1
     },
     {
-      "article_count": 9,
+      "article_count": 10,
       "category": "平台",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
-      "degree": 10,
+      "degree": 12,
       "description": "为大规模模型训练等任务管理计算集群，支持多节点协同和故障恢复。",
       "id": "tag:Amazon SageMaker HyperPod",
       "layer": "tag",
@@ -10397,9 +10429,9 @@
       "legacy_id": "Amazon SageMaker HyperPod",
       "level": 6,
       "name": "Amazon SageMaker HyperPod",
-      "rank": 73,
-      "related_count": 10,
-      "weighted_degree": 17
+      "rank": 64,
+      "related_count": 12,
+      "weighted_degree": 21
     },
     {
       "article_count": 1,
@@ -10533,7 +10565,7 @@
       "legacy_id": "Android",
       "level": 6,
       "name": "Android",
-      "rank": 69,
+      "rank": 71,
       "related_count": 15,
       "weighted_degree": 19
     },
@@ -10669,7 +10701,7 @@
       "legacy_id": "AWS Lambda",
       "level": 6,
       "name": "AWS Lambda",
-      "rank": 66,
+      "rank": 68,
       "related_count": 16,
       "weighted_degree": 20
     },
@@ -10844,7 +10876,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 80,
+      "article_count": 81,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -11230,7 +11262,7 @@
       "legacy_id": "Go",
       "level": 6,
       "name": "Go",
-      "rank": 67,
+      "rank": 69,
       "related_count": 11,
       "weighted_degree": 19.6
     },
@@ -11536,7 +11568,7 @@
       "legacy_id": "Kotlin",
       "level": 6,
       "name": "Kotlin",
-      "rank": 70,
+      "rank": 72,
       "related_count": 14,
       "weighted_degree": 19
     },
@@ -12233,7 +12265,7 @@
       "legacy_id": "Vibe Coding",
       "level": 6,
       "name": "Vibe Coding",
-      "rank": 64,
+      "rank": 66,
       "related_count": 11,
       "weighted_degree": 20
     },
@@ -12301,7 +12333,7 @@
       "legacy_id": "世界模型",
       "level": 6,
       "name": "世界模型",
-      "rank": 41,
+      "rank": 42,
       "related_count": 19,
       "weighted_degree": 41
     },
@@ -12386,7 +12418,7 @@
       "legacy_id": "图像分割",
       "level": 6,
       "name": "图像分割",
-      "rank": 65,
+      "rank": 67,
       "related_count": 11,
       "weighted_degree": 20
     },
@@ -12425,7 +12457,7 @@
       "weighted_degree": 245
     },
     {
-      "article_count": 902,
+      "article_count": 904,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12439,7 +12471,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1278.2
+      "weighted_degree": 1282.2
     },
     {
       "article_count": 53,
@@ -12488,16 +12520,16 @@
       "legacy_id": "扩散模型",
       "level": 6,
       "name": "扩散模型",
-      "rank": 40,
+      "rank": 41,
       "related_count": 16,
       "weighted_degree": 42.6
     },
     {
-      "article_count": 11,
+      "article_count": 12,
       "category": "方法",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
-      "degree": 7,
+      "degree": 9,
       "description": "通过减少重复计算、改进解码或调度等方式，降低输出延迟或提高单位时间内的处理量。",
       "id": "tag:推理加速",
       "layer": "tag",
@@ -12505,9 +12537,9 @@
       "legacy_id": "推理加速",
       "level": 6,
       "name": "推理加速",
-      "rank": 72,
-      "related_count": 7,
-      "weighted_degree": 17
+      "rank": 63,
+      "related_count": 9,
+      "weighted_degree": 21
     },
     {
       "article_count": 57,
@@ -12539,7 +12571,7 @@
       "legacy_id": "文生图",
       "level": 6,
       "name": "文生图",
-      "rank": 68,
+      "rank": 70,
       "related_count": 7,
       "weighted_degree": 19
     },
@@ -12731,11 +12763,11 @@
       "weighted_degree": 64
     },
     {
-      "article_count": 77,
+      "article_count": 78,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
-      "degree": 45,
+      "degree": 47,
       "description": "从训练数据中学习内容的分布，再按提示生成新的文字、图像、声音或代码。",
       "id": "tag:生成式 AI",
       "layer": "tag",
@@ -12744,8 +12776,8 @@
       "level": 6,
       "name": "生成式 AI",
       "rank": 20,
-      "related_count": 45,
-      "weighted_degree": 117
+      "related_count": 47,
+      "weighted_degree": 121
     },
     {
       "article_count": 21,
@@ -12794,7 +12826,7 @@
       "legacy_id": "稀疏注意力",
       "level": 6,
       "name": "稀疏注意力",
-      "rank": 71,
+      "rank": 73,
       "related_count": 9,
       "weighted_degree": 18
     },
@@ -13015,20 +13047,20 @@
       "legacy_id": "长上下文",
       "level": 6,
       "name": "长上下文",
-      "rank": 39,
+      "rank": 40,
       "related_count": 21,
       "weighted_degree": 45
     }
   ],
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1188,
+      "cooccurrence": 1192,
       "semantic": 39
     },
     "nodes_by_layer": {
       "tag": 186
     },
-    "total_links": 1227,
+    "total_links": 1231,
     "total_nodes": 186
   },
   "version": 2

@@ -29,7 +29,7 @@ interpretation_sha256: "sha256:cab2f9266385db8ffe08ac2706c53b52dbb336970b429d5a8
 description: "这是一期 AI 新闻简报，前半部分分析 Anthropic 因设备检查测试、开放性争议及多项未经证实的指控而引发的 开发者反弹，后半部分汇总近期模型与开源项目发布。"
 external_url: https://latent.space/p/ainews-declaude
 parent_observation_id: null
-last_seen_at: 2026-12-30T00:00:00Z
+last_seen_at: 2026-12-31T00:00:00Z
 ---
 
 ## 基本信息
