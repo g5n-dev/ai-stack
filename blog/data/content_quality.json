@@ -1,5 +1,5 @@
 {
-  "active_count": 3508,
+  "active_count": 3512,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25666,6 +25666,33 @@
       "warnings": [
         "source_excerpt_truncated"
       ]
+    },
+    "posts/20270101-arxiv-weight-space-3d-object-localization-on-real-world--2-d017934ad3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270101-blogs_podcasts-ai-powered-approach-could-unlock-more-powerful-mag-1-50dd9c0c82.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270101-hacker_news-researcher-used-an-iphone-camera-and-ai-to-reconst-6-de418aee9d.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270101-juejin-从被裁前端到重做桌面-ai-管家agent-开发连载01模型之外的那层-harness-0-d09bd2cf33.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     }
   },
   "quarantined_count": 0,
@@ -25700,11 +25727,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2951,
-  "source_file_count": 3784,
-  "source_tree_sha256": "ca0eee629b61d096f39ef1c146e814a7241b7b08e32b97596a6b15cc67817eed",
-  "verified_provenance_count": 3508,
+  "source_brief_count": 2955,
+  "source_file_count": 3788,
+  "source_tree_sha256": "c47dbc0e9fceda7fa35dfbe33924d169306aa5d74d950231cbec0b1cbc350ff3",
+  "verified_provenance_count": 3512,
   "warning_counts": {
-    "source_excerpt_truncated": 864
+    "source_excerpt_truncated": 865
   }
 }

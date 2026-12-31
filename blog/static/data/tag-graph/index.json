@@ -31,7 +31,7 @@
       "focus-shards/008-3cc1ebe50d8b.json",
       "focus-shards/009-ec51061d70a4.json",
       "focus-shards/010-82102f585f91.json",
-      "focus-shards/011-9e39c6a7c5e6.json",
+      "focus-shards/011-a35adc65cc4d.json",
       "focus-shards/012-92c92ad767cc.json",
       "focus-shards/013-f7805ac866f9.json",
       "focus-shards/014-6cd215e65c3d.json",
@@ -46,7 +46,7 @@
       "focus-shards/023-9d7fd4770f0b.json",
       "focus-shards/024-f9b15d46c361.json",
       "focus-shards/025-e28b24837e5d.json",
-      "focus-shards/026-40369c7d87bc.json",
+      "focus-shards/026-1ee13a0d5a62.json",
       "focus-shards/027-cd2ecef2a9e7.json",
       "focus-shards/028-51d77ecdb206.json",
       "focus-shards/029-2420a24439a6.json",
@@ -83,7 +83,7 @@
       "focus-shards/060-64e3b3a224bf.json",
       "focus-shards/061-0d585b5b3ff9.json",
       "focus-shards/062-562eb24632e8.json",
-      "focus-shards/063-89e5adf3c7b5.json",
+      "focus-shards/063-056e04e1edb1.json",
       "focus-shards/064-d7d70387e29c.json",
       "focus-shards/065-ec8837379f8c.json",
       "focus-shards/066-9ada7b0a052b.json",
@@ -103,7 +103,7 @@
       "focus-shards/080-dfc3049871af.json",
       "focus-shards/081-b4fdf693b26e.json",
       "focus-shards/082-7af6e98f7777.json",
-      "focus-shards/083-8be09ecda047.json",
+      "focus-shards/083-d45a05bea26a.json",
       "focus-shards/084-517315c16af1.json",
       "focus-shards/085-6778924751f3.json",
       "focus-shards/086-f5fbf337787a.json",
@@ -121,7 +121,7 @@
       "focus-shards/098-c6835be33794.json",
       "focus-shards/099-ae114546cbf7.json",
       "focus-shards/100-dc435e687b51.json",
-      "focus-shards/101-991c0f11f142.json",
+      "focus-shards/101-3ef2b0c2d618.json",
       "focus-shards/102-6ee983bac409.json",
       "focus-shards/103-4ca8e4e852bb.json",
       "focus-shards/104-5525ced03328.json",
@@ -139,7 +139,7 @@
       "focus-shards/116-f00fc612a77b.json",
       "focus-shards/117-4b20595c316e.json",
       "focus-shards/118-377a65195f2c.json",
-      "focus-shards/119-b06bdc2e0617.json",
+      "focus-shards/119-428edba3df2f.json",
       "focus-shards/120-db6601bac6e1.json",
       "focus-shards/121-f7f2234bd017.json",
       "focus-shards/122-4712ab584c44.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-31T10:50:50Z",
+  "generated_at": "2026-12-31T18:44:32Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -193,7 +193,7 @@
   },
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1192,
+      "cooccurrence": 1213,
       "relation": 71,
       "semantic": 39
     },
@@ -203,13 +203,13 @@
       "language": 8,
       "model": 6,
       "scenario": 31,
-      "tag": 186
+      "tag": 189
     },
     "tag_stats": {
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.039473684210526,
+      "avg_tags_per_article": 2.040587553150367,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1017,
+            "article_count": 1018,
             "category": "领域",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -278,16 +278,16 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2584,
+      "total_articles": 2587,
       "total_concept_links": 0,
       "total_concepts": 0,
-      "total_tag_links": 1192,
-      "total_tags": 186
+      "total_tag_links": 1213,
+      "total_tags": 189
     },
-    "total_articles": 2584,
+    "total_articles": 2587,
     "total_communities": 12,
-    "total_links": 1302,
-    "total_nodes": 255
+    "total_links": 1323,
+    "total_nodes": 258
   },
   "version": 2
 }

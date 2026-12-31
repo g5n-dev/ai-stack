@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T10:50:50Z",
+  "generated_at": "2026-12-31T18:44:32Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -4560,6 +4560,46 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Energy",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Energy",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Fusion",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Fusion",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Magnets",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Magnets",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Materials science and engineering",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Superconductivity",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Computer modeling->tag:Systems design",
       "source": "tag:Computer modeling",
       "strength": 0.5,
@@ -4572,6 +4612,14 @@
       "source": "tag:Computer modeling",
       "strength": 0.5,
       "target": "tag:Weather",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:强化学习",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:强化学习",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -5048,6 +5096,30 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Energy->tag:Fusion",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Fusion",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Magnets",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Magnets",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Materials science and engineering",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Energy->tag:Mobile devices",
       "source": "tag:Energy",
       "strength": 0.5,
@@ -5056,10 +5128,26 @@
       "weight": 1
     },
     {
+      "id": "edge:cooccurrence:tag:Energy->tag:Superconductivity",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
       "id": "edge:cooccurrence:tag:Energy->tag:大语言模型",
       "source": "tag:Energy",
       "strength": 0.5,
       "target": "tag:大语言模型",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:强化学习",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:强化学习",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -5092,6 +5180,38 @@
       "source": "tag:Ethics",
       "strength": 0.5,
       "target": "tag:大语言模型",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:Magnets",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:Magnets",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:Materials science and engineering",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:Superconductivity",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:强化学习",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:强化学习",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -6334,6 +6454,46 @@
       "target": "tag:语音交互",
       "type": "cooccurrence",
       "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Magnets->tag:Materials science and engineering",
+      "source": "tag:Magnets",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Magnets->tag:Superconductivity",
+      "source": "tag:Magnets",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Magnets->tag:强化学习",
+      "source": "tag:Magnets",
+      "strength": 0.5,
+      "target": "tag:强化学习",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Materials science and engineering->tag:Superconductivity",
+      "source": "tag:Materials science and engineering",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Materials science and engineering->tag:强化学习",
+      "source": "tag:Materials science and engineering",
+      "strength": 0.5,
+      "target": "tag:强化学习",
+      "type": "cooccurrence",
+      "weight": 1
     },
     {
       "id": "edge:semantic:tag:Materials science and engineering->tech:data_science",
@@ -7772,6 +7932,14 @@
       "source": "tag:Statistics",
       "strength": 0.5,
       "target": "tag:机器学习",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Superconductivity->tag:强化学习",
+      "source": "tag:Superconductivity",
+      "strength": 0.5,
+      "target": "tag:强化学习",
       "type": "cooccurrence",
       "weight": 1
     },
@@ -9902,7 +10070,7 @@
       "legacy_id": "ACP",
       "level": 6,
       "name": "ACP",
-      "rank": 112,
+      "rank": 114,
       "related_count": 6,
       "weighted_degree": 7
     },
@@ -9919,12 +10087,12 @@
       "legacy_id": "AI Adoption",
       "level": 6,
       "name": "AI Adoption",
-      "rank": 132,
+      "rank": 137,
       "related_count": 3,
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1017,
+      "article_count": 1018,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9978,7 +10146,7 @@
       "article_count": 6,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Weather",
+      "community_id": "community:tag:Magnets",
       "degree": 8,
       "description": "算法是一组明确的求解步骤，常用正确性、运行时间和内存开销衡量不同方案。",
       "id": "tag:Algorithms",
@@ -9987,7 +10155,7 @@
       "legacy_id": "Algorithms",
       "level": 6,
       "name": "Algorithms",
-      "rank": 91,
+      "rank": 92,
       "related_count": 8,
       "weighted_degree": 10
     },
@@ -10004,7 +10172,7 @@
       "legacy_id": "Amazon API Gateway",
       "level": 6,
       "name": "Amazon API Gateway",
-      "rank": 117,
+      "rank": 119,
       "related_count": 6,
       "weighted_degree": 6.6
     },
@@ -10021,7 +10189,7 @@
       "legacy_id": "Amazon Athena",
       "level": 6,
       "name": "Amazon Athena",
-      "rank": 139,
+      "rank": 144,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -10072,7 +10240,7 @@
       "legacy_id": "Amazon Bedrock Agents",
       "level": 6,
       "name": "Amazon Bedrock Agents",
-      "rank": 157,
+      "rank": 162,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10089,7 +10257,7 @@
       "legacy_id": "Amazon Bedrock Guardrails",
       "level": 6,
       "name": "Amazon Bedrock Guardrails",
-      "rank": 110,
+      "rank": 112,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10123,7 +10291,7 @@
       "legacy_id": "Amazon CloudWatch",
       "level": 6,
       "name": "Amazon CloudWatch",
-      "rank": 140,
+      "rank": 145,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -10140,7 +10308,7 @@
       "legacy_id": "Amazon Connect",
       "level": 6,
       "name": "Amazon Connect",
-      "rank": 154,
+      "rank": 159,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10174,7 +10342,7 @@
       "legacy_id": "Amazon EC2",
       "level": 6,
       "name": "Amazon EC2",
-      "rank": 136,
+      "rank": 141,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -10191,7 +10359,7 @@
       "legacy_id": "Amazon Elastic File System (EFS)",
       "level": 6,
       "name": "Amazon Elastic File System (EFS)",
-      "rank": 113,
+      "rank": 115,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10225,7 +10393,7 @@
       "legacy_id": "Amazon ElastiCache",
       "level": 6,
       "name": "Amazon ElastiCache",
-      "rank": 141,
+      "rank": 146,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -10242,7 +10410,7 @@
       "legacy_id": "Amazon EventBridge",
       "level": 6,
       "name": "Amazon EventBridge",
-      "rank": 142,
+      "rank": 147,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -10259,7 +10427,7 @@
       "legacy_id": "Amazon FSx for NetApp ONTAP",
       "level": 6,
       "name": "Amazon FSx for NetApp ONTAP",
-      "rank": 186,
+      "rank": 190,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10276,7 +10444,7 @@
       "legacy_id": "Amazon Nova",
       "level": 6,
       "name": "Amazon Nova",
-      "rank": 98,
+      "rank": 100,
       "related_count": 8,
       "weighted_degree": 8
     },
@@ -10293,7 +10461,7 @@
       "legacy_id": "Amazon OpenSearch Service",
       "level": 6,
       "name": "Amazon OpenSearch Service",
-      "rank": 187,
+      "rank": 191,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10310,7 +10478,7 @@
       "legacy_id": "Amazon Quick Sight",
       "level": 6,
       "name": "Amazon Quick Sight",
-      "rank": 97,
+      "rank": 99,
       "related_count": 8,
       "weighted_degree": 8
     },
@@ -10344,7 +10512,7 @@
       "legacy_id": "Amazon RDS",
       "level": 6,
       "name": "Amazon RDS",
-      "rank": 114,
+      "rank": 116,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10361,7 +10529,7 @@
       "legacy_id": "Amazon Rekognition",
       "level": 6,
       "name": "Amazon Rekognition",
-      "rank": 158,
+      "rank": 163,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10412,7 +10580,7 @@
       "legacy_id": "Amazon SageMaker Canvas",
       "level": 6,
       "name": "Amazon SageMaker Canvas",
-      "rank": 220,
+      "rank": 223,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -10446,7 +10614,7 @@
       "legacy_id": "Amazon SageMaker Studio",
       "level": 6,
       "name": "Amazon SageMaker Studio",
-      "rank": 188,
+      "rank": 192,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10463,7 +10631,7 @@
       "legacy_id": "Amazon SageMaker Unified Studio",
       "level": 6,
       "name": "Amazon SageMaker Unified Studio",
-      "rank": 189,
+      "rank": 193,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10480,7 +10648,7 @@
       "legacy_id": "Amazon Simple Notification Service (SNS)",
       "level": 6,
       "name": "Amazon Simple Notification Service (SNS)",
-      "rank": 115,
+      "rank": 117,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -10514,7 +10682,7 @@
       "legacy_id": "Amazon Textract",
       "level": 6,
       "name": "Amazon Textract",
-      "rank": 159,
+      "rank": 164,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10531,7 +10699,7 @@
       "legacy_id": "Amazon VPC",
       "level": 6,
       "name": "Amazon VPC",
-      "rank": 160,
+      "rank": 165,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10548,7 +10716,7 @@
       "legacy_id": "Analytics",
       "level": 6,
       "name": "Analytics",
-      "rank": 190,
+      "rank": 194,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10599,7 +10767,7 @@
       "legacy_id": "Attention",
       "level": 6,
       "name": "Attention",
-      "rank": 84,
+      "rank": 85,
       "related_count": 8,
       "weighted_degree": 12
     },
@@ -10616,7 +10784,7 @@
       "legacy_id": "Autonomous vehicles",
       "level": 6,
       "name": "Autonomous vehicles",
-      "rank": 161,
+      "rank": 166,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10633,7 +10801,7 @@
       "legacy_id": "AWS DeepRacer",
       "level": 6,
       "name": "AWS DeepRacer",
-      "rank": 221,
+      "rank": 224,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -10650,7 +10818,7 @@
       "legacy_id": "AWS Fargate",
       "level": 6,
       "name": "AWS Fargate",
-      "rank": 92,
+      "rank": 93,
       "related_count": 9,
       "weighted_degree": 10
     },
@@ -10667,7 +10835,7 @@
       "legacy_id": "AWS Glue",
       "level": 6,
       "name": "AWS Glue",
-      "rank": 222,
+      "rank": 225,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -10684,7 +10852,7 @@
       "legacy_id": "AWS Identity and Access Management (IAM)",
       "level": 6,
       "name": "AWS Identity and Access Management (IAM)",
-      "rank": 191,
+      "rank": 195,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10718,7 +10886,7 @@
       "legacy_id": "AWS Marketplace",
       "level": 6,
       "name": "AWS Marketplace",
-      "rank": 192,
+      "rank": 196,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10735,7 +10903,7 @@
       "legacy_id": "AWS ParallelCluster",
       "level": 6,
       "name": "AWS ParallelCluster",
-      "rank": 193,
+      "rank": 197,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -10752,7 +10920,7 @@
       "legacy_id": "AWS Quick",
       "level": 6,
       "name": "AWS Quick",
-      "rank": 105,
+      "rank": 108,
       "related_count": 3,
       "weighted_degree": 7
     },
@@ -10769,7 +10937,7 @@
       "legacy_id": "AWS Secrets Manager",
       "level": 6,
       "name": "AWS Secrets Manager",
-      "rank": 128,
+      "rank": 133,
       "related_count": 5,
       "weighted_degree": 5
     },
@@ -10786,7 +10954,7 @@
       "legacy_id": "Biology",
       "level": 6,
       "name": "Biology",
-      "rank": 242,
+      "rank": 245,
       "related_count": 0,
       "weighted_degree": 0
     },
@@ -10803,7 +10971,7 @@
       "legacy_id": "Brain and cognitive sciences",
       "level": 6,
       "name": "Brain and cognitive sciences",
-      "rank": 118,
+      "rank": 120,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -10820,7 +10988,7 @@
       "legacy_id": "C#",
       "level": 6,
       "name": "C#",
-      "rank": 243,
+      "rank": 246,
       "related_count": 0,
       "weighted_degree": 0
     },
@@ -10837,7 +11005,7 @@
       "legacy_id": "C++",
       "level": 6,
       "name": "C++",
-      "rank": 181,
+      "rank": 185,
       "related_count": 2,
       "weighted_degree": 2.6
     },
@@ -10862,7 +11030,7 @@
       "article_count": 2,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Drug discovery",
+      "community_id": "community:other",
       "degree": 3,
       "description": "关注 AI 如何根据分子结构预测性质、筛选材料和辅助理解化学过程。",
       "id": "tag:Chemistry",
@@ -10871,7 +11039,7 @@
       "legacy_id": "Chemistry",
       "level": 6,
       "name": "Chemistry",
-      "rank": 155,
+      "rank": 160,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10913,7 +11081,7 @@
       "article_count": 1,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Weather",
+      "community_id": "community:other",
       "degree": 3,
       "description": "利用长期观测数据和计算模型研究气候变化、区域差异及极端事件的分布。",
       "id": "tag:Climate",
@@ -10922,7 +11090,7 @@
       "legacy_id": "Climate",
       "level": 6,
       "name": "Climate",
-      "rank": 162,
+      "rank": 167,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -10956,16 +11124,16 @@
       "legacy_id": "Computer chips",
       "level": 6,
       "name": "Computer chips",
-      "rank": 163,
+      "rank": 168,
       "related_count": 3,
       "weighted_degree": 3
     },
     {
-      "article_count": 3,
+      "article_count": 4,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Weather",
-      "degree": 5,
+      "community_id": "community:tag:Magnets",
+      "degree": 11,
       "description": "用数学关系和计算程序描述现实系统，模拟不同条件下的结构或行为。",
       "id": "tag:Computer modeling",
       "layer": "tag",
@@ -10973,9 +11141,9 @@
       "legacy_id": "Computer modeling",
       "level": 6,
       "name": "Computer modeling",
-      "rank": 109,
-      "related_count": 5,
-      "weighted_degree": 7
+      "rank": 83,
+      "related_count": 11,
+      "weighted_degree": 13
     },
     {
       "article_count": 11,
@@ -11007,7 +11175,7 @@
       "legacy_id": "Data Center Engineering",
       "level": 6,
       "name": "Data Center Engineering",
-      "rank": 149,
+      "rank": 154,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -11075,7 +11243,7 @@
       "legacy_id": "DevInfra",
       "level": 6,
       "name": "DevInfra",
-      "rank": 129,
+      "rank": 134,
       "related_count": 5,
       "weighted_degree": 5
     },
@@ -11092,7 +11260,7 @@
       "legacy_id": "DevOps",
       "level": 6,
       "name": "DevOps",
-      "rank": 150,
+      "rank": 155,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -11117,7 +11285,7 @@
       "article_count": 1,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Drug discovery",
+      "community_id": "community:other",
       "degree": 2,
       "description": "关注计算模型如何辅助早期药物研究，以及预测结果如何通过实验评估。",
       "id": "tag:Drug discovery",
@@ -11126,7 +11294,7 @@
       "legacy_id": "Drug discovery",
       "level": 6,
       "name": "Drug discovery",
-      "rank": 194,
+      "rank": 198,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -11143,7 +11311,7 @@
       "legacy_id": "Elastic Load Balancing",
       "level": 6,
       "name": "Elastic Load Balancing",
-      "rank": 120,
+      "rank": 122,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11160,16 +11328,16 @@
       "legacy_id": "Electronics",
       "level": 6,
       "name": "Electronics",
-      "rank": 164,
+      "rank": 169,
       "related_count": 3,
       "weighted_degree": 3
     },
     {
-      "article_count": 1,
+      "article_count": 2,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:other",
-      "degree": 3,
+      "community_id": "community:tag:Magnets",
+      "degree": 9,
       "description": "关注模型训练与推理的能耗、设备能效，以及 AI 在能源系统中的应用。",
       "id": "tag:Energy",
       "layer": "tag",
@@ -11177,9 +11345,9 @@
       "legacy_id": "Energy",
       "level": 6,
       "name": "Energy",
-      "rank": 165,
-      "related_count": 3,
-      "weighted_degree": 3
+      "rank": 98,
+      "related_count": 9,
+      "weighted_degree": 9
     },
     {
       "article_count": 1,
@@ -11194,9 +11362,26 @@
       "legacy_id": "Ethics",
       "level": 6,
       "name": "Ethics",
-      "rank": 166,
+      "rank": 170,
       "related_count": 3,
       "weighted_degree": 3
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 6,
+      "description": "文章标签: Fusion",
+      "id": "tag:Fusion",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Fusion",
+      "level": 6,
+      "name": "Fusion",
+      "rank": 123,
+      "related_count": 6,
+      "weighted_degree": 6
     },
     {
       "article_count": 50,
@@ -11228,7 +11413,7 @@
       "legacy_id": "Gemini App",
       "level": 6,
       "name": "Gemini App",
-      "rank": 95,
+      "rank": 96,
       "related_count": 6,
       "weighted_degree": 9
     },
@@ -11245,7 +11430,7 @@
       "legacy_id": "Gemini Notebook",
       "level": 6,
       "name": "Gemini Notebook",
-      "rank": 195,
+      "rank": 199,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -11279,7 +11464,7 @@
       "legacy_id": "Google Ads",
       "level": 6,
       "name": "Google Ads",
-      "rank": 196,
+      "rank": 200,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -11296,7 +11481,7 @@
       "legacy_id": "Google Cloud",
       "level": 6,
       "name": "Google Cloud",
-      "rank": 93,
+      "rank": 94,
       "related_count": 8,
       "weighted_degree": 9.6
     },
@@ -11313,7 +11498,7 @@
       "legacy_id": "Google DeepMind",
       "level": 6,
       "name": "Google DeepMind",
-      "rank": 86,
+      "rank": 87,
       "related_count": 9,
       "weighted_degree": 12
     },
@@ -11330,7 +11515,7 @@
       "legacy_id": "Google Health",
       "level": 6,
       "name": "Google Health",
-      "rank": 223,
+      "rank": 226,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -11347,7 +11532,7 @@
       "legacy_id": "Google One",
       "level": 6,
       "name": "Google One",
-      "rank": 185,
+      "rank": 189,
       "related_count": 1,
       "weighted_degree": 2
     },
@@ -11364,7 +11549,7 @@
       "legacy_id": "Google Play",
       "level": 6,
       "name": "Google Play",
-      "rank": 197,
+      "rank": 201,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -11381,7 +11566,7 @@
       "legacy_id": "Google Workspace",
       "level": 6,
       "name": "Google Workspace",
-      "rank": 108,
+      "rank": 111,
       "related_count": 6,
       "weighted_degree": 7
     },
@@ -11398,7 +11583,7 @@
       "legacy_id": "GPT-6.3",
       "level": 6,
       "name": "GPT-6.3",
-      "rank": 135,
+      "rank": 140,
       "related_count": 2,
       "weighted_degree": 4
     },
@@ -11432,7 +11617,7 @@
       "legacy_id": "Harness",
       "level": 6,
       "name": "Harness",
-      "rank": 121,
+      "rank": 124,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11449,7 +11634,7 @@
       "legacy_id": "Health",
       "level": 6,
       "name": "Health",
-      "rank": 137,
+      "rank": 142,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -11466,7 +11651,7 @@
       "legacy_id": "HTML",
       "level": 6,
       "name": "HTML",
-      "rank": 244,
+      "rank": 247,
       "related_count": 0,
       "weighted_degree": 0
     },
@@ -11483,7 +11668,7 @@
       "legacy_id": "Human-computer interaction",
       "level": 6,
       "name": "Human-computer interaction",
-      "rank": 134,
+      "rank": 139,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -11534,7 +11719,7 @@
       "legacy_id": "Jupyter Notebook",
       "level": 6,
       "name": "Jupyter Notebook",
-      "rank": 245,
+      "rank": 248,
       "related_count": 0,
       "weighted_degree": 0
     },
@@ -11551,7 +11736,7 @@
       "legacy_id": "Kimi K3",
       "level": 6,
       "name": "Kimi K3",
-      "rank": 122,
+      "rank": 125,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11619,16 +11804,33 @@
       "legacy_id": "llama.cpp",
       "level": 6,
       "name": "llama.cpp",
-      "rank": 103,
+      "rank": 105,
       "related_count": 4,
       "weighted_degree": 7.6
     },
     {
       "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 6,
+      "description": "文章标签: Magnets",
+      "id": "tag:Magnets",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Magnets",
+      "level": 6,
+      "name": "Magnets",
+      "rank": 126,
+      "related_count": 6,
+      "weighted_degree": 6
+    },
+    {
+      "article_count": 2,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Drug discovery",
-      "degree": 2,
+      "community_id": "community:tag:Magnets",
+      "degree": 8,
       "description": "研究材料结构与性能的关系，利用模拟和机器学习筛选符合设计要求的候选材料。",
       "id": "tag:Materials science and engineering",
       "layer": "tag",
@@ -11636,9 +11838,9 @@
       "legacy_id": "Materials science and engineering",
       "level": 6,
       "name": "Materials science and engineering",
-      "rank": 214,
-      "related_count": 1,
-      "weighted_degree": 1.6
+      "rank": 106,
+      "related_count": 7,
+      "weighted_degree": 7.6
     },
     {
       "article_count": 161,
@@ -11670,7 +11872,7 @@
       "legacy_id": "Medicine",
       "level": 6,
       "name": "Medicine",
-      "rank": 143,
+      "rank": 148,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -11687,7 +11889,7 @@
       "legacy_id": "Mental health",
       "level": 6,
       "name": "Mental health",
-      "rank": 111,
+      "rank": 113,
       "related_count": 7,
       "weighted_degree": 7
     },
@@ -11704,7 +11906,7 @@
       "legacy_id": "Mistral",
       "level": 6,
       "name": "Mistral",
-      "rank": 90,
+      "rank": 91,
       "related_count": 7,
       "weighted_degree": 10
     },
@@ -11721,7 +11923,7 @@
       "legacy_id": "Mistral 5",
       "level": 6,
       "name": "Mistral 5",
-      "rank": 138,
+      "rank": 143,
       "related_count": 2,
       "weighted_degree": 4
     },
@@ -11729,7 +11931,7 @@
       "article_count": 1,
       "category": "硬件",
       "color": "#f59e0b",
-      "community_id": "community:other",
+      "community_id": "community:tag:Magnets",
       "degree": 4,
       "description": "关注手机、平板等移动设备在算力、内存和能耗约束下如何运行 AI 模型。",
       "id": "tag:Mobile devices",
@@ -11738,7 +11940,7 @@
       "legacy_id": "Mobile devices",
       "level": 6,
       "name": "Mobile devices",
-      "rank": 151,
+      "rank": 156,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -11789,7 +11991,7 @@
       "legacy_id": "Networking & Traffic",
       "level": 6,
       "name": "Networking & Traffic",
-      "rank": 99,
+      "rank": 101,
       "related_count": 7,
       "weighted_degree": 8
     },
@@ -11806,7 +12008,7 @@
       "legacy_id": "Neuroscience",
       "level": 6,
       "name": "Neuroscience",
-      "rank": 144,
+      "rank": 149,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -11823,7 +12025,7 @@
       "legacy_id": "Open Interpreter",
       "level": 6,
       "name": "Open Interpreter",
-      "rank": 123,
+      "rank": 127,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -11840,7 +12042,7 @@
       "legacy_id": "Open Source",
       "level": 6,
       "name": "Open Source",
-      "rank": 167,
+      "rank": 171,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -11891,7 +12093,7 @@
       "legacy_id": "Opus 5.6",
       "level": 6,
       "name": "Opus 5.6",
-      "rank": 107,
+      "rank": 110,
       "related_count": 3,
       "weighted_degree": 7
     },
@@ -11908,7 +12110,7 @@
       "legacy_id": "Production Engineering",
       "level": 6,
       "name": "Production Engineering",
-      "rank": 88,
+      "rank": 89,
       "related_count": 7,
       "weighted_degree": 11
     },
@@ -11959,7 +12161,7 @@
       "legacy_id": "PyTorch",
       "level": 6,
       "name": "PyTorch",
-      "rank": 180,
+      "rank": 184,
       "related_count": 2,
       "weighted_degree": 2.6
     },
@@ -12010,7 +12212,7 @@
       "legacy_id": "Robotics",
       "level": 6,
       "name": "Robotics",
-      "rank": 168,
+      "rank": 172,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -12044,7 +12246,7 @@
       "legacy_id": "Safety",
       "level": 6,
       "name": "Safety",
-      "rank": 133,
+      "rank": 138,
       "related_count": 4,
       "weighted_degree": 4
     },
@@ -12061,7 +12263,7 @@
       "legacy_id": "Safety and Alignment",
       "level": 6,
       "name": "Safety and Alignment",
-      "rank": 224,
+      "rank": 227,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -12078,7 +12280,7 @@
       "legacy_id": "Search",
       "level": 6,
       "name": "Search",
-      "rank": 106,
+      "rank": 109,
       "related_count": 6,
       "weighted_degree": 7
     },
@@ -12095,7 +12297,7 @@
       "legacy_id": "Security",
       "level": 6,
       "name": "Security",
-      "rank": 130,
+      "rank": 135,
       "related_count": 2,
       "weighted_degree": 4.6
     },
@@ -12112,7 +12314,7 @@
       "legacy_id": "Security & Privacy",
       "level": 6,
       "name": "Security & Privacy",
-      "rank": 131,
+      "rank": 136,
       "related_count": 4,
       "weighted_degree": 4.6
     },
@@ -12129,7 +12331,7 @@
       "legacy_id": "Statistics",
       "level": 6,
       "name": "Statistics",
-      "rank": 198,
+      "rank": 202,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -12146,9 +12348,26 @@
       "legacy_id": "STEM education",
       "level": 6,
       "name": "STEM education",
-      "rank": 225,
+      "rank": 228,
       "related_count": 1,
       "weighted_degree": 1
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 6,
+      "description": "文章标签: Superconductivity",
+      "id": "tag:Superconductivity",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Superconductivity",
+      "level": 6,
+      "name": "Superconductivity",
+      "rank": 128,
+      "related_count": 6,
+      "weighted_degree": 6
     },
     {
       "article_count": 10,
@@ -12171,7 +12390,7 @@
       "article_count": 1,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Weather",
+      "community_id": "community:tag:Magnets",
       "degree": 4,
       "description": "根据业务约束设计模块、数据流和接口，在延迟、可靠性、扩展性与成本之间取舍。",
       "id": "tag:Systems design",
@@ -12180,7 +12399,7 @@
       "legacy_id": "Systems design",
       "level": 6,
       "name": "Systems design",
-      "rank": 152,
+      "rank": 157,
       "related_count": 3,
       "weighted_degree": 3.6
     },
@@ -12197,7 +12416,7 @@
       "legacy_id": "Technology and society",
       "level": 6,
       "name": "Technology and society",
-      "rank": 199,
+      "rank": 203,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -12205,7 +12424,7 @@
       "article_count": 2,
       "category": "场景",
       "color": "#f59e0b",
-      "community_id": "community:other",
+      "community_id": "community:tag:语义缓存",
       "degree": 6,
       "description": "结合数据库的表和字段，把自然语言问题转换为可检查、可执行的 SQL 查询。",
       "id": "tag:Text-to-SQL",
@@ -12214,7 +12433,7 @@
       "legacy_id": "Text-to-SQL",
       "level": 6,
       "name": "Text-to-SQL",
-      "rank": 119,
+      "rank": 121,
       "related_count": 6,
       "weighted_degree": 6
     },
@@ -12273,7 +12492,7 @@
       "article_count": 1,
       "category": "领域",
       "color": "#f59e0b",
-      "community_id": "community:tag:Weather",
+      "community_id": "community:other",
       "degree": 3,
       "description": "关注利用观测和模拟数据预测天气变化，以及如何评估极端天气情景。",
       "id": "tag:Weather",
@@ -12282,7 +12501,7 @@
       "legacy_id": "Weather",
       "level": 6,
       "name": "Weather",
-      "rank": 169,
+      "rank": 173,
       "related_count": 3,
       "weighted_degree": 3
     },
@@ -12299,7 +12518,7 @@
       "legacy_id": "WhatsApp",
       "level": 6,
       "name": "WhatsApp",
-      "rank": 200,
+      "rank": 204,
       "related_count": 2,
       "weighted_degree": 2
     },
@@ -12435,7 +12654,7 @@
       "legacy_id": "图像编辑",
       "level": 6,
       "name": "图像编辑",
-      "rank": 226,
+      "rank": 229,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -12491,11 +12710,11 @@
       "weighted_degree": 160
     },
     {
-      "article_count": 128,
+      "article_count": 129,
       "category": "方法",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
-      "degree": 43,
+      "degree": 49,
       "description": "智能体反复尝试行动，根据环境给出的奖励学习怎样获得更高的长期回报。",
       "id": "tag:强化学习",
       "layer": "tag",
@@ -12504,8 +12723,8 @@
       "level": 6,
       "name": "强化学习",
       "rank": 7,
-      "related_count": 43,
-      "weighted_degree": 255
+      "related_count": 49,
+      "weighted_degree": 261
     },
     {
       "article_count": 34,
@@ -12588,7 +12807,7 @@
       "legacy_id": "智能体沙箱",
       "level": 6,
       "name": "智能体沙箱",
-      "rank": 87,
+      "rank": 88,
       "related_count": 6,
       "weighted_degree": 11
     },
@@ -12724,7 +12943,7 @@
       "legacy_id": "模型评测",
       "level": 6,
       "name": "模型评测",
-      "rank": 219,
+      "rank": 222,
       "related_count": 1,
       "weighted_degree": 1
     },
@@ -12741,7 +12960,7 @@
       "legacy_id": "模型量化",
       "level": 6,
       "name": "模型量化",
-      "rank": 104,
+      "rank": 107,
       "related_count": 3,
       "weighted_degree": 7
     },
@@ -12843,7 +13062,7 @@
       "legacy_id": "自动评测",
       "level": 6,
       "name": "自动评测",
-      "rank": 156,
+      "rank": 161,
       "related_count": 2,
       "weighted_degree": 3
     },
@@ -12928,12 +13147,12 @@
       "legacy_id": "视频编辑",
       "level": 6,
       "name": "视频编辑",
-      "rank": 127,
+      "rank": 132,
       "related_count": 5,
       "weighted_degree": 5
     },
     {
-      "article_count": 105,
+      "article_count": 106,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12953,7 +13172,7 @@
       "article_count": 3,
       "category": "方法",
       "color": "#f59e0b",
-      "community_id": "community:other",
+      "community_id": "community:tag:语义缓存",
       "degree": 6,
       "description": "按问题含义查找可复用的结果。命中后能少跑一次模型，但要防止不同时间、权限或筛选条件的请求误用同一答案。",
       "id": "tag:语义缓存",
@@ -12962,7 +13181,7 @@
       "legacy_id": "语义缓存",
       "level": 6,
       "name": "语义缓存",
-      "rank": 96,
+      "rank": 97,
       "related_count": 6,
       "weighted_degree": 9
     },
@@ -12996,7 +13215,7 @@
       "legacy_id": "语音合成",
       "level": 6,
       "name": "语音合成",
-      "rank": 85,
+      "rank": 86,
       "related_count": 6,
       "weighted_degree": 12
     },
@@ -13030,7 +13249,7 @@
       "legacy_id": "重排序",
       "level": 6,
       "name": "重排序",
-      "rank": 83,
+      "rank": 84,
       "related_count": 10,
       "weighted_degree": 13
     },
@@ -13054,14 +13273,14 @@
   ],
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1192,
+      "cooccurrence": 1213,
       "semantic": 39
     },
     "nodes_by_layer": {
-      "tag": 186
+      "tag": 189
     },
-    "total_links": 1231,
-    "total_nodes": 186
+    "total_links": 1252,
+    "total_nodes": 189
   },
   "version": 2
 }
