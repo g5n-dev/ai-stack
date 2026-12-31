@@ -4386,7 +4386,7 @@
     "arena_export": {
       "as_of": "2026-12-28",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_style_control"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_style_control"
     }
   },
   "arena-zh": {
@@ -8484,7 +8484,7 @@
     "arena_export": {
       "as_of": "2026-12-28",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_style_control"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_style_control"
     }
   },
   "vision": {
@@ -10312,7 +10312,7 @@
     "arena_export": {
       "as_of": "2026-12-28",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/vision_style_control"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/vision_style_control"
     }
   },
   "image": {
@@ -11236,6 +11236,11 @@
           897
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-29",
+      "checked": "2026-12-31",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_to_image"
     }
   },
   "image-edit": {
@@ -11929,6 +11934,11 @@
           996
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-29",
+      "checked": "2026-12-31",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/image_edit"
     }
   },
   "video": {
@@ -12476,7 +12486,7 @@
     "arena_export": {
       "as_of": "2026-12-22",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/text_to_video"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_to_video"
     }
   },
   "i2v": {
@@ -13024,7 +13034,7 @@
     "arena_export": {
       "as_of": "2026-12-22",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/image_to_video"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/image_to_video"
     }
   },
   "video-edit": {
@@ -13182,7 +13192,7 @@
     "arena_export": {
       "as_of": "2026-12-22",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/video_edit"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/video_edit"
     }
   },
   "webdev": {
@@ -15719,7 +15729,7 @@
     "arena_export": {
       "as_of": "2026-12-29",
       "checked": "2026-12-31",
-      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/06b2517e9ca5d40fc07e5f32dff4d9dd450e6c61/webdev"
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/webdev"
     }
   },
   "agent": {
@@ -17780,11 +17790,6 @@
         "team_checked": false
       },
       {
-        "name": "GPT 5.2 (2025-12-11) (high)",
-        "score": 71.8,
-        "team_checked": false
-      },
-      {
         "name": "Gemini 3.5 Flash",
         "score": 71.8,
         "team_checked": false
@@ -17817,6 +17822,11 @@
       {
         "name": "GPT 5.2 (2025-12-11)",
         "score": 69.0,
+        "team_checked": false
+      },
+      {
+        "name": "Qwen3-Coder-Next + mini-swe-agent",
+        "score": 68.6,
         "team_checked": false
       },
       {

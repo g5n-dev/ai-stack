@@ -1,5 +1,5 @@
 {
-  "active_count": 3505,
+  "active_count": 3508,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25604,11 +25604,26 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261231-arxiv-threat-protection-configuration-for-ai-assisted-pr-2-ab2b0aedd5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261231-arxiv-trojan-workers-in-decentralized-llm-inference-6-0df45fd703.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261231-blogs_podcasts-ainews-alibaba-ships-the-3-image-model-and-the-1-t-0-c35b107a1e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     },
     "posts/20261231-blogs_podcasts-amazon-sagemaker-optimized-generative-ai-inference-0-7383b16ce4.md": {
       "reasons": [
@@ -25620,6 +25635,12 @@
       ]
     },
     "posts/20261231-blogs_podcasts-how-senpex-built-a-logistics-mcp-server-on-amazon--0-6e70aac713.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-hacker_news-claude-sift-beacon-evidence-0-d6da1f75ce.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25679,11 +25700,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2948,
-  "source_file_count": 3781,
-  "source_tree_sha256": "3e0df9a657064b02396e313cf28579c6ae6fb8ca54e7d2b4eaca41358e2969a0",
-  "verified_provenance_count": 3505,
+  "source_brief_count": 2951,
+  "source_file_count": 3784,
+  "source_tree_sha256": "ca0eee629b61d096f39ef1c146e814a7241b7b08e32b97596a6b15cc67817eed",
+  "verified_provenance_count": 3508,
   "warning_counts": {
-    "source_excerpt_truncated": 863
+    "source_excerpt_truncated": 864
   }
 }

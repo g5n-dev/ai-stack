@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T02:41:46Z",
+  "generated_at": "2026-12-31T10:50:50Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -7365,7 +7365,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 6
+      "weight": 7
     },
     {
       "id": "edge:cooccurrence:tag:Qwen->tag:工具调用",
@@ -9958,7 +9958,7 @@
       "weighted_degree": 53.6
     },
     {
-      "article_count": 178,
+      "article_count": 179,
       "category": "场景",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10876,7 +10876,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 81,
+      "article_count": 82,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -11964,7 +11964,7 @@
       "weighted_degree": 2.6
     },
     {
-      "article_count": 23,
+      "article_count": 24,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -11976,9 +11976,9 @@
       "legacy_id": "Qwen",
       "level": 6,
       "name": "Qwen",
-      "rank": 50,
+      "rank": 49,
       "related_count": 14,
-      "weighted_degree": 32
+      "weighted_degree": 33
     },
     {
       "article_count": 89,
@@ -12384,7 +12384,7 @@
       "legacy_id": "向量检索",
       "level": 6,
       "name": "向量检索",
-      "rank": 49,
+      "rank": 50,
       "related_count": 15,
       "weighted_degree": 33
     },
@@ -12457,7 +12457,7 @@
       "weighted_degree": 245
     },
     {
-      "article_count": 904,
+      "article_count": 905,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12471,7 +12471,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1282.2
+      "weighted_degree": 1283.2
     },
     {
       "article_count": 53,

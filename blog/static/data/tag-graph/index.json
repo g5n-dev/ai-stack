@@ -112,7 +112,7 @@
       "focus-shards/089-90af6f506e33.json",
       "focus-shards/090-0373b5de27b2.json",
       "focus-shards/091-26ece78c668a.json",
-      "focus-shards/092-5694959e3d7d.json",
+      "focus-shards/092-71afd744ad8d.json",
       "focus-shards/093-49e1babdc0e0.json",
       "focus-shards/094-b77fb38c8392.json",
       "focus-shards/095-189b43bdc682.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-31T02:41:46Z",
+  "generated_at": "2026-12-31T10:50:50Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.0402944595118173,
+      "avg_tags_per_article": 2.039473684210526,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -230,7 +230,7 @@
         [
           "大语言模型",
           {
-            "article_count": 904,
+            "article_count": 905,
             "category": "领域",
             "description": "大语言模型（LLM）从大量文本中学习语言规律，可以根据上下文生成文本、回答问题或编写代码。",
             "id": "大语言模型",
@@ -242,7 +242,7 @@
         [
           "AI 编程",
           {
-            "article_count": 178,
+            "article_count": 179,
             "category": "场景",
             "description": "用模型或智能体辅助理解代码、实现需求、运行测试和修复问题。",
             "id": "AI 编程",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2581,
+      "total_articles": 2584,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1192,
       "total_tags": 186
     },
-    "total_articles": 2581,
+    "total_articles": 2584,
     "total_communities": 12,
     "total_links": 1302,
     "total_nodes": 255

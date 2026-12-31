@@ -12,7 +12,7 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2026-12-31T02:41:46Z",
+  "generated_at": "2026-12-31T10:50:50Z",
   "items": [
     {
       "article_count": 1017,
@@ -28,7 +28,7 @@
       "weighted_degree": 1706.2
     },
     {
-      "article_count": 904,
+      "article_count": 905,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 108,
@@ -38,7 +38,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1282.2
+      "weighted_degree": 1283.2
     },
     {
       "article_count": 161,
@@ -54,7 +54,7 @@
       "weighted_degree": 413
     },
     {
-      "article_count": 178,
+      "article_count": 179,
       "category": "场景",
       "community_id": "community:tag:AI 编程",
       "degree": 59,
@@ -301,7 +301,7 @@
       "weighted_degree": 103
     },
     {
-      "article_count": 81,
+      "article_count": 82,
       "category": "模型",
       "community_id": "community:tag:AI 编程",
       "degree": 19,
@@ -639,6 +639,19 @@
       "weighted_degree": 34.2
     },
     {
+      "article_count": 24,
+      "category": "模型",
+      "community_id": "community:tag:AI 编程",
+      "degree": 14,
+      "description": "通义千问是阿里巴巴的模型系列，覆盖语言理解、内容生成、代码和多模态任务。",
+      "id": "tag:Qwen",
+      "layer": "tag",
+      "legacy_id": "Qwen",
+      "name": "Qwen",
+      "rank": 49,
+      "weighted_degree": 33
+    },
+    {
       "article_count": 13,
       "category": "方法",
       "community_id": "community:tag:AI 编程",
@@ -648,21 +661,8 @@
       "layer": "tag",
       "legacy_id": "向量检索",
       "name": "向量检索",
-      "rank": 49,
-      "weighted_degree": 33
-    },
-    {
-      "article_count": 23,
-      "category": "模型",
-      "community_id": "community:tag:AI 编程",
-      "degree": 14,
-      "description": "通义千问是阿里巴巴的模型系列，覆盖语言理解、内容生成、代码和多模态任务。",
-      "id": "tag:Qwen",
-      "layer": "tag",
-      "legacy_id": "Qwen",
-      "name": "Qwen",
       "rank": 50,
-      "weighted_degree": 32
+      "weighted_degree": 33
     },
     {
       "article_count": 17,
@@ -1302,7 +1302,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 904,
+      "article_count": 905,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1068,
+      "article_count": 1069,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -2303,7 +2303,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 904,
+      "article_count": 905,
       "category": "ai",
       "community_id": null,
       "degree": 3,
