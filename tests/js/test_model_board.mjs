@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
-import { compileEvents, coverage, eventLibrary, validateEvents } from "../../scripts/model_events.mjs";
+import { announcements, compileEvents, coverage, eventLibrary, publisher, validateEvents } from "../../scripts/model_events.mjs";
 import { candidates } from "../../scripts/find_cheer_series.mjs";
 import { compileReadings, timeline } from "../../scripts/build_model_links.mjs";
 
@@ -247,17 +247,22 @@ test("an announcement never turns into a synthetic score, even between snapshots
     { title: "GLM-5", url: "https://third-party.invalid/", date: "2026-02-10" },
     { title: "GLM-5", url: "/posts/future/", date: "2026-12-30" },
   ]);
-  const news = compileEvents(record, eventLibrary(), articles);
-  const stats = seriesFor({ ...record, news }, "2026", false);
+  const news = compileEvents(record, eventLibrary());
+  const readings = compileEvents(record, articles);
+  const stats = seriesFor({ ...record, news, readings }, "2026", false);
+  const race = raceFor(stats);
+  assert.equal(race.readings.length, 1);
+  assert.equal(scenes(race, "report", 1)[0].url, "/posts/field-notes/");
+  assert.ok(scenes(race, "", 2).every(e => e.kind !== "report"));
   const { events, frames } = raceFor(stats);
   assert.equal(JSON.stringify(record), raw);
   assert.equal(frames.length, record.frames.length);
-  assert.equal(events.filter(e => e.kind === "report").length, 1);
+  assert.equal(events.filter(e => e.kind === "report").length, 0);
   const first = events.find(e => e.kind === "launch");
   assert.equal(first.date, "2026-02-12");
   assert.equal(stats.dates[first.tick], "2026-02-20");
   assert.equal(first.entry.row.name, "GLM-5");
-  assert.equal(events.find(e => e.kind === "report").url, "/posts/field-notes/");
+  assert.ok(events.filter(e => e.url).every(e => publisher(e.url)));
   assert.deepEqual(events.filter(e => e.kind === "launch").map(e => e.entry.name),
     ["GLM-5", "GLM-5.1", "GLM-5.3 (Max)", "GLM-5.3-Flash", "Gemini 4 Argon (High)", "Gemini 4 Carbon"]);
   const transfer = events.find(e => e.kind === "transfer");
@@ -355,7 +360,7 @@ test("family events stay within compatible tasks even if other tasks contain the
   const source = { names: ["MiniCPM-V 2.6", "SkyReels V4"],
     frames: [["2026-01-02", [0, 93, 1, 80]], ["2026-12-28", [1, 94, 0, 90]]] };
   const library = eventLibrary();
-  const features = board => compileEvents(source, library, [], board)
+  const features = board => compileEvents(source, library, board)
     .filter(row => typeof row[5] === "string").map(row => row[2]);
   assert.deepEqual(features("video"), ["SkyReels-V3"]);
   assert.ok(features("vision").includes("MiniCPM-OCR"));
@@ -369,7 +374,7 @@ test("speech notices rotate even when all map to the same first measured day", (
     frames: [["2026-12-29", [0, 82, 1, 79]], ["2026-12-30", [1, 84, 0, 82]]],
   };
   const library = eventLibrary();
-  const spoken = key => compileEvents(board, library, [], key)
+  const spoken = key => compileEvents(board, library, key)
     .filter(([d, kind]) => d <= "2026-08-10" && ["tempo", "fade", "pronounce"].includes(kind));
   const news = spoken("tts-zh");
   assert.deepEqual(spoken("tts-en"), news);
@@ -394,7 +399,7 @@ test("a product feature uses the family pilot and never adds a score or a dated 
     frames: [["2026-12-11", [0, 83, 1, 81]], ["2026-12-15", [1, 86, 0, 84]]],
   };
   const library = eventLibrary();
-  const news = compileEvents(board, library, [], "arena");
+  const news = compileEvents(board, library, "arena");
   const stats = seriesFor({ ...board, news }, "2026", false);
   const projection = raceFor(stats, {follow: "GPT"});
   const feature = projection.events.find(e => e.kind === "guide");
@@ -406,7 +411,7 @@ test("a product feature uses the family pilot and never adds a score or a dated 
   assert.deepEqual(projection.frames.map(f => f.map(e => e.score)), [[83, 81], [86, 84]]);
   assert.equal(scenes(projection, "feature", 1).some(e => e.kind === "guide"), true);
   assert.equal(news.filter(e => e[1] === "launch" && e[0] === "2026-12-11").length, 1);
-  assert.equal(compileEvents(board, library, [], "image").some(e => e[1] === "guide"), false);
+  assert.equal(compileEvents(board, library, "image").some(e => e[1] === "guide"), false);
   const glm = raceFor(stats, { series: "GLM" }).events.filter(e => e.product);
   assert.ok(glm.some(e => e.kind === "vision" && e.model === "GLM-5.4 Vision"));
   assert.ok(glm.every(e => e.product === "GLM"));
@@ -439,7 +444,7 @@ test("a product story is limited to its field and never creates a ranked edition
     frames: [["2026-01-01", [0, 95, 1, 94]], ["2026-12-28", [0, 99, 1, 96, 2, 95, 3, 93, 4, 90, 5, 89, 6, 88]]],
   };
   const library = eventLibrary();
-  const news = compileEvents(board, library, [], "arena");
+  const news = compileEvents(board, library, "arena");
   const products = news.filter(e => typeof e[5] === "string");
   assert.ok(products.some(([,, model,,, role]) => model === "Seed 2.1" && role === "Seed"));
   assert.ok(products.some(([,, model,,, role]) => model === "Kimi Agent Swarm" && role === "Kimi"));
@@ -447,7 +452,7 @@ test("a product story is limited to its field and never creates a ranked edition
   assert.ok(!products.some(([, kind]) => kind === "motion"));
   const sameDay = products.filter(([d, kind]) => d === "2026-12-14" && kind === "guide");
   assert.deepEqual(new Set(sameDay.map(e => e[5])), new Set(["DeepSeek", "GPT"]));
-  const video = compileEvents(board, library, [], "video").filter(e => typeof e[5] === "string");
+  const video = compileEvents(board, library, "video").filter(e => typeof e[5] === "string");
   assert.ok(video.length > 0 && video.every(([, kind]) => kind === "motion"));
   assert.deepEqual(new Set(video.map(e => e[5])), new Set(["Kling", "Wan"]));
   const stats = seriesFor({ ...board, news }, "2026", true);
@@ -833,4 +838,33 @@ test("reviewed public model cards have a revision, no submitted prices or benchm
   assert.equal(row.checked, card.checked);
   assert.throws(() => flatten({ ...card, revision: "../release" }));
   assert.throws(() => flatten({ ...card, issue: "716/unknown" }));
+});
+
+test("the official notice index includes unranked models and blocks third-party publishers", () => {
+  const updates = require("../../blog/static/js/model-updates.js");
+  const notices = announcements(eventLibrary());
+  assert.ok(notices.length > 300);
+  assert.ok(notices.every(r => updates.kinds[r.kind] && publisher(r.url) === r.vendor));
+  for (const q of ["Grok 5 Beta", "Grok5", "grok-5-beta"]) {
+    const { filtered, counts } = updates.filter(notices, { q, date: "2026-12-31", type: "release" });
+    assert.equal(filtered[0].url, "https://spacexsi.com/news/grok-5");
+    assert.equal(filtered[0].kind, "preview");
+    assert.equal(counts.release, 1);
+  }
+  for (const url of ["https://spacexsi.com.other/news/grok-6", "https://latent.space/p/news",
+    "https://github.com/QwenLM/fan", "https://openai.com:123/release", "http://openai.com/news"]) {
+    assert.throws(() => announcements([{ ...notices[0], url }]));
+  }
+});
+
+test("Grok uses the high rate for every token at the exact prompt threshold", () => {
+  const row = { name: "grok-5-beta", basis: "grok-api", input: 1, output: 3, beta: true,
+    cached: .1, threshold: 256000, band: "short", context: 576000 };
+  const upper = { ...row, band: "long", input: 2, output: 6 };
+  assert.ok(billing.covers(row, 255999));
+  assert.equal(billing.covers(row, 256000), false);
+  assert.equal(billing.covers(upper, 255999), false);
+  assert.ok(billing.covers(upper, 256000));
+  assert.equal(billing.estimate(upper, 256000, 1000), .518);
+  assert.match(billing.details(row), /五折.*256,000.*576,000/);
 });

@@ -183,6 +183,7 @@
   let snapshot;
   const seed = byId("reading").content.textContent.trim();
   const reading = seed.startsWith("{") ? JSON.parse(seed) : null;
+  root.AIStackUpdates.latest(reading?.latest);
   const readingIndex = reading?.index;
   const readingCache = new Map();
   if (reading?.preview) readingCache.set(readingIndex.arena[0], Promise.resolve(reading.preview));
@@ -1102,7 +1103,9 @@
     ownChart?.destroy();
     ownChart = null;
     const requested = params.get("board");
-    const view = requested === "prices" ? "API 价格" : requested === "catalog" ? "模型库" : "";
+    const view = requested === "prices" ? "API 价格" : requested === "catalog" ? "模型库" :
+      requested === "events" ? "官方动态" : "";
+    document.getElementById("model-updates").hidden = requested !== "events";
     panel.hidden = !!view;
     document.getElementById("price-room").hidden = requested !== "prices";
     document.getElementById("model-catalog").hidden = requested !== "catalog";
@@ -1123,6 +1126,7 @@
     if (view) {
       generation++;
       if (requested === "prices") root.AIStackPrices.show(params);
+      else if (requested === "events") root.AIStackUpdates.show(params, () => readingPage(reading?.updates));
       else root.AIStackCatalog.show(params);
       return;
     }
@@ -1232,7 +1236,7 @@
       event.preventDefault();
       expandGroups(false);
       const target = new URL(control.href);
-      if (!["API 价格", "模型库", "站内热度"].includes(control.dataset.rankGroup)) carryPeriod(target.searchParams);
+      if (!["API 价格", "模型库", "官方动态", "站内热度"].includes(control.dataset.rankGroup)) carryPeriod(target.searchParams);
       if (location.href !== target.href) history.pushState(null, "", target);
       render(target.searchParams);
       const nav = byId("controls");

@@ -171,3 +171,32 @@ def test_media_price_units_and_distinct_resolution_rows():
     for find, new in (("/s", "/hour"), ("/image", "/pixel"), ("10,000", "1,000")):
         with pytest.raises(ValueError):
             list(prices.alibaba_media(BeautifulSoup(html.replace(find, new), "html.parser")))
+
+
+def test_grok_text_rows_must_match_a_complete_first_party_tier(rates):
+    today = datetime.now(UTC).date()
+    vendor = "Grok API"
+    raw = """
+### Text API Pricing
+
+| Model | Context | Input / 1M tokens | Cached input / 1M tokens | Output / 1M tokens |
+| --- | --- | --- | --- | --- |
+| grok-7 (< 200k prompt tokens) | 500k | $2.00 | $0.50 | $6.00 |
+| grok-7 (≥ 200k prompt tokens) | 500k | $4.00 | $1.00 | $12.00 |
+
+Requests are billed at the higher rate for all tokens in the request.
+"""
+    parsed = list(prices.grok_text(raw))
+    prices.validate(vendor, dict(rates[vendor], rates=parsed), today)
+    assert parsed[1]["threshold"] == 200000 and parsed[1]["cached"] == 1
+    for rows in (parsed[:-1], [parsed[0], dict(parsed[1], context=1000000)]):
+        with pytest.raises(ValueError):
+            prices.validate(vendor, dict(rates[vendor], rates=rows), today)
+    for source in (
+        raw.replace("1M tokens", "1K tokens"),
+        raw.replace("≥", "≤"),
+        raw.replace("grok-7 (", "grok-7 (Beta) ("),
+        raw.replace("$6.00", "$6.00 (list price $7)"),
+    ):
+        with pytest.raises(ValueError):
+            list(prices.grok_text(source))

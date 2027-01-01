@@ -916,6 +916,23 @@ def _write_model_links(public: Path, catalog: bytes) -> None:
     bundle["preview"] = json.loads(pages[bundle["index"]["arena"][0]])
     index = _canonical_json(bundle).replace(b"&", b"\\u0026").replace(b"<", b"\\u003c")
     _atomic_write(home, html[: slot.start(1)] + index + html[slot.end(1) :])
+    # Bind search and the model page to the same immutable publisher evidence.
+    # Only the digest is embedded. A query never goes to an external service.
+    search = public / "search"
+    if search.exists():
+        _require_directory(search, "search output")
+        target = search / "index.html"
+        markup = _read_regular(target, MAX_CATALOG_BYTES, "search index")
+        stamp = _require_sha256(bundle["updates"], "announcement digest")
+        updated, replaced = re.subn(
+            rb'(<template id=(?:"search-updates"|search-updates)>)'
+            rb"(?:__AI_STACK_UPDATES__|[a-f0-9]{64})(</template>)",
+            lambda match: match[1] + stamp.encode("ascii") + match[2],
+            markup,
+        )
+        if replaced != 1 or stamp not in pages:
+            raise PagefindCatalogError("missing unique official announcement index")
+        _atomic_write(target, updated)
 
 
 def convert_pagefind_fragments(

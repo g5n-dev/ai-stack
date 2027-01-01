@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import board from "../blog/static/js/model-board.js";
 import annual from "../blog/static/js/model-moments.js";
-import { compileEvents, coverage, eventLibrary } from "./model_events.mjs";
+import { announcements, compileEvents, coverage, eventLibrary } from "./model_events.mjs";
 import search from "../blog/static/js/search.js";
 
 const sha = data => createHash("sha256").update(data).digest("hex");
@@ -97,13 +97,35 @@ function main() {
     const path = new URL("../data/model-history/2026/" + key + ".json", import.meta.url);
     const record = timeline(data, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
     if (!annual.chartYears(record).length) continue;
-    record.news = compileEvents(record, library, readings, key);
+    record.news = compileEvents(record, library, key);
+    record.readings = compileEvents(record, readings);
     const page = JSON.stringify(record);
     years[key] = sha(page);
     pages.set(years[key], page);
   }
+  const releases = announcements(library);
+  const prices = JSON.parse(readFileSync(new URL("../blog/data/model_prices.json", import.meta.url), "utf8"));
+  const grok = prices["Grok API"];
+  for (const entry of releases) {
+    if (entry.vendor !== "SpaceXSI · xAI") continue;
+    const api = entry.model.toLowerCase().replaceAll(" ", "-");
+    const match = grok.rates.find(rate => rate.name === api && rate.band === "short");
+    if (!match) continue;
+    const high = grok.rates.find(rate => rate.name === api && rate.band === "long");
+    if (!high) throw Error("Missing long-context tariff");
+    entry.api = { id: api, context: match.context, beta: match.beta, source: grok.source,
+      checked: grok.checked, retained: grok.retained, threshold: match.threshold,
+      input: match.input, output: match.output,
+      tiers: [match, high].map(({ input, cached, output }) => [input, cached, output]) };
+    if (api === "grok-5-beta") entry.api.docs = "https://docs.grok.com/developers/models/grok-5-beta";
+  }
+  const body = JSON.stringify(releases);
+  const updates = sha(body);
+  pages.set(updates, body);
+  const newest = releases.find(r => ["launch", "preview", "open"].includes(r.kind));
+  const latest = newest && { date: newest.date, model: newest.model, kind: newest.kind };
   const basis = sha(source);
-  process.stdout.write(JSON.stringify({ basis, index, years, pages: [...pages] }));
+  process.stdout.write(JSON.stringify({ basis, index, years, updates, latest, pages: [...pages] }));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -1031,13 +1031,17 @@
 
     async function runSearch() {
       const sequence = ++searchSequence;
+      const filters = getFormValues(form);
+      const announcements = windowObject.AIStackUpdates?.lookup(
+        Object.values(filters).some(Boolean) || heat?.urls() ? "" : query.value
+      );
       heat?.show(false);
       status.textContent = "正在检索静态索引…";
       form.setAttribute("aria-busy", "true");
       submit.disabled = true;
       try {
         const pagefind = await getPagefind();
-        const search = await executeSearch(pagefind, query.value, getFormValues(form));
+        const search = await executeSearch(pagefind, query.value, filters);
         if (sequence !== searchSequence) {
           return;
         }
@@ -1058,9 +1062,11 @@
         if (sequence !== searchSequence) {
           return;
         }
+        const official = await announcements;
+        if (sequence !== searchSequence) return;
         renderResults(document, results, visibleResults, heat?.passages);
         status.textContent = total === 0
-          ? "没有匹配条目。"
+          ? (official ? "暂无匹配的站内文章，可查看上方官方动态。" : "没有匹配条目。")
           : `找到 ${total} 条，当前显示 ${visibleResults.length} 条。`;
       } catch (error) {
         if (sequence === searchSequence) {
@@ -1135,6 +1141,7 @@
         }
       }
       windowObject.clearTimeout(resetTimer);
+      windowObject.AIStackUpdates?.lookup("");
       resetTimer = windowObject.setTimeout(() => {
         if (destroyed) return;
         results.replaceChildren();

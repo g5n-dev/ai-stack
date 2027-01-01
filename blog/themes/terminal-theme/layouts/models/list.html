@@ -36,8 +36,8 @@
   {{- end -}}
   {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
-    "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-board.js" "particles.js")) -}}
-  {{- $sheets := slice "tailwind.css" "style.css" "discovery.css" "model-board.css" -}}
+    "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-updates.js" "model-board.js" "particles.js")) -}}
+  {{- $sheets := slice "tailwind.css" "style.css" "discovery.css" "model-board.css" "model-updates.css" -}}
   {{ partial "site-head.html" (dict "Page" . "Description" .Description "InlineModelStyles" $sheets
     "Scripts" (slice $bundle) "PrioritizeScripts" true "BundledMotion" true "ModelCheers" true) }}
   {{ partial "section-breadcrumb.html" . }}
@@ -59,7 +59,7 @@
             提交模型
           </a>
         </div>
-        <p class="site-page-lead">{{ len $tasks }} 项公开评测，看升降、查规格、比价格。</p>
+        <p class="site-page-lead">{{ len $tasks }} 项公开评测，看升降、查规格、比价格。<a id="latest-release" hidden></a></p>
       </div>
     </header>
     <div class="rank-nav">
@@ -80,6 +80,7 @@
       {{- end -}}
       <a href="{{ .RelPermalink }}?board=prices" data-rank-group="API 价格">API 价格</a>
       <a href="{{ .RelPermalink }}?board=catalog" data-rank-group="模型库">模型库</a>
+      <a href="{{ .RelPermalink }}?board=events" data-rank-group="官方动态">官方动态</a>
       <a href="{{ .RelPermalink }}?board=heat" data-rank-group="站内热度">
         <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15l5-6 4 3 7-9m-6 0h6v6"/></svg>
         站内热度
@@ -88,6 +89,7 @@
     </div>
     {{- /* The Pagefind step inserts content hashes and the default article preview here. */ -}}
     <template id="rank-reading">__AI_STACK_MODEL_READING__{{ sha256 (readFile "data/model_benchmarks.json") }}</template>
+    {{ partial "model-updates.html" . }}
     {{ partial "rank-awards.html" . }}
     <div id="rank-board" data-scores="{{ $scores | jsonify }}"
          data-catalog-runtime="{{ "js/search.js" | relURL }}?v={{ md5 (readFile "static/js/search.js") }}"

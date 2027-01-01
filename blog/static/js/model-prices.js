@@ -15,7 +15,7 @@
     "wan-t2v": "video", "wanx-i2v": "video", "happywan-video-generation": "video",
     "qwen-image-generation-and-editing": "picture", "qwen-asr": "audio", "qwen-asr-realtime": "audio",
     transcribe: "audio", translate: "audio", "qwen-tts": "tts", "qwen-tts-realtime": "tts",
-    peak: "text", "off-peak": "text", minimax: "text" };
+    peak: "text", "off-peak": "text", minimax: "text", "grok-api": "text" };
   const context = {
     duration: "新加坡 · International，输入视频和输出视频均按秒收费",
     output: "生成的视频按秒收费，图像和视频输入另计",
@@ -60,6 +60,8 @@
     return money(rate.output) + " / 秒";
   }
   function covers(rate, count) {
+    if (rate.basis === "grok-api") return count <= rate.context && (rate.band === "long"
+      ? count >= rate.threshold : count < rate.threshold);
     if (!rate.band) return true;
     const units = val => parseInt(val, 10) * (val.endsWith("M") ? 1024 ** 2 : 1024);
     const [low, high] = rate.band.split("<Token≤");
@@ -75,6 +77,12 @@
     return rate.output * count;
   }
   function details(rate) {
+    if (rate.basis === "grok-api") {
+      const band = (rate.band === "short" ? "输入 < " : "输入 ≥ ") + rate.threshold.toLocaleString("en");
+      const beta = rate.beta ? "受邀企业测试 · 已按五折计费 · " : "";
+      return beta + band + " · 上下文 " + rate.context.toLocaleString("en") +
+        " · 缓存输入 " + money(rate.cached) + " / 百万 token";
+    }
     if (rate.basis === "omni") return rate.tokens.toLocaleString("en") + " token/秒 × " +
       money(rate.output) + " ÷ 1,000,000 ≈ " + money(estimate(rate, 1, 0)) + "/秒";
     return context[rate.basis] + (rate.band ? " · " + rate.band : "");
@@ -84,7 +92,7 @@
       .replace(/[\s-]/g, "");
   }
   if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
-    module.exports = { types, money, estimate, rateDescription, matchName, covers };
+    module.exports = { types, money, estimate, rateDescription, matchName, covers, details };
     return;
   }
   const room = document.getElementById("price-room");
@@ -237,7 +245,7 @@
       (!size.value || item.resolution === size.value) &&
       catalog.accepts(item.spec, parameters.value) &&
       (!term || matchName(item.name + " " + item.vendor).includes(term)) &&
-      (!valid || covers(item, first))).map(item => ({
+      (!valid || (covers(item, first) && (item.context == null || first + second <= item.context)))).map(item => ({
       rate: item, total: valid ? Number(estimate(item, first, second).toFixed(8)) : null,
     }));
     prices.sort((a, b) => a.total - b.total || a.rate.name.localeCompare(b.rate.name, "en"));
@@ -252,7 +260,7 @@
       lookup.href = "?" + params;
       byId("legend").replaceChildren("没有匹配当前规格和输入量的直售报价。", lookup);
     } else {
-      legend = message + (kind === "text" ? " Qwen 按输入档位计算，K 按 1,024，M 按 1,024K。" : "");
+      legend = message + (kind === "text" ? " Qwen 的 K 按 1,024 计。Grok 的 k 按 1,000 计，输入达到分界点后整次请求按长上下文计费。" : "");
       byId("legend").textContent = legend;
     }
     for (const b of byId("quick").children) {
@@ -292,7 +300,7 @@
     if (selections.includes(params.get("resolution"))) size.value = params.get("resolution");
     const quick = byId("quick");
     quick.replaceChildren();
-    const picks = { text: ["Qwen", "DeepSeek", "GLM", "MiniMax", "GPT", "Claude", "Gemini"],
+    const picks = { text: ["Qwen", "DeepSeek", "GLM", "MiniMax", "GPT", "Claude", "Gemini", "Grok"],
       video: ["Wan", "MiniMax", "Gemini", "Grok"] };
     for (const name of (picks[kind] || [])) {
       const b = elem("button", name);

@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from crawler.model_events.review import prompt, supports  # noqa: E402
 from processor.reading_article import paragraphs  # noqa: E402
 from processor.reading_guide import reading_hint  # noqa: E402
 from processor.reading_model import EvidenceRanker  # noqa: E402
@@ -170,9 +171,18 @@ def check(model_dir: Path, release: Path, local: Path | None, *, threads: int = 
         blocks = paragraphs(material, json.loads(json.dumps(article)))
         if "".join(blocks) != LAYOUT_STORY:
             raise ValueError("probe altered source content")
+        notice = (
+            "Introducing Grok 5. We’re launching Grok 5 in beta, our new frontier model for "
+            "coding, engineering, and knowledge work."
+        )
+        if (
+            not supports("Grok 5 Beta", notice, "preview")
+            or writer.review_event(prompt("Grok 5 Beta", notice)) != "beta"
+        ):
+            raise ValueError("official preview classification failed")
     if (
         server.starts != 1
-        or server.requests != 1 + sum(row["requests"] for row in probes.values())
+        or server.requests != 2 + sum(row["requests"] for row in probes.values())
         or server.process.poll() is None
         or server.sock.parent.exists()
     ):
@@ -187,6 +197,7 @@ def check(model_dir: Path, release: Path, local: Path | None, *, threads: int = 
         "temporary_files": 0,
         "checks": checks,
         "attempts": writer.counts,
+        "announcement": {"requests": 1, "preview": True},
         "probes": probes,
         "layout": {"requests": 1, "sentences": len(article["spans"]), "paragraphs": len(blocks)},
         "hits": sum(len(row["covered"]) for row in probes.values()),

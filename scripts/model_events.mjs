@@ -50,18 +50,18 @@ export function validateEvents({ sources, events }, year) {
     if (link.protocol !== "https:" || link.username || link.password ||
         !plain(url, 420)) throw Error("Expected an HTTPS source");
   }
-  return events.map(({ date, kind, model, note, source, match = [model], to, family: product }) => {
+  return events.map(({ date, kind, model, note, source, proof, match = [model], to, family: product }) => {
     const id = JSON.stringify([date, kind, model]);
     if (!validDate(date) || (year && date.slice(0, 4) !== year) || seen.has(id) ||
         (productKinds.has(kind) ? !plain(product, 37) : product !== undefined) ||
         !kinds.has(kind) || !Object.hasOwn(sources, source) ||
-        !plain(model, 85) || !plain(note, 160) || !Array.isArray(match) ||
+        (proof !== undefined && (!plain(proof, 520) || [...proof].length > 260)) || !plain(model, 85) || !plain(note, 160) || !Array.isArray(match) ||
         !match.length || !match.every(name => plain(name, 90)) ||
         (kind === "transfer" ? !plain(to, 85) : to !== undefined)) {
       throw Error("Incomplete or duplicate model event " + id);
     }
     seen.add(id);
-    return { date, kind, model, note, url: sources[source], labels: match.map(signature), product,
+    return { date, kind, model, note, proof, url: sources[source], labels: match.map(signature), product,
       to: to && signature(to) };
   });
 }
@@ -72,6 +72,47 @@ export function eventLibrary() {
   const feed = JSON.parse(readFileSync(new URL("feed.json", folder), "utf8"));
   if (feed.schema !== 1) throw Error("Unknown model feed");
   return curated.concat(validateEvents(feed).map(e => ({ ...e, automatic: true })));
+}
+
+const outlets = new Map();
+for (const [name, hosts] of Object.entries({
+  Google: "ai.google.dev aistudio.google.com gemini.google deepmind.google gemma.ai",
+  OpenAI: "openai.com developers.openai.com help.openai.com",
+  Anthropic: "platform.claude.com code.claude.com",
+  "SpaceXSI · xAI": "spacexsi.com docs.grok.com",
+  "Black Forest Labs": "bfl.ai docs.bfl.ml", LTX: "docs.ltx.io",
+  "阿里云": "help.aliyun.com", "字节跳动": "seed.bytedance.com", "智谱": "docs.bigmodel.cn docs.z.ai",
+  "百度": "ernie.baidu.com", "阶跃星辰": "platform.stepfun.com", "月之暗面": "www.kimi.com",
+  "小米": "mimo.mi.com", "美团": "longcat.chat", "快手": "kling.ai",
+  DeepSeek: "api-docs.deepseek.com", MiniMax: "www.minimax.cn platform.minimax.cn",
+  Mistral: "docs.mistral.ai mistral.ai", Meta: "ai.meta.com", Recraft: "www.recraft.ai",
+  ElevenLabs: "elevenlabs.io", Deepgram: "developers.deepgram.com",
+})) {
+  for (const host of hosts.split(" ")) outlets.set(host, name);
+}
+
+export function publisher(url) {
+  const link = new URL(url);
+  if (link.protocol !== "https:" || link.username || link.password || link.port) return "";
+  if (link.hostname !== "github.com") return outlets.get(link.hostname) || "";
+  const repos = /^(?:QwenLM\/(?:Qwen3\.5|Qwen4|Qwen3-TTS|Qwen3-ASR|Qwen-Image)|OpenMOSS\/MOSS-TTS|OpenBMB\/MiniCPM-V|index-tts\/index-tts|SkyworkAI\/SkyReels-V3|Tencent-Hunyuan\/(?:Hy3-preview|HunyuanImage-3\.0)|k2-fsa\/OmniVoice)$/;
+  const [, owner, repo] = link.pathname.split("/");
+  return repos.test(owner + "/" + repo) ? owner : "";
+}
+
+// An event has its own publisher, independent of leaderboard participation,
+// coverage on this site or whether an older product has changed name.
+export function announcements(library) {
+  const notices = new Map();
+  for (const { date, kind, model, note, url, proof, labels } of library) {
+    const vendor = publisher(url);
+    if (!vendor) throw Error("Unapproved announcement publisher");
+    const id = [date, kind, key(model)].join("/");
+    const previous = notices.get(id);
+    if (previous && (previous.proof || !proof)) continue;
+    notices.set(id, { date, kind, model, note, url, vendor, proof, labels });
+  }
+  return [...notices.values()].sort((a, b) => b.date.localeCompare(a.date) || a.model.localeCompare(b.model, "en"));
 }
 
 // A dated local article can be discovered without inventing a launch.
@@ -92,7 +133,7 @@ export function coverage(records) {
   return news.sort((a, b) => a.url.length - b.url.length || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
 }
 
-export function compileEvents(record, library, readings = [], board = "") {
+export function compileEvents(record, library, board = "") {
   const years = new Set(record.frames.map(([d]) => d.slice(0, 4)));
   const names = record.names.map(key);
   const matches = labels => {
@@ -105,9 +146,9 @@ export function compileEvents(record, library, readings = [], board = "") {
     }
     return ids;
   };
-  const reports = new Set(), result = [], covered = new Set();
+  const result = [], covered = new Set(), reports = new Set();
   const products = new Set(record.names.map(family.familyOf));
-  for (const item of [...library, ...readings]) {
+  for (const item of library) {
     if (!years.has(item.date.slice(0, 4))) continue;
     // A consumer feature affects a product, not a particular benchmark row.
     // Carry only the family name in the wire format, never a guessed model.

@@ -118,6 +118,9 @@ def test_model_preview_is_release_bound_html_safe_and_rebuildable(tmp_path: Path
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     name = json.loads(source.read_bytes())["arena"]["rows"][0]["name"]
     home.write_text(f"<template id=rank-reading>__AI_STACK_MODEL_READING__{digest}</template>")
+    search = public / "search/index.html"
+    search.parent.mkdir()
+    search.write_text('<template id="search-updates">__AI_STACK_UPDATES__</template>')
     for i in range(2):
         title = f"{name} test {i} </template> & <img>"
         _write_fragment(public, payload=_fragment_payload(title=title))
@@ -127,6 +130,10 @@ def test_model_preview_is_release_bound_html_safe_and_rebuildable(tmp_path: Path
         assert "<img>" not in html and "&" not in html
         bundle = json.loads(html.split(">", 1)[1].split("<", 1)[0])
         assert bundle["basis"] == digest
+        assert bundle["updates"] in search.read_text()
+        notice = (home.parent / "reading" / f"{bundle['updates']}.json").read_bytes()
+        assert hashlib.sha256(notice).hexdigest() == bundle["updates"]
+        assert any(entry["model"] == "Grok 5 Beta" for entry in json.loads(notice))
         assert bundle["preview"]["docs"][0]["title"] == title
         first, lookup = bundle["index"]["arena"]
         for key in (first, lookup):

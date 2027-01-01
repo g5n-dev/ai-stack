@@ -9,6 +9,14 @@
       "source": "mimo"
     },
     {
+      "date": "2026-01-13",
+      "kind": "launch",
+      "model": "MedGemma 1.5",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of MedGemma 1.5 in 4B parameter size.",
+      "source": "gemma"
+    },
+    {
       "date": "2026-01-14",
       "kind": "access",
       "model": "GLM-Image",
@@ -31,6 +39,14 @@
       "note": "美团 LongCat 开放平台公布了该模型的更新。",
       "proof": "LongCat-Flash-Thinking-2601 发布",
       "source": "longcat"
+    },
+    {
+      "date": "2026-01-15",
+      "kind": "launch",
+      "model": "TranslateGemma",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of TranslateGemma in 4B, 12B, and 27B parameter size.",
+      "source": "gemma"
     },
     {
       "date": "2026-01-19",
@@ -368,6 +384,14 @@
     },
     {
       "date": "2026-03-05",
+      "kind": "launch",
+      "model": "GPT-5.4",
+      "note": "OpenAI 发布了模型介绍。",
+      "proof": "Introducing GPT-5.4. Introducing GPT-5.4, OpenAI’s most most capable and efficient frontier model for professional work, with state-of-the-art coding, computer use, tool search, and 1M-token context",
+      "source": "openai-news:eea6230f612ad113"
+    },
+    {
+      "date": "2026-03-05",
       "family": "Claude",
       "kind": "voice",
       "model": "Claude Code Voice",
@@ -406,6 +430,14 @@
       "note": "智谱在国内开放平台发布了这个版本。",
       "proof": "GLM-5-Turbo 龙虾增强基座模型上线 🦞 GLM-5-Turbo 面向 OpenClaw 龙虾场景深度优化的基座模型 强化了对外部工具与各类Skills的调用能力，在多步任务中更稳定、更可靠 复杂指令拆解更强，能够精准识别目标、规划步骤，并支持多智能体之间的协同分工 能够更好理解时间维度上的要求，在复杂长任务中保持执行连续性 针对数据吞吐量大、逻辑链条长的龙虾任务，进一步提升了执行效率与响应稳定性",
       "source": "bigmodel"
+    },
+    {
+      "date": "2026-03-16",
+      "kind": "launch",
+      "model": "Mistral Small 4",
+      "note": "Mistral 发布了模型介绍。",
+      "proof": "Introducing Mistral Small 4",
+      "source": "mistral-news:a35147859acda16e"
     },
     {
       "date": "2026-03-18",
@@ -487,6 +519,14 @@
       "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
       "proof": "| Mar 26, 2026 | gpt-4-0125-preview (including gpt-4-turbo-preview and gpt-4-turbo-preview-completions, which point to this snapshot) | gpt-5, or gpt-4.1 for latency-sensitive tasks that don't require reasoning | Sep 26, 2025 |",
       "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-03-31",
+      "kind": "launch",
+      "model": "Gemma 4",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of Gemma 4 in E2B, E4B, 31B and 26B A4B sizes.",
+      "source": "gemma"
     },
     {
       "date": "2026-04-01",
@@ -618,6 +658,14 @@
     },
     {
       "date": "2026-04-16",
+      "kind": "launch",
+      "model": "Gemma 4 - MTP",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of Gemma 4 - MTP for E2B, E4B, 31B, and 26B A4B.",
+      "source": "gemma"
+    },
+    {
+      "date": "2026-04-16",
       "kind": "open",
       "model": "Qwen3.6-35B-A3B",
       "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
@@ -671,6 +719,22 @@
       "note": "发布方已在 Hugging Face 提供该版本，使用前请核对许可。",
       "proof": "Qwen3.6-27B is now available on Hugging Face Hub and ModelScope. Read more on our release blog!",
       "source": "qwen3.5"
+    },
+    {
+      "date": "2026-04-23",
+      "kind": "access",
+      "model": "Grok Voice 1.0",
+      "note": "官方宣布该版本已开放使用。",
+      "proof": "Grok Voice 1.0. Our most capable voice agent is now available via API.",
+      "source": "grok-news:07da6f3279f31f4c"
+    },
+    {
+      "date": "2026-04-23",
+      "kind": "launch",
+      "model": "GPT-5.5",
+      "note": "OpenAI 发布了模型介绍。",
+      "proof": "Introducing GPT-5.5. This post introduced GPT-5.5, a model built for complex tasks like coding, research, and data analysis across tools",
+      "source": "openai-news:dfe7e0c6ff398140"
     },
     {
       "date": "2026-04-23",
@@ -785,6 +849,14 @@
       "note": "开发团队为这一型号开放了 API。",
       "proof": "Released API access for MiniCPM-V 4.6.",
       "source": "minicpm"
+    },
+    {
+      "date": "2026-05-17",
+      "kind": "launch",
+      "model": "Gemini Omni",
+      "note": "Google DeepMind 发布了模型介绍。",
+      "proof": "Introducing Gemini Omni",
+      "source": "deepmind-news:3381a474afe6dd0c"
     },
     {
       "date": "2026-05-19",
@@ -931,6 +1003,14 @@
       "note": "小米 MiMo 发布这个版本，接入条件见模型日志。",
       "proof": "2026-06-02 mimo-v2.5-asr Released mimo-v2.5-asr",
       "source": "mimo"
+    },
+    {
+      "date": "2026-06-03",
+      "kind": "launch",
+      "model": "Gemma 4 12B Unified",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of Gemma 4 12B Unified.",
+      "source": "gemma"
     },
     {
       "date": "2026-06-05",
@@ -1140,6 +1220,14 @@
     {
       "date": "2026-07-16",
       "kind": "launch",
+      "model": "Grok 4.5",
+      "note": "官方发布模型介绍，详见原始公告。",
+      "proof": "Introducing Grok 4.5. Grok 4.5 is SpaceXSI's smartest model built for coding, agentic tasks, and knowledge work.",
+      "source": "grok-news:f3f0c1c2be05d389"
+    },
+    {
+      "date": "2026-07-16",
+      "kind": "launch",
       "model": "Kimi K3",
       "note": "月之暗面发布了该版本的技术介绍。",
       "proof": "Kimi K3",
@@ -1153,6 +1241,14 @@
       "note": "“12”怎么念？OmniVoice 可在朗读前按数字、日期和金额分别处理文本。",
       "proof": "2026-07-16T04:47:24Z OmniVoice 0.2.1 Add opt-in text normalization (numbers, dates, currency) via generate(normalize_text=True)",
       "source": "omnivoice:c3bf0ecb6874b1e5"
+    },
+    {
+      "date": "2026-07-17",
+      "kind": "launch",
+      "model": "Gemini 3.5 Flash Cyber",
+      "note": "Google DeepMind 发布了模型介绍。",
+      "proof": "Introducing Gemini 3.5 Flash Cyber. Google introduces Gemini 3.5 Flash Cyber, a lightweight cybersecurity model to find and patch vulnerabilities",
+      "source": "deepmind-news:b5de177ccc831b45"
     },
     {
       "date": "2026-07-20",
@@ -1380,6 +1476,14 @@
     },
     {
       "date": "2026-07-29",
+      "kind": "launch",
+      "model": "Grok Voice 2.0",
+      "note": "官方发布模型介绍，详见原始公告。",
+      "proof": "Introducing Grok Voice 2.0. Introducing our most capable speech-to-speech voice model.",
+      "source": "grok-news:9025f13cf3e9faba"
+    },
+    {
+      "date": "2026-07-29",
       "family": "Gemini",
       "kind": "voice",
       "model": "Gemini on macOS",
@@ -1486,6 +1590,22 @@
       "source": "indextts"
     },
     {
+      "date": "2026-08-11",
+      "kind": "launch",
+      "model": "LTX-2.5",
+      "note": "LTX 发布新的视频生成模型。",
+      "proof": "New LTX-2.5 models for Text-to-Video, Image-to-Video, and Audio-to-Video, in portrait and landscape: ltx-2-5-fast up to 4K, and ltx-2-5-pro at 720p and 1080p. Audio-to-Video generates at 1080p on both. Both models accept camera motion, last_frame_uri on Image-",
+      "source": "ltx"
+    },
+    {
+      "date": "2026-08-12",
+      "kind": "launch",
+      "model": "Grok 4.6",
+      "note": "官方发布模型介绍，详见原始公告。",
+      "proof": "Introducing Grok 4.6. Grok 4.6 builds on Grok 4.5 with a particular focus on long-running agents and more ambitious interactive and visual work.",
+      "source": "grok-news:aab794769768ed44"
+    },
+    {
       "date": "2026-08-12",
       "kind": "open",
       "model": "Qwen3.8-2.4T-A95B",
@@ -1500,6 +1620,14 @@
       "note": "这个版本有新变化，用法与兼容性详见 DeepSeek 更新日志。",
       "proof": "DeepSeek-V4-Pro 更新",
       "source": "deepseek"
+    },
+    {
+      "date": "2026-08-13",
+      "kind": "launch",
+      "model": "Gemini 3.7 Flash",
+      "note": "Google DeepMind 发布了模型介绍。",
+      "proof": "Introducing Gemini 3.7 Flash",
+      "source": "deepmind-news:43643a3dd841363b"
     },
     {
       "date": "2026-08-14",
@@ -1638,13 +1766,12 @@
       "source": "deepseek"
     },
     {
-      "date": "2026-09-10",
-      "family": "GPT",
-      "kind": "reset",
-      "model": "ChatGPT / Codex",
-      "note": "据 AINews 报道，部分储备重置次数和用量显示异常。OpenAI 表示将为受影响用户补发重置机会。",
-      "proof": "Operationally, OpenAI had a visible usage-reset incident affecting ChatGPT Work/Codex banked resets and some usage meters. The company investigated, rolled back, and said affected users would get replacement resets and apology emails ( reach_vb , recovery upda",
-      "source": "usage-recovery"
+      "date": "2026-09-21",
+      "kind": "launch",
+      "model": "Grok 4.7",
+      "note": "官方发布模型介绍，详见原始公告。",
+      "proof": "Introducing Grok 4.7. SpaceXSI's most powerful model for coding and knowledge work. Twice as fast, at half the price of comparable models.",
+      "source": "grok-news:29587b3b60d4706d"
     },
     {
       "date": "2026-09-21",
@@ -1760,6 +1887,14 @@
       "source": "openai-endpoints"
     },
     {
+      "date": "2026-09-29",
+      "kind": "launch",
+      "model": "GPT-6.1 Sol",
+      "note": "OpenAI 发布了模型介绍。",
+      "proof": "Introducing GPT-6.1 Sol. Meet GPT-6.1 Sol: near-Astra intelligence for coding, computer use, and professional work at one-fifth of Astra’s standard API input and output token prices",
+      "source": "openai-news:d6b9f5e651b1891e"
+    },
+    {
       "date": "2026-09-30",
       "kind": "sunset",
       "model": "claude-sonnet-4-5-20250929",
@@ -1842,10 +1977,26 @@
     {
       "date": "2026-10-06",
       "kind": "launch",
+      "model": "EmbeddingGemma 2",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of EmbeddingGemma 2.",
+      "source": "gemma"
+    },
+    {
+      "date": "2026-10-06",
+      "kind": "launch",
       "model": "gemini-nano-banana-2.1",
       "note": "该版本出现在 Gemini API 的发布记录中。",
       "proof": "Gemini Nano Banana 2.1 generally available (GA): Released Gemini Nano Banana 2.1 (gemini-nano-banana-2.1), the latest high-efficiency image generation and conversational editing model. An update to Nano Banana 2 (gemini-3.1-flash-image), it maintains Flash-lev",
       "source": "gemini"
+    },
+    {
+      "date": "2026-10-06",
+      "kind": "launch",
+      "model": "Mistral Large 4",
+      "note": "Mistral 发布了模型介绍。",
+      "proof": "Introducing Mistral Large 4",
+      "source": "mistral-news:1ef243007176e85c"
     },
     {
       "date": "2026-10-07",
@@ -1994,6 +2145,14 @@
       "note": "MiniMax 在开放平台公布了这个版本。",
       "proof": "[card] MiniMax M3.1 Flash 一个面向真实工作的日常高效主力模型。",
       "source": "minimax"
+    },
+    {
+      "date": "2026-10-20",
+      "kind": "launch",
+      "model": "Voxtral 3",
+      "note": "Mistral 发布了模型介绍。",
+      "proof": "Voxtral 3. Voxtral 3: Mistral's voice agent SDK for real-time speech in 50+ languages, accurate transcription, emotional TTS, deep tool use",
+      "source": "mistral-news:cb0bf0e1617ea810"
     },
     {
       "date": "2026-10-21",
@@ -2178,6 +2337,14 @@
       "note": "月之暗面发布了该版本的技术介绍。",
       "proof": "Kimi K3.1 Pro",
       "source": "kimi"
+    },
+    {
+      "date": "2026-10-26",
+      "kind": "launch",
+      "model": "GPT-6.1 Terra",
+      "note": "OpenAI 发布了模型介绍。",
+      "proof": "Introducing GPT-6.1 Terra. Delivering fast and capable computer use at scale",
+      "source": "openai-news:35e334c198740f74"
     },
     {
       "date": "2026-10-27",
@@ -2412,11 +2579,27 @@
     },
     {
       "date": "2026-11-30",
+      "kind": "launch",
+      "model": "Mistral Multimodal Embed",
+      "note": "Mistral 发布了模型介绍。",
+      "proof": "Introducing Mistral Multimodal Embed. Clipstral is Mistral's 1.2B open-weight multimodal embedding model unifying images, videos and multilingual text, with fast, flexible deployment",
+      "source": "mistral-news:09bd3b0c4b550536"
+    },
+    {
+      "date": "2026-11-30",
       "kind": "shutdown",
       "model": "claude-sonnet-4-5-20250929",
       "note": "此版本在 Claude API 的服务已结束。",
       "proof": "| claude-sonnet-4-5-20250929 | Retired | September 30, 2026 | November 30, 2026 |",
       "source": "claude-endpoints"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "launch",
+      "model": "CellGemma",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of CellGemma in E4B parameter size.",
+      "source": "gemma"
     },
     {
       "date": "2026-12-01",
@@ -2501,6 +2684,22 @@
     },
     {
       "date": "2026-12-03",
+      "kind": "launch",
+      "model": "MedGemma 2",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of MedGemma 2 in E4B and 26B A4B ( MoE ) parameter sizes.",
+      "source": "gemma"
+    },
+    {
+      "date": "2026-12-03",
+      "kind": "launch",
+      "model": "Mistral Crash Dynamics",
+      "note": "Mistral 发布了模型介绍。",
+      "proof": "Introducing Mistral Crash Dynamics. Mistral Crash Dynamics, aka Crashtral, predicts full-vehicle crash trajectories in seconds with millimeter-scale accuracy",
+      "source": "mistral-news:5594ecef1d45da41"
+    },
+    {
+      "date": "2026-12-03",
       "kind": "open",
       "model": "MiniMax M4",
       "note": "MiniMax 公布开源版本，权重和许可请查看发布页。",
@@ -2518,10 +2717,26 @@
     {
       "date": "2026-12-08",
       "kind": "launch",
+      "model": "Gemini Helium",
+      "note": "Google DeepMind 发布了模型介绍。",
+      "proof": "Introducing Gemini Helium",
+      "source": "deepmind-news:dc8607cd040230b3"
+    },
+    {
+      "date": "2026-12-08",
+      "kind": "launch",
       "model": "gemini-nano-banana-3",
       "note": "该版本出现在 Gemini API 的发布记录中。",
       "proof": "Gemini Nano Banana 3 (gemini-nano-banana-3) generally available (GA): Released Gemini Nano Banana 3 (gemini-nano-banana-3) on the paid tier (no Free tier) for image generation and editing with the Interactions API and generateContent. Key additions include:",
       "source": "gemini"
+    },
+    {
+      "date": "2026-12-09",
+      "kind": "access",
+      "model": "FLUX 3.1 Video",
+      "note": "Black Forest Labs 宣布开放该版本。",
+      "proof": "FLUX 3.1 Video is now generally available for Omni Reference video generation, video editing, start-frame animation, and text-to-video with synchronized audio.",
+      "source": "bfl"
     },
     {
       "date": "2026-12-10",
@@ -2644,13 +2859,12 @@
       "source": "openai-endpoints"
     },
     {
-      "date": "2026-12-12",
-      "family": "GPT",
-      "kind": "reset",
-      "model": "ChatGPT / Codex",
-      "note": "AINews 引述 OpenAI 消息称使用限额已重置。这里记录报道日期，个人额度请查看账户。",
-      "proof": "Usage limits were reset by 8pm PST ( @thsottiaux ).",
-      "source": "usage-reset"
+      "date": "2026-12-14",
+      "kind": "access",
+      "model": "Voice Changer v2",
+      "note": "ElevenLabs 开放该版本，适用范围见原始日志。",
+      "proof": "Voice Changer v2 (eleven_voice_changer_v2) is available to every workspace through the Voice Changer API, and is now the default model in the app and in Flows. It converts a recorded performance, spoken or sung, into the target voice at 48kHz. Compared with Vo",
+      "source": "elevenlabs"
     },
     {
       "date": "2026-12-14",
@@ -2728,12 +2942,36 @@
       "source": "gemini"
     },
     {
+      "date": "2026-12-17",
+      "kind": "launch",
+      "model": "EmbeddingGemma for Biomedicine",
+      "note": "Google 模型发布记录。具体参数版本见原文。",
+      "proof": "Release of EmbeddingGemma for Biomedicine in 440M (text and image) and 270M (text-only) active parameter sizes (740M unified checkpoint).",
+      "source": "gemma"
+    },
+    {
+      "date": "2026-12-17",
+      "kind": "launch",
+      "model": "Flux STT v1.5",
+      "note": "Deepgram 公布了新的语音模型。",
+      "proof": "Deepgram Flux STT v1.5 adds new English and Multilingual models. Both are more accurate than v1.0, handle short replies better, and make prompted keyterms much more effective. Both also use cross-turn context: each new turn is transcribed using what was said e",
+      "source": "deepgram"
+    },
+    {
       "date": "2026-12-18",
       "kind": "launch",
       "model": "gemini-helium",
       "note": "该版本出现在 Gemini API 的发布记录中。",
       "proof": "Gemini Helium (gemini-helium) generally available (GA): Released Gemini Helium (gemini-helium) on both the free and paid tiers in Google AI Studio and the Gemini API (across both the Interactions API and generateContent). Succeeding gemini-4-hydrogen, Helium d",
       "source": "gemini"
+    },
+    {
+      "date": "2026-12-18",
+      "kind": "launch",
+      "model": "GPT-Live-1.2",
+      "note": "OpenAI 发布了模型介绍。",
+      "proof": "Introducing GPT-Live-1.2 with full-duplex video. GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share while listening and responding to you in real time",
+      "source": "openai-news:59a3bc9939b05d6b"
     },
     {
       "date": "2026-12-18",
@@ -2762,6 +3000,22 @@
     },
     {
       "date": "2026-12-21",
+      "kind": "access",
+      "model": "Dubbing v2.5",
+      "note": "ElevenLabs 开放该版本，适用范围见原始日志。",
+      "proof": "Dubbing v2.5 (dubbing_v2.5) is now available to every workspace and replaces Dubbing v2 as the default dubbing model in the API and the app. It dubs sung vocals in the same pass as dialogue and narration, carrying a song's melody, rhythm and pitch into the tar",
+      "source": "elevenlabs"
+    },
+    {
+      "date": "2026-12-21",
+      "kind": "access",
+      "model": "Voice Design v4",
+      "note": "ElevenLabs 开放该版本，适用范围见原始日志。",
+      "proof": "Voice Design v4 (eleven_ttv_v4) is now available through the API for designing and remixing voices, after becoming the default model in the app. It creates voices made for Eleven v4 that also work with every other text to speech model, generates more natural a",
+      "source": "elevenlabs"
+    },
+    {
+      "date": "2026-12-21",
       "kind": "launch",
       "model": "Claude Opus 5.6",
       "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
@@ -2775,6 +3029,14 @@
       "note": "Anthropic 发布新版本，可在 Claude 平台查阅接入方式。",
       "proof": "We’ve launched Claude Sonnet 5.6 (claude-sonnet-5-6), built for well-scoped coding, agent, and enterprise workloads. It costs $2 USD per MTok of input and $10 USD per MTok of output. The model is available on the Claude API, Amazon Bedrock (bedrock-runtime), C",
       "source": "claude"
+    },
+    {
+      "date": "2026-12-22",
+      "kind": "access",
+      "model": "FLUX Video Upscale V2",
+      "note": "Black Forest Labs 宣布开放该版本。",
+      "proof": "FLUX Video Upscale V2 is now live on POST /v1/flux-tools/video-upscale-v2, and all existing calls to POST /v1/flux-tools/video-upscale-v1 now run on the V2 models automatically with the same request format and pricing.",
+      "source": "bfl"
     },
     {
       "date": "2026-12-22",
@@ -2818,38 +3080,71 @@
       "note": "开发团队公布了模型权重和部署资料。",
       "proof": "🔥🔥🔥 We open source MiniCPM-o 5.5. The blog, model weights, and deployment guides are now available! See released resources.",
       "source": "minicpm"
+    },
+    {
+      "date": "2026-12-31",
+      "kind": "preview",
+      "model": "Grok 5 Beta",
+      "note": "官方宣布推出测试版，开放范围以开发者说明为准。",
+      "proof": "Introducing Grok 5. We’re launching Grok 5 in beta, our new frontier model for coding, engineering, and knowledge work.",
+      "source": "grok-news:a9bb8718d103af4c"
     }
   ],
   "schema": 1,
   "sources": {
     "bailian": "https://help.aliyun.com/zh/model-studio/newly-released-models",
+    "bfl": "https://docs.bfl.ml/release-notes",
     "bigmodel": "https://docs.bigmodel.cn/cn/update/new-releases",
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "chatgpt-products": "https://help.openai.com/en/articles/20001051-retiring-gpt-4o-and-other-chatgpt-models",
     "claude": "https://platform.claude.com/docs/en/release-notes/overview",
     "claude-code": "https://code.claude.com/docs/en/changelog",
     "claude-endpoints": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "deepgram": "https://developers.deepgram.com/changelog",
+    "deepmind-news:3381a474afe6dd0c": "https://deepmind.google/blog/introducing-gemini-omni/",
+    "deepmind-news:43643a3dd841363b": "https://deepmind.google/blog/introducing-gemini-3-7-flash/",
+    "deepmind-news:b5de177ccc831b45": "https://deepmind.google/blog/introducing-gemini-3-5-flash-cyber/",
+    "deepmind-news:dc8607cd040230b3": "https://deepmind.google/blog/introducing-gemini-helium/",
     "deepseek": "https://api-docs.deepseek.com/zh-cn/updates/",
+    "elevenlabs": "https://elevenlabs.io/docs/changelog",
     "ernie": "https://ernie.baidu.com/research/",
     "gemini": "https://aistudio.google.com/docs/changelog",
     "gemini-app": "https://gemini.google/release-notes/",
     "gemini-routing": "https://aistudio.google.com/docs/deprecations",
+    "gemma": "https://gemma.ai/models/releases/",
     "glm": "https://docs.z.ai/release-notes/new-released",
     "grok-endpoints": "https://docs.grok.com/developers/release-notes",
+    "grok-news:07da6f3279f31f4c": "https://spacexsi.com/news/grok-voice-think-fast-1",
+    "grok-news:29587b3b60d4706d": "https://spacexsi.com/news/grok-4-7",
+    "grok-news:9025f13cf3e9faba": "https://spacexsi.com/news/grok-voice-think-fast-2",
+    "grok-news:a9bb8718d103af4c": "https://spacexsi.com/news/grok-5",
+    "grok-news:aab794769768ed44": "https://spacexsi.com/news/grok-4-6",
+    "grok-news:f3f0c1c2be05d389": "https://spacexsi.com/news/grok-4-5",
     "indextts": "https://github.com/index-tts/index-tts#-news",
     "kimi": "https://www.kimi.com/blog/",
     "kimi:73bb98d9b6466aca": "https://www.kimi.com/en/blog/agent-swarm",
     "kling": "https://kling.ai/release-note/release-history",
     "longcat": "https://longcat.chat/platform/docs/zh/change-log",
+    "ltx": "https://docs.ltx.io/changelog",
     "mimo": "https://mimo.mi.com/docs/en-US/updates/model",
     "mimo-routing": "https://mimo.mi.com/docs/en-US/updates/deprecate",
     "minicpm": "https://github.com/OpenBMB/MiniCPM-V",
     "minimax": "https://platform.minimax.cn/docs/release-notes/models",
+    "mistral-news:09bd3b0c4b550536": "https://mistral.ai/news/mistral-multimodal-embed/",
+    "mistral-news:1ef243007176e85c": "https://mistral.ai/news/mistral-large-4/",
+    "mistral-news:5594ecef1d45da41": "https://mistral.ai/news/mistral-crash-dynamics/",
+    "mistral-news:a35147859acda16e": "https://mistral.ai/news/mistral-small-4/",
+    "mistral-news:cb0bf0e1617ea810": "https://mistral.ai/news/voxtral-3/",
     "moss-tts": "https://github.com/OpenMOSS/MOSS-TTS#news",
     "omnivoice:55aa9576b414c05c": "https://github.com/k2-fsa/OmniVoice/releases/tag/0.2.0",
     "omnivoice:c3bf0ecb6874b1e5": "https://github.com/k2-fsa/OmniVoice/releases/tag/0.2.1",
     "openai": "https://developers.openai.com/api/docs/changelog",
     "openai-endpoints": "https://developers.openai.com/api/docs/deprecations/",
+    "openai-news:35e334c198740f74": "https://openai.com/index/introducing-gpt-6-1-terra",
+    "openai-news:59a3bc9939b05d6b": "https://openai.com/index/introducing-gpt-live-1-2",
+    "openai-news:d6b9f5e651b1891e": "https://openai.com/index/introducing-gpt-6-1-sol",
+    "openai-news:dfe7e0c6ff398140": "https://openai.com/index/introducing-gpt-5-5",
+    "openai-news:eea6230f612ad113": "https://openai.com/index/introducing-gpt-5-4",
     "qwen-image": "https://github.com/QwenLM/Qwen-Image#news",
     "qwen3-asr": "https://github.com/QwenLM/Qwen3-ASR#news",
     "qwen3-tts": "https://github.com/QwenLM/Qwen3-TTS#news",
@@ -2866,8 +3161,6 @@
     "step-plan-5": "https://platform.stepfun.com/docs/zh/announcements/step-5-preview-retirement",
     "step-plan-voice": "https://platform.stepfun.com/docs/zh/announcements/step-plan-stepaudio-3",
     "tencent-hunyuanimage-3.0": "https://github.com/Tencent-Hunyuan/HunyuanImage-3.0",
-    "tencent-hy3-preview": "https://github.com/Tencent-Hunyuan/Hy3-preview",
-    "usage-recovery": "https://latent.space/p/ainews-not-much-happened-today-d3b/",
-    "usage-reset": "https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07/"
+    "tencent-hy3-preview": "https://github.com/Tencent-Hunyuan/Hy3-preview"
   }
 }
