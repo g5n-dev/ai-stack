@@ -1290,12 +1290,18 @@ def test_product_chapter_replays_without_changing_the_observed_day(
     page.locator("#rank-year-events").click()
     page.get_by_label("筛选事件类型").select_option("reset")
     page.get_by_label("搜索回放事件").fill("2026-09-10")
+    # A third-party digest is not a primary announcement.
+    expect(page.locator("#rank-event-log [data-kind=reset]")).to_have_count(0)
+    page.get_by_label("搜索回放事件").fill("2026-06-11")
     page.locator("#rank-event-log [data-kind=reset]").click()
     expect(page.locator("#rank-event-kind")).to_have_text("额度重置")
-    expect(page.locator("#rank-event-note a")).to_have_text("阅读原文 ↗")
-    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-10.reset"]
+    expect(page.locator("#rank-event-note a")).to_have_text("官方公告 ↗")
+    expect(page.locator("#rank-event-note a")).to_have_attribute(
+        "href", "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+    )
+    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-06-11.reset"]
     page.reload()
-    expect(page.locator("#rank-event-date")).to_have_text("2026-09-10")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-06-11")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#rank-year-presets [data-family=GLM]").click()
     assert "event" not in parse_qs(urlparse(page.url).query)
