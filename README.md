@@ -175,6 +175,8 @@
 
 打开[输入一万、输出两千、预算 0.01 美元的报价表](https://ai-stack.site/models/?board=prices&kind=text&count=10000&output=2000&budget=0.01#price-budget)。柱子越高，落在这一价格的报价越多。拖动上限，同价的型号会一起进出名单。调整用量后，上限仍是 0.01 美元。
 
+估算长文档费用时，可以直接试算 [Grok 5 Beta 输入 50 万、输出 2,000 token](https://ai-stack.site/models/?board=prices&kind=text&q=grok-5-beta&count=500000&output=2000)。系统按输入量选价，同时核对已公布的上下文限制。长输入仅展示有对应计费依据的型号。
+
 [![按同一美元预算筛选语言模型，柱状图显示各档的报价条数](./docs/assets/readme/model-budget.webp)](./docs/assets/readme/model-budget.webp)
 
 </details>

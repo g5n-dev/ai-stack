@@ -793,6 +793,7 @@ test("uncached input length selects only one billable tier", () => {
   assert.equal(billing.covers(tier, 32769), false);
   assert.equal(billing.covers(second, 32768), false);
   assert.equal(billing.covers(second, 32769), true);
+  assert.equal(billing.covers(second, 1048576), true);
   assert.equal(billing.covers(second, 1048577), false);
   assert.equal(billing.estimate(tier, 20000, 5000), .03);
   assert.notEqual(billing.matchName("X (720p)"), billing.matchName("X (1080p)"));
@@ -865,6 +866,28 @@ test("Grok uses the high rate for every token at the exact prompt threshold", ()
   assert.equal(billing.covers(row, 256000), false);
   assert.equal(billing.covers(upper, 255999), false);
   assert.ok(billing.covers(upper, 256000));
+  assert.ok(billing.covers(upper, 574000, 2000));
+  assert.equal(billing.covers(upper, 574001, 2000), false);
+  assert.equal(billing.covers(row, 255999, 2000), true);
+  assert.equal(billing.estimate(upper, 500000, 2000), 1.012);
   assert.equal(billing.estimate(upper, 256000, 1000), .518);
   assert.match(billing.details(row), /五折.*256,000.*576,000/);
+});
+
+test("long prompts use only explicitly covered tariffs without widening standard prices", () => {
+  const base = { basis: "short" };
+  const grok = { basis: "grok-api", context: 576000, threshold: 256000, band: "long" };
+  const qwen = { basis: "qwen-thinking", band: "256K<Token≤1M" };
+  assert.equal(billing.inputLimit([base]), 272000);
+  assert.equal(billing.inputLimit([base, grok]), 576000);
+  assert.equal(billing.inputLimit([base, grok, qwen]), 1048576);
+  assert.equal(billing.inputLimit([qwen, { ...grok, context: 2000000 }]), 2000000);
+  for (const basis of ["short", "base", "peak", "off-peak", "glm", "standard", "minimax"]) {
+    assert.equal(billing.covers({ basis }, 272000), true);
+    assert.equal(billing.covers({ basis }, 272001), false);
+  }
+  assert.equal(billing.covers(qwen, 262144), false);
+  assert.equal(billing.covers(qwen, 262145), true);
+  assert.equal(billing.covers(qwen, 500000), true);
+  assert.equal(billing.covers({ basis: "qwen-tts" }, 500000), true);
 });

@@ -59,13 +59,25 @@
     if (rate.input != null) return "输入 " + money(rate.input) + " · 输出 " + money(rate.output) + " / 百万 token";
     return money(rate.output) + " / 秒";
   }
-  function covers(rate, count) {
-    if (rate.basis === "grok-api") return count <= rate.context && (rate.band === "long"
+  // A pricing tier is not a model context window. Only extend the comparison
+  // beyond its standard range when the vendor gives an explicit upper bound.
+  const qwenUnits = val => parseInt(val, 10) * (val.endsWith("M") ? 1024 ** 2 : 1024);
+  function inputLimit(rates) {
+    let limit = kinds.text[3];
+    for (const rate of rates) {
+      if (rate.basis === "grok-api") limit = Math.max(limit, rate.context);
+      else if (types[rate.basis] === "text" && rate.band) {
+        limit = Math.max(limit, qwenUnits(rate.band.split("<Token≤")[1]));
+      }
+    }
+    return limit;
+  }
+  function covers(rate, count, output = 0) {
+    if (rate.basis === "grok-api") return count + output <= rate.context && (rate.band === "long"
       ? count >= rate.threshold : count < rate.threshold);
-    if (!rate.band) return true;
-    const units = val => parseInt(val, 10) * (val.endsWith("M") ? 1024 ** 2 : 1024);
+    if (!rate.band) return types[rate.basis] !== "text" || count <= kinds.text[3];
     const [low, high] = rate.band.split("<Token≤");
-    return count > units(low) && count <= units(high);
+    return count > qwenUnits(low) && count <= qwenUnits(high);
   }
   function estimate(rate, count, output) {
     if (types[rate.basis] === "picture") return rate.input * count + rate.output * output;
@@ -92,7 +104,7 @@
       .replace(/[\s-]/g, "");
   }
   if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
-    module.exports = { types, money, estimate, rateDescription, matchName, covers, details };
+    module.exports = { types, money, estimate, rateDescription, matchName, inputLimit, covers, details };
     return;
   }
   const room = document.getElementById("price-room");
@@ -241,11 +253,11 @@
     const valid = Number.isInteger(first) && count.validity.valid &&
       (!two || (Number.isInteger(second) && output.validity.valid));
     const term = matchName(query.value.trim());
-    const prices = all.filter(item => types[item.basis] === kind &&
+    const matching = all.filter(item => types[item.basis] === kind &&
       (!size.value || item.resolution === size.value) &&
       catalog.accepts(item.spec, parameters.value) &&
-      (!term || matchName(item.name + " " + item.vendor).includes(term)) &&
-      (!valid || (covers(item, first) && (item.context == null || first + second <= item.context)))).map(item => ({
+      (!term || matchName(item.name + " " + item.vendor).includes(term)));
+    const prices = matching.filter(item => !valid || covers(item, first, second)).map(item => ({
       rate: item, total: valid ? Number(estimate(item, first, second).toFixed(8)) : null,
     }));
     prices.sort((a, b) => a.total - b.total || a.rate.name.localeCompare(b.rate.name, "en"));
@@ -258,9 +270,21 @@
       if (parameters.value === "size:unknown") params.set("band", "unknown");
       else if (parameters.value) params.set(...parameters.value.split(":"));
       lookup.href = "?" + params;
-      byId("legend").replaceChildren("没有匹配当前规格和输入量的直售报价。", lookup);
+      const same = matching.length && matching.every(row =>
+        row.source === matching[0].source && row.name === matching[0].name);
+      const context = matching[0]?.context;
+      let reason = "没有匹配当前规格和输入量的直售报价。";
+      if (context && matching.every(row => row.context === context) && first + second > context) {
+        reason = "输入和输出合计 " + (first + second).toLocaleString("en") +
+          " token，超过 " + context.toLocaleString("en") + " 的上下文上限。";
+      } else if (kind === "text" && matching.length) {
+        reason = "已核验的费率未覆盖这次输入长度。";
+      }
+      byId("legend").replaceChildren(reason, ...(same ? [source(matching[0]), " · "] : []), lookup);
     } else {
-      legend = message + (kind === "text" ? " Qwen 的 K 按 1,024 计。Grok 的 k 按 1,000 计，输入达到分界点后整次请求按长上下文计费。" : "");
+      const long = kind === "text" && valid && first > kinds.text[3];
+      legend = message + (long ? " 仅展示能核实长输入价格的型号。" : "") +
+        (kind === "text" ? " Qwen 的 K 按 1,024 计。Grok 的 k 按 1,000 计，输入达到分界点后整次请求按长上下文计费。" : "");
       byId("legend").textContent = legend;
     }
     for (const b of byId("quick").children) {
@@ -319,7 +343,7 @@
     byId("count-name").textContent = label;
     const two = ["text", "image", "picture"].includes(kind);
     count.min = kind === "image" || kind === "picture" ? "0" : "1";
-    count.max = limit;
+    count.max = kind === "text" ? inputLimit(all) : limit;
     count.value = params.get("count") || initial;
     output.max = kind === "picture" ? 10000 : 100000;
     output.value = params.get("output") || (kind === "picture" ? 1 : 2000);
