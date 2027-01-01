@@ -117,6 +117,12 @@
 
 [模型库](https://ai-stack.site/models/?board=catalog)可以按发布方、版本、总参数区间和激活量筛选。优先采用[固定版本的模型卡](./blog/data/model_sizes.json)，其余可识别的规格取型号标称值。组件、主干、有效参数分开列出。只有局部数据时，总量归入「总量未标」。同一模型可能有多个仓库、量化版本或服务渠道，目录条数不能用作独立模型数。
 
+### 如何申请收录自己的模型
+
+在模型榜点[提交模型](https://github.com/g5n-dev/ai-stack/issues/new?template=model.yml)，填写一个公开的 Hugging Face 模型 ID 和发布方证明。每小时的数据刷新或手动刷新会由 CI 核对仓库。归属确认后，模型库展示该型号、任务类型、核验版本与申请记录。已有的发布方目录会自动去重。
+
+申请表公开可见，请只填写公开资料。关闭申请可停止这条跟踪。评测名次、能力分项和价格各自从官方来源取数。没有公开模型卡的发布方可以[建议接入官方数据源](https://github.com/g5n-dev/ai-stack/issues/new?template=feature.yml)。[查看收录流程](./docs/README.md#模型收录申请)
+
 ### 算一次调用要多少钱
 
 打开 [Qwen3.5 35B 报价](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B)。按 2026-12-30 核对的[阿里云国际版新加坡价目表](https://www.alibabacloud.com/help/en/model-studio/model-pricing)，在输入不超过 256K 的档位，每百万未缓存输入 token 为 0.25 美元，每百万计费输出 token 为 2 美元。输入 10,000、输出 2,000，估算为 **0.0065 美元**。换到 [DeepSeek](https://ai-stack.site/models/?board=prices&kind=text&q=DeepSeek)，还需按[厂商说明](https://api-docs.deepseek.com/quick_start/pricing/)区分北京时间的峰时和谷时。
@@ -152,7 +158,7 @@
 | [热词矩阵](https://ai-stack.site/search/) | 计算命中所选热词的文档交集。颜色随篇数变化。 |
 | [Trending 趋势](https://ai-stack.site/trends/)与[技术关联](https://ai-stack.site/scenarios/) | 按去重事件计数。同一事件可能有多篇文章。公开评测排名独立于这些统计。 |
 
-在[首页](https://ai-stack.site/)和[趋势页](https://ai-stack.site/trends/)，四颗行星围绕前进的太阳旋转。每圈的视角和速度都会变化，约每两三圈会有一次近距离掠过。页首可暂停动效，也会遵循系统的「减少动态效果」。光轨和粒子只作装饰。
+在[首页](https://ai-stack.site/)和[趋势页](https://ai-stack.site/trends/)，四颗行星围绕前进的太阳旋转。每圈的视角和速度都会变化，约每两三圈会有一次近距离掠过。全站动效只在导航栏切换，首次访问遵循系统的「减少动态效果」。横幅和矩阵没有单独的全站开关。光轨和粒子只作装饰。
 
 ### 哪个词升温了
 

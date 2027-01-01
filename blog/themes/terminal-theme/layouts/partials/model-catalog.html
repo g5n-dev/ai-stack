@@ -3,6 +3,7 @@
          data-file="{{ "data/model-catalog.json" | relURL }}?v={{ sha256 (readFile "static/data/model-catalog.json") }}"
          data-search="{{ "search/" | relURL }}">
   <h2 id="catalog-title" class="site-section-title">模型库</h2>
+  <p class="catalog-info"><a href="https://github.com/g5n-dev/ai-stack/issues/new?template=model.yml">申请收录 ↗</a>　提交公开模型卡，CI 定期核验版本。发布方归属确认后，模型收录到这里。评测成绩另取自官方榜单。<a href="https://github.com/g5n-dev/ai-stack/issues?q=is%3Aissue+%22%5B%E6%A8%A1%E5%9E%8B%E6%94%B6%E5%BD%95%5D%22+in%3Atitle">查看申请进度 ↗</a></p>
   <p class="catalog-info">M、B、T 分别表示百万、十亿、万亿。优先显示模型卡的参数值，其余采用型号标称值。组件参数单列，未确认的数值显示为「—」。</p>
   <div class="catalog-tools">
     <label><span>名称或版本</span>

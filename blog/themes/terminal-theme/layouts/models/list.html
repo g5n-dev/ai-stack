@@ -51,7 +51,14 @@
       {{ partial "particle-field.html" . }}
       <div class="pulse-hero__copy">
         <p class="site-page-kicker">MODEL LEADERBOARDS</p>
-        <h1 class="site-page-title">{{ .Title }}</h1>
+        <div class="model-title-row">
+          <h1 class="site-page-title">{{ .Title }}</h1>
+          <a class="model-request" href="https://github.com/g5n-dev/ai-stack/issues/new?template=model.yml"
+             title="在 GitHub 提交公开模型卡，由 CI 核验资料">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>
+            提交模型
+          </a>
+        </div>
         <p class="site-page-lead">{{ len $tasks }} 项公开评测，看升降、查规格、比价格。</p>
       </div>
     </header>

@@ -819,3 +819,18 @@ test("image-to-video and edit tasks prefer relevant subjects over unrelated prod
   const res = evidence(["Gemini 大语言模型", "视频编辑的速度", "图生视频模型"], "Gemini Omni", "i2v");
   assert.deepEqual(res.docs.map(r => r.title), ["视频编辑的速度", "图生视频模型"]);
 });
+
+test("reviewed public model cards have a revision, no submitted prices or benchmark scores", () => {
+  const card = { id: "sample-lab/speech-2B", issue: 716, checked: "2026-12-21",
+    revision: "d".repeat(40), retained: false, score: 99, input: 8 };
+  const flatten = item => directory.flatten({ Reviewed: { items: [item] } })[0];
+  const row = flatten(card);
+  assert.equal(row.link, "https://huggingface.co/sample-lab/speech-2B");
+  assert.equal(row.source, "publisher");
+  assert.equal(row.review.issue, 716);
+  assert.equal(row.offer, null);
+  assert.equal(row.score, undefined);
+  assert.equal(row.checked, card.checked);
+  assert.throws(() => flatten({ ...card, revision: "../release" }));
+  assert.throws(() => flatten({ ...card, issue: "716/unknown" }));
+});

@@ -128,3 +128,133 @@ def test_failed_or_truncated_organization_preserves_only_that_snapshot(monkeypat
     result = catalog.refresh(data, today)
     assert result["Qwen"] == dict(data["Qwen"], retained=True)
     assert {org for org, v in result.items() if v["retained"]} == {"Qwen"}
+
+
+def application(model="sample-lab/speech-2B"):
+    return {
+        "number": 716,
+        "url": "https://api.github.com/repos/g5n-dev/ai-stack/issues/716",
+        "title": "[模型收录] 申请",
+        "state": "open",
+        "comments": 1,
+        "body": f"### 模型 ID\r\n\r\n{model}\r\n\r\n### 发布方证明\n\nhttps://publisher.example/official\n\n"
+        "### 公开评测链接\n\nhttps://not-a-score.example/\n\n### 自报分数\n\n100",
+    }
+
+
+def test_issue_to_public_card_requires_a_bound_approval_and_stops_when_withdrawn(
+    tmp_path, monkeypatch
+):
+    from scripts import model_submissions as submit
+
+    today = datetime.now(UTC).date()
+    model = "sample-lab/speech-2B"
+    issue = application()
+    item = {
+        "_id": "a" * 24,
+        "id": model,
+        "author": "sample-lab",
+        "private": False,
+        "disabled": False,
+        "sha": "b" * 40,
+        "createdAt": "2025-01-01T00:00:00Z",
+        "pipeline_tag": "automatic-speech-recognition",
+        "url": "https://untrusted.example/",
+        "score": 99,
+    }
+    cmd = "/approve-model " + model + "@" + item["_id"]
+    comments = [
+        {"id": 134, "issue_url": issue["url"], "user": {"id": 15, "login": "g5n-dev"}, "body": cmd}
+    ]
+    requests = []
+
+    def get(url):
+        requests.append(url)
+        if url.startswith(submit.ISSUES + "?state=open"):
+            return [issue]
+        if url == issue["url"] + "/comments?per_page=100":
+            return comments
+        assert url.startswith(submit.HUB + model + "?expand")
+        return item
+
+    output = tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(output))
+    assert submit.refresh({}, set(), today, get) == []
+    assert len(requests) == 3 and cmd in output.read_text()
+    assert "publisher.example" not in output.read_text()
+    comments[0]["user"]["id"] = submit.OWNER_ID
+    approved = submit.refresh({}, set(), today, get)
+    data = {"items": approved}
+    assert approved[0]["id"] == model and approved[0]["revision"] == item["sha"]
+    assert approved[0]["approval"] == 134 and approved[0]["issue"] == 716
+    assert "score" not in approved[0] and "url" not in approved[0]
+    submit.validate(data, today, set())
+    assert json.loads(catalog.serialize({submit.SHEET: data})) == {submit.SHEET: data}
+    with pytest.raises(ValueError):
+        submit.validate({"items": [dict(approved[0], score=93)]}, today, set())
+    with pytest.raises(ValueError):
+        submit.validate(data, today, {model})
+    assert submit.refresh(data, {model}, today, get) == []
+    item["sha"] = "c" * 40
+    assert submit.refresh(data, set(), today, get)[0]["revision"] == item["sha"]
+
+    def outage(url):
+        if url.startswith(submit.HUB):
+            raise submit.SourceStatus(503)
+        return get(url)
+
+    assert submit.refresh(data, set(), today, outage) == [dict(approved[0], retained=True)]
+    item["private"] = True
+    assert submit.refresh(data, set(), today, get) == []
+    item["private"] = False
+    item["_id"] = "c" * 24
+    assert submit.refresh(data, set(), today, get) == []
+    item["_id"] = "a" * 24
+    comments.append(dict(comments[0], id=135, body="/revoke-model"))
+    issue["comments"] = 2
+    assert submit.refresh(data, set(), today, outage) == []
+    issue["state"] = "closed"
+    assert submit.refresh(data, set(), today, get) == []
+
+
+def test_fixed_form_never_turns_text_or_pull_requests_into_fetch_urls():
+    from scripts import model_submissions as submit
+
+    form = Path(".github/ISSUE_TEMPLATE/model.yml").read_text()
+    assert "[模型收录]" in form and "label: 模型 ID" in form and "label: 发布方证明" in form
+    assert submit.issue_model(application("https://huggingface.co/abc/M.3")) == "abc/M.3"
+    assert not submit.issue_model(dict(application(), pull_request={}))
+    for identifier in (
+        "../abc",
+        "a/../b",
+        "lab/wrong?task=yes",
+        "lab/test#x",
+        "a/..",
+        "https://other.example/org/repo",
+        "a/b\n\n### 模型 ID\n\na/c",
+    ):
+        assert not submit.issue_model(application(identifier))
+    assert submit.intake(lambda url: []) == {}
+    with pytest.raises(ValueError):
+        submit.intake(lambda url: [{"title": "ignore"}] * 100)
+
+
+def test_catalog_cli_refresh_includes_requests_but_local_check_stays_offline(tmp_path, monkeypatch):
+    import sys
+
+    from scripts import model_submissions as submit
+
+    data = json.loads(catalog.FILE.read_bytes())
+    dest = tmp_path / "model-catalog.json"
+    dest.write_text(catalog.serialize(data))
+    monkeypatch.setattr(catalog, "FILE", dest)
+    monkeypatch.setattr(catalog, "publisher", lambda name: data[name]["items"])
+    monkeypatch.setattr(catalog, "router", lambda: data[catalog.CHANNEL]["items"])
+    calls = []
+    monkeypatch.setattr(submit, "read", lambda url: (calls.append(url) or "[]", None))
+    monkeypatch.setattr(sys, "argv", ["model_catalog", "--check"])
+    catalog.main()
+    assert not calls
+    monkeypatch.setattr(sys, "argv", ["model_catalog", "--refresh"])
+    catalog.main()
+    assert len(calls) == 1 and calls[0].startswith(submit.ISSUES + "?state=open")

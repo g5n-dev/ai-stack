@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 import requests
 
+from scripts import model_submissions as submissions
 from scripts.model_benchmarks import number, read, require
 
 FILE = Path("blog/static/data/model-catalog.json")
@@ -166,10 +167,19 @@ def validate(name, sheet, today):
         ids.add(model)
 
 
+def listed(snapshot):
+    return {model for author in PUBLISHERS for model in snapshot[author]["items"]}
+
+
 def verify(snapshot, today):
-    require(set(snapshot) == set(PUBLISHERS) | {CHANNEL}, "missing catalog source")
+    require(
+        set(snapshot) - {submissions.SHEET} == set(PUBLISHERS) | {CHANNEL}, "missing catalog source"
+    )
     for name, sheet in snapshot.items():
-        validate(name, sheet, today)
+        if name != submissions.SHEET:
+            validate(name, sheet, today)
+    if submissions.SHEET in snapshot:
+        submissions.validate(snapshot[submissions.SHEET], today, listed(snapshot))
 
 
 def verify_specs(specs, today):
@@ -217,7 +227,7 @@ def verify_specs(specs, today):
             )
 
 
-def refresh(previous, today):
+def refresh(previous, today, *, with_requests=False):
     result = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = {author: pool.submit(publisher, author) for author in PUBLISHERS}
@@ -249,6 +259,12 @@ def refresh(previous, today):
                     f"({type(exc).__name__})"
                 )
             result[name] = sheet
+    if with_requests:
+        rows = submissions.refresh(previous.get(submissions.SHEET, {}), listed(result), today)
+        if rows:
+            result[submissions.SHEET] = {"items": rows}
+    elif submissions.SHEET in previous:
+        result[submissions.SHEET] = previous[submissions.SHEET]
     verify(result, today)
     return result
 
@@ -263,7 +279,8 @@ def serialize(snapshot):
     for name, data in snapshot.items():
         rows = ",\n    ".join(encode(item) for item in data["items"])
         metadata = encode({k: v for k, v in data.items() if k != "items"})
-        sections.append(f'  {encode(name)}:{metadata[:-1]},"items":[\n    {rows}\n  ]}}')
+        prefix = metadata[:-1] + ("," if metadata != "{}" else "")
+        sections.append(f'  {encode(name)}:{prefix}"items":[\n    {rows}\n  ]}}')
     return "{\n" + ",\n".join(sections) + "\n}\n"
 
 
@@ -280,7 +297,7 @@ def main():
         previous = json.loads(FILE.read_bytes())
         verify(previous, today)
     if args.refresh:
-        result = refresh(previous, today)
+        result = refresh(previous, today, with_requests=True)
         if result != previous:
             temp = FILE.with_suffix(".tmp")
             temp.write_text(serialize(result), encoding="utf-8")
