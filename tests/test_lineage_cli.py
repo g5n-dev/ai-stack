@@ -235,3 +235,41 @@ def test_verify_cli_rejects_persisted_exact_shingle_hashes(tmp_path: Path) -> No
         )
         == 2
     )
+
+
+def test_published_baseline_uses_commit_even_when_new_file_is_staged(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    content = tmp_path / "blog" / "content"
+    posts = content / "posts"
+    posts.mkdir(parents=True)
+    (posts / "已发布.md").write_text(_fixture_post())
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "--quiet")
+    git("add", "blog/content")
+    git("-c", "user.email=ci@example.com", "-c", "user.name=CI", "commit", "-m", "fixture")
+    (posts / "新文章.md").write_text(_fixture_post().replace("cli-lineage", "second"))
+    git("add", "blog/content")
+    monkeypatch.setattr(build_lineage, "PROJECT_ROOT", tmp_path)
+    assert build_lineage.published_posts(content) == frozenset({"posts/已发布.md"})
+    old = (posts / "已发布.md").read_bytes()
+    assert (
+        build_lineage.main(
+            [
+                "--content-root",
+                str(content),
+                "--internal-output",
+                str(tmp_path / "registry"),
+                "--public-output",
+                str(tmp_path / "public"),
+                "--apply-post-metadata",
+                "--new-posts-only",
+            ]
+        )
+        == 0
+    )
+    assert (posts / "已发布.md").read_bytes() == old
+    assert "observation_id:" in (posts / "新文章.md").read_text()

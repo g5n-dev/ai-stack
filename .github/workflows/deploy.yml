@@ -218,8 +218,7 @@ jobs:
             --max-added 500 \
             --max-added-percent 35
           mkdir -p blog/content/posts
-          find blog/content/posts -type f -name '*.md' -delete
-          cp -R /tmp/validated-refresh/blog/content/posts/. blog/content/posts/
+          rsync -r --ignore-existing /tmp/validated-refresh/blog/content/posts/ blog/content/posts/
           if [[ -d /tmp/validated-refresh/data/lineage ]]; then
             rm -rf data/lineage
             mkdir -p data/lineage
@@ -341,8 +340,10 @@ jobs:
             --archive /tmp/download-validated/validated.tar \
             --manifest /tmp/download-validated/validated.manifest.json \
             --extract-to /tmp/persist-input
-          find blog/content/posts -type f -name '*.md' -delete
-          cp -R /tmp/persist-input/blog/content/posts/. blog/content/posts/
+          python3 scripts/refresh_transition_guard.py \
+            --baseline blog/content/posts \
+            --candidate /tmp/persist-input/blog/content/posts
+          rsync -r --ignore-existing /tmp/persist-input/blog/content/posts/ blog/content/posts/
           for path in \
             blog/static/data/stack-trends \
             blog/static/data/tag-graph; do
@@ -492,9 +493,7 @@ jobs:
           set -euo pipefail
           # Optional anonymous read. No CI job or site write for a visitor's reaction.
           python3 scripts/model_cheers.py
-          cd blog
-          hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
-          cd ..
+          python3 scripts/render_posts.py hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
           ./node_modules/.bin/pagefind --site blog/public
           python3 -m ai_stack.pagefind_catalog --public-root blog/public
           test -s blog/public/pagefind/pagefind.js

@@ -1882,10 +1882,13 @@ def apply_lineage_post_metadata(
     internal_dir: Path,
     apply: bool = False,
     config: LineageConfig | None = None,
+    published: frozenset[str] = frozenset(),
+    render_only: bool = False,
 ) -> dict[str, int]:
-    """Backfill active Post lineage metadata without deleting or renaming routes."""
+    """Keep published source files immutable. Render only live routing fields in a copy."""
     registry = LineageRegistry.load(internal_dir, config=config)
     records = registry._records
+    resolved_content_root = content_root.resolve()
     originals: dict[str, Mapping[str, Any]] = {}
     for record in records.values():
         event_id = str(record.get("event_id") or "")
@@ -1924,11 +1927,15 @@ def apply_lineage_post_metadata(
             raise LineageValidationError(
                 f"Post canonical URL no longer matches registry: {relative}"
             )
+        if path.relative_to(resolved_content_root).as_posix() in published:
+            continue
         sanitized_external_url = _safe_source_url(external_url)
         url_updates: dict[str, Any] = {}
         if external_url != sanitized_external_url:
             url_updates["external_url"] = sanitized_external_url
         if not record.get("active", True):
+            if render_only:
+                continue
             after = _updated_frontmatter(before, url_updates) if url_updates else before
             after = _sanitize_embedded_source_urls(after)
             if after != before:
@@ -1958,8 +1965,14 @@ def apply_lineage_post_metadata(
             "lineage_revision_id": _DELETE_METADATA,
             "lineage_parent_id": _DELETE_METADATA,
         }
+        if render_only:
+            # The registry is current even if a later observation changed
+            # the canonical article. Never edit prose or its source evidence.
+            fields = ("observation_id", "event_id", "lineage_canonical_url", "lineage_noindex")
+            updates = {key: updates[key] for key in fields}
         after = _updated_frontmatter(before, updates)
-        after = _sanitize_embedded_source_urls(after)
+        if not render_only:
+            after = _sanitize_embedded_source_urls(after)
         if after != before:
             changed += 1
             if apply:

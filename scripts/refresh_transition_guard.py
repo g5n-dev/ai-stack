@@ -53,6 +53,11 @@ def validate_post_transition(
     removed = baseline.difference(candidate)
     if removed:
         raise RefreshTransitionError("refresh candidate must not delete existing Posts")
+    # The archive is append-only. Compare bytes, including YAML, dates and
+    # line endings. A matching path, size or timestamp proves nothing here.
+    for name in sorted(baseline):
+        if (Path(baseline_root) / name).read_bytes() != (Path(candidate_root) / name).read_bytes():
+            raise RefreshTransitionError("refresh candidate must not modify existing Posts")
     added = candidate.difference(baseline)
     if len(added) > max_added:
         raise RefreshTransitionError("refresh candidate adds more than 500 Posts")

@@ -73,3 +73,20 @@ def test_rejects_symlinks_and_non_markdown_payloads(tmp_path: Path) -> None:
     (candidate / "link.md").symlink_to(candidate / "one.md")
     with pytest.raises(RefreshTransitionError, match="regular Markdown"):
         validate_post_transition(baseline, candidate)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        b"---\nlast_seen_at: 2027-01-02\n---\ntext\n",
+        b"---\nlast_seen_at: 2027-01-01\n---\nText\n",
+        b"---\r\nlast_seen_at: 2027-01-01\r\n---\r\ntext\r\n",
+    ],
+)
+def test_refresh_rejects_replacing_any_published_bytes(tmp_path: Path, change: bytes) -> None:
+    before = _posts(tmp_path / "before", ["历史.md"])
+    after = _posts(tmp_path / "after", ["历史.md"])
+    (before / "历史.md").write_bytes(b"---\nlast_seen_at: 2027-01-01\n---\ntext\n")
+    (after / "历史.md").write_bytes(change)
+    with pytest.raises(RefreshTransitionError, match="modify existing"):
+        validate_post_transition(before, after)

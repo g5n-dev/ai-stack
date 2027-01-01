@@ -16,11 +16,9 @@ python3 -m scripts.model_catalog --check
 # PR1 兼容尚无 lineage 的 main；第二门加入配置后即 fail-closed 强制。
 if [[ -f config/lineage.yaml ]]; then
   test -f scripts/build_lineage.py
-  # Public routes drive the interactive lookup, while Post front matter drives
-  # canonical/noindex.  Apply both at the same deterministic release fixed point
-  # so representative deletion or a newly discovered earlier source cannot
-  # leave stale SEO lineage metadata behind.
-  python3 scripts/build_lineage.py --apply-post-metadata
+  # Capture lineage on first publication. Current canonical/noindex values
+  # are applied to the isolated Hugo input by scripts/render_posts.py.
+  python3 scripts/build_lineage.py --apply-post-metadata --new-posts-only
   python3 scripts/verify_lineage.py --verify-hashes
 fi
 

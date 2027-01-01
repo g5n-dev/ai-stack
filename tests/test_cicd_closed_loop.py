@@ -107,7 +107,8 @@ def test_workflow_artifacts_are_hashed_allowlisted_and_actions_are_pinned() -> N
         workflow, _ = _load(name)
         assert all(PINNED_ACTION.fullmatch(action) for action in _uses(workflow)), name
 
-    _, deploy = _load("deploy.yml")
+    deployment, deploy = _load("deploy.yml")
+    jobs = deployment["jobs"]
     for path in (
         "blog/content/posts",
         "data/lineage",
@@ -120,10 +121,16 @@ def test_workflow_artifacts_are_hashed_allowlisted_and_actions_are_pinned() -> N
     assert "scripts/artifact_guard.py" in deploy
     assert "scripts/release_guard.py guard-marker" in deploy
     assert "ai_stack_release_v1.json" in deploy
-    assert "scripts/refresh_transition_guard.py" in deploy
-    assert deploy.index("scripts/refresh_transition_guard.py") < deploy.index(
-        "find blog/content/posts -type f -name '*.md' -delete"
-    )
+    assert deploy.count("scripts/refresh_transition_guard.py") == 2
+    assert "find blog/content/posts -type f -name '*.md' -delete" not in deploy
+    for job, handoff in (("validate", "validated-refresh"), ("persist", "persist-input")):
+        steps = jobs[job]["steps"]
+        path = f"/tmp/{handoff}/blog/content/posts"
+        apply = next(s["run"] for s in steps if f"--candidate {path}" in s.get("run", ""))
+        assert "--baseline blog/content/posts" in apply
+        assert apply.index("scripts/refresh_transition_guard.py") < apply.index(
+            f"rsync -r --ignore-existing {path}/ blog/content/posts/"
+        )
     refresh_pack = deploy[
         deploy.index("- name: Package exact refresh handoff"):
         deploy.index("- name: Upload refresh handoff")
@@ -198,7 +205,7 @@ def test_recovery_monitoring_and_delete_workflows_enforce_locked_boundaries() ->
     assert "secrets." not in deletion_text[deletion_text.index("  writer:"):]
     rebuild = (ROOT / "scripts/rebuild_release_data.sh").read_text(encoding="utf-8")
     order = rebuild.index("scripts/build_lineage.py")
-    assert "scripts/build_lineage.py --apply-post-metadata" in rebuild
+    assert "scripts/build_lineage.py --apply-post-metadata --new-posts-only" in rebuild
     assert order < rebuild.index("scripts/build_stack_trends.py", order)
     assert order < rebuild.index("python3 -m processor.tag_graph", order)
 
@@ -215,7 +222,7 @@ def test_required_pr_check_executes_lineage_tests_and_fixed_point() -> None:
         ci.index("- name: Verify committed lineage fixed point"):
         ci.index("- name: Verify committed Post quality manifest")
     ]
-    assert "scripts/build_lineage.py --apply-post-metadata" in fixed_point
+    assert "scripts/build_lineage.py --apply-post-metadata --new-posts-only" in fixed_point
     assert "scripts/verify_lineage.py --verify-hashes" in fixed_point
     for path in (
         "blog/content/posts",

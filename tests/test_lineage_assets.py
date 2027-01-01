@@ -1213,6 +1213,31 @@ def test_metadata_apply_refreshes_canonical_when_earlier_source_appears(
         public_dir=public,
         as_of="2026-07-20T00:00:00Z",
     )
+    # A normal refresh snapshots only the new publication. The live canonical
+    # route still changes when an earlier original is discovered.
+    frozen = mirror.read_bytes()
+    report = apply_lineage_post_metadata(
+        content_root=content_root,
+        internal_dir=internal,
+        apply=True,
+        published=frozenset({"posts/mirror.md"}),
+    )
+    assert report["changed"] == 1
+    assert mirror.read_bytes() == frozen
+    assert "observation_id:" in (posts / "origin.md").read_text()
+    from scripts.render_posts import rendering_input
+
+    with rendering_input(content_root, internal) as view:
+        assert view != content_root
+        projected = (view / "posts/mirror.md").read_bytes()
+        assert b"lineage_noindex: true" in projected
+        assert b"lineage_canonical_url: /posts/origin/" in projected
+        assert projected.split(b"\n---\n", 1)[1] == frozen.split(b"\n---\n", 1)[1]
+        assert mirror.read_bytes() == frozen
+    assert not view.exists()
+    assert mirror.read_bytes() == frozen
+
+    # Explicit maintenance remains available outside the refresh pipeline.
     apply_lineage_post_metadata(content_root=content_root, internal_dir=internal, apply=True)
 
     refreshed = mirror.read_text(encoding="utf-8")

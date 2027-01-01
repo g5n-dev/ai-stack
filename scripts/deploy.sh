@@ -51,12 +51,13 @@ diff -qr blog/static/data/lineage "$TMP_ROOT/lineage-public"
 from pathlib import Path
 
 from ai_stack.lineage import apply_lineage_post_metadata
+from scripts.render_posts import rendering_input
 
-report = apply_lineage_post_metadata(
-    content_root=Path("blog/content"),
-    internal_dir=Path("data/lineage"),
-    apply=False,
-)
+registry = Path("data/lineage")
+with rendering_input(Path("blog/content"), registry) as content:
+    report = apply_lineage_post_metadata(
+        content_root=content, internal_dir=registry, apply=False, render_only=True
+    )
 if report["changed"]:
     raise SystemExit(
         f"lineage Post metadata is not at a fixed point: changed={report['changed']}"
@@ -95,10 +96,7 @@ npm test
 
 echo "[7/8] 以生产 baseURL 构建 Hugo"
 PUBLIC_DIR="$TMP_ROOT/public"
-(
-  cd blog
-  hugo --baseURL "$SITE_BASE_URL" --minify --cleanDestinationDir --destination "$PUBLIC_DIR"
-)
+"$PYTHON_BIN" scripts/render_posts.py hugo --baseURL "$SITE_BASE_URL" --minify --cleanDestinationDir --destination "$PUBLIC_DIR"
 
 echo "[8/8] 构建 Pagefind 并核对目录"
 ./node_modules/.bin/pagefind --site "$PUBLIC_DIR"

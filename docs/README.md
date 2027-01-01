@@ -93,6 +93,12 @@ bash scripts/run_local.sh --skip-build
 
 定时任务与选择刷新数据的手动运行先采集。普通 `main` 推送和关闭刷新选项的手动运行从仓库快照开始。两条路径都检查内容、谱系、趋势与图谱，按已核实的提交构建 Hugo、Pagefind 和 GitHub Pages 产物。浏览器只读取静态文件。[查看完整系统设计](./系统设计文档.md)
 
+### 历史文章与本轮采集
+
+[刷新校验](../scripts/refresh_transition_guard.py)在采集交接和写入仓库前分别与检出的基准提交比对。已有 Markdown 的文字、文件头和换行都必须保持一致。两次交接只复制新增文件。新文章第一次发布时写入溯源字段，后续观察时间、来源修订和事件关系在 `data/lineage` 中更新。趋势和图谱随每批数据重新生成。
+
+正式构建使用 [Hugo 输入脚本](../scripts/render_posts.py)。若发现更早的来源，脚本在临时副本中为页面更新事件标识、规范链接和 `noindex`，让页面、站点地图和 Pagefind 使用同一份结果。构建结束即清理副本。运行普通 `hugo server` 适合快速预览，核对生产收录状态请按[完整静态构建](#完整静态构建)操作。
+
 ## 本地小模型与历史整理
 
 只浏览站点可以跳过这一节。处理新文章时，可在采集进程里加载量化版 [gte-multilingual-base](https://huggingface.co/onnx-community/gte-multilingual-base/tree/2edbf5e672aab465f9ed4c154a8b61791c082c69)。它把标题、研究问题和来源候选句转为向量，在 CPU 上按相关性选句。首次准备模型时约下载 357 MB，校验版本、两个文件的长度和 SHA-256。不要将模型放入 `blog/static`、Git 或 Pages 产物。
@@ -583,7 +589,7 @@ AI_STACK_PUBLIC_DIR="$PWD/blog/public" python3 -m pytest tests/e2e/test_static_s
 Pagefind 在 Hugo 构建后生成浏览器端索引和结果目录。首次使用请执行[完整静态构建](#完整静态构建)，之后从仓库根目录更新索引。
 
 ```bash
-hugo --source blog --minify --cleanDestinationDir
+python3 scripts/render_posts.py hugo --minify --cleanDestinationDir
 npm run build:search
 ```
 
@@ -614,7 +620,7 @@ python3 -m pytest -q --ignore=tests/e2e
 ```bash
 npm ci --ignore-scripts
 npm run build:css
-hugo --source blog --minify --cleanDestinationDir
+python3 scripts/render_posts.py hugo --minify --cleanDestinationDir
 npm run build:search
 python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
 ```
