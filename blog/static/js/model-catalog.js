@@ -115,11 +115,11 @@
   function flatten(data, specs = {}) {
     const records = [];
     for (const [vendor, sheet] of Object.entries(data)) {
-      const channel = vendor === "OpenRouter";
+      const channel = vendor === "OpenRouter", reviewed = vendor === "Reviewed";
       const origin = channel ? "https://openrouter.ai/" : "https://huggingface.co/";
       const source = channel ? "channel" : "publisher";
       for (const entry of sheet.items) {
-        const id = channel ? entry.id : entry;
+        const id = channel || reviewed ? entry.id : entry;
         if (!/^[\w~-][\w.~-]*\/[\w~-][\w.:~-]*$/.test(id) || id.includes("..")) throw Error("invalid ID");
         const separator = id.indexOf("/");
         const prefix = id.slice(0, separator), name = id.slice(separator + 1);
@@ -138,6 +138,13 @@
           row.checked = sheet.checked;
           if (reference) row.card = reference;
         } else if (spec.effective) row.effective = spec.effective;
+        if (reviewed) {
+          if (!Number.isSafeInteger(entry.issue) || entry.issue <= 0 ||
+              !/^[a-f0-9]{40}$/.test(entry.revision)) throw Error("invalid review");
+          row.review = entry;
+          row.checked = entry.checked;
+          row.retained = entry.retained;
+        }
         records.push(row);
       }
     }
@@ -189,6 +196,15 @@
     const date = elem("small", (r.retained ? "沿用 " : "核验 ") + r.checked);
     if (r.retained) date.className = "retained";
     source.append(link, date);
+    if (r.review) {
+      const repo = elem("a", "核验版本 ↗");
+      repo.href = r.link + "/tree/" + r.review.revision;
+      repo.title = r.id + " · 仓库创建于 " + r.review.created;
+      const request = elem("a", "申请 #" + r.review.issue + " ↗");
+      request.href = "https://github.com/g5n-dev/ai-stack/issues/" + r.review.issue;
+      source.append(repo, document.createTextNode(" "), request);
+      if (r.review.task) params.append(elem("small", r.review.task));
+    }
     li.append(model, params, context, offer, source);
     return li;
   }

@@ -1,0 +1,36 @@
+name: 申请收录模型
+description: 提供发布方的公开模型卡，供 AI Stack 定期核验和收录
+title: "[模型收录] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        每份申请填写一个公开模型。请保留标题中的 `[模型收录]`。
+        数据刷新时，CI 会到 Hugging Face 核对仓库与版本。维护者确认归属后，模型进入模型库并随刷新更新。关闭申请可停止跟踪。
+        评测名次和价格由对应的官方数据源独立采集。申请内容公开，请勿填写密钥、个人联系信息或私有链接。
+  - type: input
+    id: model
+    attributes:
+      label: 模型 ID
+      description: 请填写完整的组织名和模型名，区分大小写与参数规格。
+      placeholder: Qwen/Qwen3.5-0.8B
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 发布方证明
+      description: 能够证明模型归属的官方网站、发布公告或官方仓库链接，供维护者核对。
+      placeholder: https://github.com/QwenLM/Qwen3.5
+    validations:
+      required: true
+  - type: input
+    id: benchmark
+    attributes:
+      label: 公开评测链接
+      description: 可选。请填写独立评测方收录该型号的页面地址。
+  - type: textarea
+    id: scope
+    attributes:
+      label: 型号与用途
+      description: 可选。可说明模态、尺寸、与同系列其他版本的区别及官方价格页。

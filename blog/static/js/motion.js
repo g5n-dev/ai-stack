@@ -62,9 +62,8 @@
     enabled = value;
     root.dataset.motion = enabled ? "on" : "off";
     const action = enabled ? "暂停动效" : "开启动效";
-    const hero = document.querySelector(".particle-toggle");
     toggles.forEach((button) => {
-      button.hidden = Boolean(hero && button.closest("[data-site-header]"));
+      button.hidden = false;
       button.title = action + " · 全站生效";
       button.setAttribute("aria-label", action + "（全站）");
       button.querySelector("span").textContent = action;

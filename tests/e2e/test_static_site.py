@@ -708,17 +708,21 @@ def test_model_board_distinguishes_rechecked_scores_on_small_screens(
     expect(page.locator("#rank-caption")).to_contain_text(label)
     expect(page.locator("#rank-source")).to_contain_text("分数核验 " + board["checked"])
     expect(page.locator('[data-sort="price"]')).to_be_visible()
+    expect(page.locator(".pulse-hero [data-motion-toggle]")).to_have_count(0)
+    expect(page.locator(".model-request")).to_have_attribute(
+        "href", "https://github.com/g5n-dev/ai-stack/issues/new?template=model.yml"
+    )
     # The CSS arrives in the initial page. The annual stylesheet stays lazy.
     assert not page.locator('head link[rel="stylesheet"]').count()
     for width in (320, 360, 390, 760):
         page.set_viewport_size({"width": width, "height": 740})
         assert page.evaluate("""() => {
-          const toggle = document.querySelector('.particle-toggle').getBoundingClientRect();
+          const button = document.querySelector('.model-request').getBoundingClientRect();
           const text = new Range();
           text.selectNodeContents(document.querySelector('.pulse-hero .site-page-lead'));
           return document.documentElement.scrollWidth <= innerWidth &&
-            [...text.getClientRects()].every(r => r.right <= toggle.left ||
-                r.bottom <= toggle.top || r.top >= toggle.bottom);
+            [...text.getClientRects()].every(r => r.right <= button.left ||
+                r.bottom <= button.top || r.top >= button.bottom);
         }"""), width
 
 
@@ -3277,10 +3281,10 @@ def test_keyword_chart_evidence_and_comparison_links(
         expect(page.locator("[data-kw-highlights] button")).to_have_count(0)
         return
     expect(page.locator("[data-kw-body]")).to_be_visible()
-    expect(page.locator(".particle-toggle")).to_have_attribute("aria-label", "开启动效（全站）")
-    page.locator(".particle-toggle").click()
-    expect(page.locator(".particle-toggle")).to_have_attribute("aria-label", "暂停动效（全站）")
-    page.locator(".particle-toggle").click()
+    expect(page.locator(".site-header__motion")).to_have_attribute("aria-label", "开启动效（全站）")
+    page.locator(".site-header__motion").click()
+    expect(page.locator(".site-header__motion")).to_have_attribute("aria-label", "暂停动效（全站）")
+    page.locator(".site-header__motion").click()
     assert _basic_wcag_violations(page) == []
 
     page.locator(".kw-focus").first.click()
@@ -3381,14 +3385,14 @@ def test_motion_is_opt_in_for_reduced_motion_and_survives_navigation(
     page.goto(site_url + "/", wait_until="networkidle")
     expect(page.locator("html")).to_have_attribute("data-motion", "off")
     assert not _canvas_moves(page, "[data-particles]")
-    page.locator(".particle-toggle").click()
+    page.locator(".site-header__motion").click()
     assert _canvas_moves(page, "[data-particles]")
     page.goto(site_url + "/search/", wait_until="networkidle")
     expect(page.locator(".site-header__motion")).to_have_accessible_name("暂停动效（全站）")
     assert _canvas_moves(page, "[data-particles]")
     page.locator(".site-header__motion").click()
     page.goto(site_url + "/tags/", wait_until="networkidle")
-    expect(page.locator(".particle-toggle")).to_have_accessible_name("开启动效（全站）")
+    expect(page.locator(".site-header__motion")).to_have_accessible_name("开启动效（全站）")
     assert not _canvas_moves(page, "[data-particles]")
 
 
@@ -3401,8 +3405,9 @@ def test_solar_banner_respects_mobile_snapshot_and_motion(page: Page, site_url: 
     expect(canvas).to_have_attribute("aria-hidden", "true")
     status = page.locator(".trend-hero__status")
     stamp = status.inner_text()
-    toggle = page.locator(".particle-toggle")
-    assert status.evaluate("el => el.getBoundingClientRect().right") < toggle.bounding_box()["x"]
+    toggle = page.locator(".site-header__motion")
+    expect(page.locator(".trend-hero [data-motion-toggle]")).to_have_count(0)
+    assert status.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
     assert canvas.evaluate(
         """el => {
             const c = el.getContext('2d');
@@ -3485,9 +3490,10 @@ def test_matrix_motion_does_not_move_the_data_and_keyboard_links_to_rows(
     expect(page.locator("html")).to_have_attribute("data-motion", "on")
     assert _canvas_moves(page, ".trend-matrix-light")
     assert not _canvas_moves(page, "#trend-matrix")
-    page.locator(".trend-stage__motion").click()
+    expect(page.locator(".trend-stage__actions [data-motion-toggle]")).to_have_count(0)
+    page.locator(".site-header__motion").click()
     assert not _canvas_moves(page, ".trend-matrix-light")
-    expect(page.locator(".particle-toggle")).to_have_accessible_name("开启动效（全站）")
+    expect(page.locator(".site-header__motion")).to_have_accessible_name("开启动效（全站）")
     matrix.focus()
     page.keyboard.press("ArrowRight")
     linked = page.locator(".trend-card__button.is-linked")

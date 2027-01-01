@@ -80,18 +80,6 @@
 .pulse-facts strong { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--pulse-text); }
 .pulse-facts a:hover { color: var(--pulse-cyan); }
 .pulse-stamp { position: absolute; right: 106px; bottom: 18px; color: var(--pulse-muted); font: 400 var(--site-meta-size)/var(--site-meta-line-height) var(--site-font-mono); }
-.particle-toggle {
-  position: absolute;
-  bottom: 9px;
-  right: 0;
-  height: 32px;
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-}
-@media (max-width: 680px) {
-  .particle-toggle { padding: 0; width: 36px; height: 36px; bottom: 8px; }
-  .particle-toggle span { display: none; }
-}
 .kw { margin: 22px 0 28px; color: var(--pulse-text); font-size: 13px; }
 .kw-heading, .home-section-title, .kw-caption, .kw-baseline, .kw-tools, .kw-chips, .kw-route, .kw-tabs {
   display: flex;
@@ -436,7 +424,7 @@
   .kw-plot text { font-size: 10px; }
 }
 @media (hover:none) and (pointer:coarse) {
-  .particle-toggle, .kw-periods button, .kw-switch button, .kw-add { min-height: 36px; }
+  .kw-periods button, .kw-switch button, .kw-add { min-height: 36px; }
 }
 
 .topic-page .site-page-lead { color: var(--pulse-copy); }

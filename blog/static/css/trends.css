@@ -737,12 +737,6 @@
   color: rgb(var(--trend-danger));
 }
 
-.trend-workbench[data-view="list"] .trend-stage__motion { display: none; }
-@media (max-width: 900px) {
-  .trend-stage__motion { min-height: 44px; min-width: 44px; padding: 0; }
-  .trend-stage__motion span { display: none; }
-}
-
 .trend-empty,
 .trend-detail__placeholder {
   padding: 34px 18px;

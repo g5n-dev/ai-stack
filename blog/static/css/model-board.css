@@ -1,6 +1,29 @@
 .model-page [hidden] { display: none !important; }
 .model-page .site-shell { padding-bottom: 40px; }
 .model-page .pulse-hero { min-height: 148px; padding-block: 17px; }
+.model-page .pulse-hero__copy { width: 100%; }
+.model-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.model-request {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: #91ffea;
+  border: 1px solid #388f89;
+  background: linear-gradient(115deg, #10343d, #0b1a2d);
+  box-shadow: inset 0 1px #b3fff429, 0 0 20px #26e5c516;
+  font: var(--site-item-font);
+  white-space: nowrap;
+}
+.model-request:is(:hover, :focus-visible) { border-color: var(--pulse-cyan); color: #fff; }
 .rank-controls, .rank-heading, .rank-caption,
 .rank-outbound, #rank-more, .rank-score {
   display: flex;
@@ -833,7 +856,8 @@
 @media (max-width: 759px) {
   .model-page .pulse-hero { min-height: 126px; }
   .model-page .pulse-hero__copy { min-width: 0; }
-  .model-page .site-page-lead { padding-inline-end: 44px; text-wrap: balance; }
+  .model-page .site-page-lead { text-wrap: balance; }
+  .model-request { padding: 0 10px; min-height: 40px; }
   .rank-task button { min-height: 25px; gap: 2px; }
   .rank-unit { font-size: var(--site-meta-size); }
   .rank-task { gap: 3px; padding: 9px 9px 1px; }
@@ -888,8 +912,6 @@
   .rank-winner__result b { font-size: 16px; }
 }
 @media (max-width: 359px) {
-  .model-page .particle-toggle { top: 16px; bottom: auto; }
-  .model-page .site-page-lead { padding-inline-end: 0; }
   .rank-task { padding-inline: 6px; }
   .rank-task a { grid-column: 1 / -1; }
   .rank-task .rank-stamp.retained { grid-column: 1 / -1; text-align: left; padding-bottom: 5px; max-inline-size: none; }
