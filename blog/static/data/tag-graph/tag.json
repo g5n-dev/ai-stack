@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T10:50:50Z",
+  "generated_at": "2027-01-01T00:33:20Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -9924,7 +9924,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1017,
+      "article_count": 1018,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12933,7 +12933,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 105,
+      "article_count": 106,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",

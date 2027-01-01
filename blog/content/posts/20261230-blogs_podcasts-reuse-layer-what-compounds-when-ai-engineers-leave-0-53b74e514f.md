@@ -29,7 +29,7 @@ external_url: https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-com
 scenarios: ["AI 编程"]
 reading_hint: {"digest": "10c3b0c591a0221aff6c5706c361d6752dea39af640ccf479c727a0ddc9f017e", "spans": [[1492, 274]], "article": {"version": "source-article-v1", "spans": [[379, 175], [555, 153], [709, 36], [746, 72], [819, 234], [1054, 158], [1217, 55], [1273, 56], [1330, 58], [1389, 49], [1439, 52], [1492, 274]], "breaks": [1, 4, 6, 9, 12], "relations": [[4, "method", 76, 13], [5, "method", 36, 8], [11, "method", 0, 8]], "perspective": {"key": "shared_tools", "rows": [4, 4], "digest": "e636da95af5f0b34b77cc3fcf93633e771c8b0da75caf88b8cea7e26823aa184"}, "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18", "digest": "c93839c754af9dda30c8d2f2aff0c419ee453f8dad79d155f96393e46b515763"}}
 parent_observation_id: null
-last_seen_at: 2026-12-31T00:00:00Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息

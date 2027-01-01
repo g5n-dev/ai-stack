@@ -29,7 +29,7 @@ description: "当前保存的是 RSS 或来源节选，不代表原文全文。�
 external_url: https://latent.space/p/ainews-alibaba-ships-the-3-image-model-and-the-1-tts-model-qwen-image-3-5-and-qwen-audio-4-but-no-lo
 reading_hint: {"digest": "ece2e015cceff719920eccaefab42e1c521f372d5b7a213825391d15172a58b2", "spans": [[578, 113]]}
 parent_observation_id: null
-last_seen_at: 2026-12-31T10:49:57.622516Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息

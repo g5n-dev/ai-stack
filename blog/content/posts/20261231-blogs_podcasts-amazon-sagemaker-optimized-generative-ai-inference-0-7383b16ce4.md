@@ -29,7 +29,7 @@ description: "当前保存的是 RSS 或来源节选，不代表原文全文。�
 external_url: https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters
 reading_hint: {"digest": "65bf0d825cbb11aed49d4f0d7d83aa646e386e55dd3801840c75ba2eb20db9e4", "spans": [[1986, 164]], "branches": [["20260917-blogs_podcasts-fault-tolerant-distributed-training-on-amazon-eks--0-323f63404b", "f7e0eeb2204ff5e0f8eacc5c626af113711f3c3b9c156f6cde5dffacf0cb5ec8", "分布式训练"], ["20260616-blogs_podcasts-parallelize-speculative-decoding-with-p-eagle-on-a-0", "3f1a9b8f5e74f2ea578bf9a1a97003cfb25d8320587c42aa032e324b8546b13e", "推理加速"]], "article": {"version": "source-article-v1", "spans": [[177, 145], [323, 290], [614, 207], [822, 59], [882, 193], [1076, 124], [1205, 229], [1435, 376], [1816, 169], [1986, 164]], "breaks": [2, 4, 6, 7, 8, 10], "relations": [[0, "method", 122, 4]], "perspective": {"key": "test_conditions", "rows": [1, 1], "digest": "9d56fbb5385a17dfcad05f1fb588059a7409d34a2f246b099c614a605729e065"}, "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18", "digest": "1c0bf40f8492254c03ccd27d80881f59cbb57ea326bd42a06ff6739dccc42944"}}
 parent_observation_id: null
-last_seen_at: 2026-12-31T02:40:25.673295Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息
