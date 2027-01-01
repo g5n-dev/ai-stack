@@ -162,7 +162,20 @@
       card.dataset.kind = event?.kind || "empty";
       card.getAnimations?.().forEach(a => a.cancel());
       byId("event-title").textContent = event ? event.model || event.entry.name : "本期无匹配型号";
-      byId("event-kind").textContent = event ? kinds[event.kind] : "暂无记录";
+      const kind = byId("event-kind");
+      kind.textContent = event ? kinds[event.kind] : "暂无记录";
+      // Use the full published roster. Opening a top-N window or changing
+      // the tracked family cannot turn a model into a new entrant.
+      if (event && ["debut", "rise", "pass"].includes(event.kind) && event.tick > 0) {
+        const before = stats.frames[event.tick - 1], now = stats.frames[event.tick];
+        const prior = before.find(e => e.row === event.entry.row);
+        const gap = Date.parse(stats.dates[event.tick]) - Date.parse(stats.dates[event.tick - 1]);
+        const was = prior?.rank ?? (event.kind === "debut" ? 0 : null);
+        if (before.length >= 10 && now.length >= 10 && gap <= 45 * 86400000 &&
+            root.AIStackInsights.rankMotion(was, event.entry.rank)) {
+          kind.append(byId("horse-template").content.cloneNode(true), node("span", "黑马"));
+        }
+      }
       byId("event-date").textContent = event ? dateOf(event, stats) : stats.dates[state.tick];
       const note = byId("event-note");
       note.textContent = event ? explain(event, format) : "可拖动时间轴查看相邻日期。";

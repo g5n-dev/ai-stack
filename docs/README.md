@@ -10,7 +10,7 @@
 - [配置](#配置)
 - [内容与历史质量](#内容与历史质量)
 - [搜索与热词](#搜索与热词)
-- [模型榜单](#模型榜单) · [周榜和年度走势](#周榜和年度走势) · [规格与费用](#规格与费用) · [分享筛选条件](#分享筛选条件) · [评测同步](#评测同步)
+- [模型榜单](#模型榜单) · [能力雷达与开放程度](#能力雷达与开放程度) · [周榜和年度走势](#周榜和年度走势) · [规格与费用](#规格与费用) · [分享筛选条件](#分享筛选条件) · [评测同步](#评测同步)
 - [趋势洞察](#趋势洞察)
 - [动态知识图谱](#动态知识图谱)
 - [终端命令](#终端命令)
@@ -239,7 +239,7 @@ python3 scripts/verify_lineage.py --verify-hashes
 
 ## 模型榜单
 
-[模型榜单](https://ai-stack.site/models/)打开时先展示公开评测。19 项评测各自排名。点选指标，再点前三席或列表中的模型查看资料与文章。按名称匹配时保留版本号，只有同系列或同任务的背景材料时会单独注明。评测列表每页 25 项，可展开全部。按型号查找或按成本排序时保留原名次，前三席始终按评测成绩展示。
+[模型榜单](https://ai-stack.site/models/)打开时先展示公开评测。38 项评测各自排名。点选指标，再点前三席或列表中的模型查看资料与文章。按名称匹配时保留版本号，只有同系列或同任务的背景材料时会单独注明。评测列表每页 25 项，可展开全部。按型号查找或按成本排序时保留原名次，前三席始终按评测成绩展示。
 
 点「跨榜查型号」，或在榜单上方的搜索框输入 [opus5.6](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter) 或 [Fable](https://ai-stack.site/models/?board=arena&q=Fable#rank-filter)。搜索忽略空格和大小写，按任务分组。即使当前榜没有记录，仍会显示其他评测的结果。总参数或激活量条件对分组结果同样生效，按成本排序只影响当前列表。
 
@@ -251,13 +251,33 @@ LLM 与推理页面还提供 [Artificial Analysis 智能指数](https://artifici
 
 | 方向 | 来源和指标 | 怎么读 |
 | --- | --- | --- |
-| LLM 与推理 | [Arena](https://arena.ai/leaderboard/chat/text) 对话、中文对话，[斯坦福 HELM Lite](https://crfm.stanford.edu/helm/lite/latest/#/leaderboard) 平均胜率，[ARC-AGI-2](https://arcprize.org/leaderboard) 解题得分 | 区分用户偏好、模型间胜率与抽象推理得分。 |
-| 语音 | [Open ASR](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) 中文字错率、英文词错率，[Open TTS](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) 中文与英文合成错误率 | 均为越低越好。中文识别取多语言表的 Chinese 列重排。合成按语言分别筛选，关闭声音克隆，衡量能否听清原稿。 |
-| 多模态 | [MMMU-Pro](https://mmmu-benchmark.github.io/#leaderboard) 综合准确率，[Arena](https://arena.ai/leaderboard/chat/vision) 看图问答、文生图、图片编辑 | 图文推理去除人类、随机基线和明确标注工具辅助的提交。图片编辑比较同一张图上的修改效果。 |
+| LLM 与推理 | [Arena](https://arena.ai/leaderboard/chat/text) 对话、中文对话，[斯坦福 HELM Lite](https://crfm.stanford.edu/helm/lite/latest/#/leaderboard) 平均胜率，[ARC-AGI-2](https://arcprize.org/leaderboard) 解题得分，[AllenAI RewardBench 2](https://huggingface.co/spaces/allenai/reward-bench) 奖励模型与生成式评审 | 区分用户偏好、模型间胜率与抽象推理得分。 |
+| 语音 | [Open ASR](https://huggingface.co/spaces/hf-audio/open_asr_leaderboard) 中文字错率、英文短音频与长音频词错率，[Open TTS](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) 中文与英文合成错误率 | 均为越低越好。中文识别取多语言表的 Chinese 列重排。合成按语言分别筛选，关闭声音克隆，衡量能否听清原稿。 |
+| 多模态 | [MMMU-Pro 和 MMMU 六科测试集](https://mmmu-benchmark.github.io/#leaderboard) 综合准确率，[Arena](https://arena.ai/leaderboard/chat/vision) 看图问答、文生图、图片编辑 | 图文推理去除人类、随机基线和明确标注工具辅助的提交。图片编辑比较同一张图上的修改效果。 |
 | 视频 | Arena [文生视频](https://arena.ai/leaderboard/video/text-to-video)、[图生视频](https://arena.ai/leaderboard/video/image-to-video)、[视频编辑](https://arena.ai/leaderboard/video/video-edit) | 三种任务各自比较用户偏好。保留模型名中的输出规格，按条列出美元成本中位数。 |
+| 视频质量 | [VBench 团队实测](https://huggingface.co/spaces/Vchitect/VBench_Leaderboard) 的 1.0、2.0、I2V 和 Long 四份表 | 分别查看主体与背景一致性、物理与常识、首帧还原和长视频表现。每套评测取各自总分。 |
 | 编程与智能体 | [SWE-bench Verified](https://www.swebench.com/) 问题解决率，[Arena](https://arena.ai/leaderboard/agent) 网页开发、智能体任务，[ARC-AGI-3](https://arcprize.org/leaderboard) 交互得分 | 代码修复限定 mini-SWE-agent 且无警告，保留推理配置。交互推理取 Standard 列。 |
+| 文本判别 | [C-MTEB](https://github.com/FlagOpen/FlagEmbedding/blob/master/research/C_MTEB/README.md#24-classification) 和 [Google BERT](https://github.com/google-research/bert) | 前者取中文分类九项均值，后者按 SST-2 情感分类准确率排序。 |
+| 视觉识别 | TorchVision 的 [ImageNet-1K](https://docs.pytorch.org/vision/stable/models.html#table-of-all-available-classification-weights)、[COCO](https://docs.pytorch.org/vision/stable/models.html#table-of-all-available-object-detection-weights) 和 [Kinetics-400](https://docs.pytorch.org/vision/stable/models.html#table-of-all-available-video-classification-weights) | 图像分类和动作识别看 Top-1，检测框看 mAP。参数量和计算量是资源指标。 |
+| 语音判别 | [HEAR](https://hearbenchmark.com/hear-leaderboard.html) 与 [SUPERB 表 2](https://arxiv.org/pdf/2105.01051v4#page=4) | 指令识别看 Speech Commands Full，说话人识别看 SID。语种、意图或情感分项按各自原表读取。 |
+| Google | [Gemma 4](https://gemma.ai/models/gemma-4/model-card/)、[Gemma 3 指令模型](https://gemma.ai/models/gemma-3/)、[SigLIP 2](https://github.com/google-research/big_vision/blob/main/big_vision/configs/proj/image_text/README_siglip2.md) 和 [DeepMind FACTS 表 1](https://storage.googleapis.com/deepmind-media/FACTS/FACTS_benchmark_suite_paper.pdf#page=2) | 两份 Gemma 表各按 MMLU Pro 排序。SigLIP 2 看零样本分类与双向检索。FACTS 的四项分别评估依据材料作答、图文事实、已有知识与搜索。 |
 
 [站内热度](https://ai-stack.site/models/?board=heat)与[搜索](https://ai-stack.site/search/)的模型热度使用相同的趋势快照。按标题和已核对的主题词匹配[系列名称](../blog/data/model_series.yaml)，同名产品计入系列，一篇文章对同一系列只计一次。单独出现 OpenAI 或 Anthropic 不计入 GPT 或 Claude。切换 7 天或 30 天可查看提及篇数、较前一个等长周期的增减和文章原文要点。
+
+### 能力雷达与开放程度
+
+在[中文对话榜](https://ai-stack.site/models/?board=arena-zh&q=Qwen&license=open&model=Qwen3.8-27B&radar=languages&peer=DeepSeek-V3.2#rank-access)点一个型号，选择「语言」，再选同榜对手。实线和虚线分别代表当前与对照型号。点轴端或用键盘聚焦可以读原始分，展开「原始分项」可查样本数和方向。「分项来源」链接到对应的原始资料。看视频还可以试试 [VBench 2.0](https://ai-stack.site/models/?board=vbench2) 的物理表现和常识。
+
+- **同榜百分位**按每一轴实际有值的全部记录计算。设有 N 条成绩，按从差到好排列，占据第 i 至 j 位的并列项取 `100 × ((i + j) / 2 − 1) / (N − 1)`，第一位从 1 计。错误率和成本越低越好。筛选型号、规格、名次变化或开放程度不会改变分母。图形面积不参与排名。
+- **缺测**保留为空。数值零是有效分数。某轴只有一个样本时只显示原值。当前型号在同一组有至少三项可比值才画图，对照缺项处断开。点「对比成本」可把该榜实际公布的 P50 加入图中。恰好有两项可比成绩且存在同榜成本时，默认显示「表现与成本」，可随时移除成本轴。语音识别按各测试集列出错误率，视觉模型注明资源轴。各轴的含义、单位和方向见[分项配置](../blog/data/model_radar.yaml)。
+- **筛选矩阵**在评测页按任务与开放程度排列，在[模型库](https://ai-stack.site/models/?board=catalog&band=32&license=open)按总参数区间与开放程度排列。数字表示满足其他筛选条件的记录数。点击所需单元格即可切换组合。切换任务、视角和矩阵选项时，边框沿按钮移动。全站暂停动效或系统选用减少动态效果时直接切换。
+
+| 标记 | 判断依据 |
+| --- | --- |
+| 开源许可 | 来源明确标注 Apache 2.0、MIT 等许可。描述对象限于标注的权重或模型，不据此推断训练代码、语料或完整流程也已公开。 |
+| 开放权重 | 核验到模型权重，或原榜明确标为开放。可能受自定义协议、研究用途、申请或条款确认的限制。点击标签核对具体版本。 |
+| 闭源或未开放权重 | 评测榜采用原表的 Proprietary 标注。模型库的「未开放权重」只代表平台将该路由标为未开放，两者分别列明来源。 |
+| 待核实 | 缺少可用证据、只有代码仓库或同名不同版本，均保留待核实状态。 |
 
 ### 周榜和年度走势
 
@@ -270,6 +290,8 @@ LLM 与推理页面还提供 [Artificial Analysis 智能指数](https://artifici
 | 年度走势 | 每年至少需要两期可比记录，默认打开最近一个满足条件的年份。可切换同场竞速、分数爬坡和名次曲线。 | 点角色或右侧型号锁定。拖时间轴、左右滑动或按方向键逐期读数。Home 和 End 到首末期，Esc 回到筛选结果的末期。 |
 
 **新上榜**表示本次对比的前一期没收录这条记录。它可能是新版本，也可能刚恢复参评。当多个配置同名且没有稳定标识时，不推断谁超过了谁。原榜有并列规则时保留并列。按价格、参数或升降筛选均不重新编号。
+
+**本期黑马**只在前后两份完整榜单分别至少有十条记录时判断。上期未列、本期进入前三，或从十名外上升至少五名进入前十，都可以触发。按原榜顺序展示符合条件的第一项。点击[文生视频榜的小马](https://ai-stack.site/models/?board=video&period=week#rank-movement)可查看对应型号。年度回放沿用同一升幅规则。
 
 [年榜](https://ai-stack.site/models/?board=arena&period=year&year=2026#rank-movement)默认每期展示 20 款，可以改为 10 或 50 款。系列较多时默认开启「每系一款」，每期各系列保留原榜名次最高的型号，无法识别系列的型号单列。想同时看一个系列的多个版本，关闭「每系一款」。图下的完整列表仍代表最新一期。
 
@@ -285,7 +307,7 @@ LLM 与推理页面还提供 [Artificial Analysis 智能指数](https://artifici
 
 ### 规格与费用
 
-[模型库](https://ai-stack.site/models/?board=catalog)分别收录发布方在 Hugging Face 的公开仓库和 [OpenRouter 接口](https://openrouter.ai/api/v1/models)列出的模型及路由。相同型号的不同版本、量化方式或供应渠道均可能单独出现。输入型号、选择发布方或点击参数区间可缩小范围，例如 [Qwen 0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&size=0.8B) 和 [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B)。区间含下限、不含上限。例如 7B 计入 7–14B。分布统计在选择总参数前按其余条件计算。可同时限定总量和激活量，点击型号可检索相关文章，点击来源可核对原始记录。
+[模型库](https://ai-stack.site/models/?board=catalog)分别收录发布方在 Hugging Face 的公开仓库和 [OpenRouter 接口](https://openrouter.ai/api/v1/models)列出的模型及路由。相同型号的不同版本、量化方式或供应渠道均可能单独出现。输入型号、选择发布方或点击参数区间可缩小范围，例如 [Qwen 0.8B](https://ai-stack.site/models/?board=catalog&org=Qwen&size=0.8B) 和 [DeepSeek 激活 37B](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B)。区间含下限、不含上限。例如 7B 计入 7–14B。指定精确总量时，矩阵只统计这一规格的记录。可同时限定总量和激活量，点击型号可检索相关文章，点击来源可核对原始记录。
 
 M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标称值。对[已核查的型号](../blog/data/model_sizes.json)优先采用发布方模型卡并链接到指定版本。主干、有效、预填充激活、解码激活等单独标明。只有激活量时不会反推总参数。评测表有独立的 Size 字段时使用榜单口径。
 
@@ -323,6 +345,8 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 | 页面 | 参数 | 例子 |
 | --- | --- | --- |
 | 公开评测 | `board` 选择[任务](../blog/data/model_tasks.yaml)，`q` 查找型号。可按 `size` 或 `active` 筛选。支持成本的榜单可选 `sort=price`。 | [以成本排列文生视频](https://ai-stack.site/models/?board=video&sort=price) |
+| 矩阵 | `license` 可取 `open`、`weights`、`closed`、`unknown`。模型库 `band` 可用区间下限（B）、`small` 或 `unknown`，精确规格优先。 | [32B 至 70B 的开源许可记录](https://ai-stack.site/models/?board=catalog&band=32&license=open) |
+| 雷达 | `model` 和 `peer` 选择同榜的两个配置，`radar=languages` 打开语言分组，`p50=1` 在有同榜成本资料时添加成本轴，`p50=0` 关闭成本轴。 | [九语种对照](https://ai-stack.site/models/?board=arena-zh&q=Qwen&license=open&model=Qwen3.8-27B&radar=languages&peer=DeepSeek-V3.2#rank-access) |
 | 周榜与年度图 | `period=week`、`recent`、`year` 对应三个时段。`move` 可选 `up`、`down`、`new`、`same`。年榜可用 `year` 选年份，`chart` 可选 `race`、`score`、`rank`。 | [上升项](https://ai-stack.site/models/?board=arena&period=week&move=up#rank-filters) · [名次曲线](https://ai-stack.site/models/?board=arena&period=year&chart=rank#rank-movement) |
 | 年榜筛选 | `track` 搜型号，可用逗号分隔。用 `series` 选系列、`tier` 选版本，`top` 选 10、20 或 50。`sota=1` 看刷新过年内纪录的型号，`unique=1` 每系取一款，`unique=0` 看多个版本。 | [GLM 各版本](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=GLM-5&unique=0#rank-movement) · [每系一款](https://ai-stack.site/models/?board=arena&period=year&year=2026&chart=score&unique=1#rank-movement) |
 | 同场追踪 | `watch` 追踪系列并保留对手，`chapter` 可选 `duel`、`arrival`、`power`、`feature`、`sunset`、`report`。选中公告时 URL 还会保存 `event`。同一天同类事件有多条时，保留完整链接里的型号。 | [追踪 GLM](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM#rank-movement) · [千问实时语音](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=feature&event=2026-09-21.voice#rank-movement) |
@@ -332,7 +356,11 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 
 ### 评测同步
 
-[Build and Deploy](../.github/workflows/deploy.yml) 的定时数据刷新和勾选 `refresh_data` 的手动刷新在只读校验任务中运行 [同步脚本](../scripts/model_benchmarks.py)。同一来源能共用的响应只读取一次。Open TTS 按两种语言各读取一次界面返回的公开成绩，不生成语音。普通推送、PR 和静态构建使用仓库中的[成绩快照](../blog/data/model_benchmarks.json)，浏览器不向评测站发起后台请求。
+[Build and Deploy](../.github/workflows/deploy.yml) 的每小时第 17 分钟计划刷新和勾选 `refresh_data` 的手动刷新在只读校验任务中运行 [同步脚本](../scripts/model_benchmarks.py)。同一来源能共用的响应只读取一次。Open TTS 按两种语言各读取一次界面返回的公开成绩，不生成语音。普通推送、PR 和静态构建使用仓库中的[成绩快照](../blog/data/model_benchmarks.json)，浏览器不向评测站发起后台请求。
+
+[官方分项采集](../scripts/model_dimensions.py)按表头、评测版本和最低完整条数校验。SUPERB 和 FACTS 的指定论文只在 SHA-256 与已核验版本相同时使用，联网刷新需要 `pdftotext`（Debian 和 Ubuntu 的 `poppler-utils`）。[权重核验](../scripts/model_access.py)检查发布方仓库的权重文件、许可、访问条件和提交版本。不能凭相同的系列名把模型卡移给别的尺寸或配置。
+
+[Arena 分项采集](../scripts/arena_dimensions.py)用项目锁定版本的 PyArrow 读取官方数据集。最多并发三个请求，单轮预算 75 秒。比对整表的有序名称和成绩后，才关联该版本的分项。视频允许原榜截止日的后一天发布，前提是全表逐行相符。重名无法消歧、缺少类别或样本不足时不补值。来源更新失败时只复用仍然匹配日期和整张榜单的分项。
 
 在已安装项目依赖的仓库根目录，先**离线校验**快照。下面的命令不更新文件。
 
@@ -411,14 +439,14 @@ python3 -m crawler.model_events --check
 
 ```bash
 python3 -m pytest -q tests/test_model_benchmarks.py tests/test_model_prices.py tests/test_model_catalog.py tests/test_model_events.py tests/test_model_cheers.py
-node --test tests/js/test_model_board.mjs
+node --test tests/js/test_model_board.mjs tests/js/model-insights.mjs
 ```
 
 ### 榜单历史与静态构建
 
 [界面验收和性能对照](../design-qa.md#模型榜单首屏复测)包含手机端的首屏、排序、换角色和离屏绘制测试。
 
-构建 `/models/` 时，Hugo 按原有顺序把四份本地样式写进页面。可以先绘制标题与导航，再解析较大的成绩表。构建前需要执行 `npm run build:css`。名次、角色和外部文本均不进入样式。年榜资源仍按需加载，其他页面复用带版本号的公共样式。
+构建 `/models/` 时，Hugo 按原有顺序把六份本地样式写进页面。可以先绘制标题与导航，再解析较大的成绩表。构建前需要执行 `npm run build:css`。名次、角色和外部文本均不进入样式。年榜资源仍按需加载，其他页面复用带版本号的公共样式。
 
 2026 年 12 月 30 日的版本中，19 项任务有 15 项可比较最近两期，其中 10 项还可比较上周。其余任务继续显示本期分数。对话偏好和网页开发的年度曲线分别有 99 期、113 期。有些任务只有两次观测，横轴只覆盖这两次发布。
 

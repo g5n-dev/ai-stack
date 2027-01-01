@@ -36,8 +36,8 @@
   {{- end -}}
   {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
-    "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-catalog.js" "model-prices.js" "model-updates.js" "model-board.js" "particles.js")) -}}
-  {{- $sheets := slice "tailwind.css" "style.css" "discovery.css" "model-board.css" "model-updates.css" -}}
+    "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-insights.js" "model-catalog.js" "model-prices.js" "model-updates.js" "model-board.js" "particles.js")) -}}
+  {{- $sheets := slice "tailwind.css" "style.css" "discovery.css" "model-board.css" "model-updates.css" "model-insights.css" -}}
   {{ partial "site-head.html" (dict "Page" . "Description" .Description "InlineModelStyles" $sheets
     "Scripts" (slice $bundle) "PrioritizeScripts" true "BundledMotion" true "ModelCheers" true) }}
   {{ partial "section-breadcrumb.html" . }}
@@ -91,7 +91,7 @@
     <template id="rank-reading">__AI_STACK_MODEL_READING__{{ sha256 (readFile "data/model_benchmarks.json") }}</template>
     {{ partial "model-updates.html" . }}
     {{ partial "rank-awards.html" . }}
-    <div id="rank-board" data-scores="{{ $scores | jsonify }}"
+    <div id="rank-board" data-radar="{{ .Site.Data.model_radar | jsonify }}" data-scores="{{ $scores | jsonify }}"
          data-catalog-runtime="{{ "js/search.js" | relURL }}?v={{ md5 (readFile "static/js/search.js") }}"
          data-cheers="{{ .Site.Data.model_cheers | jsonify }}"
          data-cheer-counts="{{ (.Site.Data.model_cheer_counts | default dict) | jsonify }}"
@@ -129,6 +129,8 @@
           </button>
         </div>
         <template id="rank-year-template">{{ partial "model-year.html" . }}</template>
+        {{ partial "model-dark-horse.html" . }}
+        <button class="rank-surprise" type="button" id="rank-surprise" aria-controls="rank-detail" hidden>查看本期黑马</button>
         <div id="rank-lanes" class="rank-lanes" role="group" aria-label="按名次变化筛选，查看本期完整列表">
           {{- range slice "up" "down" "new" -}}
             <button type="button" class="rank-lane" data-move="{{ . }}" aria-controls="rank-rows"
@@ -189,6 +191,7 @@
         </div>
         <div class="rank-filters" id="rank-filters" role="group" aria-label="筛选名次变化" hidden></div>
         <div id="rank-picks" aria-label="查找常见系列" role="group"></div>
+        <div id="rank-access" class="access-matrix" hidden></div>
         <div id="rank-scope" aria-live="polite" aria-atomic="true" hidden>
           <strong id="rank-current"></strong>
           <button type="button" id="rank-jump" aria-controls="rank-matches" hidden>查看其他评测 ↓</button>
@@ -216,6 +219,8 @@
         </details>
       </section>
       <aside class="rank-detail" id="rank-detail" aria-labelledby="rank-model">
+        <div id="rank-primary" aria-live="polite" aria-atomic="true"></div>
+        <section id="rank-radar" class="ability" aria-label="能力分项与模型对照" hidden></section>
         <div id="rank-summary" aria-live="polite" aria-atomic="true"></div>
         <h3 class="rank-evidence-title" id="rank-evidence-title">关联文章</h3>
         <p id="rank-explanation"></p>

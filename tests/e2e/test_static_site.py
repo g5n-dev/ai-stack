@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Generator
 from contextlib import nullcontext
 from datetime import datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
 from html import escape
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -614,16 +615,21 @@ def test_model_boards_use_published_scores_and_local_evidence(page: Page, site_u
             page.locator("#rank-all").click()
         actual = page.locator(".rank-entry").evaluate_all(
             """rows => rows.map(row => [row.dataset.model,
-              row.querySelector('.rank-value').textContent, !!row.querySelector('small')])"""
+              row.querySelector('.rank-value').textContent, !!row.querySelector('small'),
+              row.querySelector('.rank-value').title])"""
         )
         assert len(actual) == len(expected)
-        for row, (name, value, annotated) in zip(expected, actual, strict=True):
+        for row, (name, value, annotated, source_score) in zip(expected, actual, strict=True):
             assert name == row["name"]
             assert annotated == bool(
                 row.get("author") or row.get("preliminary") or row.get("team_checked")
             )
             assert value.endswith("%") == (task["unit"] == "%")
-            assert float(value.replace(",", "").rstrip("%")) == row["score"]
+            exact = Decimal(str(row["score"]))
+            assert Decimal(source_score.rstrip("%")) == exact
+            assert Decimal(value.replace(",", "").rstrip("%")) == exact.quantize(
+                Decimal("0.0001"), rounding=ROUND_HALF_UP
+            )
         assert page.locator(".rank-winner__name").all_text_contents() == [
             r["name"] for r in expected[:3]
         ]
@@ -1521,7 +1527,9 @@ def test_model_first_load_and_reading_continuation(page: Page, site_url: str) ->
     assert not any("annual-chart" in path or "/pilots/" in path for path in requests)
     assert "/js/search.js" not in requests
     seed = page.locator("#rank-reading").evaluate("e=>JSON.parse(e.content.textContent)")
-    assert len(seed["index"]) == 19
+    assert set(seed["index"]) == set(
+        json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    )
     assert len(json.dumps(seed, ensure_ascii=False).encode()) < 9000
     expect(page.locator("#rank-links a")).to_have_count(len(seed["preview"]["docs"]))
     assert "暂时无法读取" not in page.locator("#rank-explanation").inner_text()
@@ -4473,3 +4481,233 @@ def test_tree_comet_respects_motion_and_leaves_text_clickable(page: Page, site_u
     expect(tree.locator("[data-grow],[data-spark]")).to_have_count(0)
     assert not _canvas_moves(page, ".tree-sparks")
     assert branch.evaluate("el => {const r=el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x+10,r.y+10))}")
+
+
+def test_model_radar_compares_language_values_and_matrix_preserves_positions(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    # Fix the facet values only in the served fixture. This stays meaningful
+    # if the next public export does not yet contain the matching breakdown.
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    _with_costs(board)
+    roster = board["rows"]
+    board["breakdown"] = {
+        "revision": "e" * 40,
+        "as_of": board["as_of"],
+        "rows": [
+            ["vendor", "MIT" if i % 2 else "Proprietary", *[1400 + j - i for j in range(25)]]
+            for i in range(len(roster))
+        ],
+    }
+    board["breakdown"]["rows"][1][11] = None
+    roster[0]["p50_usd"], roster[1]["p50_usd"] = 2, 0.5
+    _serve_scores(page, site_url, public_dir, scores)
+    page.goto(f"{site_url}/models/?board=arena")
+    radar = page.locator("#rank-radar")
+    expect(radar.locator(".web-main .web-dot")).to_have_count(8)
+    radar.locator(".ability-tabs button", has_text="语言").click()
+    expect(radar.locator(".web-main .web-dot")).to_have_count(9)
+    expect(radar.locator(".ability-readout")).to_contain_text("1,408")
+    expect(radar.locator(".ability-source")).to_have_attribute(
+        "href",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/"
+        + "e" * 40
+        + "/text_style_control",
+    )
+    radar.locator(".ability-choice").select_option("1")
+    expect(radar.locator(".web-peer .web-dot")).to_have_count(8)
+    expect(radar.locator(".web-peer polygon")).to_have_count(0)
+    expect(radar.locator(".ability-readout .ability-peer")).to_have_text("1,407")
+    dial = radar.get_by_role("slider", name="选择雷达分项", exact=False)
+    dial.press("Home")
+    dial.press("ArrowRight")
+    expect(dial).to_have_attribute("aria-valuenow", "2")
+    expect(dial).to_have_attribute("aria-valuetext", re.compile("缺测"))
+    expect(radar.locator(".ability-readout .ability-result")).to_have_text("1,409")
+    expect(radar.locator(".ability-readout .ability-peer")).to_have_text("—")
+    dial.press("End")
+    expect(dial).to_have_attribute("aria-valuenow", "9")
+    dial.press("Home")
+    expect(dial).to_have_attribute("aria-valuenow", "1")
+    radar.locator(".ability-info summary").click()
+    expect(radar.locator("tbody tr")).to_have_count(9)
+    expect(radar.locator("tbody tr").nth(1).locator("td").last).to_have_text(str(len(roster) - 1))
+    expect(radar.locator("tbody tr").nth(1).locator(".ability-peer")).to_have_text("—")
+    radar.locator(".ability-cost").click()
+    expect(radar.locator(".web-main .web-dot")).to_have_count(10)
+    expect(radar.locator("a.ability-caption")).to_have_attribute(
+        "href", "https://arena.ai/leaderboard/chat/text"
+    )
+    radar.locator(".ability-info summary").click()
+    cost = radar.locator("tbody tr").last
+    expect(cost).to_contain_text("成本")
+    expect(cost.locator(".ability-result")).to_have_text("$2")
+    expect(cost.locator(".ability-peer")).to_have_text("$0.5")
+    params = parse_qs(urlparse(page.url).query)
+    assert params["radar"] == ["languages"] and params["p50"] == ["1"]
+    assert params["peer"] == [roster[1].get("record", roster[1]["name"])]
+    page.reload()
+    expect(radar.locator(".ability-tabs [aria-pressed=true]")).to_have_text("语言")
+    expect(radar.locator(".web-peer .web-dot")).to_have_count(9)
+    expect(radar.locator(".ability-cost")).to_have_attribute("aria-pressed", "true")
+    cell = page.locator('#rank-access [data-slot="arena-open"]')
+    expect(cell).to_have_text(f"{len(roster) // 2:,}")
+    cell.click()
+    expect(cell).to_be_focused()
+    expect(cell).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".rank-entry").first).to_have_attribute("data-position", "2")
+    expect(page.locator("#rank-model")).to_have_text(roster[1]["name"])
+    assert parse_qs(urlparse(page.url).query)["license"] == ["open"]
+    page.reload()
+    expect(cell).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".rank-entry .model-permit").first).to_have_text("开源许可")
+    cell.click()
+    assert "license" not in parse_qs(urlparse(page.url).query)
+    page.locator('[data-slot="arena-zh-all"]').click()
+    expect(page.locator("#rank-board")).to_have_attribute("data-mode", "arena-zh")
+    for width in (320, 360, 430, 820, 961, 1024, 1260):
+        page.set_viewport_size({"width": width, "height": 780})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator("#rank-access").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    assert _basic_wcag_violations(page) == []
+
+
+def test_two_axes_need_a_verified_cost_to_show_a_tradeoff(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    _with_costs(board)
+    board["breakdown"] = {
+        "revision": "e" * 40,
+        "as_of": board["as_of"],
+        "rows": [
+            ["vendor", "MIT", 1440 - i, 1420 - i, *[None] * 23] for i in range(len(board["rows"]))
+        ],
+    }
+    board["rows"][0]["p50_usd"] = 0.03
+    board["rows"][1]["p50_usd"] = None
+    board["rows"][2]["p50_usd"] = 0.04
+    _serve_scores(page, site_url, public_dir, scores)
+    page.goto(f"{site_url}/models/?board=arena")
+    radar = page.locator("#rank-radar")
+    expect(radar.locator("h3")).to_have_text("表现与成本")
+    expect(radar.locator(".web-main .web-dot")).to_have_count(3)
+    expect(radar.locator("a.ability-caption")).to_contain_text("成本中位数")
+    radar.locator(".ability-cost").click()
+    expect(radar.locator(".ability-web")).to_have_count(0)
+    assert parse_qs(urlparse(page.url).query)["p50"] == ["0"]
+    page.reload()
+    expect(radar.locator(".ability-web")).to_have_count(0)
+    page.goto(f"{site_url}/models/?board=arena&p50=1")
+    page.locator('.rank-entry[data-position="2"]').click()
+    expect(radar.locator(".ability-cost")).to_be_hidden()
+    expect(radar.locator(".ability-web")).to_have_count(0)
+    expect(radar.locator("h3")).to_have_text("能力分项")
+
+
+def test_model_control_frame_tracks_the_full_selected_card_and_respects_reduced_motion(
+    page: Page, site_url: str
+) -> None:
+    page.set_viewport_size({"width": 1400, "height": 970})
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(f"{site_url}/models/")
+    page.evaluate("""() => {
+      const original = Element.prototype.animate;
+      window.framesSeen = [];
+      Element.prototype.animate = function(keys, options) {
+        if (this.classList.contains('choice-flight')) {
+          const r = this.getBoundingClientRect();
+          framesSeen.push([r.x,r.y,r.width,r.height,keys[0].transform]);
+        }
+        return original.call(this,keys,options);
+      };
+    }""")
+    for selector, target in [
+        ('[data-rank-group="语音"]', "#rank-controls [aria-current]"),
+        ('.rank-task[data-key="asr-en"] button', "#rank-options [data-active=true]"),
+    ]:
+        before = page.evaluate("framesSeen.length")
+        page.locator(selector).click()
+        page.wait_for_function("n => framesSeen.length > n", arg=before)
+        rect = page.locator(target).bounding_box()
+        assert rect
+        frame = page.evaluate("framesSeen.at(-1)")
+        assert frame[:4] == pytest.approx([rect[k] for k in ("x", "y", "width", "height")], abs=1)
+        assert frame[4].startswith("translate(")
+    page.emulate_media(reduced_motion="reduce")
+    page.locator('.rank-task[data-key="asr-zh"] button').click()
+    page.evaluate("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))")
+    assert page.evaluate("framesSeen.length") == 2
+    expect(page.locator(".choice-flight")).to_have_count(0)
+
+
+def test_model_dark_horse_uses_real_adjacent_rankings_not_filters(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    scores = json.loads((ROOT / "blog/data/model_benchmarks.json").read_bytes())
+    board = scores["arena"]
+    roster = board["rows"]
+    board["previous"] = {
+        "source": "archive",
+        "as_of": "2026-01-02",
+        "rows": [[r["name"], r["score"]] for r in roster[1:]],
+    }
+    _serve_scores(page, site_url, public_dir, scores)
+    page.goto(f"{site_url}/models/?board=arena&period=recent")
+    button = page.locator("#rank-surprise")
+    expect(button).to_be_visible()
+    expect(button).to_contain_text(roster[0]["name"])
+    expect(button).to_contain_text("上期未上榜 → 本期第 1 名")
+    horse = button.locator(".dark-horse")
+    assert not horse.evaluate("e=>e.getAnimations({subtree:true}).length")
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function(
+        "() => document.querySelector('#rank-surprise .horse-stride').getAnimations().length > 0"
+    )
+    page.locator("#rank-filter").fill("no-matching-result-00000")
+    expect(button).to_contain_text(roster[0]["name"])
+    button.click()
+    expect(page.locator("#rank-model")).to_have_text(roster[0]["name"])
+    expect(page.locator("#rank-model")).to_be_focused()
+    page.locator('[data-period="year"]').click()
+    expect(button).to_be_hidden()
+
+
+def test_catalog_matrix_keeps_weight_license_and_vendor_routes_separate(
+    page: Page, site_url: str
+) -> None:
+    data = json.loads((ROOT / "blog/static/data/model-catalog.json").read_bytes())
+    sample = next(
+        (model, proof)
+        for sheet in data.values()
+        for model, proof in sheet.get("cards", {}).items()
+        if proof[0] in ("mit", "apache-2.0")
+    )
+    page.set_viewport_size({"width": 360, "height": 844})
+    page.goto(f"{site_url}/models/?board=catalog&" + urlencode({"q": sample[0]}))
+    cell = page.locator('#catalog-bands [data-slot="-open"]')
+    expect(cell).to_be_enabled()
+    cell.click()
+    first = (
+        page.locator("#catalog-list li").filter(has=page.get_by_text(sample[0], exact=True)).first
+    )
+    label = first.locator(".model-permit")
+    expect(label).to_have_text(re.compile("开源许可"))
+    expect(label).to_have_attribute(
+        "href", "https://huggingface.co/" + sample[0] + "/tree/" + sample[1][2]
+    )
+    page.reload()
+    expect(cell).to_have_attribute("aria-pressed", "true")
+    page.locator("#catalog-clear").click()
+    expect(page.locator('#catalog-bands [data-slot="-all"]')).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    page.select_option("#catalog-source", "channel")
+    negative = page.locator('#catalog-bands [data-slot="-closed"]')
+    if any(r.get("open_weight") is False for r in data["OpenRouter"]["items"]):
+        negative.click()
+        expect(page.locator("#catalog-list .model-permit").first).to_contain_text("未开放权重")
+        expect(page.locator("#catalog-list .model-permit").first).to_contain_text("平台标注")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

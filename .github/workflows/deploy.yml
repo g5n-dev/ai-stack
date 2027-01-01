@@ -226,6 +226,15 @@ jobs:
             cp -R /tmp/validated-refresh/data/lineage/. data/lineage/
           fi
 
+      - name: Prepare reader for verified FACTS and SUPERB papers
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data) }}
+        timeout-minutes: 3
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get -qq update && sudo apt-get -qq install -y --no-install-recommends poppler-utils ||
+              echo "::warning::No PDF reader. Validated snapshots are required for the two paper tables."
+          fi
+
       # Same schedule and CAS as Posts. This read-only job receives no writer
       # credentials. Ordinary builds and PR checks use the saved tables.
       - name: Refresh public model leaderboards and vendor rates

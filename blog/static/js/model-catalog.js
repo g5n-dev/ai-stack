@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
   const aliases = {
-    "deepseek-ai": "DeepSeek", deepseek: "DeepSeek", qwen: "Qwen", moonshotai: "Kimi",
+    "xai-org": "Grok", "x-ai": "Grok", "deepseek-ai": "DeepSeek", deepseek: "DeepSeek", qwen: "Qwen", moonshotai: "Kimi",
     "z-ai": "GLM", "zai-org": "GLM", minimaxai: "MiniMax", minimax: "MiniMax", tencent: "腾讯",
     xiaomimimo: "MiMo", xiaomi: "MiMo", google: "Google", openai: "OpenAI", anthropic: "Anthropic",
     bytedance: "字节跳动", "bytedance-seed": "字节跳动", baidu: "百度", "wan-ai": "Wan",
@@ -132,6 +132,7 @@
         const row = { id, name, org, size: spec.size, active: spec.active, band: bandOf(spec.size),
           link: origin + id, source, offer: channel ? entry : null,
           checked: sheet.checked, retained: sheet.retained, match: "" };
+        if (!channel && (sheet.cards?.[id] || entry.weights)) row.weights = sheet.cards?.[id] || entry.weights;
         if (card) {
           const { source: reference, ...details } = card;
           Object.assign(row, details);
@@ -154,6 +155,8 @@
     module.exports = { specification, flatten, priceText, normalize, bandOf, cardIndex, cardLink, label, accepts };
     return;
   }
+  const insights = root.AIStackInsights;
+  let permission = "";
   const room = document.getElementById("model-catalog");
   if (!room) return;
   const get = name => document.getElementById("catalog-" + name);
@@ -195,7 +198,7 @@
     link.setAttribute("aria-label", r.id + " · " + link.textContent);
     const date = elem("small", (r.retained ? "沿用 " : "核验 ") + r.checked);
     if (r.retained) date.className = "retained";
-    source.append(link, date);
+    source.append(insights.badge(r.access, true), link, date);
     if (r.review) {
       const repo = elem("a", "核验版本 ↗");
       repo.href = r.link + "/tree/" + r.review.revision;
@@ -219,28 +222,32 @@
     // boundary several times for every record or allocate two filtered lists.
     const term = normalize(q.value), vendor = org.value, origin = source.value;
     const activeSize = active.value, totalSize = size.value;
-    const counts = new Map();
+    const counts = new Map(bands.map(([id]) => [id, insights.blank()]));
+    const overall = insights.blank();
     const results = [];
-    let matches = 0, offers = 0;
+    let offers = 0;
     for (const row of rows) {
       if ((vendor && row.org !== vendor) || (origin && row.source !== origin) ||
           (activeSize && row.active !== activeSize) || (term && !searchKey(row).includes(term))) continue;
-      matches++;
-      counts.set(row.band, (counts.get(row.band) || 0) + 1);
-      if ((totalSize && row.size !== totalSize) || (band && row.band !== band)) continue;
+      if (totalSize && row.size !== totalSize) continue;
+      insights.add(counts.get(row.band), row.access.state);
+      insights.add(overall, row.access.state);
+      if (permission && row.access.state !== permission) continue;
+      if (band && row.band !== band) continue;
       results.push(row);
       if (row.offer) offers++;
     }
-    const peak = Math.max(1, ...counts.values());
-    for (const button of get("bands").children) {
-      const key = button.dataset.band, n = counts.get(key) || 0;
-      button.setAttribute("aria-pressed", String(band === key));
-      button.disabled = !n && band !== key;
-      button.querySelector("b").textContent = n;
-      button.title = button.firstElementChild.textContent + " · " + n + " 项" +
-        (matches ? " · 占筛选结果 " + (100 * n / matches).toFixed(1) + "%" : "");
-      button.querySelector("i").style.width = 100 * n / peak + "%";
+    const grid = [{ key: "", name: totalSize || "全部规格", counts: overall }];
+    for (const [key, name] of bands) {
+      if (!totalSize) grid.push({ key, name, counts: counts.get(key) });
     }
+    insights.matrix(get("bands"), grid, band, permission, (key, state) => {
+      const reset = key === band && state === permission;
+      band = reset ? "" : key;
+      permission = reset ? "" : state;
+      page = 1;
+      update();
+    }, true);
     const pages = Math.max(1, Math.ceil(results.length / limit));
     page = Math.min(pages, page);
     get("status").textContent = results.length ? "发布方仓库 " + (results.length - offers) +
@@ -254,6 +261,7 @@
     if (save) {
       const params = new URLSearchParams({ board: "catalog" });
       if (band) params.set("band", band);
+      if (permission) params.set("license", permission);
       for (const [key, input] of Object.entries(inputs)) if (input.value) params.set(key, input.value);
       if (page > 1) params.set("page", String(page));
       history.replaceState(null, "", "?" + params);
@@ -261,6 +269,7 @@
   }
   function setup(data) {
     rows = flatten(data, specs);
+    for (const row of rows) row.access = insights.catalogAccess(row);
     const unique = key => [...new Set(rows.map(r => r[key]).filter(Boolean))];
     const orgs = unique("org").sort((a, b) => a.localeCompare(b, "en"));
     inputs.org.append(...orgs.map(org => new Option(org, org)));
@@ -268,20 +277,7 @@
       const sizes = unique(key).sort((a, b) => billions(a) - billions(b));
       inputs[key].append(...sizes.map(value => new Option(value, value)));
     }
-    for (const [id, label] of bands) {
-      const button = elem("button");
-      button.type = "button";
-      button.dataset.band = id;
-      button.append(elem("span", label), elem("b"), elem("i"));
-      button.addEventListener("click", () => {
-        band = band === id ? "" : id;
-        inputs.size.value = "";
-        page = 1;
-        update();
-      });
-      get("bands").append(button);
-    }
-    for (const family of ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "MiMo", "腾讯", "字节跳动", "OpenAI", "Anthropic"]) {
+    for (const family of ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "MiMo", "腾讯", "字节跳动", "Google", "Grok", "OpenAI", "Anthropic"]) {
       if (!orgs.includes(family)) continue;
       const button = elem("button", family);
       button.type = "button";
@@ -308,6 +304,7 @@
         input.value = (params.get(key) || "").slice(0, 100);
         if (input.selectedIndex === -1) input.selectedIndex = 0;
       }
+      permission = insights.licenseFilter(params);
       band = !inputs.size.value && bands.some(([id]) => id === params.get("band")) ? params.get("band") : "";
       page = Math.max(1, parseInt(params.get("page"), 10) || 1);
       update(false);
@@ -327,7 +324,7 @@
   }
   get("clear").addEventListener("click", () => {
     for (const input of Object.values(inputs)) input.value = "";
-    band = "";
+    permission = band = "";
     page = 1;
     update();
   });

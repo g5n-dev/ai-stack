@@ -25,17 +25,34 @@
   </picture>
 </a>
 
-<p align="center"><sub>榜单、模型库和报价按 2026 年 12 月 30 日的数据构建。各项评测单独标出原榜日期，沿用旧数据时另列核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
+<p align="center"><sub>图中榜单和模型库取自 2027 年 1 月 1 日的仓库快照。各项评测单独标出原榜日期，沿用旧数据时另列核验日期。<a href="./docs/assets/readme/model-ranks-still.webp">查看静帧</a></sub></p>
 
-[模型榜单](https://ai-stack.site/models/)默认展示公开评测。**19 个任务独立排名**。点前三名或列表中的型号，查看分数方向、原榜、评测方法和站内文章。仅有同系列资料时，页面会标明它与所选型号的关系。
+[模型榜单](https://ai-stack.site/models/)默认展示公开评测。**38 个任务独立排名**。点前三名或列表中的型号，查看分数方向、原榜、评测方法和站内文章。仅有同系列资料时，页面会标明它与所选型号的关系。
 
-[手机端实测](./design-qa.md#模型榜单首屏复测)中，直接打开主榜，约 0.24 秒出现文字，约 0.62 秒能看到前三名、选中项和相关文章。进入年榜才加载竞速动画、角色图集和历史成绩。测试模拟 5 Mbps 下行、80 毫秒延迟，取 9 次冷启动的中位数。
+进入年榜才加载竞速动画、角色图集和历史成绩。[手机端实测](./design-qa.md#模型榜单首屏复测)记录了 19 项评测时的首屏表现和测试方法。
+
+### 怎么比较两个模型的语言能力？
+
+打开 [Qwen3.8-27B 和 DeepSeek-V3.2 的九语种雷达](https://ai-stack.site/models/?board=arena-zh&q=Qwen&license=open&model=Qwen3.8-27B&radar=languages&peer=DeepSeek-V3.2#rank-access)。选「语言」，点图上的中文、英语或日语，查看两款模型的原始对战分。切到「综合能力」能看指令、编程与长问题，切到「专业领域」能看各行业表现。可另选一个同榜型号，复制地址分享对照结果。
+
+[![评测与开放程度矩阵选中中文对话和开源许可，右侧对照 Qwen 与 DeepSeek 的九语种成绩](./docs/assets/readme/model-radar.webp)](https://ai-stack.site/models/?board=arena-zh&q=Qwen&license=open&model=Qwen3.8-27B&radar=languages&peer=DeepSeek-V3.2#rank-access)
+
+**越靠外，表示在这项指标上越靠前。** 每一轴取同榜有成绩的记录计算百分位。错误率、成本等指标按越低越好处理。缺测留空，点「原始分项」可核对数值、方向和样本量。[查看算法、来源和许可口径](./docs/README.md#能力雷达与开放程度)
 
 ### 谁在往上冲，谁守住了第一？
 
 打开[对话偏好周榜](https://ai-stack.site/models/?board=arena&period=week#rank-movement)，点「回放」。12 月 24 日到 28 日，Gemini 4 Hydrogen 从第 16 名升到第 12 名，Mistral 5 Flash 从第 103 名落到第 110 名。新上榜的 Muse Glimmer 排在第 94 名。榜首仍是 GPT-6.3 Astra，两次举臂庆祝卫冕。
 
 点一张卡片就能查同方向变化的完整名单。切到[网页开发周榜](https://ai-stack.site/models/?board=webdev&period=week#rank-movement)，再换成[最近两期](https://ai-stack.site/models/?board=webdev&period=recent#rank-movement)，能看到 12 月 29 日的成绩分别和 23 日、28 日比较。换了起点，升降幅度也可能变。
+
+[文生视频周榜](https://ai-stack.site/models/?board=video&period=week#rank-movement)里，Dreamina Seedance 2.6 (720p) 在 12 月 16 日的榜上还没有记录，12 月 21 日直接排到第 2 名。点「本期黑马」查看分项。黑马按完整名单判断，筛选不会触发。
+
+<a href="https://ai-stack.site/models/?board=video&amp;period=week#rank-movement">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/readme/model-breakout-still.webp" />
+    <img src="./docs/assets/readme/model-breakout.webp" width="100%" alt="文生视频周榜，一匹发光的小马跃过轨迹，提示 Dreamina Seedance 2.6 新上榜即居第二。" />
+  </picture>
+</a>
 
 ### 谁接过了这一棒？
 
@@ -80,15 +97,18 @@
 
 | 方向 | 打开对应评测 | 看什么 |
 | --- | --- | --- |
-| 语言与推理 | [对话](https://ai-stack.site/models/?board=arena) · [中文](https://ai-stack.site/models/?board=arena-zh) · [HELM Lite](https://ai-stack.site/models/?board=helm) · [ARC-AGI-2](https://ai-stack.site/models/?board=arc2) | Arena 反映用户偏好，HELM 看多任务平均胜率，ARC 看抽象推理得分。 |
-| 语音 | Open ASR [中文](https://ai-stack.site/models/?board=asr-zh) / [英文](https://ai-stack.site/models/?board=asr-en) · Open TTS [中文](https://ai-stack.site/models/?board=tts-zh) / [英文](https://ai-stack.site/models/?board=tts-en) | 字错率、词错率和合成转写错误率越低越好。音色与自然度需要另行试听。 |
-| 多模态 | [MMMU-Pro](https://ai-stack.site/models/?board=mmmu) · [看图问答](https://ai-stack.site/models/?board=vision) · [文生图](https://ai-stack.site/models/?board=image) · [图片编辑](https://ai-stack.site/models/?board=image-edit) | 图文推理看综合准确率，其余三项看用户对两份结果的偏好。 |
+| 语言与推理 | [对话](https://ai-stack.site/models/?board=arena) · [中文](https://ai-stack.site/models/?board=arena-zh) · [HELM Lite](https://ai-stack.site/models/?board=helm) · [ARC-AGI-2](https://ai-stack.site/models/?board=arc2) · [奖励模型](https://ai-stack.site/models/?board=reward) · [生成式评审](https://ai-stack.site/models/?board=judge) | Arena 反映用户偏好，HELM 看多任务平均胜率，ARC 看抽象推理得分。RewardBench 2 区分打分与生成评语两种评审方式。 |
+| 语音 | Open ASR [中文](https://ai-stack.site/models/?board=asr-zh) / [英文](https://ai-stack.site/models/?board=asr-en) / [长音频](https://ai-stack.site/models/?board=asr-long) · Open TTS [中文](https://ai-stack.site/models/?board=tts-zh) / [英文](https://ai-stack.site/models/?board=tts-en) | 字错率、词错率和合成转写错误率越低越好。音色与自然度需要另行试听。 |
+| 多模态 | [MMMU-Pro](https://ai-stack.site/models/?board=mmmu) · [MMMU 六科](https://ai-stack.site/models/?board=mmmu-test) · [看图问答](https://ai-stack.site/models/?board=vision) · [文生图](https://ai-stack.site/models/?board=image) · [图片编辑](https://ai-stack.site/models/?board=image-edit) | 图文推理看综合准确率，其余三项看用户对两份结果的偏好。 |
 | 视频 | [文生视频](https://ai-stack.site/models/?board=video) · [图生视频](https://ai-stack.site/models/?board=i2v) · [视频编辑](https://ai-stack.site/models/?board=video-edit) | 按输入方式分榜。比较时还要看版本、分辨率和每条视频的成本。 |
+| 视频质量 | [VBench](https://ai-stack.site/models/?board=vbench) · [VBench 2.0](https://ai-stack.site/models/?board=vbench2) · [首帧还原](https://ai-stack.site/models/?board=vbench-i2v) · [长视频](https://ai-stack.site/models/?board=vbench-long) | 在团队实测记录中查物理表现、主体一致性、画质和镜头运动等分项。 |
 | 编程与智能体 | [SWE-bench Verified](https://ai-stack.site/models/?board=swe) · [网页开发](https://ai-stack.site/models/?board=webdev) · [Agent Arena](https://ai-stack.site/models/?board=agent) · [ARC-AGI-3](https://ai-stack.site/models/?board=arc3) | 依次看问题解决率、用户偏好、智能体综合指数和标准环境交互得分。 |
+| 分类与识别 | [中文分类](https://ai-stack.site/models/?board=cmteb) · [英文情感](https://ai-stack.site/models/?board=bert) · [图像分类](https://ai-stack.site/models/?board=imagenet) · [目标检测](https://ai-stack.site/models/?board=detection) · [动作识别](https://ai-stack.site/models/?board=kinetics) · [语音指令](https://ai-stack.site/models/?board=hear) · [说话人识别](https://ai-stack.site/models/?board=superb) | 区分说了什么、谁在说话，也能查图片或视频里的对象与动作。 |
+| Google 公开评测 | [Gemma 4](https://ai-stack.site/models/?board=gemma4) · [Gemma 3](https://ai-stack.site/models/?board=gemma3) · [SigLIP 2](https://ai-stack.site/models/?board=siglip) · [FACTS](https://ai-stack.site/models/?board=facts) | 查 Google 的模型卡、图文检索实验和 DeepMind 的事实准确性评测。厂商自测单列。 |
 
 ### 怎样查一个模型在不同任务的名次？
 
-首页前三席显示 **Arena 对话偏好**。点「跨榜查型号」，输入 [opus5.6](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter) 或 [Fable](https://ai-stack.site/models/?board=arena&q=fable#rank-filter)，就能同时查 19 项评测。当前榜没有匹配时，其他任务的结果仍然可见。点一条记录可以查原榜、该配置的分数和相关文章。
+首页前三席显示 **Arena 对话偏好**。点「跨榜查型号」，输入 [opus5.6](https://ai-stack.site/models/?board=arena&q=opus5.6#rank-filter) 或 [Fable](https://ai-stack.site/models/?board=arena&q=fable#rank-filter)，就能同时查 38 项评测。当前榜没有匹配时，其他任务的结果仍然可见。点一条记录可以查原榜、该配置的分数和相关文章。
 
 以 12 月 30 日的快照为例，[网页开发](https://ai-stack.site/models/?board=webdev&q=opus5.6#rank-filter)分别收录了 Opus 5.6 Max 和 High，[对话偏好](https://arena.ai/leaderboard/chat/text)收录了 Medium。[智能体任务](https://ai-stack.site/models/?board=agent&q=Fable#rank-filter)中，Fable 5.2 Max 位居第一。任务、推理配置和参评范围都会影响排名。
 
@@ -98,18 +118,20 @@
 
 **分数和成本分别核验。** Arena 原榜暂时打不开时，若官方数据集通过核验，页面会标出「分数来源」。若新一期只有分数，页面会收起成本列和成本排序。[查看核验规则](./docs/README.md#arena-成绩与成本的核验)
 
-另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 19 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
+另可在 [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) 查看智能指数。这项外部评测单独展示，未计入站内的 38 项。[查看官方来源和筛选条件](./docs/README.md#模型榜单)
 
 <details>
 <summary><strong>这份快照收录了多少数据？</strong></summary>
 
 | 项目 | 2027-01-01 仓库快照 | 统计范围 |
 | --- | ---: | --- |
-| 评测成绩 | 2,155 | 19 项任务分开计数，同一模型可参加多项。9 项重新核验，10 项 Arena 评测沿用此前核验的成绩。 |
+| 评测成绩 | 2,686 | 38 项任务分开计数，同一模型可参加多项。 |
+| 可画能力雷达 | 2,334 | 至少一组有三个可比较的实测分项。 |
+| 另可对照表现与成本 | 52 | 两项成绩和一项 Arena 实测成本可比。其余 300 条保留已有读数。 |
 | 厂商 API 费率 | 181 | 来自 8 家厂商。同一型号可能分地区、档位或时段计价。 |
 | 官方动态 | 465 | 29 个发布方，按日期、事件类型与型号去重。 |
-| 模型库 | 10,745 | 43 个发布方的 10,254 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
-| 有总参数规格 | 4,521 | 共 215 种规格，含型号标称值。 |
+| 模型库 | 10,752 | 44 个发布方的 10,263 条 Hugging Face 仓库记录，另有 489 条 OpenRouter 路由。 |
+| 有总参数规格 | 4,522 | 共 215 种规格，含型号标称值。 |
 | 有激活参数规格 | 428 | 共 52 种规格，同一记录可同时有总量和激活量。 |
 
 当前覆盖范围以各页的来源和核验日期为准。缺席某项评测或没有公开价格的型号，仍可在模型库中按版本查找。
@@ -128,6 +150,8 @@
 
 [模型库](https://ai-stack.site/models/?board=catalog)可以按发布方、版本、总参数区间和激活量筛选。优先采用[固定版本的模型卡](./blog/data/model_sizes.json)，其余可识别的规格取型号标称值。组件、主干、有效参数分开列出。只有局部数据时，总量归入「总量未标」。同一模型可能有多个仓库、量化版本或服务渠道，目录条数不能用作独立模型数。
 
+**点矩阵中的一格，同时选尺寸和开放程度。** 例如[总量在 32B 到 70B 之间、权重采用开源许可的模型](https://ai-stack.site/models/?board=catalog&band=32&license=open)。点标签可核对模型卡或原榜。开放权重仍可能有使用或访问条件。开源许可仅指列明的许可，不代表训练数据和训练代码全部公开。看不到依据时标「待核实」。
+
 ### 如何申请收录自己的模型
 
 在模型榜点[提交模型](https://github.com/g5n-dev/ai-stack/issues/new?template=model.yml)，填写一个公开的 Hugging Face 模型 ID 和发布方证明。每小时的数据刷新或手动刷新会由 CI 核对仓库。归属确认后，模型库展示该型号、任务类型、核验版本与申请记录。已有的发布方目录会自动去重。
@@ -138,9 +162,9 @@
 
 打开 [Qwen3.5 35B 报价](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B)。按 2026-12-30 核对的[阿里云国际版新加坡价目表](https://www.alibabacloud.com/help/en/model-studio/model-pricing)，在输入不超过 256K 的档位，每百万未缓存输入 token 为 0.25 美元，每百万计费输出 token 为 2 美元。输入 10,000、输出 2,000，估算为 **0.0065 美元**。换到 [DeepSeek](https://ai-stack.site/models/?board=prices&kind=text&q=DeepSeek)，还需按[厂商说明](https://api-docs.deepseek.com/quick_start/pricing/)区分北京时间的峰时和谷时。
 
-| [按激活参数选 DeepSeek](https://ai-stack.site/models/?board=catalog&org=DeepSeek&active=37B) | [核对 Qwen 的报价与用量](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B) |
+| [按参数量和开源许可选型号](https://ai-stack.site/models/?board=catalog&band=32&license=open) | [核对 Qwen 的报价与用量](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B) |
 | --- | --- |
-| [![模型库按激活 37B 筛选，分列总量、激活参数和模型卡](./docs/assets/readme/model-sizes.webp)](./docs/assets/readme/model-sizes.webp) | [![语言模型按输入和输出估算，列出厂商、地区、价格档位与核验日期](./docs/assets/readme/model-prices.webp)](./docs/assets/readme/model-prices.webp) |
+| [![模型库的参数矩阵，选中总量在 32B 至 70B 之间且权重采用开源许可的型号](./docs/assets/readme/model-sizes.webp)](./docs/assets/readme/model-sizes.webp) | [![语言模型按输入和输出估算，列出厂商、地区、价格档位与核验日期](./docs/assets/readme/model-prices.webp)](./docs/assets/readme/model-prices.webp) |
 
 - **厂商直售价**按行链接到价目表。[视频](https://ai-stack.site/models/?board=prices&kind=video)按输出时长和分辨率试算，[语音](https://ai-stack.site/models/?board=prices&kind=audio)按时长，[合成](https://ai-stack.site/models/?board=prices&kind=tts)按字符，图像按[张数](https://ai-stack.site/models/?board=prices&kind=picture)或[图像 token](https://ai-stack.site/models/?board=prices&kind=image)。
 - **平台价**取 [OpenRouter 路由](https://ai-stack.site/models/?board=catalog&source=channel)的公开基础价。**Arena 成本中位数 P50** 来自原榜的任务样本。实际账单还受缓存、工具和附加输入等因素影响。

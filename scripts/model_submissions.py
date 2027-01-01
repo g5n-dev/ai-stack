@@ -10,12 +10,24 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 from pathlib import Path
 
+from scripts.model_access import verify_weights, weight_card
 from scripts.model_benchmarks import SOURCE_ERRORS, SourceStatus, read, require
 
 SHEET = "Reviewed"
 ISSUES = "https://api.github.com/repos/g5n-dev/ai-stack/issues"
 HUB = "https://huggingface.co/api/models/"
-FIELDS = ("author", "private", "sha", "pipeline_tag", "createdAt", "disabled")
+FIELDS = (
+    "author",
+    "private",
+    "sha",
+    "pipeline_tag",
+    "createdAt",
+    "disabled",
+    "gated",
+    "safetensors",
+    "siblings",
+    "tags",
+)
 OWNER_ID = 25024102  # g5n-dev. Never rely on the editable display name.
 MODEL = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_-]{0,58}/[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,95}")
 COMMAND = re.compile(r"/approve-model ([^@\s]+)@([a-f0-9]{24})")
@@ -122,6 +134,9 @@ def card(model, get):
         "revision": data["sha"],
         "created": datetime.fromisoformat(data["createdAt"]).date().isoformat(),
     }
+    weights = weight_card(data)
+    if weights:
+        item["weights"] = weights
     if data.get("pipeline_tag"):
         item["task"] = data["pipeline_tag"]
     return item
@@ -130,7 +145,7 @@ def card(model, get):
 def validate_item(row, today):
     fields = {"id", "issue", "approval", "repository", "revision", "created", "checked", "retained"}
     require(
-        isinstance(row, dict) and fields <= set(row) <= fields | {"task"},
+        isinstance(row, dict) and fields <= set(row) <= fields | {"task", "weights"},
         "invalid application fields",
     )
     require(
@@ -142,6 +157,9 @@ def validate_item(row, today):
         and re.fullmatch("[a-f0-9]{40}", row["revision"]),
         "invalid public revision",
     )
+    if "weights" in row:
+        verify_weights(row["weights"])
+        require(row["revision"] == row["weights"][2], "mismatched revision")
     if "task" in row:
         require(re.fullmatch("[a-z][a-z0-9-]{0,70}", row["task"]), "invalid task")
     require(type(row["retained"]) is bool, "bad retention flag")

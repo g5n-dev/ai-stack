@@ -19,9 +19,13 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
-    from . import arena_export
+    from . import arena_dimensions, arena_export, model_access
+    from . import model_dimensions as dims
 else:
+    import arena_dimensions
     import arena_export
+    import model_access
+    import model_dimensions as dims
 
 SOURCE_ERRORS = (
     ValueError,
@@ -61,12 +65,14 @@ ASR = "https://hf-audio-open-asr-leaderboard.hf.space"
 TTS = "https://hf-audio-open-tts-leaderboard.hf.space"
 FIXED = {
     "mmmu": "MMMU-Pro",
+    "mmmu-test": "MMMU Test",
     "arc2": "ARC-AGI-2",
     "arc3": "ARC-AGI-3 Standard",
     "swe": "SWE-bench Verified",
+    **{key: item[1] for key, item in dims.TASKS.items()},
 }
-LOWER = {"asr-zh", "asr-en", "tts-en", "tts-zh"}
-SOURCES = (*ARENAS, *FIXED, "helm", "asr-zh", "asr-en", "tts-en", "tts-zh")
+LOWER = set(dims.SPEECH)
+SOURCES = (*ARENAS, *FIXED, "helm", *dims.SPEECH)
 VERSION = r"v[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}"
 CARD = re.compile(r"https://huggingface\.co/[\w-]+/[\w.-]+", re.ASCII)
 PROFILE = re.compile(r"[\w-]+(?:\.[\w-]+)*", re.ASCII)
@@ -116,9 +122,17 @@ def approved_reference(key, name, url):
         return url.startswith(prefix) and bool(PROFILE.fullmatch(url[len(prefix) :]))
     if key in ("arc2", "arc3"):
         return bool(ARC_PROFILE.fullmatch(url))
+    if ref := model_access.google_card(key, name):
+        return url == model_access.HOST + ref
+    if key in ("reward", "judge", "cmteb"):
+        return bool(
+            CARD.fullmatch(url)
+            and url == "https://huggingface.co/" + name
+            and not url.endswith(("/..", "/."))
+        )
     if key in LOWER and CARD.fullmatch(url):
         return not url.endswith(("/..", "/."))
-    return (key in LOWER or key == "mmmu") and url == DOCUMENTS.get(name)
+    return (key in LOWER or key in ("mmmu", "mmmu-test")) and url == DOCUMENTS.get(name)
 
 
 class SourceStatus(ValueError):
@@ -132,7 +146,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def read(url, *, payload=None, pagination=False):
+def read(url, *, payload=None, pagination=False, binary=False):
     """No credentials, source-supplied URLs, redirects or unbounded downloads."""
     started = time.monotonic()
     with requests.Session() as client:
@@ -156,12 +170,14 @@ def read(url, *, payload=None, pagination=False):
                 body.extend(chunk)
             if pagination:
                 return body.decode("utf-8"), response.links.get("next", {}).get("url")
-            return body.decode("utf-8"), response.headers.get("Last-Modified")
+            return (bytes(body) if binary else body.decode("utf-8")), response.headers.get(
+                "Last-Modified"
+            )
 
 
-def number(value, limit=100):
+def number(value, limit=100, *, minimum=0):
     require(type(value) in (int, float) and math.isfinite(value), "invalid number")
-    require(0 <= value <= limit, "score out of range")
+    require(minimum <= value <= limit, "score out of range")
     return value
 
 
@@ -184,9 +200,21 @@ def helm_scores(data, version, day):
     rows = []
     for cells in group["rows"]:
         if cells[1].get("value") is not None:
-            rows.append(
-                {"name": cells[0]["value"], "score": round(number(cells[1]["value"], 1) * 100, 2)}
-            )
+            row = {"name": cells[0]["value"], "score": round(number(cells[1]["value"], 1) * 100, 2)}
+            if set(dims.HELM) <= set(columns):
+                details = dims.dimensions(cells, columns, dims.HELM)
+                require(
+                    all(
+                        group["header"][columns.index(h)]["lower_is_better"] is False
+                        for h in dims.HELM
+                    ),
+                    "HELM dimensions changed",
+                )
+                row["facets"] = [
+                    None if cell.get("value") is None else round(number(cell["value"], 1) * 100, 4)
+                    for cell in details
+                ]
+            rows.append(row)
     return table("helm", rows, day, version)
 
 
@@ -370,6 +398,9 @@ def arc_scores(html, key):
             continue
         require(re.fullmatch(r"\d+(?:\.\d+)?%", score), "ARC units")
         row = {"name": name, "score": number(float(score[:-1]))}
+        if set(dims.ARC) <= set(headings):
+            values = dims.dimensions(cells, headings, dims.ARC)
+            row["facets"] = [dims.decimal(value, "%") for value in values]
         link = card.select_one('a[href^="/results/"]')
         if link and approved_reference(key, name, "https://arcprize.org" + link["href"]):
             row["url"] = "https://arcprize.org" + link["href"]
@@ -403,15 +434,24 @@ def swe_scores(html):
                 "team_checked": result.get("checked") is True,
             }
         )
+        if {"instance_calls", "instance_cost", "os_model"} <= result.keys():
+            require(type(result["os_model"]) is bool, "SWE model access flag")
+            rows[-1]["license"] = "open_source" if result["os_model"] else "non_open"
+            rows[-1]["facets"] = [
+                rows[-1]["score"],
+                result["instance_calls"],
+                result["instance_cost"],
+            ]
         dates.append(date.fromisoformat(result["date"]))
     return table("swe", rows, max(dates).isoformat(), FIXED["swe"])
 
 
-def mmmu_scores(data):
+def mmmu_scores(data, key="mmmu"):
+    require(key in ("mmmu", "mmmu-test"), "unknown MMMU task")
     rows = []
     dates = []
     for item in data["leaderboardData"]:
-        info, scores = item["info"], item.get("pro") or {}
+        info, scores = item["info"], item.get("test" if key == "mmmu-test" else "pro") or {}
         if info["type"] not in ("open_source", "proprietary"):
             continue
         if scores.get("overall") in (None, "", "-"):
@@ -423,6 +463,21 @@ def mmmu_scores(data):
         require(type(scores["overall"]) in (int, float, str), "invalid accuracy")
         score = number(float(scores["overall"]))
         row = {"name": info["name"], "score": score, "author": scores.get("source") == "author"}
+        row["license"] = info["type"]
+        # Only the exact same record can supply another protocol. Keep the
+        # two Pro modes distinct from the original validation and test sets.
+        fields = dims.MMMU if key == "mmmu-test" else ("vision", "original")
+        row["facets"] = [
+            dims.decimal(str(scores[field])) if scores.get(field) is not None else None
+            for field in fields
+        ]
+        if key == "mmmu":
+            for split in ("validation", "test"):
+                sibling = item.get(split) or {}
+                # These supplementary results are explicitly author-reported.
+                # Do not silently change their attribution if a source changes.
+                value = sibling.get("overall") if sibling.get("source") == "author" else None
+                row["facets"].append(dims.decimal(str(value)) if value is not None else None)
         if info.get("size") not in (None, "", "-"):
             require(re.fullmatch(r"\d+(?:\.\d+)?B", info["size"]), "unknown MMMU size unit")
             row["size_b"] = number(float(info["size"][:-1]), 100000)
@@ -430,7 +485,7 @@ def mmmu_scores(data):
             row["url"] = info["link"]
         rows.append(row)
         dates.append(date.fromisoformat(info["date"]))
-    return table("mmmu", rows, max(dates).isoformat(), "MMMU-Pro")
+    return table(key, rows, max(dates).isoformat(), FIXED[key])
 
 
 def release(config):
@@ -462,6 +517,12 @@ def speech_scores(frame, metric, key, stamp, **info):
         link = BeautifulSoup(data[1], "html.parser").find("a", href=True)
         require(link, "missing model label")
         row = {"name": link.get_text(" ", strip=True), "score": score}
+        if set(dims.SPEECH[key]) <= set(headings):
+            row["facets"] = dims.speech_dimensions(key, data, headings)
+        if key.startswith("tts-") and "License" in headings:
+            value = data[headings.index("License")]
+            if value:
+                row["license"] = BeautifulSoup(value, "html.parser").get_text(strip=True)
         if "Size (B)" in headings:
             size = data[headings.index("Size (B)")]
             if size not in (None, "", "-", "NA"):
@@ -479,9 +540,8 @@ def asr_scores(config, key):
             t for t in frames if "Average ER ⬇️" in t["headers"] and "🇨🇳 Chinese" in t["headers"]
         )
         return speech_scores(frame, "🇨🇳 Chinese", key, release(config))
-    frame = next(
-        t for t in frames if "Average WER ⬇️" in t["headers"] and "AMI-Cleaned" in t["headers"]
-    )
+    marker = "CORAAL" if key == "asr-long" else "AMI-Cleaned"
+    frame = next(t for t in frames if "Average WER ⬇️" in t["headers"] and marker in t["headers"])
     return speech_scores(frame, "Average WER ⬇️", key, release(config))
 
 
@@ -581,6 +641,12 @@ def closed_weeks(last, current, baseline):
     return [v for v in latest.values() if v != baseline]
 
 
+def minimum(key):
+    if key in ARENAS:
+        return 3
+    return dims.TASKS[key][2] if key in dims.TASKS else LIMIT
+
+
 def validate_previous(key, board, old=None):
     """Validate the bounded numeric history, never consume upstream HTML/links."""
     if old is None:
@@ -607,7 +673,7 @@ def validate_previous(key, board, old=None):
         require(old["edition"] == board["edition"], "wrong comparison metric")
     rows = old["rows"]
     require(
-        isinstance(rows, list) and (3 if key in ARENAS else LIMIT) <= len(rows) <= 3000,
+        isinstance(rows, list) and minimum(key) <= len(rows) <= 3000,
         "invalid comparison size",
     )
     seen = set()
@@ -685,6 +751,9 @@ def apply_export(key, board, rev, published, pairs, today):
     evidence = arena_export.publication(key, rev, published, stamp)
     existing = observation_names(board)
     if existing == pairs:
+        if "breakdown" in board and board["breakdown"]["as_of"] != published:
+            board = dict(board)
+            del board["breakdown"]
         # E.g. video may be published a day after voting closes. This is
         # still only one observation. Never renew the cost check from scores.
         if exported(board):
@@ -789,6 +858,9 @@ def validate_board(key, board, today):
             latest = week
     if key in ARENAS:
         fields.add("size")
+        if "breakdown" in board:
+            fields.add("breakdown")
+            arena_dimensions.validate(key, board, today)
         if "arena_export" in board:
             fields.add("arena_export")
             validate_export(key, board, today)
@@ -817,7 +889,7 @@ def validate_board(key, board, today):
     rows = board["rows"]
     require(
         isinstance(rows, list)
-        and (len(rows) == board["size"] if key in ARENAS else LIMIT <= len(rows) <= 3000),
+        and (len(rows) == board["size"] if key in ARENAS else minimum(key) <= len(rows) <= 3000),
         "incomplete result",
     )
     names = set()
@@ -826,10 +898,54 @@ def validate_board(key, board, today):
     previous = None
     for position, row in enumerate(rows, 1):
         allowed = {"name", "score"}
-        if "size_b" in row and (key in LOWER or key == "mmmu"):
+        if key in dims.LENGTHS:
+            allowed.add("facets")
+            facets = row.get("facets")
+            length = dims.LENGTHS[key]
+            require(isinstance(facets, list) and len(facets) == length, "missing dimensions")
+            limits = dims.LIMITS.get(key, (100,) * length)
+            for index, (value, limit) in enumerate(zip(facets, limits, strict=True)):
+                if value is not None:
+                    # RewardBench 2 Ties is margin-weighted. The official
+                    # data contains negative values. Never clamp them to zero.
+                    if key in ("reward", "judge") and index == dims.REWARD.index("Ties") - 1:
+                        number(value, limit, minimum=-1)
+                    else:
+                        number(value, limit)
+            if key not in ("mmmu", "mmmu-test"):
+                require(any(value is not None for value in facets), "empty dimensions")
+            if key in (
+                *dims.GEMMA,
+                "bert",
+                "superb",
+                "hear",
+                "swe",
+                "siglip",
+                "imagenet",
+                "kinetics",
+                "detection",
+                "asr-zh",
+                "tts-en",
+                "tts-zh",
+            ):
+                require(facets[0] == row["score"], "inconsistent primary score")
+        if "license" in row and key in ("mmmu", "mmmu-test", "swe", "tts-en", "tts-zh"):
+            allowed.add("license")
+            if key in ("mmmu", "mmmu-test"):
+                require(row["license"] in ("open_source", "proprietary"), "unknown MMMU access")
+            elif key == "swe":
+                require(row["license"] in ("open_source", "non_open"), "unknown SWE access")
+            else:
+                require(
+                    re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._+-]{0,60}", row["license"]),
+                    "invalid license",
+                )
+        if "size_b" in row and (
+            key in LOWER or key in ("mmmu", "mmmu-test", "imagenet", "kinetics", "detection")
+        ):
             allowed.add("size_b")
             require(number(row["size_b"], 100000) > 0, "bad size")
-        if key == "mmmu":
+        if key in ("mmmu", "mmmu-test"):
             allowed.add("author")
             require(type(row["author"]) is bool, "missing attribution")
         if key == "swe":
@@ -853,6 +969,17 @@ def validate_board(key, board, today):
         if key in ARENAS and not exported(board) and "preliminary" in row:
             allowed.add("preliminary")
             require(row["preliminary"] is True, "invalid status")
+        if "card_day" in row:
+            allowed.add("card_day")
+            require(
+                model_access.identifier(row)
+                and date.fromisoformat(row["card_day"]) <= today
+                and row["card_day"] <= board["checked"],
+                "unverified weight reference",
+            )
+            if "weights" in row:
+                model_access.verify_weights(row["weights"])
+                allowed.add("weights")
         if "url" in row:
             require(approved_reference(key, row["name"], row["url"]), "unsupported external link")
             allowed.add("url")
@@ -887,29 +1014,58 @@ def verify(boards, today):
         validate_board(key, boards[key], today)
 
 
+def suite(key, payload, today):
+    day, rows = dims.scores(key, payload, today.isoformat())
+    for row in rows:
+        if model := model_access.google_card(key, row["name"]):
+            row["url"] = model_access.HOST + model
+    return table(key, rows, day, FIXED[key])
+
+
 def collect():
     # Reuse each public source response for all its metrics. Each table has
     # its own validation/fallback, even for two columns from the same page.
     sources = {
         "helm": fetch_helm,
-        "mmmu": lambda: mmmu_scores(json.loads(read(MMMU)[0])),
+        "mmmu": lambda: json.loads(read(MMMU)[0]),
         "swe": lambda: swe_scores(read(SWE)[0]),
         "arc": lambda: read(ARC)[0],
         "asr": lambda: json.loads(read(ASR + "/config")[0]),
         "tts": lambda: json.loads(read(TTS + "/config")[0]),
+        **{
+            "suite:" + src: (lambda k=src: read(dims.ENDPOINTS[k], binary=k in ("facts", "superb")))
+            for src in dims.ENDPOINTS
+        },
         **{name: (lambda k=name: arena_scores(read(arena_url(k))[0], k)) for name in ARENAS},
     }
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = {name: pool.submit(fetch) for name, fetch in sources.items()}
         for key in SOURCES:
-            if key.startswith("asr-"):
+            if key in ("mmmu", "mmmu-test"):
+                yield key, lambda name=key: mmmu_scores(jobs["mmmu"].result(), name)
+            elif key.startswith("asr-"):
                 yield key, lambda name=key: asr_scores(jobs["asr"].result(), name)
             elif key.startswith("tts-"):
                 yield key, lambda name=key: fetch_tts(name, jobs["tts"].result())
             elif key in ("arc2", "arc3"):
                 yield key, lambda name=key: arc_scores(jobs["arc"].result(), name)
+            elif key in dims.TASKS:
+                yield (
+                    key,
+                    lambda name=key: suite(
+                        name,
+                        jobs["suite:" + dims.TASKS[name][0]].result(),
+                        datetime.now(UTC).date(),
+                    ),
+                )
             else:
                 yield key, jobs[key].result
+
+
+def measurements(board):
+    # Re-verifying a weight card or discovering a new documentation URL does
+    # not constitute another benchmark observation.
+    return [(r["name"], r["score"], r.get("facets")) for r in board["rows"]]
 
 
 def refresh(previous, today, sources):
@@ -920,6 +1076,12 @@ def refresh(previous, today, sources):
             # Only our last validated snapshot can supply a comparison.
             board.pop("previous", None)
             board.pop("past_weeks", None)
+            if (
+                key in dims.OBSERVED
+                and key in previous
+                and measurements(board) == measurements(previous[key])
+            ):
+                board["as_of"] = previous[key]["as_of"]
             validate_board(key, board, today)
             if key in previous:
                 last = previous[key]
@@ -968,6 +1130,8 @@ def main():
     if args.refresh:
         result = refresh(boards, today, collect())
         reconcile_exports(result, today)
+        arena_dimensions.refresh(result, boards, today)
+        model_access.lookup(result, boards, today, read)
         verify(result, today)
         if result != boards:
             temp = FILE.with_suffix(".tmp")

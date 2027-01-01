@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 import requests
 
+from scripts import model_access
 from scripts import model_submissions as submissions
 from scripts.model_benchmarks import number, read, require
 
@@ -62,6 +63,7 @@ PUBLISHERS = (
     "perplexity-ai",
     "NousResearch",
     "Skywork",
+    "xai-org",
 )
 CHANNEL = "OpenRouter"
 DIRECTORY = "https://openrouter.ai/api/v1/models"
@@ -69,18 +71,30 @@ HUB = "https://huggingface.co/api/models"
 ID = re.compile(r"[A-Za-z0-9_~-][A-Za-z0-9_.~-]{0,59}/[A-Za-z0-9_~-][A-Za-z0-9_.:~-]{0,159}")
 
 
-def publisher(author):
+def publisher(author, *, details=False):
     require(author in PUBLISHERS, "unknown organization")
-    base = f"{HUB}?author={author}&limit=1000&expand%5B%5D=createdAt"
+    # File lists can be much larger than the card metadata. Keep the same
+    # bounded response size even for publishers with many checkpoint shards.
+    batch = 250 if details else 1000
+    base = f"{HUB}?author={author}&limit={batch}&expand%5B%5D=createdAt"
+    if details:
+        base += "".join(
+            "&expand%5B%5D=" + s for s in ("gated", "safetensors", "sha", "tags", "siblings")
+        )
+    cards = {}
     url = base
     result = []
     for _ in range(12):
         body, link = read(url, pagination=True)
         page = json.loads(body)
         require(isinstance(page, list) and page, "empty model list")
-        result.extend(record["id"] for record in page)
+        for record in page:
+            model = record["id"]
+            result.append(model)
+            if details and (data := model_access.weight_card(record)):
+                cards[model] = data
         if not link:
-            return sorted(result)
+            return (sorted(result), dict(sorted(cards.items()))) if details else sorted(result)
         # Parse only the continuation value. Never follow a response URL.
         parts = urlsplit(link)
         require(
@@ -122,6 +136,11 @@ def router():
         }
         if price.get("overrides"):
             record["tiered"] = True
+        # A router alias may change its backend. Its metadata cannot establish
+        # the license or availability of any one checkpoint.
+        if "is_open_weight" in item and not item["id"].startswith(("~", "openrouter/")):
+            require(type(item["is_open_weight"]) is bool, "ambiguous route availability")
+            record["open_weight"] = item["is_open_weight"]
         if price.get("request"):
             record["request"] = float(price["request"])
         result.append(record)
@@ -130,7 +149,9 @@ def router():
 
 def validate(name, sheet, today):
     require(
-        set(sheet) == {"items", "checked", "retained"} and type(sheet["retained"]) is bool,
+        set(sheet) - ({"cards"} if name in PUBLISHERS else set())
+        == {"items", "checked", "retained"}
+        and type(sheet["retained"]) is bool,
         "invalid sheet",
     )
     stamp = date.fromisoformat(sheet["checked"])
@@ -145,7 +166,7 @@ def validate(name, sheet, today):
             require(
                 {"id", "input", "output", "context"}
                 <= set(row)
-                <= {"id", "input", "output", "context", "tiered", "request"},
+                <= {"id", "input", "output", "context", "tiered", "request", "open_weight"},
                 "invalid channel keys",
             )
             require(type(row["context"]) is int and 0 < row["context"] <= 1_000_000_000, "context")
@@ -153,6 +174,12 @@ def validate(name, sheet, today):
                 if k in row and row[k] is not None:
                     number(row[k], 100000)
             require("tiered" not in row or row["tiered"] is True, "invalid flag")
+            if "open_weight" in row:
+                require(
+                    type(row["open_weight"]) is bool
+                    and not row["id"].startswith(("~", "openrouter/")),
+                    "unverified routing alias",
+                )
             model = row["id"]
         else:
             require(
@@ -165,6 +192,10 @@ def validate(name, sheet, today):
             "bad or duplicate model ID",
         )
         ids.add(model)
+    if "cards" in sheet:
+        require(isinstance(sheet["cards"], dict) and set(sheet["cards"]) <= ids, "unlisted license")
+        for evidence in sheet["cards"].values():
+            model_access.verify_weights(evidence)
 
 
 def listed(snapshot):
@@ -230,11 +261,21 @@ def verify_specs(specs, today):
 def refresh(previous, today, *, with_requests=False):
     result = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
-        jobs = {author: pool.submit(publisher, author) for author in PUBLISHERS}
+        jobs = {
+            author: pool.submit(publisher, author, details=True)
+            if with_requests
+            else pool.submit(publisher, author)
+            for author in PUBLISHERS
+        }
         jobs[CHANNEL] = pool.submit(router)
         for name, job in jobs.items():
             try:
-                sheet = {"items": job.result(), "checked": today.isoformat(), "retained": False}
+                items, cards = (
+                    job.result() if with_requests and name != CHANNEL else (job.result(), {})
+                )
+                sheet = {"items": items, "checked": today.isoformat(), "retained": False}
+                if cards:
+                    sheet["cards"] = cards
                 validate(name, sheet, today)
                 if name in previous:
                     require(
@@ -278,8 +319,11 @@ def serialize(snapshot):
     sections = []
     for name, data in snapshot.items():
         rows = ",\n    ".join(encode(item) for item in data["items"])
-        metadata = encode({k: v for k, v in data.items() if k != "items"})
+        metadata = encode({k: v for k, v in data.items() if k not in ("items", "cards")})
         prefix = metadata[:-1] + ("," if metadata != "{}" else "")
+        if "cards" in data:
+            pairs = ",\n    ".join(encode(k) + ":" + encode(v) for k, v in data["cards"].items())
+            prefix += '"cards":{\n    ' + pairs + "\n  },"
         sections.append(f'  {encode(name)}:{prefix}"items":[\n    {rows}\n  ]}}')
     return "{\n" + ",\n".join(sections) + "\n}\n"
 
