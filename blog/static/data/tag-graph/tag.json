@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T04:18:08Z",
+  "generated_at": "2027-01-01T08:16:10Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -757,7 +757,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 286
+      "weight": 287
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:工具调用",
@@ -9924,7 +9924,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1020,
+      "article_count": 1021,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9938,7 +9938,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1708.2
+      "weighted_degree": 1709.2
     },
     {
       "article_count": 34,
@@ -12457,7 +12457,7 @@
       "weighted_degree": 245
     },
     {
-      "article_count": 906,
+      "article_count": 907,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12471,7 +12471,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1284.2
+      "weighted_degree": 1285.2
     },
     {
       "article_count": 53,
