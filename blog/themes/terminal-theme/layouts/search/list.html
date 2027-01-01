@@ -5,6 +5,7 @@
     {{- $searchVersion := $searchAssets | md5 -}}
     {{- $searchStyles := slice
         (printf "%s?v=%s" ("css/discovery.css" | relURL) (md5 (readFile "static/css/discovery.css")))
+        (printf "%s?v=%s" ("css/model-updates.css" | relURL) (md5 (readFile "static/css/model-updates.css")))
         (printf "%s?v=%s" ("css/search.css" | relURL) $searchVersion) -}}
     {{ partial "site-head.html" (dict
         "Page" .
@@ -98,6 +99,8 @@
             <p id="search-help" class="search-help sr-only">标签和来源等条件需精确匹配。实体可从建议中选择。</p>
         </form>
 
+        <template id="search-updates">__AI_STACK_UPDATES__</template>
+        <section id="official-results" class="official-results" aria-label="匹配的官方动态" hidden></section>
         <div class="search-workbench">
             {{ partial "search-heat.html" . }}
             <section id="search-panel" aria-labelledby="search-results-heading" class="site-main search-results-panel">
@@ -123,6 +126,7 @@
         </div>
     </main>
 
+    <script src="{{ printf "%s?v=%s" ("js/model-updates.js" | relURL) (md5 (readFile "static/js/model-updates.js")) }}" defer></script>
     <script src="{{ printf "%s?v=%s" ("js/search.js" | relURL) $searchVersion }}" defer></script>
 </body>
 </html>

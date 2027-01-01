@@ -23,6 +23,7 @@ URLS = {
     "OpenAI": "https://developers.openai.com/api/docs/pricing",
     "Anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
     "Google": "https://aistudio.google.com/docs/pricing",
+    "Grok API": "https://docs.grok.com/developers/models",
     "Grok": "https://docs.grok.com/developers/models/grok-imagine-video-1.5",
     "Alibaba Cloud": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
 }
@@ -32,6 +33,7 @@ BASIS = {
     "Anthropic": {"base"},
     "Google": {"standard", "omni"},
     "Grok": {"output"},
+    "Grok API": {"grok-api"},
     "Alibaba Cloud": {
         "duration",
         "qwen",
@@ -172,6 +174,56 @@ def google(page):
                 "tokens": int(tokens[1].replace(",", "")),
                 "output": float(rate[2]),
             }
+
+
+def grok_text(body):
+    """Publish complete token tiers only. Grok uses decimal k and an inclusive upper tariff."""
+    header = (
+        "| Model | Context | Input / 1M tokens | Cached input / 1M tokens | Output / 1M tokens |"
+    )
+    chart = body.partition("### Text API Pricing")[2].partition("\n### ")[0].strip()
+    require(
+        chart.startswith(header + "\n") and "higher rate for all tokens in the request" in chart,
+        "Grok token basis",
+    )
+    for line in chart.split("\n\n", 1)[0].splitlines()[2:]:
+        fields = [value.strip() for value in line.strip("|").split("|")]
+        require(len(fields) == 5, "Grok API columns")
+        model, context, *amounts = fields
+        label = re.fullmatch(
+            r"(grok-[a-z0-9.-]+)( \(Beta\))? \((<|≥) (\d+)k prompt tokens\)", model
+        )
+        size = re.fullmatch(r"(\d+)(k|M)", context)
+        require(label and size, "Grok context label")
+        name, beta, op, minimum = label.groups()
+        rate = dict(
+            name=name,
+            basis="grok-api",
+            band="long" if op == "≥" else "short",
+            threshold=int(minimum) * 1000,
+            context=int(size[1]) * (1000 if size[2] == "k" else 1000000),
+            beta=bool(beta),
+        )
+        if beta:
+            footer = next(
+                (s for s in chart.splitlines() if "(" + chr(96) + name + chr(96) + ")" in s), ""
+            )
+            require(
+                "50% off list price during the beta" in footer
+                and "limited to selected enterprise teams" in footer,
+                "unverified beta terms",
+            )
+        for field, value in zip(("input", "cached", "output"), amounts, strict=True):
+            if beta:
+                offer = re.fullmatch(MONEY + r" \(list price " + MONEY + r"\)", value)
+                require(
+                    offer and Decimal(offer[1]) * 2 == Decimal(offer[2]),
+                    "invalid Grok beta discount",
+                )
+                rate[field] = float(offer[1])
+            else:
+                rate[field] = dollars(value)
+        yield rate
 
 
 def grok(page):
@@ -411,6 +463,7 @@ PARSERS = {
     "Anthropic": anthropic,
     "Google": google,
     "Grok": grok,
+    "Grok API": grok_text,
     "Alibaba Cloud": alibaba,
 }
 
@@ -492,15 +545,34 @@ def validate(vendor, data, today):
             require(
                 name in WAN and row["resolution"] in ("480p", "720p", "1080p"), "invalid Wan rate"
             )
+        if mode == "grok-api":
+            keys.update(("band", "context", "threshold", "cached", "beta"))
+            require(
+                re.fullmatch(r"grok-[a-z0-9.-]+", name)
+                and row["band"] in ("short", "long")
+                and type(row["beta"]) is bool
+                and type(row["context"]) is int
+                and type(row["threshold"]) is int
+                and 0 < row["threshold"] < row["context"] <= 100000000,
+                "invalid Grok context",
+            )
         if mode == "output":
             require(name == "grok-imagine-video-1.5", "invalid Grok ID")
         require(set(row) == keys, "unexpected rate fields")
-        for key in keys & {"input", "output"}:
+        for key in keys & {"input", "cached", "output"}:
             rate = number(row[key], 10000)
             require(
                 (rate > 0 or (mode == "glm" and row["input"] == row["output"] == 0))
                 and Decimal(str(rate)).as_tuple().exponent >= -8,
                 "bad rate",
+            )
+    if vendor == "Grok API":
+        for name in {r["name"] for r in rates}:
+            pair = [r for r in rates if r["name"] == name]
+            require(
+                len(pair) == 2
+                and len({(r["threshold"], r["context"], r["beta"]) for r in pair}) == 1,
+                "incomplete Grok price tiers",
             )
     if vendor == "Alibaba Cloud":
         require(sum(row["basis"] == "duration" for row in rates) == 6, "missing Wan resolution")
@@ -518,6 +590,8 @@ def verify(snapshot, today):
 
 
 def fetch(vendor):
+    if vendor == "Grok API":
+        return list(grok_text(read(URLS[vendor] + ".md")[0]))
     html, _ = read(URLS[vendor])
     return list(PARSERS[vendor](BeautifulSoup(html, "html.parser")))
 

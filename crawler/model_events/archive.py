@@ -14,7 +14,8 @@ from pathlib import Path
 import requests
 from lxml.etree import XMLSyntaxError
 
-from . import china, lifecycle, products, releases, seed, speech
+from . import announcements, china, lifecycle, products, releases, seed, speech
+from .review import fingerprint, supports
 from .types import Feed, Observation, check_row
 
 FILE = Path("data/model-events/feed.json")
@@ -25,8 +26,10 @@ FEEDS = {
     **products.FEEDS,
     **speech.FEEDS,
     "seed": seed.FEED,
+    **announcements.FEEDS,
 }
-SOURCES = {**FEEDS, **china.BACKFILL, **products.BACKFILL}
+SOURCES = {**FEEDS, **china.BACKFILL}
+DISCOVERY = {"seed": seed.discover, "grok-news": announcements.discover_grok}
 LOG = logging.getLogger("model-events")
 MAX_BYTES = 3 * 1024 * 1024
 
@@ -97,21 +100,26 @@ def collect(
     sources: list[str],
     read=download,
     backfill: bool = False,
+    reviewed: frozenset[str] = frozenset(),
+    preview: bool = False,
 ) -> dict:
     """One failed publisher cannot delete an earlier event or replace another source."""
     validate(previous, today)
     links = previous["sources"].copy()
     records = {identity(e): e for e in previous["events"]}
     jobs = []
-    if "seed" in sources:
+    for key, discover in DISCOVERY.items():
+        if key not in sources:
+            continue
+        feed = SOURCES[key]
         try:
-            index = read(seed.INDEX)
+            index = read(feed.url)
             known = set() if backfill else set(links.values())
-            pages = seed.discover(index, known, 12 if backfill else 3)
-            jobs.extend(("seed", page) for page in pages)
+            pages = discover(index, known, 12 if backfill else 3)
+            jobs.extend((key, page) for page in pages if feed.allows(page))
         except (requests.RequestException, ValueError) as err:
-            LOG.warning("seed index unavailable (%s), keeping history", type(err).__name__)
-    jobs.extend((key, SOURCES[key].url) for key in dict.fromkeys(sources) if key != "seed")
+            LOG.warning("%s index unavailable (%s), keeping history", key, type(err).__name__)
+    jobs.extend((key, SOURCES[key].url) for key in dict.fromkeys(sources) if key not in DISCOVERY)
 
     def scan(job: tuple[str, str]) -> list[Observation]:
         key, url = job
@@ -130,7 +138,7 @@ def collect(
                 if not "2026-01-01" <= item.date <= today.isoformat():
                     continue
                 link = item.url or feed.link or url
-                if not feed.allows(link):
+                if not feed.allows(link) or (key in DISCOVERY and link != url):
                     continue
                 source = source_id(key, feed, link)
                 row = item.record(source)
@@ -139,8 +147,18 @@ def collect(
                 except ValueError as exc:
                     LOG.warning("%s skipped one record (%s)", key, exc)
                     continue
+                if key in announcements.FEEDS and not supports(
+                    row["model"], row["proof"], row["kind"]
+                ):
+                    continue
                 old = records.get(identity(row))
                 if old and old["source"] != source:
+                    continue
+                if (
+                    key in announcements.FEEDS
+                    and not preview
+                    and fingerprint(row, link) not in reviewed
+                ):
                     continue
                 links[source] = link
                 records[identity(row)] = row

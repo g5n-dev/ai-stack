@@ -95,6 +95,11 @@ jobs:
           echo "TOKENIZERS_PARALLELISM=false" >> "$GITHUB_ENV"
           echo "OPENBLAS_NUM_THREADS=1" >> "$GITHUB_ENV"
 
+      - name: Discover official announcements for shared Qwen review
+        if: ${{ env.AI_STACK_REFRESH_DATA == 'true' && vars.AI_STACK_WRITER != 'off' }}
+        timeout-minutes: 3
+        run: python3 -m crawler.model_events --prepare "$RUNNER_TEMP/events.json"
+
       # Production sources (config/sources.yaml) are HTTP/RSS/API only. Chromium
       # belongs to the optional local Twitter crawler and the CI browser smoke
       # tests, never to this release-critical job. The 2026-10-05 outage began
@@ -105,6 +110,7 @@ jobs:
         if: ${{ env.AI_STACK_REFRESH_DATA == 'true' }}
         env:
           AI_STACK_WRITER: ${{ vars.AI_STACK_WRITER == 'off' && 'off' || 'on' }}
+          AI_STACK_EVENT_REVIEW: ${{ vars.AI_STACK_WRITER != 'off' && format('{0}/events.json', runner.temp) || '' }}
           ANTHROPIC_AUTH_TOKEN: ${{ secrets.ANTHROPIC_AUTH_TOKEN }}
           ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}
           ANTHROPIC_MODEL: ${{ secrets.ANTHROPIC_MODEL }}
@@ -140,6 +146,10 @@ jobs:
             rsync -a --prune-empty-dirs \
               --include='*/' --include='*.json' --exclude='*' \
               data/lineage/ "$root/data/lineage/"
+          fi
+          if [[ -f "$RUNNER_TEMP/events.decisions.json" ]]; then
+            mkdir -p "$root/data/model-events"
+            cp "$RUNNER_TEMP/events.decisions.json" "$root/data/model-events/decisions.json"
           fi
           python3 scripts/artifact_guard.py pack \
             --profile refresh \
@@ -229,7 +239,7 @@ jobs:
       - name: Collect dated model and product events
         if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_data) }}
         timeout-minutes: 3
-        run: python3 -m crawler.model_events --refresh
+        run: python3 -m crawler.model_events --refresh --reviewed /tmp/validated-refresh/data/model-events/decisions.json
 
       - name: Rebuild and validate derived release data without secrets
         run: bash scripts/rebuild_release_data.sh

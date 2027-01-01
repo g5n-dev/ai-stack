@@ -66,6 +66,16 @@
 
 [角色图鉴与事件来源](./docs/model-avatars.md) · [静帧](./docs/assets/readme/model-year-still.webp) · [名次曲线](https://ai-stack.site/models/?board=arena&period=year&year=2026&chart=rank#rank-movement) · [历史记录来源](./docs/benchmarks/model-history-20261230.json) · [界面与性能实测](./design-qa.md#模型榜单)
 
+### 模型刚发布，还没上榜，从哪里查？
+
+打开[官方动态](https://ai-stack.site/models/?board=events)，或直接在[站内搜索](https://ai-stack.site/search/?q=grok-5-beta)输入型号。即使还没有相关文章或独立评测，也能看到原公告、发布日期和开放范围。可按发布方、日期、事件类型筛选，复制地址就能分享筛选结果。
+
+例如，[Grok 5 Beta](https://ai-stack.site/models/?board=events&q=Grok+5+Beta&date=2026-12-31) 的[原公告](https://spacexsi.com/news/grok-5)标注 2026 年 12 月 31 日发布。[开发文档](https://docs.grok.com/developers/models/grok-5-beta)列出的 API 型号为 `grok-5-beta`，上下文为 576,000 tokens，测试期仅向部分企业团队开放。点击「估算费用」可核对[两档价格](https://ai-stack.site/models/?board=prices&kind=text&q=grok-5-beta)与[官方价目表](https://docs.grok.com/developers/models)。
+
+[![Grok 5 Beta 官方公告、API 型号、访问条件与输入、缓存、输出两档费用](./docs/assets/readme/model-notices.png)](https://ai-stack.site/models/?board=events&q=Grok+5+Beta&date=2026-12-31)
+
+每次数据刷新时，CI 读取官方公告和日志。新接入的发布公告由本批写作共用的 Qwen3.5-0.8B 复核，随后重新抓取、比对证据。页面保留原文片段。官方自报成绩不会进入独立评测排名。发布速度取决于官网更新、任务排队和 CI 完成时间。[采集范围与复核方法](./docs/README.md#事件采集与-github-应援)
+
 ### 哪项评测适合手上的任务？
 
 | 方向 | 打开对应评测 | 看什么 |
@@ -93,10 +103,11 @@
 <details>
 <summary><strong>这份快照收录了多少数据？</strong></summary>
 
-| 项目 | 2026-12-30 的记录数 | 统计范围 |
+| 项目 | 2027-01-01 仓库快照 | 统计范围 |
 | --- | ---: | --- |
 | 评测成绩 | 2,155 | 19 项任务分开计数，同一模型可参加多项。9 项重新核验，10 项 Arena 评测沿用此前核验的成绩。 |
-| 厂商 API 费率 | 165 | 来自 8 家厂商。同一型号可能分地区、档位或时段计价。 |
+| 厂商 API 费率 | 181 | 来自 8 家厂商。同一型号可能分地区、档位或时段计价。 |
+| 官方动态 | 465 | 29 个发布方，按日期、事件类型与型号去重。 |
 | 模型库 | 10,745 | 43 个发布方的 10,254 条 Hugging Face 仓库记录，另有 491 条 OpenRouter 路由。 |
 | 有总参数规格 | 4,521 | 共 215 种规格，含型号标称值。 |
 | 有激活参数规格 | 428 | 共 52 种规格，同一记录可同时有总量和激活量。 |

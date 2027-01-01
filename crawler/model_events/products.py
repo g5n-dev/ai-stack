@@ -3,17 +3,12 @@
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 
 from bs4 import BeautifulSoup
-from lxml import etree
 
 from .types import MONTH, Feed, Observation, day, sections, text
 
 CHAT = "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
-PUBLICATION = r"https://latent\.space/p/ainews-[a-z0-9-]{1,180}/?"
-RESET = re.compile(r"\b(?:usage|rate) limits (?:were|have been) reset\b", re.I)
 
 
 def chatgpt(body: str):
@@ -171,61 +166,6 @@ def claude_code(body: str):
                 )
 
 
-def reports(stamp: str, body: str, url: str = ""):
-    # Limit the search to the actual editorial paragraphs. A code change
-    # named 'reset', a user wish or a quota countdown is insufficient.
-    article = BeautifulSoup(body, "lxml")
-    for part in (article.find("article") or article).select("p"):
-        line = " ".join(part.get_text(" ", strip=True).split())
-        if (
-            "OpenAI" in line
-            and "ChatGPT Work/Codex banked resets" in line
-            and "affected users would get replacement resets" in line
-        ):
-            yield Observation(
-                stamp,
-                "reset",
-                "ChatGPT / Codex",
-                "据 AINews 报道，部分储备重置次数和用量显示异常。"
-                "OpenAI 表示将为受影响用户补发重置机会。",
-                line,
-                url=url,
-                family="GPT",
-            )
-        elif RESET.match(line) and ("@thsottiaux" in line or "OpenAI" in line):
-            yield Observation(
-                stamp,
-                "reset",
-                "ChatGPT / Codex",
-                "AINews 引述 OpenAI 消息称使用限额已重置。这里记录报道日期，个人额度请查看账户。",
-                line,
-                url=url,
-                family="GPT",
-            )
-
-
-def news(body: str):
-    parser = etree.XMLParser(no_network=True, resolve_entities=False, load_dtd=False)
-    root = etree.fromstring(body.encode(), parser)
-    for item in root.findall("./channel/item"):
-        link = item.findtext("link", "").strip()
-        description = item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded", "")
-        if not re.fullmatch(PUBLICATION, link) or "reset" not in description.lower():
-            continue
-        try:
-            stamp = parsedate_to_datetime(item.findtext("pubDate", "")).astimezone(UTC).date()
-        except (TypeError, ValueError, OverflowError):
-            continue
-        yield from reports(stamp.isoformat(), description, link)
-
-
-def archive(body: str):
-    marker = BeautifulSoup(body, "lxml").select_one("time[datetime]")
-    if marker:
-        stamp = datetime.fromisoformat(marker["datetime"].replace("Z", "+00:00"))
-        yield from reports(stamp.astimezone(UTC).date().isoformat(), body)
-
-
 FEEDS = {
     "chatgpt": Feed(CHAT, chatgpt),
     "gemini-app": Feed("https://gemini.google/release-notes/", gemini),
@@ -233,15 +173,5 @@ FEEDS = {
         "https://code.claude.com/docs/en/changelog.md",
         claude_code,
         "https://code.claude.com/docs/en/changelog",
-    ),
-    "ainews": Feed("https://latent.space/feed", news, article=PUBLICATION),
-}
-
-# These articles predate the rolling feed. Only a deliberate history import
-# needs the two extra requests. Dates and claims still come from the pages.
-BACKFILL = {
-    "usage-recovery": Feed("https://latent.space/p/ainews-not-much-happened-today-d3b/", archive),
-    "usage-reset": Feed(
-        "https://latent.space/p/ainews-template-substack-style-c0d3c3f9f64c1b07/", archive
     ),
 }

@@ -173,7 +173,7 @@
       support.hidden = true;
       if (!event) return;
       if (event.url) {
-        const report = event.kind === "report" || event.url.startsWith("https://latent.space/");
+        const report = event.kind === "report";
         const link = node("a", report ? "阅读原文 ↗" : "官方公告 ↗");
         link.href = event.url;
         link.target = "_blank";
@@ -309,6 +309,7 @@
     }
     function selectChapter() {
       const kinds = new Set(race.events.map(e => e.kind));
+      if (race.readings.length) kinds.add("report");
       let available = 0;
       for (const option of chapters.options) {
         const code = option.value;
@@ -319,7 +320,7 @@
       }
       chapters.value = chapter;
       chapters.hidden = available < 2;
-      playlist = chapter ? race.events.filter(e => groups[chapter].includes(e.kind)) : race.events;
+      playlist = chapter === "report" ? race.readings : chapter ? race.events.filter(e => groups[chapter].includes(e.kind)) : race.events;
       panel.dataset.chapter = chapter || "all";
       showLog(false);
     }

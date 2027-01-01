@@ -86,12 +86,13 @@
     const available = families.filter(f => all.some(r => r.family === f));
     const tiers = variants.filter(v => all.some(r => r.tiers.includes(v)));
     const resolve = indexes => indexes.map(i => models.get(ids[i])).filter(Boolean);
-    const news = (source.news || []).filter(([date]) => date.startsWith(year + "-") && date <= dates.at(-1))
+    const resolveDates = entries => (entries || []).filter(([date]) => date.startsWith(year + "-") && date <= dates.at(-1))
       .map(([date, kind, model, note, url, ids, to = []]) =>
         ({ date, kind, model, note, url, product: typeof ids === "string" ? ids : "",
           rows: typeof ids === "string" ? all.filter(row => row.family === ids) : resolve(ids),
           to: resolve(to) }));
-    return { dates, all, frames, leaders, records, lower, better, families: available, tiers, news };
+    return { dates, all, frames, leaders, records, lower, better, families: available, tiers,
+      news: resolveDates(source.news), readings: resolveDates(source.readings) };
   }
 
   // Resolve the representative at the first observed date of each version
@@ -125,9 +126,9 @@
   // A public announcement has its own calendar date. The playhead uses
   // the next measured snapshot (or the last one in a filtered range).
   // This never adds a row, interpolates a score or infers a shutdown.
-  function datedEvents(stats, included, first, end, allowProducts) {
+  function datedEvents(stats, included, first, end, allowProducts, items) {
     const events = [];
-    for (const info of stats.news) {
+    for (const info of items) {
       const { date, kind, model, note, url, product } = info;
       if (product && !allowProducts) continue;
       const rows = info.rows.filter(row => included.has(row));
@@ -267,13 +268,15 @@
     }
     // A product-wide change must not be attributed to a specific version.
     const allowProducts = !terms.length && !tier && !sota && (!follow || stats.families.includes(follow));
-    const external = datedEvents(stats, included, first, end, allowProducts);
+    const external = datedEvents(stats, included, first, end, allowProducts, stats.news);
     events.push(...external);
     highlights.push(...external);
     const calendar = e => e.date || stats.dates[e.tick];
     const order = (a, b) => a.tick - b.tick || calendar(a).localeCompare(calendar(b)) || b.weight - a.weight;
     const subject = e => !follow || following(e.entry.row) || (e.donor && following(e.donor));
     const moments = events.filter(subject).sort(order);
+    // Local headlines belong exclusively to the opt-in reading chapter.
+    const readings = datedEvents(stats, included, first, end, false, stats.readings || []).filter(subject).sort(order);
     const ordered = highlights.filter(subject).sort((a, b) => b.weight - a.weight || a.tick - b.tick);
     const featured = [];
     const reel = ["relay", "pass", "open", "record", "price", "launch", "shutdown", "debut", "defend", "fall"];
@@ -307,7 +310,7 @@
     }
     featured.sort((a, b) => a.tick - b.tick);
     return { stats, frames, first, end, best, worst, lowest, count, positions, times,
-      paths, events: moments, featured, following, filtered: !!(series || tier || terms.length || sota) };
+      paths, events: moments, readings, featured, following, filtered: !!(series || tier || terms.length || sota) };
   }
   // Chapters change only the commentary and choreography. No recomputation
   // of the benchmark, selection or scores when the viewer changes the reel.
@@ -362,12 +365,12 @@
     if (!track && lap === 1) return opening(race);
     const kinds = chapters[track] || ["launch", "boost", "transfer", "pass", "open", "defend",
       "price", "relay", "debut", "shutdown", "record", "lead", "retire", "preview", ...chapters.feature,
-      "rise", "fall", "sunset", "report", "access"];
+      "rise", "fall", "sunset", "access"];
     const rotation = lap - (track ? 1 : 2);
     const byFamily = new Map();
     // Give each family a turn before selecting a second event from one
     // publisher. A long list of deprecations must not buy more screen time.
-    for (const e of race.events) {
+    for (const e of track === "report" ? race.readings : race.events) {
       if (!kinds.includes(e.kind)) continue;
       const family = owner(e);
       if (!byFamily.has(family)) byFamily.set(family, []);

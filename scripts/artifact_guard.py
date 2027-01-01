@@ -141,6 +141,7 @@ _PROFILES: Mapping[str, ArtifactPolicy] = {
         allowed_patterns=(
             "blog/content/posts/*.md",
             "data/lineage/*.json",
+            "data/model-events/decisions.json",
         ),
         max_files=8_000,
         max_total_bytes=128 * 1024 * 1024,

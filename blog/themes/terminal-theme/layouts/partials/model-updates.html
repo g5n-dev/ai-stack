@@ -1,0 +1,22 @@
+<section id="model-updates" class="updates" aria-labelledby="updates-heading" hidden>
+  <div class="updates-heading">
+    <div>
+      <h2 id="updates-heading" class="site-section-title">官方动态</h2>
+      <p>按原公告日期排列。首次发布、测试开放和 API 变更分别记录。</p>
+    </div>
+    <div class="updates-filters">
+      <input id="updates-query" type="search" maxlength="100" aria-label="检索官方动态" placeholder="搜索模型、厂商或 API 型号">
+      <select id="updates-vendor" aria-label="按发布方筛选"></select>
+      <input id="updates-day" type="date" aria-label="按公告日期筛选">
+      <button id="updates-reset" type="button">重置</button>
+    </div>
+  </div>
+  <div class="updates-types" id="updates-types" role="group" aria-label="按事件类型筛选"></div>
+  <p id="updates-total" class="updates-total" role="status">正在读取公告…</p>
+  <div id="updates-items" class="updates-items"></div>
+  <nav class="updates-pages" aria-label="官方动态翻页" hidden>
+    <button id="updates-prev" type="button">上一页</button>
+    <span id="updates-index"></span>
+    <button id="updates-next" type="button">下一页</button>
+  </nav>
+</section>

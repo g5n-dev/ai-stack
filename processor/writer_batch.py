@@ -149,6 +149,13 @@ class BatchWriter:
             return False
         return True
 
+    def review_event(self, prompt: list[dict]) -> str:
+        """Reuse the article batch and deadline, including on days without a new post."""
+        if not self._ready():
+            return ""
+        self.counts["event"] += 1
+        return self.server(prompt, "event", 0)
+
     def organize(self, material: Material, article: Article, ranker) -> dict:
         """A failed or unavailable tie-break preserves the deterministic article."""
         if len(article.options) < 2 or self.stopped:

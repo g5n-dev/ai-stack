@@ -357,6 +357,189 @@
     "checked": "2027-01-01",
     "retained": false
   },
+  "Grok API": {
+    "source": "https://docs.grok.com/developers/models",
+    "rates": [
+      {
+        "name": "grok-5-beta",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 256000,
+        "context": 576000,
+        "beta": true,
+        "input": 1.0,
+        "cached": 0.1,
+        "output": 3.0
+      },
+      {
+        "name": "grok-5-beta",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 256000,
+        "context": 576000,
+        "beta": true,
+        "input": 2.0,
+        "cached": 0.2,
+        "output": 6.0
+      },
+      {
+        "name": "grok-4.7",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 500000,
+        "beta": false,
+        "input": 2.0,
+        "cached": 0.5,
+        "output": 6.0
+      },
+      {
+        "name": "grok-4.7",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 500000,
+        "beta": false,
+        "input": 4.0,
+        "cached": 1.0,
+        "output": 12.0
+      },
+      {
+        "name": "grok-4.6",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 500000,
+        "beta": false,
+        "input": 2.0,
+        "cached": 0.5,
+        "output": 6.0
+      },
+      {
+        "name": "grok-4.6",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 500000,
+        "beta": false,
+        "input": 4.0,
+        "cached": 1.0,
+        "output": 12.0
+      },
+      {
+        "name": "grok-4.5",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 500000,
+        "beta": false,
+        "input": 2.0,
+        "cached": 0.3,
+        "output": 6.0
+      },
+      {
+        "name": "grok-4.5",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 500000,
+        "beta": false,
+        "input": 4.0,
+        "cached": 0.6,
+        "output": 12.0
+      },
+      {
+        "name": "grok-4.3",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 1.25,
+        "cached": 0.2,
+        "output": 2.5
+      },
+      {
+        "name": "grok-4.3",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 2.5,
+        "cached": 0.4,
+        "output": 5.0
+      },
+      {
+        "name": "grok-4.20-multi-agent-0309",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 1.25,
+        "cached": 0.2,
+        "output": 2.5
+      },
+      {
+        "name": "grok-4.20-multi-agent-0309",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 2.5,
+        "cached": 0.4,
+        "output": 5.0
+      },
+      {
+        "name": "grok-4.20-0309-reasoning",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 1.25,
+        "cached": 0.2,
+        "output": 2.5
+      },
+      {
+        "name": "grok-4.20-0309-reasoning",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 2.5,
+        "cached": 0.4,
+        "output": 5.0
+      },
+      {
+        "name": "grok-4.20-0309-non-reasoning",
+        "basis": "grok-api",
+        "band": "short",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 1.25,
+        "cached": 0.2,
+        "output": 2.5
+      },
+      {
+        "name": "grok-4.20-0309-non-reasoning",
+        "basis": "grok-api",
+        "band": "long",
+        "threshold": 200000,
+        "context": 1000000,
+        "beta": false,
+        "input": 2.5,
+        "cached": 0.4,
+        "output": 5.0
+      }
+    ],
+    "checked": "2027-01-01",
+    "retained": false
+  },
   "Grok": {
     "source": "https://docs.grok.com/developers/models/grok-imagine-video-1.5",
     "rates": [

@@ -64,7 +64,7 @@ QUANTIZATIONS = {
     ),
 }
 WEIGHTS = QUANTIZATIONS["Q8_0"]
-TOKENS = {"guide": 260, "feature": 420, "diagram": 200, "layout": 4}
+TOKENS = {"guide": 260, "feature": 420, "diagram": 200, "layout": 4, "event": 4}
 MAX_RESPONSE = 128 * 1024
 RELEASE = Path(__file__).resolve().parents[1] / "models" / "qwen35-writer"
 ADAPTER = "reader-f16.gguf"
@@ -208,6 +208,8 @@ def _grammar(task: str) -> str:
     """Bound the response shape in the decoder. Never fill in missing prose."""
     if task == "layout":
         return 'root ::= "A" | "B"\n'
+    if task == "event":
+        return 'root ::= "release" | "beta" | "none"\n'
     fields = zip(FIELDS[task].values(), _FORMS[task], strict=True)
     lines = [f'"{label}：" {form}' for label, form in fields]
     root = "root ::= " + r' "\n" '.join(lines) + r' "\n"?' + "\n"

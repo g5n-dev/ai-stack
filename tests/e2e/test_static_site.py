@@ -1290,12 +1290,18 @@ def test_product_chapter_replays_without_changing_the_observed_day(
     page.locator("#rank-year-events").click()
     page.get_by_label("筛选事件类型").select_option("reset")
     page.get_by_label("搜索回放事件").fill("2026-09-10")
+    # A third-party digest is not a primary announcement.
+    expect(page.locator("#rank-event-log [data-kind=reset]")).to_have_count(0)
+    page.get_by_label("搜索回放事件").fill("2026-06-11")
     page.locator("#rank-event-log [data-kind=reset]").click()
     expect(page.locator("#rank-event-kind")).to_have_text("额度重置")
-    expect(page.locator("#rank-event-note a")).to_have_text("阅读原文 ↗")
-    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-09-10.reset"]
+    expect(page.locator("#rank-event-note a")).to_have_text("官方公告 ↗")
+    expect(page.locator("#rank-event-note a")).to_have_attribute(
+        "href", "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+    )
+    assert parse_qs(urlparse(page.url).query)["event"] == ["2026-06-11.reset"]
     page.reload()
-    expect(page.locator("#rank-event-date")).to_have_text("2026-09-10")
+    expect(page.locator("#rank-event-date")).to_have_text("2026-06-11")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#rank-year-presets [data-family=GLM]").click()
     assert "event" not in parse_qs(urlparse(page.url).query)
@@ -1471,6 +1477,39 @@ def test_model_service_exit_is_scoped_to_provider_and_historical_scores_remain(
         assert urlparse(link.get_attribute("href") or "").hostname == host
     page.locator("#rank-curve").press("End")
     expect(page.locator("#rank-chart-key")).to_contain_text(re.compile("4o", re.IGNORECASE))
+
+
+def test_model_announcements_share_publisher_evidence_before_a_ranking(page: Page, site_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 820})
+    page.goto(f"{site_url}/search/?q=grok-5-beta")
+    panel = page.locator("#official-results")
+    expect(panel).to_contain_text("Grok 5 Beta")
+    expect(panel.locator(".update-source").first).to_have_attribute(
+        "href", "https://spacexsi.com/news/grok-5"
+    )
+    panel.locator("h3 a").first.click()
+    card = page.locator("#updates-items article")
+    expect(card).to_have_count(1)
+    expect(card).to_contain_text("2026-12-31")
+    expect(card).to_contain_text("预览")
+    expect(card.locator("blockquote")).to_contain_text("launching Grok 5 in beta")
+    expect(page.locator("#rank-board")).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if card.locator(".update-spec").count():
+        expect(card.locator("table tbody tr")).to_have_count(2)
+        card.get_by_text("估算费用").click()
+        expect(page.locator("#price-query")).to_have_value("grok-5-beta")
+        expect(page.locator("#price-rows")).to_contain_text("缓存输入")
+        page.go_back()
+    page.locator("#updates-reset").click()
+    expect(page.locator("#updates-items article")).to_have_count(12)
+    page.locator("#updates-query").fill("Grok5")
+    page.locator("#updates-types button").filter(has_text="新模型").click()
+    expect(page.locator("#updates-items")).to_contain_text("Grok 5 Beta")
+    page.reload()
+    expect(page.locator("#updates-query")).to_have_value("Grok5")
+    expect(page.locator("#updates-types [aria-pressed=true]")).to_contain_text("新模型")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
 def test_model_first_load_and_reading_continuation(page: Page, site_url: str) -> None:

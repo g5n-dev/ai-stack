@@ -308,7 +308,9 @@ M、B、T 分别表示百万、十亿、万亿。模型名称中的规格是标�
 
 以上是公开来源的可核验子集。静态站点不请求付费接口。价目表不等于实际账单，缓存、工具、税费、折扣及附加模态可能改变费用。无数据时显示「—」，不向其他尺寸或版本借用报价。
 
-厂商一栏直接链接到对应价目表。当前覆盖[阿里云国际版](https://www.alibabacloud.com/help/en/model-studio/model-pricing)、[DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/)、[Z.ai](https://docs.z.ai/guides/overview/pricing)、[MiniMax](https://platform.minimax.io/docs/pricing/overview)、[OpenAI](https://developers.openai.com/api/docs/pricing)、[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)、[Google](https://aistudio.google.com/docs/pricing) 与 [Grok 视频](https://docs.grok.com/developers/models/grok-imagine-video-1.5)。[查看已核验的费率快照](../blog/data/model_prices.json)。
+厂商一栏直接链接到对应价目表。当前覆盖[阿里云国际版](https://www.alibabacloud.com/help/en/model-studio/model-pricing)、[DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/)、[Z.ai](https://docs.z.ai/guides/overview/pricing)、[MiniMax](https://platform.minimax.io/docs/pricing/overview)、[OpenAI](https://developers.openai.com/api/docs/pricing)、[Anthropic](https://platform.claude.com/docs/en/about-claude/pricing)、[Google](https://aistudio.google.com/docs/pricing)、[Grok 语言模型](https://docs.grok.com/developers/models) 与 [Grok 视频](https://docs.grok.com/developers/models/grok-imagine-video-1.5)。[查看已核验的费率快照](../blog/data/model_prices.json)。
+
+[Grok 5 Beta](https://ai-stack.site/models/?board=events&q=grok-5-beta) 在 2027-01-01 核验时限受邀企业测试，官网标注五折。每百万 token 的输入、缓存输入、输出费用分两档，输入低于 256,000 时分别为 1、0.10、3 美元，达到该数量时分别为 2、0.20、6 美元。长上下文价适用于整次请求。Grok 价目表的 k 按 1,000 换算，Qwen 分档按其各自说明换算。估算采用未缓存输入。
 
 例如按 [Qwen3.5-35B-A3B](https://ai-stack.site/models/?board=prices&kind=text&q=Qwen3.5&size=35B) 在 2026-12-30 的新加坡国际版报价，输入 10,000、输出 2,000，按美元计算为 `(10000 × 0.25 + 2000 × 2.00) / 1000000 = 0.0065`。换用分档计价的型号时先按输入量选价，推理 token 计入计费输出。若当前版本无报价，请核对厂商原表。
 
@@ -364,6 +366,14 @@ Arena 展开列表只采纳公开结构化名单中名称、名次、模型链�
 
 ### 事件采集与 GitHub 应援
 
+[官方动态](https://ai-stack.site/models/?board=events)独立于评测和文章。可用 `q` 搜索型号或发布方，`vendor` 限定发布方，`date` 只选公告当天，`type` 限定为 `release`、`access`、`update`、`price` 或 `change`。构建时生成按内容散列命名的 JSON，模型页和搜索页校验相同的 SHA-256 摘要。站内搜索仅在没有文章专属筛选且输入至少两个字符时展示官方公告。检索词留在本机。
+
+[新公告解析器](../crawler/model_events/announcements.py)读取 SpaceXSI 的 Grok 新闻、Google Gemma 发布记录、OpenAI、Google DeepMind 和 Mistral 的官方 RSS，以及 Deepgram、ElevenLabs、LTX 和 Black Forest Labs 的开发日志。仅识别有明确发布信号、日期、型号和允许来源的记录。开发日志指向接入通知时单独标注。未来日期、未发布计划、普通教程和来源跳转不入库。Grok 每次从允许路径发现最多 3 篇未收录公告，手动回填最多 12 篇。各来源故障独立处理。
+
+1. 计划刷新或勾选 `refresh_data` 后，CI 在无模型密钥的步骤执行 `python3 -m crawler.model_events --prepare "$RUNNER_TEMP/events.json"`。只暂存此前未见的证据，每批最多 64 条，近期优先。
+2. [Qwen 复核](../crawler/model_events/review.py)和文章整理复用一次临时服务及原有 240 秒预算。模型只选择发布或开放、测试预览、证据不足。采集器核对型号、否定词、日期和原文，决定首次发布与开放接入的细分类型。禁用写作、超时或结论冲突时暂缓新增，保留旧记录。已有结构化日志仍能独立刷新。
+3. 刷新产物只交接通过项的证据摘要。无密钥校验任务用 `--refresh --reviewed` 重新抓取白名单来源，重新解析后对比整条记录和 URL。证据发生变化时等待下次复核。普通构建、PR 和离线检查都不会刷新这些站点。
+
 榜单成绩和产品公告有不同的来源与日期。[事件采集器](../crawler/model_events/)在定时或手动刷新数据时读取厂商更新日志、产品帮助页、仓库发布记录和停服表。每个来源有独立解析规则。新公告必须能确定日期、型号或产品、范围和原文依据。单一来源无法读取时保留已核验的历史。普通构建只校验仓库快照。
 
 ```bash
@@ -375,7 +385,7 @@ git diff -- data/model-events/feed.json
 python3 -m crawler.model_events --check
 ```
 
-人工复核历史时可给刷新命令加 `--backfill`。常规刷新只读近期列表和少量新文章。构建时合并[人工核验的公告](../data/model-events/2026.json)、[采集记录](../data/model-events/feed.json)和能对应到具体产品的本站文章，按任务和型号匹配。榜上未出现的型号、晚于最后一期的公告，以及不适用的产品线不会硬塞进时间轴。同一事件有人工校对版本时优先采用。反超、卫冕和年内纪录只由原榜成绩计算。
+人工复核历史时可给刷新命令加 `--backfill`。常规刷新只读近期列表和少量新文章。构建时合并[人工核验的公告](../data/model-events/2026.json)与[采集记录](../data/model-events/feed.json)，按任务和型号匹配。本站文章单独保存在「报道」章节，手动选择后才展示。榜上未出现的型号、晚于最后一期的公告，以及不适用的产品线不会硬塞进时间轴。同一事件有人工校对版本时优先采用。反超、卫冕和年内纪录只由原榜成绩计算。
 
 [语音合成事件](../crawler/model_events/speech.py)只进入中文、英文语音合成榜。IndexTTS 读发布说明中的日期和功能，避免把事后补打的标签当成首次发布。OmniVoice 读取正式版本的公开变更记录，忽略草稿和预发布版。多条更新对应同一期成绩时，后续轮次会换一条演示。验收可以单独运行 `python3 -m crawler.model_events --refresh --source indextts --source omnivoice --dry-run`。
 

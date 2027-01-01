@@ -777,6 +777,10 @@ class SuperEnhancedContentGenerator:
                     processed_data,
                     generated_at=content_now(),
                 )
+                if queue := os.environ.get("AI_STACK_EVENT_REVIEW"):
+                    from crawler.model_events.review import review
+
+                    review(self._writer, Path(queue))
             generation_stats = getattr(self, "last_generation_stats", {})
             logger.info(
                 "✓ Markdown write summary: processed=%s created=%s "
