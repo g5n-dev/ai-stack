@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -13,6 +14,33 @@ from .tag_taxonomy import normalize_tags
 
 GROUPS = Path(__file__).resolve().parents[1] / "blog" / "data" / "topic_groups.yaml"
 GLOSSARY = GROUPS.with_name("topic_glossary.yaml")
+
+
+@lru_cache(maxsize=1)
+def _namesakes() -> dict[str, re.Pattern[str]]:
+    rules = json.loads(GROUPS.with_name("model_namesakes.json").read_text(encoding="utf-8"))
+    return {term: re.compile(pattern, re.ASCII | re.I) for term, pattern in rules.items()}
+
+
+def without_namesakes(text: str) -> str:
+    """Only mask name spans in matching input. Keep the original text for display/search."""
+    for pattern in _namesakes().values():
+        text = pattern.sub(" ", text)
+    return text
+
+
+def _subject_evidence(title: str, quote: str) -> tuple[str, str, set[str]]:
+    # An archived tag may originate from the person's first name. Keep it if
+    # another mention independently names the model, even in the same sentence.
+    excluded = set()
+    for term, pattern in _namesakes().items():
+        title, n = pattern.subn(" ", title)
+        quote, m = pattern.subn(" ", quote)
+        if (n or m) and not re.search(
+            rf"\b{re.escape(term)}\b", title + "\n" + quote, re.ASCII | re.I
+        ):
+            excluded.add(term)
+    return title, quote, excluded
 
 
 @lru_cache(maxsize=1)
@@ -129,8 +157,8 @@ def evidence_subjects(
     tags: Any, title: str, excerpt: str, *, preserve_reviewed: bool = False
 ) -> list[str]:
     """A headline match outranks an incidental mention in a long source excerpt."""
-    direct, supporting, exclude = [], [], set()
-    quote = excerpt[:1500]
+    direct, supporting = [], []
+    title, quote, exclude = _subject_evidence(title, excerpt[:1500])
     for term, pattern, required, unless in _evidence_rules():
         if unless and unless.search(title):
             if required and not preserve_reviewed:
@@ -164,16 +192,39 @@ def source_quote(document: str) -> str:
     return quote[1] if quote else ""
 
 
-def post_subjects(metadata: dict[str, Any], document: str) -> list[str]:
-    if metadata.get("content_mode") == "evidence_backed_rewrite":
-        return evidence_subjects(
-            metadata.get("tags"), str(metadata.get("title") or ""), "", preserve_reviewed=True
-        )
+def _post_quote(metadata: dict[str, Any], document: str) -> str:
     if metadata.get("content_mode") not in {"source_brief", "interpreted_brief"}:
-        return subject_tags(metadata.get("tags"))
+        return ""
+    return "" if metadata.get("source_capture_mode") == "metadata_only" else source_quote(document)
+
+
+def taxonomy_overrides(metadata: dict[str, Any], document: str) -> dict[str, list[str]]:
+    """Remove only contradicted auto labels from Hugo's native tag and category pages."""
+    tags = metadata.get("tags")
+    if metadata.get("entry_kind") != "auto" or not isinstance(tags, list):
+        return {}
+    _, _, exclude = _subject_evidence(
+        str(metadata.get("title") or ""), _post_quote(metadata, document)[:1500]
+    )
+    cleaned = [tag for tag in tags if not isinstance(tag, str) or tag not in exclude]
+    if cleaned == tags:
+        return {}
+    overrides = {"tags": cleaned}
+    if metadata.get("categories") == topic_categories(tags):
+        overrides["categories"] = topic_categories(cleaned)
+    return overrides
+
+
+def post_subjects(metadata: dict[str, Any], document: str) -> list[str]:
+    title = str(metadata.get("title") or "")
+    if metadata.get("content_mode") == "evidence_backed_rewrite":
+        return evidence_subjects(metadata.get("tags"), title, "", preserve_reviewed=True)
+    if metadata.get("content_mode") not in {"source_brief", "interpreted_brief"}:
+        _, _, exclude = _subject_evidence(title, "")
+        return [term for term in subject_tags(metadata.get("tags")) if term not in exclude]
     return evidence_subjects(
         metadata.get("tags"),
-        str(metadata.get("title") or ""),
-        "" if metadata.get("source_capture_mode") == "metadata_only" else source_quote(document),
+        title,
+        _post_quote(metadata, document),
         preserve_reviewed=metadata.get("source") == "github_trending",
     )

@@ -10,7 +10,7 @@ import { compileReadings, timeline } from "../../scripts/build_model_links.mjs";
 
 const require = createRequire(import.meta.url);
 const { seriesFor, chartYears, raceFor, modelInfo, scenes, chapters } = require("../../blog/static/js/model-moments.js");
-const { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek } =
+const { heat, articleMatch, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek } =
   require("../../blog/static/js/model-board.js");
 const DAY = 86400;
 
@@ -637,8 +637,18 @@ test("the build preserves article order, exact matches and continuations using o
 });
 
 function evidence(titles, name, key = "arena") {
-  return related(titles.map(title => ({ title, match: normal(title) })), { name }, key);
+  return related(titles.map(title => ({ title, match: articleMatch(title) })), { name }, key);
 }
+
+test("a scientist's name does not recommend an unrelated paper for Claude", () => {
+  const titles = ["Claude Shannon: Scientific Aspects of Juggling (1993) [pdf]",
+    "关于CLAUDE‑SHANNON的资料", "Claude Elwood Shannon", "Claude E. Shannon and Claude Sonnet"];
+  const res = evidence(titles, "Claude Opus 5.6");
+  assert.equal(res.label, "同系列文章");
+  assert.deepEqual(res.docs.map(row => row.title), [titles[3]]);
+  assert.deepEqual(evidence(titles.slice(0, 3), "Claude").docs, []);
+  assert.equal(evidence(["Claude Shannon on Qwen3"], "Qwen3").docs.length, 1);
+});
 
 test("a name takes priority over its family, with no cross-version substring match", () => {
   const res = evidence(["OpenAI", "GPT-4.1", "GPT-4o", "GPT-40", "GPT‑4. A review"], "GPT-4 (0613)");

@@ -14,7 +14,7 @@ const sha = data => createHash("sha256").update(data).digest("hex");
 export function compileReadings(boards, catalog) {
   const records = Object.values(search.validateCatalog(catalog).records)
     .filter(row => /^\/posts\/[^/?#]+\/$/.test(row.url))
-    .map(row => ({ ...row, match: board.normal(row.title) }))
+    .map(row => ({ ...row, match: board.articleMatch(row.title) }))
     .sort((a, b) => b.date.localeCompare(a.date));
   const pages = new Map(), index = {};
   function add(data) {

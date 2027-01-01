@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -11,11 +12,41 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ai_stack.lineage import apply_lineage_post_metadata  # noqa: E402
+from ai_stack.topic_groups import taxonomy_overrides, without_namesakes  # noqa: E402
+
+
+def _render_taxonomies(view: Path) -> bool:
+    """Hugo constructs native archives before its topic templates run."""
+    changed = False
+    for path in (view / "posts").rglob("*.md"):
+        document = path.read_text(encoding="utf-8")
+        if not document.startswith("---\n") or without_namesakes(document) == document:
+            continue
+        header, boundary, body = document[4:].partition("\n---\n")
+        if not boundary:
+            continue
+        overrides = taxonomy_overrides(yaml.safe_load(header) or {}, document)
+        if not overrides:
+            continue
+        # Replace only the relevant YAML arrays, in reverse offset order. Retain
+        # timestamps, quoted titles, source identifiers and the entire body.
+        for key, value in reversed(yaml.compose(header).value):
+            if key.value in overrides:
+                start = header.index(":", key.end_mark.index) + 1
+                end = value.end_mark.index
+                end = start + len(header[start:end].rstrip())
+                labels = json.dumps(overrides[key.value], ensure_ascii=False)
+                header = header[:start] + " " + labels + header[end:]
+        path.write_text("---\n" + header + boundary + body, encoding="utf-8")
+        changed = True
+    return changed
 
 
 @contextmanager
@@ -34,7 +65,8 @@ def rendering_input(content: Path, registry: Path) -> Iterator[Path]:
         )
         # Keep Hugo's ordinary watcher on the original directory when there
         # are no overrides. No generated files are ever written to that tree.
-        yield view if report["changed"] else content
+        adjusted = _render_taxonomies(view)
+        yield view if report["changed"] or adjusted else content
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -199,6 +199,69 @@ def test_graph_tags_use_the_same_definition_as_the_directory(tmp_path):
     assert builder.tags["RAG"]["description"] == topic_intro("RAG")
 
 
+def test_personal_names_do_not_create_model_topics_or_graph_edges(tmp_path):
+    from ai_stack.topic_groups import evidence_subjects, post_subjects
+    from processor.keyword_trends import keywords
+    from processor.tag_graph import TagGraphBuilder
+
+    title = "Claude Shannon: Scientific Aspects of Juggling (1993) [pdf]"
+    tags = ["Claude", "Hacker News", "来源快报"]
+    meta = {"title": title, "tags": tags, "content_mode": "source_brief"}
+    for name in [title, "Claude E. Shannon", "Claude Elwood Shannon", "关于CLAUDE‑SHANNON的资料"]:
+        assert "Claude" not in keywords(name)
+        assert evidence_subjects(tags, name, "") == []
+        assert evidence_subjects(tags, "Lecture", name, preserve_reviewed=True) == []
+    for mode in ["source_brief", "interpreted_brief", "evidence_backed_rewrite", ""]:
+        assert post_subjects({**meta, "content_mode": mode}, "") == []
+    assert post_subjects(meta, "## 来源摘要/节选\n\n> Using Claude for a summary.") == ["Claude"]
+    assert post_subjects({**meta, "source_capture_mode": "metadata_only"}, "Claude") == []
+    assert "Claude" in keywords("Claude reads Claude Shannon")
+    assert "Claude" in evidence_subjects([], "Claude reads Claude E. Shannon", "")
+    assert "Claude Code" in evidence_subjects([], "Claude Code on Claude Shannon", "")
+    assert "Claude" in evidence_subjects([], "Claude ShannonX", "")
+    assert "Qwen" in evidence_subjects([], "Qwen reads Claude Shannon", "")
+    builder = TagGraphBuilder(str(tmp_path), enable_content_mining=False)
+    builder._parse_article_tags(tmp_path / "lecture.md", content="", frontmatter=meta)
+    assert not builder.article_tags
+    assert meta["tags"][0] == "Claude" and meta["title"] == title
+
+
+def test_native_taxonomies_drop_only_unconfirmed_auto_labels_in_private_render(tmp_path):
+    import yaml
+
+    from scripts.render_posts import rendering_input
+
+    content = tmp_path / "content"
+    (content / "posts").mkdir(parents=True)
+    document = (
+        '---\ntitle: "Claude Shannon"\ndate: 2027-01-01T12:18:08+08:00\nentry_kind: auto\n'
+        "content_mode: source_brief\ntags:\n- Claude\n- Hacker News\ncategories: [平台与应用]\n"
+        "---\n\n## 来源摘要/节选\n\n> Scientific Aspects of Juggling (1993)\n"
+    )
+    samples = {
+        "auto": document,
+        "manual": document.replace("entry_kind: auto", "entry_kind: manual"),
+        "mixed": document + "> Described by Claude Sonnet.\n",
+        "custom": document.replace("平台与应用", "资料"),
+    }
+    for name, text in samples.items():
+        (content / f"posts/{name}.md").write_text(text)
+    with rendering_input(content, tmp_path / "registry") as view:
+        assert view != content
+        for name, text in samples.items():
+            rendered = (view / f"posts/{name}.md").read_text()
+            assert (content / f"posts/{name}.md").read_text() == text
+            if name in {"manual", "mixed"}:
+                assert rendered == text
+                continue
+            header, body = rendered[4:].split("\n---\n")
+            assert body == text.split("\n---\n")[1]
+            assert "date: 2027-01-01T12:18:08+08:00" in header
+            assert yaml.safe_load(header)["tags"] == ["Hacker News"]
+            assert yaml.safe_load(header)["categories"] == ([] if name == "auto" else ["资料"])
+    assert not view.exists()
+
+
 def test_headlines_keep_models_and_vendors_distinct_from_newsletters_and_journals():
     from ai_stack.topic_groups import evidence_subjects
     from processor.keyword_trends import keywords

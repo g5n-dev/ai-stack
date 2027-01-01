@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from ai_stack.tag_taxonomy import normalize_tags
+from ai_stack.topic_groups import without_namesakes
 from processor.intelligence import canonical_events
 from processor.trend_comparison import compare_topic, comparison_basis
 
@@ -123,7 +124,7 @@ _NOISE = frozenset(
 
 
 def keywords(title: str) -> list[str]:
-    title = re.sub("[‐‑‒–—]", "-", title)
+    title = re.sub("[‐‑‒–—]", "-", without_namesakes(title))
     phrases = [_EXACT[m[0].casefold()] for m in _PHRASE.finditer(title)]
     names = [
         m[0]

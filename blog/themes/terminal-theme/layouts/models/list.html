@@ -36,6 +36,7 @@
   {{- end -}}
   {{- $yearCSS := resources.FromString "css/annual-chart.css" (readFile "static/css/model-year.css") | minify | fingerprint -}}
   {{- $bundle := partial "browser-bundle.html" (dict "Path" "js/leaderboards.js"
+    "Defines" (dict "AI_STACK_NAMESAKES" ((.Site.Data.model_namesakes | default dict) | jsonify | string))
     "Files" (slice "motion.js" "rank-orbits.js" "rank-entrance.js" "model-family.js" "model-cheers.js" "model-insights.js" "model-catalog.js" "model-prices.js" "model-updates.js" "model-board.js" "particles.js")) -}}
   {{- $sheets := slice "tailwind.css" "style.css" "discovery.css" "model-board.css" "model-updates.css" "model-insights.css" -}}
   {{ partial "site-head.html" (dict "Page" . "Description" .Description "InlineModelStyles" $sheets
