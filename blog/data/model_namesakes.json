@@ -1,0 +1,3 @@
+{
+  "Claude": "\\bClaude[\\s\\xA0‐‑‒–—−-]+(?:(?:E\\.?|Elwood)[\\s\\xA0‐‑‒–—−-]+)?Shannon\\b"
+}

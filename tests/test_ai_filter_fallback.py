@@ -27,6 +27,16 @@ class _FakeClient:
 
 
 class AIThemeFilterFallbackTest(unittest.TestCase):
+    def test_a_persons_name_alone_is_not_ai_evidence(self):
+        flt = AIThemeFilter(_FakeClient([]))
+        article = {"title": "Claude Shannon: Scientific Aspects of Juggling (1993) [pdf]"}
+        self.assertFalse(flt.filter_evidence_only(article.copy())["ai_related"])
+        self.assertEqual(flt.evidence_topic_tags(article), [])
+        article["source_text_original"] = "Claude Opus on Claude E. Shannon"
+        self.assertEqual(flt.evidence_topic_tags(article), ["大语言模型"])
+        separate = {"title": "Claude", "summary": "Shannon"}
+        self.assertEqual(flt.evidence_topic_tags(separate), ["大语言模型"])
+
     def test_filter_compatibility_error_uses_fallback(self):
         flt = AIThemeFilter(_FakeClient([LLMCompatibilityError("thinking-only")]), {"enabled": True})
 

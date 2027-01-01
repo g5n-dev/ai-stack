@@ -9,28 +9,41 @@
 {{- $quote := "" -}}
 {{- $mode := .Params.content_mode | default "" -}}
 {{- $preserve := or (eq $mode "evidence_backed_rewrite") (eq .Params.source "github_trending") -}}
-{{- if in (slice "source_brief" "interpreted_brief" "evidence_backed_rewrite") $mode -}}
-  {{- if ne $mode "evidence_backed_rewrite" -}}
-    {{- $quote = substr (partial "reading-passage.html" .) 0 1500 -}}
+{{- if in (slice "source_brief" "interpreted_brief") $mode -}}
+  {{- $quote = substr (partial "reading-passage.html" .) 0 1500 -}}
+{{- end -}}
+{{- /* Mask namesakes for matching only. Never rewrite the displayed title or passage. */ -}}
+{{- $title := .Title -}}
+{{- $evidence := $quote -}}
+{{- range $term, $pattern := .Site.Data.model_namesakes -}}
+  {{- $rule := printf "(?i)%s" $pattern -}}
+  {{- $before := printf "%s\n%s" $title $evidence -}}
+  {{- $title = replaceRE $rule " " $title -}}
+  {{- $evidence = replaceRE $rule " " $evidence -}}
+  {{- $after := printf "%s\n%s" $title $evidence -}}
+  {{- if and (ne $before $after) (not (findRE (printf "(?i)\\b\\Q%s\\E\\b" $term) $after 1)) -}}
+    {{- $exclude = $exclude | append $term -}}
   {{- end -}}
+{{- end -}}
+{{- if in (slice "source_brief" "interpreted_brief" "evidence_backed_rewrite") $mode -}}
   {{- range $registry.evidence -}}
-    {{- if and .unless (findRE .unless $.Title 1) -}}
+    {{- if and .unless (findRE .unless $title 1) -}}
       {{- if and .require_match (not $preserve) }}{{ $exclude = $exclude | append .term }}{{ end -}}
-    {{- else if findRE .pattern $.Title 1 -}}
+    {{- else if findRE .pattern $title 1 -}}
       {{- $direct = $direct | append .term -}}
-    {{- else if and (findRE .pattern $quote 1) (not (and .unless (findRE .unless $quote 1))) -}}
+    {{- else if and (findRE .pattern $evidence 1) (not (and .unless (findRE .unless $evidence 1))) -}}
       {{- $supporting = $supporting | append .term -}}
     {{- else if and .require_match (not $preserve) -}}
       {{- $exclude = $exclude | append .term -}}
     {{- end -}}
   {{- end -}}
   {{- range $registry.headlines -}}
-    {{- if and (findRE .pattern $.Title 1) (not (and .unless (findRE .unless $.Title 1))) -}}
+    {{- if and (findRE .pattern $title 1) (not (and .unless (findRE .unless $title 1))) -}}
       {{- $direct = $direct | append .term -}}
     {{- end -}}
   {{- end -}}
   {{- if not $preserve -}}
-    {{- $text := printf "%s\n%s" .Title $quote -}}
+    {{- $text := printf "%s\n%s" $title $evidence -}}
     {{- range $registry.confirm -}}
       {{- if and (not (and .code (in $tags .code))) (not (findRE .pattern $text 1)) (not (in $direct .term)) (not (in $supporting .term)) -}}
         {{- $exclude = $exclude | append .term -}}
@@ -106,7 +119,7 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- $info = (dict "teaser" $teaser "note" $note "writer" $writer "question" $question "tags" $topics "groups" $groups "headline" $headline "summary" $summary "level" $level "source" (index $sources $source | default $source)) -}}
+{{- $info = (dict "teaser" $teaser "note" $note "writer" $writer "question" $question "tags" $topics "groups" $groups "headline" $headline "matchTitle" $title "summary" $summary "level" $level "source" (index $sources $source | default $source)) -}}
 {{- if not hugo.IsServer -}}{{- .Store.Set "subjectInfo" $info -}}{{- end -}}
 {{- end -}}
 {{- return $info -}}

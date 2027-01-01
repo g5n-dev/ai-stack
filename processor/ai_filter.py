@@ -11,6 +11,8 @@ import logging
 import re
 import json
 
+from ai_stack.topic_groups import without_namesakes
+
 from .anthropic_client import AnthropicClient, LLMRequestError
 
 logging.basicConfig(level=logging.INFO)
@@ -489,11 +491,8 @@ AI相关主题包括但不限于：
         ).lower()
         category = str(content.get("category") or "").lower()
         language = str(content.get("language") or "").lower()
-        text = " ".join(
-            [title, description, summary, source_text, category, language]
-            + tags
-            + categories
-        )
+        fields = [title, description, summary, source_text, category, language, *tags, *categories]
+        text = " ".join(without_namesakes(field) for field in fields)
 
         def matches(keyword: str) -> bool:
             token = keyword.lower()

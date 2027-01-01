@@ -195,6 +195,8 @@
 | [热词矩阵](https://ai-stack.site/search/) | 计算命中所选热词的文档交集。颜色随篇数变化。 |
 | [Trending 趋势](https://ai-stack.site/trends/)与[技术关联](https://ai-stack.site/scenarios/) | 按去重事件计数。同一事件可能有多篇文章。公开评测排名独立于这些统计。 |
 
+搜索 [Claude Shannon](https://ai-stack.site/search/?q=Claude%20Shannon) 可以找到信息论学者香农的文章。只出现这个人名时，[同名识别规则](./blog/data/model_namesakes.json)会将它从 Claude 的热度、技术关联和同系列推荐中排除。同一标题另有「Claude Opus」等明确提及时，仍计入相应系列。原文和标题保持不变。
+
 在[首页](https://ai-stack.site/)和[趋势页](https://ai-stack.site/trends/)，四颗行星围绕前进的太阳旋转。每圈的视角和速度都会变化，约每两三圈会有一次近距离掠过。全站动效只在导航栏切换，首次访问遵循系统的「减少动态效果」。横幅和矩阵没有单独的全站开关。光轨和粒子只作装饰。
 
 ### 哪个词升温了

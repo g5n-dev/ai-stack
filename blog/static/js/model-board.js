@@ -47,6 +47,14 @@
   function compact(text) {
     return normal(text).replace(/\s/g, "");
   }
+  // Match the same namesakes as the subject and heat projections. Do not
+  // alter model queries, full-text search or the original headline.
+  const namesakes = Object.values(typeof AI_STACK_BROWSER !== "undefined"
+    ? AI_STACK_NAMESAKES : require("../../data/model_namesakes.json")).map(pattern => new RegExp(pattern, "gi"));
+  function articleMatch(title) {
+    for (const pattern of namesakes) title = title.replace(pattern, " ");
+    return normal(title);
+  }
   function previousWeek(board) {
     if (!board) return;
     const week = stamp => {
@@ -175,7 +183,7 @@
   }
 
   if (typeof AI_STACK_BROWSER === "undefined" && typeof module === "object" && module.exports) {
-    module.exports = { heat, normal, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek };
+    module.exports = { heat, normal, articleMatch, related, modelQuery, compact, rankedRows, matchingRows, previewRows, highlights, previousWeek };
     return;
   }
 
@@ -277,7 +285,7 @@
       if (!res.ok) throw Error("Catalog unavailable");
       return Object.values(root.AIStackSearch.validateCatalog(await res.json()).records)
         .filter(row => /^\/posts\/[^/?#]+\/$/.test(row.url))
-        .map(row => ({ ...row, match: normal(row.title) }))
+        .map(row => ({ ...row, match: articleMatch(row.title) }))
         .sort((a, b) => b.date.localeCompare(a.date));
     });
     return related(await catalog, item, key);

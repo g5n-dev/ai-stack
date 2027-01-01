@@ -13,12 +13,12 @@
     {{- if or (ne .Title $row.title) .Params.archived .Params.lineage_noindex .Params.noindex (in (slice "archived" "quarantined") $status) -}}{{- continue -}}{{- end -}}
     {{- $seen.Set $row.url true -}}
     {{- $names := slice -}}
-    {{- $text := replaceRE "[‐‑‒–—−]" "-" (lower (printf "%s\n%s" .Title (delimit ($row.terms | default slice) "\n"))) -}}
+    {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
+    {{- $text := replaceRE "[‐‑‒–—−]" "-" (lower (printf "%s\n%s" $info.matchTitle (delimit ($row.terms | default slice) "\n"))) -}}
     {{- range $label, $pattern := $series -}}
       {{- if findRE $pattern $text 1 -}}{{- $names = $names | append $label -}}{{- end -}}
     {{- end -}}
     {{- if $names -}}
-      {{- $info := partialCached "post-topics.html" . .RelPermalink -}}
       {{- $articles = $articles | append (dict "title" .Title "url" .RelPermalink "source" $info.source
         "date" (.Date.Format "2006-01-02") "at" (time.AsTime $row.at).Unix "models" $names
         "excerpt" (partial "search-excerpt.html" .) "rewrite" (eq .Params.content_mode "evidence_backed_rewrite")) -}}

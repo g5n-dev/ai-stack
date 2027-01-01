@@ -2,15 +2,15 @@
   "algorithm": "deterministic-weighted-label-propagation",
   "communities": [
     {
-      "article_count": 2526,
+      "article_count": 2525,
       "hotspot_count": 24,
-      "hotspot_file": "community-hotspots/01-79fa8d604836.json",
+      "hotspot_file": "community-hotspots/01-c9908f452597.json",
       "id": "community:tag:AI 编程",
       "leader_id": "tag:AI Agent",
       "name": "AI Agent",
       "node_count": 106,
       "rank": 1,
-      "tag_occurrences": 5040,
+      "tag_occurrences": 5039,
       "weighted_degree": 9118
     },
     {
