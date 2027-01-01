@@ -1856,6 +1856,83 @@ def test_model_prices_keep_parameter_and_resolution_filters_separate(
     expect(rows).to_have_count(0)
 
 
+def test_long_prompts_respect_context_and_replay_the_same_quote(
+    page: Page, site_url: str, public_dir: Path
+) -> None:
+    # Use fixed tiers so a rate change or removal cannot weaken boundary coverage.
+    vendor_data = json.loads((ROOT / "blog/data/model_prices.json").read_bytes())
+    sheets = {name: vendor_data[name] for name in ("OpenAI", "Alibaba Cloud", "Grok API")}
+    sheets["OpenAI"]["rates"] = [
+        dict(name="gpt-demo", basis="short", input=1, output=2),
+    ]
+    sheets["Alibaba Cloud"]["rates"] = [
+        dict(name="qwen-demo", basis="qwen", band="0<Token≤1M", input=1, output=2),
+    ]
+    grok = sheets["Grok API"]
+    grok["rates"] = [
+        dict(
+            name="grok-demo",
+            basis="grok-api",
+            input=cost,
+            cached=cost / 10,
+            output=cost * 3,
+            band=band,
+            context=576000,
+            threshold=256000,
+            beta=True,
+        )
+        for band, cost in (("short", 1), ("long", 2))
+    ]
+    html = (public_dir / "models/index.html").read_text()
+    fixture = re.sub(
+        r"""data-price-sheets=(["']).*?\1""",
+        lambda _: f'data-price-sheets="{escape(json.dumps(sheets))}"',
+        html,
+        count=1,
+        flags=re.DOTALL,
+    )
+    page.route(
+        re.compile(rf"^{re.escape(site_url)}/models/(?:\?.*)?$"),
+        lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"),
+    )
+    page.set_viewport_size({"width": 360, "height": 820})
+    page.goto(f"{site_url}/models/?board=prices&kind=text&q=grok-demo")
+    count = page.locator("#price-count")
+    rows = page.locator("#price-rows li")
+    for length, amount in [(255999, "0.261999"), (256000, "0.524"), (500000, "1.012")]:
+        count.fill(str(length))
+        expect(rows).to_have_count(1)
+        expect(rows.locator("strong")).to_have_text("估算 $" + amount)
+    assert parse_qs(urlparse(page.url).query)["count"] == ["500000"]
+    page.reload()
+    expect(count).to_have_value("500000")
+    expect(rows.locator("strong")).to_have_text("估算 $1.012")
+    count.fill("574000")
+    expect(rows.locator("strong")).to_have_text("估算 $1.16")
+    page.locator("#price-output").fill("2001")
+    expect(rows).to_have_count(0)
+    expect(page.locator("#price-legend")).to_contain_text("超过 576,000 的上下文上限")
+    expect(page.locator("#price-legend a").first).to_have_attribute("href", grok["source"])
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator("#price-query").fill("OpenAI")
+    expect(rows).to_have_count(0)
+    expect(page.locator("#price-legend")).to_contain_text("未覆盖这次输入长度")
+    page.locator("#price-query").fill("Qwen")
+    expect(rows).to_have_count(1)
+    expect(rows).to_contain_text("1M")
+    page.locator("#price-query").clear()
+    expect(rows).to_have_count(1)
+    expect(rows).to_have_attribute("data-basis", "qwen")
+    expect(count).to_have_attribute("max", "1048576")
+    count.fill("1048576")
+    expect(rows.locator("strong")).to_have_text("估算 $1.052578")
+    count.fill("1048577")
+    expect(page.locator("#price-legend")).to_contain_text("请输入 1 至 1048576 之间的整数")
+    expect(rows.locator("strong", has_text="估算")).to_have_count(0)
+    page.locator('[data-price-kind="video"]').click()
+    expect(count).to_have_attribute("max", "15")
+
+
 def test_model_price_budget_keeps_ties_and_the_same_dollar_limit(
     page: Page, site_url: str
 ) -> None:
