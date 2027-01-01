@@ -1,5 +1,5 @@
 {
-  "Qwen":{"checked":"2026-12-30","retained":false,"items":[
+  "Qwen":{"checked":"2027-01-01","retained":false,"items":[
     "Qwen/CodeQwen1.5-7B",
     "Qwen/CodeQwen1.5-7B-AWQ",
     "Qwen/CodeQwen1.5-7B-Chat",
@@ -472,7 +472,7 @@
     "Qwen/WorldPM-72B-RLHFLow",
     "Qwen/WorldPM-72B-UltraFeedback"
   ]},
-  "deepseek-ai":{"checked":"2026-12-30","retained":false,"items":[
+  "deepseek-ai":{"checked":"2027-01-01","retained":false,"items":[
     "deepseek-ai/DeepSeek-Coder-V2-Base",
     "deepseek-ai/DeepSeek-Coder-V2-Instruct",
     "deepseek-ai/DeepSeek-Coder-V2-Instruct-0724",
@@ -581,7 +581,7 @@
     "deepseek-ai/eagle3_qwen3_4b_ttt7",
     "deepseek-ai/eagle3_qwen3_8b_ttt7"
   ]},
-  "moonshotai":{"checked":"2026-12-30","retained":false,"items":[
+  "moonshotai":{"checked":"2027-01-01","retained":false,"items":[
     "moonshotai/Kimi-Audio-7B",
     "moonshotai/Kimi-Audio-7B-Instruct",
     "moonshotai/Kimi-Dev-72B",
@@ -603,7 +603,7 @@
     "moonshotai/Moonlight-16B-A3B",
     "moonshotai/Moonlight-16B-A3B-Instruct"
   ]},
-  "zai-org":{"checked":"2026-12-30","retained":false,"items":[
+  "zai-org":{"checked":"2027-01-01","retained":false,"items":[
     "zai-org/AutoGLM-Phone-9B",
     "zai-org/AutoGLM-Phone-9B-Multilingual",
     "zai-org/BPO",
@@ -762,7 +762,7 @@
     "zai-org/webrl-llama-3.1-8b",
     "zai-org/webrl-orm-llama-3.1-8b"
   ]},
-  "MiniMaxAI":{"checked":"2026-12-30","retained":false,"items":[
+  "MiniMaxAI":{"checked":"2027-01-01","retained":false,"items":[
     "MiniMaxAI/MiniMax-H3",
     "MiniMaxAI/MiniMax-H3-Image",
     "MiniMaxAI/MiniMax-H3-Image-PE",
@@ -788,7 +788,7 @@
     "MiniMaxAI/VTP-Large-f16d64",
     "MiniMaxAI/VTP-Small-f16d64"
   ]},
-  "tencent":{"checked":"2026-12-30","retained":false,"items":[
+  "tencent":{"checked":"2027-01-01","retained":false,"items":[
     "tencent/AuK",
     "tencent/AuK-Flash",
     "tencent/ContextPilot-14B",
@@ -1071,7 +1071,7 @@
     "tencent/Youtu-VL-4B-Instruct",
     "tencent/Youtu-VL-A4B-Base"
   ]},
-  "ByteDance-Seed":{"checked":"2026-12-30","retained":false,"items":[
+  "ByteDance-Seed":{"checked":"2027-01-01","retained":false,"items":[
     "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B",
     "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-3B",
     "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-7B",
@@ -1136,7 +1136,7 @@
     "ByteDance-Seed/cryofm-v2",
     "ByteDance-Seed/cudaLLM-8B"
   ]},
-  "XiaomiMiMo":{"checked":"2026-12-30","retained":false,"items":[
+  "XiaomiMiMo":{"checked":"2027-01-01","retained":false,"items":[
     "XiaomiMiMo/MiMo-7B-Base",
     "XiaomiMiMo/MiMo-7B-MTPs",
     "XiaomiMiMo/MiMo-7B-RL",
@@ -1168,7 +1168,7 @@
     "XiaomiMiMo/MiMo-VL-7B-SFT-2508",
     "XiaomiMiMo/MiMo-VL-7B-SFT-GGUF"
   ]},
-  "baidu":{"checked":"2026-12-30","retained":false,"items":[
+  "baidu":{"checked":"2027-01-01","retained":false,"items":[
     "baidu/ERNIE-4.5-0.3B-Base-PT",
     "baidu/ERNIE-4.5-0.3B-Base-Paddle",
     "baidu/ERNIE-4.5-0.3B-PT",
@@ -1213,7 +1213,7 @@
     "baidu/Unlimited-OCR-2",
     "baidu/Unlimited-SVG"
   ]},
-  "meta-llama":{"checked":"2026-12-30","retained":false,"items":[
+  "meta-llama":{"checked":"2027-01-01","retained":false,"items":[
     "meta-llama/CodeLlama-13b-Instruct-hf",
     "meta-llama/CodeLlama-13b-Python-hf",
     "meta-llama/CodeLlama-13b-hf",
@@ -1285,7 +1285,7 @@
     "meta-llama/Meta-Llama-Guard-2-8B",
     "meta-llama/Prompt-Guard-86M"
   ]},
-  "mistralai":{"checked":"2026-12-30","retained":false,"items":[
+  "mistralai":{"checked":"2027-01-01","retained":false,"items":[
     "mistralai/AB-UPT",
     "mistralai/Codestral-22B-v0.1",
     "mistralai/Devstral-2-123B-Instruct-2512",
@@ -1375,7 +1375,7 @@
     "mistralai/Voxtral-Mini-4B-Realtime-Arabic",
     "mistralai/Voxtral-Small-24B-2507"
   ]},
-  "google":{"checked":"2026-12-30","retained":false,"items":[
+  "google":{"checked":"2027-01-01","retained":false,"items":[
     "google/DiarizationLM-13b-Fisher-v1",
     "google/DiarizationLM-8b-Fisher-v1",
     "google/DiarizationLM-8b-Fisher-v2",
@@ -2522,7 +2522,7 @@
     "google/xtr-base-en",
     "google/xtr-base-multilingual"
   ]},
-  "microsoft":{"checked":"2026-12-30","retained":false,"items":[
+  "microsoft":{"checked":"2027-01-01","retained":false,"items":[
     "microsoft/AesCode-32B",
     "microsoft/AesCode-8B",
     "microsoft/Aion-1.0-Instruct-2.3B",
@@ -3097,7 +3097,7 @@
     "microsoft/xtremedistil-l6-h256-uncased",
     "microsoft/xtremedistil-l6-h384-uncased"
   ]},
-  "nvidia":{"checked":"2026-12-30","retained":false,"items":[
+  "nvidia":{"checked":"2027-01-01","retained":false,"items":[
     "nvidia/1_install_trocar_1gpu_64bs_50k_steps_53_data",
     "nvidia/4D-RGPT-8B",
     "nvidia/ADEPT",
@@ -3109,6 +3109,7 @@
     "nvidia/ARDY-G1-RP-25FPS-Horizon8",
     "nvidia/ARDY-SOMA-RP-30FPS-Horizon60",
     "nvidia/ARDY-SOMA-RP-30FPS-KimodoRep-Horizon60",
+    "nvidia/ASTER",
     "nvidia/AceInstruct-1.5B",
     "nvidia/AceInstruct-72B",
     "nvidia/AceInstruct-7B",
@@ -4237,7 +4238,7 @@
     "nvidia/video-to-data-GR00T-N1.7-finetuned-tissue-box-lift",
     "nvidia/xmgn_drivaerml_surface"
   ]},
-  "openai":{"checked":"2026-12-30","retained":false,"items":[
+  "openai":{"checked":"2027-01-01","retained":false,"items":[
     "openai/circuit-sparsity",
     "openai/clip-vit-base-patch16",
     "openai/clip-vit-base-patch32",
@@ -4278,7 +4279,7 @@
     "openai/whisper-tiny",
     "openai/whisper-tiny.en"
   ]},
-  "apple":{"checked":"2026-12-30","retained":false,"items":[
+  "apple":{"checked":"2027-01-01","retained":false,"items":[
     "apple/AIM",
     "apple/AIM-1B",
     "apple/AIM-3B",
@@ -4440,7 +4441,7 @@
     "apple/simplefold2_confidence",
     "apple/starflow"
   ]},
-  "facebook":{"checked":"2026-12-30","retained":false,"items":[
+  "facebook":{"checked":"2027-01-01","retained":false,"items":[
     "facebook/3d-jepa",
     "facebook/ActionMesh",
     "facebook/ActionMeshV2",
@@ -6517,6 +6518,8 @@
     "facebook/seamless-streaming",
     "facebook/segment_this_thing",
     "facebook/sonata",
+    "facebook/spacetimer",
+    "facebook/spacetimer-nano",
     "facebook/spar-marco-bm25-lexmodel-context-encoder",
     "facebook/spar-marco-bm25-lexmodel-query-encoder",
     "facebook/spar-marco-unicoil-lexmodel-context-encoder",
@@ -6818,7 +6821,7 @@
     "facebook/xmod-large-prenorm",
     "facebook/zeyuan-test"
   ]},
-  "allenai":{"checked":"2026-12-30","retained":false,"items":[
+  "allenai":{"checked":"2027-01-01","retained":false,"items":[
     "allenai/ACE-climSST",
     "allenai/ACE-climSST-EAMv2",
     "allenai/ACE2-EAMv3",
@@ -7837,7 +7840,7 @@
     "allenai/wmt19-de-en-6-6-base",
     "allenai/wmt19-de-en-6-6-big"
   ]},
-  "ibm-granite":{"checked":"2026-12-30","retained":false,"items":[
+  "ibm-granite":{"checked":"2027-01-01","retained":false,"items":[
     "ibm-granite/GneissWeb.7B_ablation_model_on_350B_FineWeb.Edu.seed1",
     "ibm-granite/GneissWeb.7B_ablation_model_on_350B_FineWeb.Edu.seed2",
     "ibm-granite/GneissWeb.7B_ablation_model_on_350B_FineWeb.Edu.seed3",
@@ -8099,7 +8102,7 @@
     "ibm-granite/granitelib-rag-r1.0",
     "ibm-granite/rag-intrinsics-lib"
   ]},
-  "CohereLabs":{"checked":"2026-12-30","retained":false,"items":[
+  "CohereLabs":{"checked":"2027-01-01","retained":false,"items":[
     "CohereLabs/Cohere-embed-english-light-v3.0",
     "CohereLabs/Cohere-embed-english-v3.0",
     "CohereLabs/Cohere-embed-multilingual-light-v3.0",
@@ -8161,7 +8164,7 @@
     "CohereLabs/tiny-aya-water",
     "CohereLabs/tiny-aya-water-GGUF"
   ]},
-  "internlm":{"checked":"2026-12-30","retained":false,"items":[
+  "internlm":{"checked":"2027-01-01","retained":false,"items":[
     "internlm/AdvancedMathBench-AutoVerifier",
     "internlm/Agent-FLAN-7b",
     "internlm/AlchemistCoder-CL-7B",
@@ -8328,7 +8331,7 @@
     "internlm/internlm3-8b-instruct-smoothquant-fp8",
     "internlm/internlm3-8b-instruct-smoothquant-int8"
   ]},
-  "01-ai":{"checked":"2026-12-30","retained":false,"items":[
+  "01-ai":{"checked":"2027-01-01","retained":false,"items":[
     "01-ai/Yi-1.5-34B",
     "01-ai/Yi-1.5-34B-32K",
     "01-ai/Yi-1.5-34B-Chat",
@@ -8358,7 +8361,7 @@
     "01-ai/Yi-VL-34B",
     "01-ai/Yi-VL-6B"
   ]},
-  "baichuan-inc":{"checked":"2026-12-30","retained":false,"items":[
+  "baichuan-inc":{"checked":"2027-01-01","retained":false,"items":[
     "baichuan-inc/Baichuan-13B-Base",
     "baichuan-inc/Baichuan-13B-Chat",
     "baichuan-inc/Baichuan-7B",
@@ -8385,7 +8388,7 @@
     "baichuan-inc/BaichuanMed-OCR-72B",
     "baichuan-inc/BaichuanMed-OCR-7B"
   ]},
-  "stepfun-ai":{"checked":"2026-12-30","retained":false,"items":[
+  "stepfun-ai":{"checked":"2027-01-01","retained":false,"items":[
     "stepfun-ai/GELab-Zero-4B-preview",
     "stepfun-ai/GOT-OCR-2.0-hf",
     "stepfun-ai/GOT-OCR2_0",
@@ -8441,7 +8444,7 @@
     "stepfun-ai/stepvideo-t2v-turbo",
     "stepfun-ai/stepvideo-ti2v"
   ]},
-  "OpenGVLab":{"checked":"2026-12-30","retained":false,"items":[
+  "OpenGVLab":{"checked":"2027-01-01","retained":false,"items":[
     "OpenGVLab/ASM-FT",
     "OpenGVLab/ASM-Pretrain",
     "OpenGVLab/ASMv2",
@@ -8729,7 +8732,7 @@
     "OpenGVLab/stage2-UMT-Qwen2_5_7B_1m-tome16_mlp",
     "OpenGVLab/videochat2"
   ]},
-  "Wan-AI":{"checked":"2026-12-30","retained":false,"items":[
+  "Wan-AI":{"checked":"2027-01-01","retained":false,"items":[
     "Wan-AI/Wan-Dancer-14B",
     "Wan-AI/Wan2.1-FLF2V-14B-720P",
     "Wan-AI/Wan2.1-FLF2V-14B-720P-diffusers",
@@ -8758,7 +8761,7 @@
     "Wan-AI/Wan2.2-TI2V-5B",
     "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
   ]},
-  "FunAudioLLM":{"checked":"2026-12-30","retained":false,"items":[
+  "FunAudioLLM":{"checked":"2027-01-01","retained":false,"items":[
     "FunAudioLLM/CosyVoice-300M",
     "FunAudioLLM/CosyVoice-300M-Instruct",
     "FunAudioLLM/CosyVoice-300M-SFT",
@@ -8790,7 +8793,7 @@
     "FunAudioLLM/ThinkSound",
     "FunAudioLLM/fsmn-vad-GGUF"
   ]},
-  "fishaudio":{"checked":"2026-12-30","retained":false,"items":[
+  "fishaudio":{"checked":"2027-01-01","retained":false,"items":[
     "fishaudio/drama-3",
     "fishaudio/drama-3-int4",
     "fishaudio/fish-agent-v0.1-3b",
@@ -8805,7 +8808,7 @@
     "fishaudio/s2-pro",
     "fishaudio/speech-lm-v1"
   ]},
-  "nari-labs":{"checked":"2026-12-30","retained":false,"items":[
+  "nari-labs":{"checked":"2027-01-01","retained":false,"items":[
     "nari-labs/Dia-1.6B",
     "nari-labs/Dia-1.6B-0626",
     "nari-labs/Dia2-1B",
@@ -8813,7 +8816,7 @@
     "nari-labs/Qwen3.8-27B-NariQ-GGUF",
     "nari-labs/Qwen4-35B-A3B-NariQ-GGUF"
   ]},
-  "stabilityai":{"checked":"2026-12-30","retained":false,"items":[
+  "stabilityai":{"checked":"2027-01-01","retained":false,"items":[
     "stabilityai/SAME-L",
     "stabilityai/SAME-S",
     "stabilityai/StableBeluga-13B",
@@ -8935,7 +8938,7 @@
     "stabilityai/sv4d2.0",
     "stabilityai/tiny-random-stablelm-2"
   ]},
-  "black-forest-labs":{"checked":"2026-12-30","retained":false,"items":[
+  "black-forest-labs":{"checked":"2027-01-01","retained":false,"items":[
     "black-forest-labs/FLUX.1-Canny-dev",
     "black-forest-labs/FLUX.1-Canny-dev-lora",
     "black-forest-labs/FLUX.1-Canny-dev-onnx",
@@ -8981,7 +8984,7 @@
     "black-forest-labs/flux-3-image-klein-pup",
     "black-forest-labs/hf-spaces-moderation-client"
   ]},
-  "Lightricks":{"checked":"2026-12-30","retained":false,"items":[
+  "Lightricks":{"checked":"2027-01-01","retained":false,"items":[
     "Lightricks/LTX-2",
     "Lightricks/LTX-2-19b-IC-LoRA-Canny-Control",
     "Lightricks/LTX-2-19b-IC-LoRA-Depth-Control",
@@ -9055,7 +9058,7 @@
     "Lightricks/gemma-3-12b-it-qat-q4_0-unquantized",
     "Lightricks/ltxv-spatial-upscaler-0.9.7"
   ]},
-  "HuggingFaceTB":{"checked":"2026-12-30","retained":false,"items":[
+  "HuggingFaceTB":{"checked":"2027-01-01","retained":false,"items":[
     "HuggingFaceTB/FineMath-Llama-3B",
     "HuggingFaceTB/SmolLM-1.7B",
     "HuggingFaceTB/SmolLM-1.7B-Instruct",
@@ -9141,7 +9144,7 @@
     "HuggingFaceTB/stack-edu-classifier-swift",
     "HuggingFaceTB/stack-edu-classifier-typescript"
   ]},
-  "BAAI":{"checked":"2026-12-30","retained":false,"items":[
+  "BAAI":{"checked":"2027-01-01","retained":false,"items":[
     "BAAI/AIDD",
     "BAAI/AREX-2",
     "BAAI/AREX-Base",
@@ -9337,7 +9340,7 @@
     "BAAI/seggpt-vit-large",
     "BAAI/tokenize-anything"
   ]},
-  "ByteDance":{"checked":"2026-12-30","retained":false,"items":[
+  "ByteDance":{"checked":"2027-01-01","retained":false,"items":[
     "ByteDance/AffineQuant",
     "ByteDance/AnimateDiff-Lightning",
     "ByteDance/Attention2Probability",
@@ -9397,13 +9400,13 @@
     "ByteDance/sd2.1-base-zsnr-laionaes6-perceptual",
     "ByteDance/shot2story"
   ]},
-  "hexgrad":{"checked":"2026-12-30","retained":false,"items":[
+  "hexgrad":{"checked":"2027-01-01","retained":false,"items":[
     "hexgrad/Kokoro-82M",
     "hexgrad/Kokoro-82M-v1.1-zh",
     "hexgrad/kLegacy",
     "hexgrad/styletts2"
   ]},
-  "IndexTeam":{"checked":"2026-12-30","retained":false,"items":[
+  "IndexTeam":{"checked":"2027-01-01","retained":false,"items":[
     "IndexTeam/Index-1.9B",
     "IndexTeam/Index-1.9B-32K",
     "IndexTeam/Index-1.9B-Character",
@@ -9475,7 +9478,7 @@
     "IndexTeam/IndexTTS-2.5",
     "IndexTeam/MEDEA"
   ]},
-  "inclusionAI":{"checked":"2026-12-30","retained":false,"items":[
+  "inclusionAI":{"checked":"2027-01-01","retained":false,"items":[
     "inclusionAI/AI-Transparency",
     "inclusionAI/ARGenSeg-8B",
     "inclusionAI/AReaL-1.5B-Preview-Stage-1",
@@ -9552,6 +9555,7 @@
     "inclusionAI/LLaDA2.2-mini",
     "inclusionAI/LLaDA3.0-Air-Preview",
     "inclusionAI/LLaDA3.0-Live",
+    "inclusionAI/LLaDA3.0-Live-GUFF",
     "inclusionAI/LemonDecider",
     "inclusionAI/LemonDecider-4B-preview",
     "inclusionAI/Ling-1T",
@@ -9600,6 +9604,7 @@
     "inclusionAI/Ling-3.2-flash",
     "inclusionAI/Ling-3.3-flash",
     "inclusionAI/Ling-3.3-flash-dspark",
+    "inclusionAI/Ling-3.3-flash-mxfp4",
     "inclusionAI/Ling-Coder-lite",
     "inclusionAI/Ling-Coder-lite-GPTQ-Int8",
     "inclusionAI/Ling-Coder-lite-base",
@@ -9707,6 +9712,7 @@
     "inclusionAI/SingGuard-NSFA-4B-GGUF",
     "inclusionAI/SingGuard-NSFA-9B",
     "inclusionAI/SingGuard-NSFA-9B-GGUF",
+    "inclusionAI/SingGuard-RSI-4B",
     "inclusionAI/SingVL_S1_27B",
     "inclusionAI/SingVL_S1_27B_GGUF",
     "inclusionAI/SingVL_S1_4B",
@@ -9766,7 +9772,7 @@
     "inclusionAI/gpt-oss-20b-singprobe",
     "inclusionAI/invoker-render-1.0"
   ]},
-  "TencentARC":{"checked":"2026-12-30","retained":false,"items":[
+  "TencentARC":{"checked":"2027-01-01","retained":false,"items":[
     "TencentARC/ARC-Hunyuan-Video-7B",
     "TencentARC/ARC-Qwen-Video-7B",
     "TencentARC/ARC-Qwen-Video-7B-Narrator",
@@ -9874,7 +9880,7 @@
     "TencentARC/t2iadapter_sketch_sd15v2",
     "TencentARC/t2iadapter_zoedepth_sd15v1"
   ]},
-  "openbmb":{"checked":"2026-12-30","retained":false,"items":[
+  "openbmb":{"checked":"2027-01-01","retained":false,"items":[
     "openbmb/AgentCPM-Explore",
     "openbmb/AgentCPM-Explore-GGUF",
     "openbmb/AgentCPM-GUI",
@@ -10002,6 +10008,7 @@
     "openbmb/MiniCPM-o-5_5-AWQ",
     "openbmb/MiniCPM-o-5_5-GPTQ",
     "openbmb/MiniCPM-o-5_5-VL-only-DSpark",
+    "openbmb/MiniCPM-o-5_5-VL-only-DSpark-gguf",
     "openbmb/MiniCPM-o-5_5-gguf",
     "openbmb/MiniCPM-o-5_5-int4",
     "openbmb/MiniCPM3-4B",
@@ -10093,7 +10100,7 @@
     "openbmb/cpm-bee-5b",
     "openbmb/minicpm-dpo-bf16-ggml-model-q4_0"
   ]},
-  "perplexity-ai":{"checked":"2026-12-30","retained":false,"items":[
+  "perplexity-ai":{"checked":"2027-01-01","retained":false,"items":[
     "perplexity-ai/PII-Tracer",
     "perplexity-ai/PII-Tracer-GGUF",
     "perplexity-ai/PII-Tracer-MLX",
@@ -10127,7 +10134,7 @@
     "perplexity-ai/pplx-pii-masking-vllm",
     "perplexity-ai/pplx-qwen-3-8-27b-dflash2-20260819"
   ]},
-  "NousResearch":{"checked":"2026-12-30","retained":false,"items":[
+  "NousResearch":{"checked":"2027-01-01","retained":false,"items":[
     "NousResearch/Arete-27B",
     "NousResearch/ByteDance-Seed-OSS-36B-Alternate-Tokenizer",
     "NousResearch/CodeLlama-13b-Instruct-hf-flash",
@@ -10256,7 +10263,7 @@
     "NousResearch/moe-10b-a1b-8k-wsd-lr3e4-1t",
     "NousResearch/nomos-1"
   ]},
-  "Skywork":{"checked":"2026-12-30","retained":false,"items":[
+  "Skywork":{"checked":"2027-01-01","retained":false,"items":[
     "Skywork/Matrix-3D",
     "Skywork/Matrix-Game",
     "Skywork/Matrix-Game-2.0",
@@ -10339,7 +10346,7 @@
     "Skywork/Unipic3-DMD",
     "Skywork/Unipic3_cm"
   ]},
-  "OpenRouter":{"checked":"2026-12-30","retained":false,"items":[
+  "OpenRouter":{"checked":"2027-01-01","retained":false,"items":[
     {"id":"aion-labs/aion-2.0","context":131072,"input":0.8,"output":1.6},
     {"id":"aion-labs/aion-3.0","context":131072,"input":3.0,"output":6.0},
     {"id":"aion-labs/aion-3.0-mini","context":131072,"input":0.7,"output":1.4},
@@ -10347,7 +10354,7 @@
     {"id":"aion-labs/aion-3.5-mini","context":262144,"input":0.7,"output":1.4},
     {"id":"aion-labs/aion-rp-llama-3.1-8b","context":32768,"input":0.8,"output":1.6},
     {"id":"amazon/ergo-1.0","context":1048576,"input":1.0,"output":3.0},
-    {"id":"amazon/ergo-1.0:batch","context":1048576,"input":0.496,"output":1.451},
+    {"id":"amazon/ergo-1.0:batch","context":1048576,"input":0.44,"output":1.317},
     {"id":"amazon/ergo-1.0:tee","context":1048576,"input":1.6,"output":5.05},
     {"id":"amazon/nova-2-lite-v1","context":1000000,"input":0.33,"output":2.75},
     {"id":"amazon/nova-lite-v1","context":300000,"input":0.06,"output":0.24},
@@ -10414,7 +10421,7 @@
     {"id":"deepseek/deepseek-v4-flash-0731","context":1048576,"input":0.06,"output":0.18},
     {"id":"deepseek/deepseek-v4-flash-0731:batch","context":1048576,"input":0.048,"output":0.144},
     {"id":"deepseek/deepseek-v4-flash-vision-exp","context":1048576,"input":0.2156,"output":0.6468},
-    {"id":"deepseek/deepseek-v4-pro","context":1048576,"input":0.89908,"output":1.79816},
+    {"id":"deepseek/deepseek-v4-pro","context":1048576,"input":1.3,"output":2.6},
     {"id":"deepseek/deepseek-v4-pro-0813","context":1048576,"input":1.32,"output":3.96},
     {"id":"deepseek/deepseek-v4.1-flash","context":1048576,"input":0.05,"output":0.24},
     {"id":"deepseek/deepseek-v4.1-flash-1017","context":1048576,"input":0.04,"output":0.3},
@@ -10468,11 +10475,11 @@
     {"id":"google/gemma-2-27b-it","context":8192,"input":0.65,"output":0.65},
     {"id":"google/gemma-3-12b-it","context":131072,"input":0.05,"output":0.15},
     {"id":"google/gemma-3-27b-it","context":131072,"input":0.08,"output":0.45},
-    {"id":"google/gemma-3-4b-it","context":131072,"input":0.05,"output":0.1},
+    {"id":"google/gemma-3-4b-it","context":131072,"input":0.04,"output":0.05},
     {"id":"google/gemma-4-26b-a4b-it","context":262144,"input":0.0455,"output":0.221},
     {"id":"google/gemma-4-26b-a4b-it:free","context":262144,"input":0.0,"output":0.0},
     {"id":"google/gemma-4-26b-a4b-it:tee","context":262144,"input":0.032,"output":0.117},
-    {"id":"google/gemma-4-31b-it","context":262144,"input":0.087,"output":0.146},
+    {"id":"google/gemma-4-31b-it","context":262144,"input":0.079,"output":0.132},
     {"id":"google/gemma-4-31b-it:free","context":262144,"input":0.0,"output":0.0},
     {"id":"google/gemma-4-31b-it:tee","context":262144,"input":0.095,"output":0.29},
     {"id":"google/lyria-3-clip-preview","context":1048576,"input":0.0,"output":0.0,"request":0.04},
@@ -10492,7 +10499,7 @@
     {"id":"liquid/lfm-3-1.7b","context":262144,"input":0.08,"output":0.2},
     {"id":"liquid/lfm-3-1.7b:free","context":262144,"input":0.0,"output":0.0},
     {"id":"meta-llama/llama-3.1-70b-instruct","context":131072,"input":0.72,"output":0.72},
-    {"id":"meta-llama/llama-3.1-8b-instruct","context":131072,"input":0.02,"output":0.04},
+    {"id":"meta-llama/llama-3.1-8b-instruct","context":131072,"input":0.05,"output":0.08},
     {"id":"meta-llama/llama-3.2-3b-instruct","context":131072,"input":0.05,"output":0.33},
     {"id":"meta-llama/llama-3.3-70b-instruct","context":131072,"input":0.59,"output":0.79},
     {"id":"meta-llama/llama-4-maverick","context":524288,"input":0.35,"output":1.0},
@@ -10509,15 +10516,12 @@
     {"id":"meta/muse-spark-1.3","context":1048576,"input":1.25,"output":4.25},
     {"id":"meta/muse-spark-open","context":1048576,"input":1.25,"output":4.25},
     {"id":"meta/muse-wonder","context":1048576,"input":4.0,"output":20.0},
-    {"id":"microsoft/phi-4","context":16384,"input":0.07,"output":0.14},
     {"id":"minimax/minimax-m2.5","context":65536,"input":0.3,"output":1.2},
     {"id":"minimax/minimax-m2.7","context":196608,"input":0.6,"output":1.8},
     {"id":"minimax/minimax-m3","context":1048576,"input":0.3,"output":1.2},
     {"id":"minimax/minimax-m3.1-flash","context":1048576,"input":0.075,"output":0.3,"tiered":true},
     {"id":"minimax/minimax-m3:batch","context":524288,"input":0.224,"output":0.88},
     {"id":"minimax/minimax-m4","context":1048576,"input":0.8,"output":3.1},
-    {"id":"mistralai/codestral-2508","context":256000,"input":0.3,"output":0.9},
-    {"id":"mistralai/codestral-2508:batch","context":256000,"input":0.15,"output":0.45},
     {"id":"mistralai/ministral-14b-2512","context":262144,"input":0.2,"output":0.2},
     {"id":"mistralai/ministral-3b-2512","context":131072,"input":0.1,"output":0.1},
     {"id":"mistralai/ministral-8b-2512","context":262144,"input":0.15,"output":0.15},
@@ -10704,7 +10708,7 @@
     {"id":"qwen/qwen3.5-flash-02-23","context":1000000,"input":0.065,"output":0.26},
     {"id":"qwen/qwen3.5-plus-02-15","context":1000000,"input":0.26,"output":1.56,"tiered":true},
     {"id":"qwen/qwen3.5-plus-20260420","context":1000000,"input":0.3,"output":1.8,"tiered":true},
-    {"id":"qwen/qwen3.6-27b","context":262144,"input":0.45,"output":3.2},
+    {"id":"qwen/qwen3.6-27b","context":262144,"input":0.32,"output":3.2},
     {"id":"qwen/qwen3.6-27b:tee","context":262144,"input":0.31,"output":3.04},
     {"id":"qwen/qwen3.6-35b-a3b","context":262144,"input":0.12,"output":0.9},
     {"id":"qwen/qwen3.6-flash","context":1000000,"input":0.1875,"output":1.125,"tiered":true},
@@ -10715,20 +10719,20 @@
     {"id":"qwen/qwen3.7-plus:batch","context":262144,"input":0.23,"output":0.92},
     {"id":"qwen/qwen3.8-2.4t-a95b","context":1000000,"input":2.0,"output":6.0},
     {"id":"qwen/qwen3.8-27b","context":1024000,"input":0.06,"output":1.96},
-    {"id":"qwen/qwen3.8-27b:batch","context":262144,"input":0.16,"output":2.0},
+    {"id":"qwen/qwen3.8-27b:batch","context":262144,"input":0.12,"output":1.5},
     {"id":"qwen/qwen3.8-27b:tee","context":262144,"input":0.04,"output":1.25},
     {"id":"qwen/qwen3.8-flash","context":1000000,"input":0.15,"output":0.47},
     {"id":"qwen/qwen3.8-max-0902","context":1000000,"input":2.0,"output":6.0},
     {"id":"qwen/qwen3.8-max-0902:batch","context":262144,"input":1.15,"output":3.45},
     {"id":"qwen/qwen3.8-max-prime","context":1000000,"input":4.0,"output":12.0},
     {"id":"qwen/qwen3.8-omni-flash","context":1000000,"input":0.15,"output":0.47},
-    {"id":"qwen/qwen4-35b-a3b","context":1048576,"input":0.06,"output":0.36},
+    {"id":"qwen/qwen4-35b-a3b","context":1048576,"input":0.02,"output":0.15},
     {"id":"qwen/qwen4-35b-a3b:batch","context":1048576,"input":0.03,"output":0.18},
     {"id":"qwen/qwen4-35b-a3b:tee","context":1048576,"input":0.029,"output":0.175},
     {"id":"qwen/qwen4-max","context":1000000,"input":1.425,"output":4.275},
     {"id":"radixark/daisyrose-27b","context":262144,"input":0.2,"output":2.5},
     {"id":"recursive/flint-v1.1:free","context":262144,"input":0.0,"output":0.0},
-    {"id":"reflection/beam-1.0-501b-a23b","context":1048576,"input":0.125,"output":0.4},
+    {"id":"reflection/beam-1.0-501b-a23b","context":1048576,"input":0.26,"output":1.0},
     {"id":"rekaai/reka-edge","context":16384,"input":0.1,"output":0.1},
     {"id":"rekaai/reka-flash-3","context":65536,"input":0.1,"output":0.2},
     {"id":"relace/relace-apply-3","context":256000,"input":0.85,"output":1.25},
@@ -10801,6 +10805,7 @@
     {"id":"z-ai/glm-5.3:free","context":1048576,"input":0.0,"output":0.0},
     {"id":"z-ai/glm-5.3:tee","context":1048576,"input":1.8,"output":5.75},
     {"id":"z-ai/glm-5.4","context":1048576,"input":1.4,"output":4.4},
+    {"id":"z-ai/glm-5.4:tee","context":262144,"input":1.4,"output":4.4},
     {"id":"z-ai/glm-5v-turbo","context":202752,"input":1.2,"output":4.0},
     {"id":"~anthropic/claude-fable-latest","context":1000000,"input":8.0,"output":40.0},
     {"id":"~anthropic/claude-haiku-latest","context":1000000,"input":0.1,"output":0.5,"tiered":true},
@@ -10830,6 +10835,6 @@
     {"id":"~z-ai/glm-flash-latest:tee","context":1048576,"input":0.08,"output":0.5},
     {"id":"~z-ai/glm-latest","context":1048576,"input":1.4,"output":4.4},
     {"id":"~z-ai/glm-latest:free","context":1048576,"input":0.0,"output":0.0},
-    {"id":"~z-ai/glm-latest:tee","context":1048576,"input":1.8,"output":5.75}
+    {"id":"~z-ai/glm-latest:tee","context":262144,"input":1.4,"output":4.4}
   ]}
 }

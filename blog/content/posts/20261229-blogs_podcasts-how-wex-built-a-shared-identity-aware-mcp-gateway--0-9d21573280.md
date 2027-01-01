@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:184c61eadd80751a370094d23fd5dc923c9077db78cfffe04
 description: "WEX 与 AWS Professional Services 构建了基于 Amazon Bedrock AgentCore 的共享 MCP Gateway，将人员、开发者及 AI 代理接入 Jira、GitHub、Google Workspace 和内部服务，并统一处理身份、授权、凭据与审计。"
 external_url: https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore
 parent_observation_id: null
-last_seen_at: 2026-12-30T00:00:00Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息

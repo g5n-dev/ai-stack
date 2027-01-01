@@ -27,7 +27,7 @@
         "output": 3.96
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "Z.ai": {
@@ -172,7 +172,7 @@
         "output": 0
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "MiniMax": {
@@ -233,10 +233,11 @@
         "output": 0.025
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "OpenAI": {
+    "source": "https://developers.openai.com/api/docs/pricing",
     "rates": [
       {
         "name": "gpt-6.3-astra",
@@ -290,8 +291,7 @@
         "output": 0.017
       }
     ],
-    "checked": "2026-12-30",
-    "source": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2027-01-01",
     "retained": false
   },
   "Anthropic": {
@@ -316,7 +316,7 @@
         "output": 10.0
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "Google": {
@@ -354,7 +354,7 @@
         "output": 12.0
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "Grok": {
@@ -366,10 +366,11 @@
         "output": 0.08
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "Alibaba Cloud": {
+    "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
     "rates": [
       {
         "name": "qwen4-max",
@@ -1113,8 +1114,7 @@
         "output": 0.2
       }
     ],
-    "checked": "2026-12-30",
-    "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "checked": "2027-01-01",
     "retained": false
   }
 }

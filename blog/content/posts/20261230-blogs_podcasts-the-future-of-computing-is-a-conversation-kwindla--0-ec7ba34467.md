@@ -28,7 +28,7 @@ interpretation_sha256: "sha256:59371e81266f92f33dd13f75a129b2fce32951cbaaaa035b1
 description: "本期聚焦实时语音智能体的交互体验与评测，涵盖响应延迟、对话中断和现实环境噪声。Kwindla Hultman Kramer 以 AI Engineer World's Fair 会场礼宾服务建立了语音基准，目标是让第 95 百分位用户在 1.5 秒内看到首个回答标记。"
 external_url: https://latent.space/p/dailygram
 parent_observation_id: null
-last_seen_at: 2026-12-30T02:41:45.848860Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息

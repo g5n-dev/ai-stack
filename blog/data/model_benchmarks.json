@@ -4382,6 +4382,11 @@
           953
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-28",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_style_control"
     }
   },
   "arena-zh": {
@@ -8475,6 +8480,11 @@
           916
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-28",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_style_control"
     }
   },
   "vision": {
@@ -10298,6 +10308,11 @@
           881
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-28",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/vision_style_control"
     }
   },
   "image": {
@@ -11221,6 +11236,11 @@
           897
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-29",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_to_image"
     }
   },
   "image-edit": {
@@ -11914,6 +11934,11 @@
           996
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-29",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/image_edit"
     }
   },
   "video": {
@@ -12457,6 +12482,11 @@
           1007
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-22",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_to_video"
     }
   },
   "i2v": {
@@ -13000,6 +13030,11 @@
           999
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-22",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/image_to_video"
     }
   },
   "video-edit": {
@@ -13153,6 +13188,11 @@
           1181
         ]
       ]
+    },
+    "arena_export": {
+      "as_of": "2026-12-22",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/video_edit"
     }
   },
   "webdev": {
@@ -15685,7 +15725,12 @@
           ]
         ]
       }
-    ]
+    ],
+    "arena_export": {
+      "as_of": "2026-12-29",
+      "checked": "2027-01-01",
+      "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/webdev"
+    }
   },
   "agent": {
     "as_of": "2026-12-28",
@@ -16648,7 +16693,7 @@
         "size_b": 7.0
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false,
     "previous": {
       "as_of": "2026-12-15",
@@ -17512,7 +17557,7 @@
         "score": 0.0
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "arc3": {
@@ -17692,11 +17737,11 @@
         "score": 0.1
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "swe": {
-    "as_of": "2026-02-26",
+    "as_of": "2026-09-01",
     "edition": "SWE-bench Verified",
     "rows": [
       {
@@ -17745,7 +17790,7 @@
         "team_checked": false
       },
       {
-        "name": "GPT 5.2 (2025-12-11) (high)",
+        "name": "Gemini 3.5 Flash",
         "score": 71.8,
         "team_checked": false
       },
@@ -17765,18 +17810,23 @@
         "team_checked": true
       },
       {
+        "name": "Gemini 3 Pro",
+        "score": 70.6,
+        "team_checked": false
+      },
+      {
         "name": "DeepSeek V3.2 (high)",
         "score": 70.0,
         "team_checked": false
       },
       {
-        "name": "Gemini 3 Pro",
-        "score": 69.6,
+        "name": "GPT 5.2 (2025-12-11)",
+        "score": 69.0,
         "team_checked": false
       },
       {
-        "name": "GPT 5.2 (2025-12-11)",
-        "score": 69.0,
+        "name": "Qwen3-Coder-Next + mini-swe-agent",
+        "score": 68.6,
         "team_checked": false
       },
       {
@@ -17806,7 +17856,7 @@
       },
       {
         "name": "Claude 4 Sonnet (20250514)",
-        "score": 64.93,
+        "score": 64.8,
         "team_checked": true
       },
       {
@@ -17870,11 +17920,6 @@
         "team_checked": true
       },
       {
-        "name": "Claude 3.7 Sonnet (20250219)",
-        "score": 52.8,
-        "team_checked": true
-      },
-      {
         "name": "o4-mini (2025-04-16)",
         "score": 45.0,
         "team_checked": true
@@ -17886,7 +17931,7 @@
       },
       {
         "name": "GPT 4.1 (2025-04-14)",
-        "score": 39.58,
+        "score": 38.4,
         "team_checked": true
       },
       {
@@ -17895,52 +17940,47 @@
         "team_checked": true
       },
       {
-        "name": "Gemini 2.5 Flash (2025-04-17)",
-        "score": 28.73,
-        "team_checked": true
-      },
-      {
         "name": "gpt-oss-120b",
         "score": 26.0,
         "team_checked": true
       },
       {
-        "name": "GPT 4.1 mini (2025-04-14)",
-        "score": 23.94,
+        "name": "Gemini 2.5 Flash (2025-04-17)",
+        "score": 24.6,
         "team_checked": true
       },
       {
         "name": "GPT 4o (2024-11-20)",
-        "score": 21.62,
+        "score": 23.2,
         "team_checked": true
       },
       {
         "name": "Llama 4 Maverick Instruct",
-        "score": 21.04,
+        "score": 21.0,
         "team_checked": true
       },
       {
         "name": "Gemini 2.0 Flash",
-        "score": 13.52,
-        "team_checked": true
-      },
-      {
-        "name": "Llama 4 Scout Instruct",
-        "score": 9.06,
+        "score": 13.2,
         "team_checked": true
       },
       {
         "name": "Qwen2.5-Coder 32B Instruct",
         "score": 9.0,
         "team_checked": true
+      },
+      {
+        "name": "Llama 4 Scout Instruct",
+        "score": 8.0,
+        "team_checked": true
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false,
     "previous": {
-      "as_of": "2026-02-19",
+      "as_of": "2026-02-26",
       "edition": "SWE-bench Verified",
-      "source": "archive",
+      "source": "snapshot",
       "rows": [
         [
           "Claude 4.5 Opus (high)",
@@ -17999,6 +18039,10 @@
           70.0
         ],
         [
+          "Gemini 3 Pro",
+          69.6
+        ],
+        [
           "GPT 5.2 (2025-12-11)",
           69.0
         ],
@@ -18011,11 +18055,11 @@
           66.6
         ],
         [
-          "GPT 5.1 Codex (medium)",
+          "GPT 5.1 (2025-11-13) (medium)",
           66.0
         ],
         [
-          "GPT 5.1 (2025-11-13) (medium)",
+          "GPT 5.1 Codex (medium)",
           66.0
         ],
         [
@@ -18127,7 +18171,200 @@
           9.0
         ]
       ]
-    }
+    },
+    "past_weeks": [
+      {
+        "as_of": "2026-02-19",
+        "edition": "SWE-bench Verified",
+        "source": "archive",
+        "rows": [
+          [
+            "Claude 4.5 Opus (high)",
+            76.8
+          ],
+          [
+            "Gemini 3 Flash (high)",
+            75.8
+          ],
+          [
+            "MiniMax M2.5 (high)",
+            75.8
+          ],
+          [
+            "Claude 4.6 Opus",
+            75.6
+          ],
+          [
+            "Claude 4.5 Opus (20251101) (medium)",
+            74.4
+          ],
+          [
+            "Gemini 3 Pro Preview (2025-11-18)",
+            74.2
+          ],
+          [
+            "GLM 5 (high)",
+            72.8
+          ],
+          [
+            "GPT 5.2 (high)",
+            72.8
+          ],
+          [
+            "GPT 5.2 Codex",
+            72.8
+          ],
+          [
+            "GPT 5.2 (2025-12-11) (high)",
+            71.8
+          ],
+          [
+            "Claude 4.5 Sonnet (high)",
+            71.4
+          ],
+          [
+            "Kimi K2.5 (high)",
+            70.8
+          ],
+          [
+            "Claude 4.5 Sonnet (20250929)",
+            70.6
+          ],
+          [
+            "DeepSeek V3.2 (high)",
+            70.0
+          ],
+          [
+            "GPT 5.2 (2025-12-11)",
+            69.0
+          ],
+          [
+            "Claude 4 Opus (20250514)",
+            67.6
+          ],
+          [
+            "Claude 4.5 Haiku (high)",
+            66.6
+          ],
+          [
+            "GPT 5.1 Codex (medium)",
+            66.0
+          ],
+          [
+            "GPT 5.1 (2025-11-13) (medium)",
+            66.0
+          ],
+          [
+            "GPT 5 (2025-08-07) (medium)",
+            65.0
+          ],
+          [
+            "Claude 4 Sonnet (20250514)",
+            64.93
+          ],
+          [
+            "Kimi K2 Thinking",
+            63.4
+          ],
+          [
+            "MiniMax M2",
+            61.0
+          ],
+          [
+            "DeepSeek V3.2 Reasoner",
+            60.0
+          ],
+          [
+            "GPT 5 mini (2025-08-07) (medium)",
+            59.8
+          ],
+          [
+            "o3 (2025-04-16)",
+            58.4
+          ],
+          [
+            "Devstral Small (2512)",
+            56.4
+          ],
+          [
+            "GPT 5 mini",
+            56.2
+          ],
+          [
+            "Qwen3-Coder 480B/A35B Instruct",
+            55.4
+          ],
+          [
+            "GLM 4.6 (T=1)",
+            55.4
+          ],
+          [
+            "GLM 4.5 (2025-08-22)",
+            54.2
+          ],
+          [
+            "Devstral (2512)",
+            53.8
+          ],
+          [
+            "Gemini 2.5 Pro (2025-05-06)",
+            53.6
+          ],
+          [
+            "Claude 3.7 Sonnet (20250219)",
+            52.8
+          ],
+          [
+            "o4-mini (2025-04-16)",
+            45.0
+          ],
+          [
+            "Kimi K2 Instruct",
+            43.8
+          ],
+          [
+            "GPT 4.1 (2025-04-14)",
+            39.58
+          ],
+          [
+            "GPT 5 nano (2025-08-07) (medium)",
+            34.8
+          ],
+          [
+            "Gemini 2.5 Flash (2025-04-17)",
+            28.73
+          ],
+          [
+            "gpt-oss-120b",
+            26.0
+          ],
+          [
+            "GPT 4.1 mini (2025-04-14)",
+            23.94
+          ],
+          [
+            "GPT 4o (2024-11-20)",
+            21.62
+          ],
+          [
+            "Llama 4 Maverick Instruct",
+            21.04
+          ],
+          [
+            "Gemini 2.0 Flash",
+            13.52
+          ],
+          [
+            "Llama 4 Scout Instruct",
+            9.06
+          ],
+          [
+            "Qwen2.5-Coder 32B Instruct",
+            9.0
+          ]
+        ]
+      }
+    ]
   },
   "helm": {
     "as_of": "2026-06-10",
@@ -18498,12 +18735,12 @@
         "score": 4.11
       }
     ],
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false
   },
   "asr-zh": {
-    "as_of": "2026-12-30",
-    "edition": "v1.22.1",
+    "as_of": "2026-12-31",
+    "edition": "v1.23.0",
     "rows": [
       {
         "name": "microsoft/azure-speech-09-2026",
@@ -18704,356 +18941,12 @@
         "url": "https://huggingface.co/hf-audio/omniasr-ctc-300m-v2"
       }
     ],
-    "checked": "2026-12-30",
-    "retained": false,
-    "previous": {
-      "as_of": "2026-12-29",
-      "edition": "v1.22.0",
-      "source": "archive",
-      "rows": [
-        [
-          "microsoft/azure-speech-09-2026",
-          1.89
-        ],
-        [
-          "sprag/symphony",
-          1.94
-        ],
-        [
-          "eesi-ai/nur-v1",
-          2.12
-        ],
-        [
-          "Qwen/Qwen3-ASR-1.7B-hf",
-          2.12
-        ],
-        [
-          "yoob/yoob-asr-pro-v1",
-          2.16
-        ],
-        [
-          "assemblyai/assemblyai-stt-3-7",
-          2.27
-        ],
-        [
-          "SperoAI/odesa-1-pro",
-          2.54
-        ],
-        [
-          "modulate/multilingual",
-          2.6
-        ],
-        [
-          "Qwen/Qwen3-ASR-0.6B-hf",
-          2.66
-        ],
-        [
-          "speechmatics/melia-1",
-          2.98
-        ],
-        [
-          "openai/gpt-transcribe",
-          3.04
-        ],
-        [
-          "CohereLabs/cohere-transcribe-2.0",
-          3.16
-        ],
-        [
-          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-          3.16
-        ],
-        [
-          "OpenMOSS-Team/MOSS-Transcribe-Diarize",
-          3.16
-        ],
-        [
-          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-          3.18
-        ],
-        [
-          "speechmatics/enhanced",
-          3.66
-        ],
-        [
-          "reson8/rumble-2",
-          3.69
-        ],
-        [
-          "microsoft/Phi-4-multimodal-instruct",
-          3.7
-        ],
-        [
-          "soniox/stt-async-v5",
-          3.74
-        ],
-        [
-          "Trelis/streaming-transcription-1",
-          3.77
-        ],
-        [
-          "gemini/gemini-transcribe-1",
-          3.92
-        ],
-        [
-          "TheStageAI/thewhisper-large-v3-turbo",
-          4.27
-        ],
-        [
-          "facebook/seamless-m4t-v2-large",
-          4.68
-        ],
-        [
-          "openai/whisper-large-v3",
-          4.78
-        ],
-        [
-          "CohereLabs/cohere-transcribe-2.0-nano",
-          5.49
-        ],
-        [
-          "openai/whisper-large-v3-turbo",
-          5.5
-        ],
-        [
-          "TelegramMessenger/TinyASR",
-          5.55
-        ],
-        [
-          "meta/muse-voice-transcribe",
-          5.72
-        ],
-        [
-          "hf-audio/omniasr-llm-7b-v2",
-          6.18
-        ],
-        [
-          "Reson8/Rumble-2-Flash",
-          6.56
-        ],
-        [
-          "microsoft/VibeVoice-ASR-HF",
-          7.12
-        ],
-        [
-          "hf-audio/omniasr-llm-300m-v2",
-          7.66
-        ],
-        [
-          "hf-audio/omniasr-llm-1b-v2",
-          8.4
-        ],
-        [
-          "mistralai/Voxtral-Mini-4B-Realtime-2602",
-          10.47
-        ],
-        [
-          "hf-audio/omniasr-llm-3b-v2",
-          10.66
-        ],
-        [
-          "hf-audio/omniasr-ctc-3b-v2",
-          11.32
-        ],
-        [
-          "hf-audio/omniasr-ctc-7b-v2",
-          11.73
-        ],
-        [
-          "google/gemma-4-E4B-it",
-          13.96
-        ],
-        [
-          "hf-audio/omniasr-ctc-1b-v2",
-          15.42
-        ],
-        [
-          "nvidia/nemotron-3.5-asr-streaming-0.6b",
-          17.67
-        ],
-        [
-          "hf-audio/omniasr-ctc-300m-v2",
-          19.77
-        ]
-      ]
-    },
-    "past_weeks": [
-      {
-        "as_of": "2026-12-23",
-        "edition": "v1.21.0",
-        "source": "archive",
-        "rows": [
-          [
-            "microsoft/azure-speech-09-2026",
-            1.89
-          ],
-          [
-            "sprag/symphony",
-            1.94
-          ],
-          [
-            "eesi-ai/nur-v1",
-            2.12
-          ],
-          [
-            "Qwen/Qwen3-ASR-1.7B-hf",
-            2.12
-          ],
-          [
-            "yoob/yoob-asr-pro-v1",
-            2.16
-          ],
-          [
-            "assemblyai/assemblyai-stt-3-7",
-            2.27
-          ],
-          [
-            "SperoAI/odesa-1-pro",
-            2.54
-          ],
-          [
-            "modulate/multilingual",
-            2.6
-          ],
-          [
-            "Qwen/Qwen3-ASR-0.6B-hf",
-            2.66
-          ],
-          [
-            "speechmatics/melia-1",
-            2.98
-          ],
-          [
-            "openai/gpt-transcribe",
-            3.04
-          ],
-          [
-            "CohereLabs/cohere-transcribe-2.0",
-            3.16
-          ],
-          [
-            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-            3.16
-          ],
-          [
-            "OpenMOSS-Team/MOSS-Transcribe-Diarize",
-            3.16
-          ],
-          [
-            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-            3.18
-          ],
-          [
-            "speechmatics/enhanced",
-            3.66
-          ],
-          [
-            "reson8/rumble-2",
-            3.69
-          ],
-          [
-            "microsoft/Phi-4-multimodal-instruct",
-            3.7
-          ],
-          [
-            "soniox/stt-async-v5",
-            3.74
-          ],
-          [
-            "Trelis/streaming-transcription-1",
-            3.77
-          ],
-          [
-            "gemini/gemini-transcribe-1",
-            3.92
-          ],
-          [
-            "TheStageAI/thewhisper-large-v3-turbo",
-            4.27
-          ],
-          [
-            "facebook/seamless-m4t-v2-large",
-            4.68
-          ],
-          [
-            "openai/whisper-large-v3",
-            4.78
-          ],
-          [
-            "CohereLabs/cohere-transcribe-2.0-nano",
-            5.49
-          ],
-          [
-            "openai/whisper-large-v3-turbo",
-            5.5
-          ],
-          [
-            "TelegramMessenger/TinyASR",
-            5.55
-          ],
-          [
-            "meta/muse-voice-transcribe",
-            5.72
-          ],
-          [
-            "hf-audio/omniasr-llm-7b-v2",
-            6.18
-          ],
-          [
-            "Reson8/Rumble-2-Flash",
-            6.56
-          ],
-          [
-            "microsoft/VibeVoice-ASR-HF",
-            7.12
-          ],
-          [
-            "hf-audio/omniasr-llm-300m-v2",
-            7.66
-          ],
-          [
-            "hf-audio/omniasr-llm-1b-v2",
-            8.4
-          ],
-          [
-            "mistralai/Voxtral-Mini-4B-Realtime-2602",
-            10.47
-          ],
-          [
-            "hf-audio/omniasr-llm-3b-v2",
-            10.66
-          ],
-          [
-            "hf-audio/omniasr-ctc-3b-v2",
-            11.32
-          ],
-          [
-            "hf-audio/omniasr-ctc-7b-v2",
-            11.73
-          ],
-          [
-            "google/gemma-4-E4B-it",
-            13.96
-          ],
-          [
-            "hf-audio/omniasr-ctc-1b-v2",
-            15.42
-          ],
-          [
-            "nvidia/nemotron-3.5-asr-streaming-0.6b",
-            17.67
-          ],
-          [
-            "hf-audio/omniasr-ctc-300m-v2",
-            19.77
-          ]
-        ]
-      }
-    ]
+    "checked": "2027-01-01",
+    "retained": false
   },
   "asr-en": {
-    "as_of": "2026-12-30",
-    "edition": "v1.22.1",
+    "as_of": "2026-12-31",
+    "edition": "v1.23.0",
     "rows": [
       {
         "name": "yoob/yoob-asr-pro-v1",
@@ -19371,11 +19264,6 @@
         "url": "https://huggingface.co/SpeedAudio261119/SpeedASR-v1-65M"
       },
       {
-        "name": "ibm-granite/granite-speech-5.0-470m-turboctc",
-        "score": 7.41,
-        "url": "https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc"
-      },
-      {
         "name": "mistralai/Voxtral-Small-24B-2507",
         "score": 7.44,
         "url": "https://huggingface.co/mistralai/Voxtral-Small-24B-2507"
@@ -19384,25 +19272,6 @@
         "name": "ai-sage/GigaAM-Multilingual-v2",
         "score": 7.44,
         "url": "https://huggingface.co/ai-sage/GigaAM-Multilingual-v2"
-      },
-      {
-        "name": "nvidia/nemotron-speech-streaming-en-0.6b",
-        "score": 7.47,
-        "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b"
-      },
-      {
-        "name": "qvac/TranscribePsy2-250M-EU-sub",
-        "score": 7.85,
-        "url": "https://huggingface.co/qvac/TranscribePsy2-250M-EU-sub"
-      },
-      {
-        "name": "qvac/TranscribePsy2-250M-EU-sub (fast-gpu-asr)",
-        "score": 7.86,
-        "url": "https://huggingface.co/qvac/TranscribePsy2-250M-EU-sub"
-      },
-      {
-        "name": "soundsgoodai/Zipformer-cr-ctc-transducer-XL-290M (fast-gpu-asr, transducer_modified_beam_search)",
-        "score": 8.07
       },
       {
         "name": "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
@@ -19438,10 +19307,6 @@
         "name": "openai/whisper-large-v3-turbo",
         "score": 8.75,
         "url": "https://huggingface.co/openai/whisper-large-v3-turbo"
-      },
-      {
-        "name": "lokutor/conv-2.0",
-        "score": 9.22
       },
       {
         "name": "espnet/owsm_ctc_v4_1B",
@@ -19489,752 +19354,8 @@
         "url": "https://huggingface.co/TelegramMessenger/TinyASR"
       }
     ],
-    "checked": "2026-12-30",
-    "retained": false,
-    "previous": {
-      "as_of": "2026-12-29",
-      "edition": "v1.22.0",
-      "source": "archive",
-      "rows": [
-        [
-          "yoob/yoob-asr-pro-v1",
-          4.47
-        ],
-        [
-          "AISpeech/aispeech-ASR-pro-1212-hf",
-          4.7
-        ],
-        [
-          "kiefer/sophea-asr-k2",
-          4.8
-        ],
-        [
-          "oruk/oruk-flagship",
-          4.86
-        ],
-        [
-          "zoom/scribe_v2.1_pro",
-          4.87
-        ],
-        [
-          "SperoAI/odesa-1-pro",
-          4.96
-        ],
-        [
-          "CohereLabs/cohere-transcribe-2.0",
-          4.97
-        ],
-        [
-          "milk-labs/one-percent_cohere-transcribe-2.0",
-          4.98
-        ],
-        [
-          "ishiki-labs/ishiki-asr-1.0",
-          5.02
-        ],
-        [
-          "eesi-ai/nur-v1",
-          5.07
-        ],
-        [
-          "OtterAI/speech-v3.1",
-          5.21
-        ],
-        [
-          "AISpeech/aispeech-ASR-1206-hf",
-          5.3
-        ],
-        [
-          "p99lab/audrey-1",
-          5.37
-        ],
-        [
-          "Sonaflow/bessel-consensus3-r1",
-          5.4
-        ],
-        [
-          "assemblyai/assemblyai-stt-3-7",
-          5.41
-        ],
-        [
-          "Banafo/KrokoMusci",
-          5.49
-        ],
-        [
-          "microsoft/azure-speech-09-2026",
-          5.5
-        ],
-        [
-          "oruk/oruk-fourier-2b",
-          5.52
-        ],
-        [
-          "SperoAI/odesa-1-mini",
-          5.53
-        ],
-        [
-          "modulate/velma-2-stt-batch",
-          5.57
-        ],
-        [
-          "TheStageAI/thewhisper-large-v3-turbo",
-          5.65
-        ],
-        [
-          "milk-labs/skim-0.5_cohere-transcribe-2.0-nano",
-          5.67
-        ],
-        [
-          "opusclip/steno-v1-preview",
-          5.67
-        ],
-        [
-          "Musci-research/Musci-ASR-qwen-1019-hf",
-          5.7
-        ],
-        [
-          "CohereLabs/cohere-transcribe-2.0-nano",
-          5.77
-        ],
-        [
-          "SperoAI/odesa-1-fast",
-          5.83
-        ],
-        [
-          "qvac/TranscribePsy2-0.6B",
-          5.88
-        ],
-        [
-          "mistral/voxtral-small-transcribe-3",
-          5.89
-        ],
-        [
-          "OpenWhispr/ribbon-1",
-          5.92
-        ],
-        [
-          "mistral/voxtral-mini-transcribe-3",
-          5.93
-        ],
-        [
-          "elevenlabs/scribe_v2",
-          5.93
-        ],
-        [
-          "reson8/rumble-2",
-          5.95
-        ],
-        [
-          "salesforce-sovereign-intelligence/SOV-Transcribe-1",
-          5.96
-        ],
-        [
-          "HojoAI/Hojo-ASR-V1.5",
-          5.97
-        ],
-        [
-          "gabsy/gabsy-ear",
-          5.98
-        ],
-        [
-          "qvac/TranscribePsy2-0.6B (fast-gpu-asr)",
-          6.01
-        ],
-        [
-          "FluidVoice-Labs/fluid-speech-pro",
-          6.06
-        ],
-        [
-          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-          6.12
-        ],
-        [
-          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-          6.13
-        ],
-        [
-          "Qwen/Qwen3-ASR-1.7B-hf",
-          6.15
-        ],
-        [
-          "omi-health/omi-medical-2",
-          6.24
-        ],
-        [
-          "moondream/parakeet-ultra",
-          6.56
-        ],
-        [
-          "smallestai/pulse",
-          6.57
-        ],
-        [
-          "Banafo/Kroko-ASR-XL-EN-Offline (fast-gpu-asr)",
-          6.59
-        ],
-        [
-          "gemini/gemini-transcribe-1",
-          6.59
-        ],
-        [
-          "Reson8/Rumble-2-Flash",
-          6.6
-        ],
-        [
-          "ibm-granite/granite-speech-5.0-2b",
-          6.68
-        ],
-        [
-          "Edge0/ARK-ASR-0.6B",
-          6.75
-        ],
-        [
-          "openai/gpt-transcribe",
-          6.8
-        ],
-        [
-          "sprag/symphony",
-          6.85
-        ],
-        [
-          "speechmatics/melia-1",
-          6.86
-        ],
-        [
-          "gladia/solaria-3",
-          6.86
-        ],
-        [
-          "OpenMOSS-Team/MOSS-Transcribe-Diarize",
-          6.91
-        ],
-        [
-          "nvidia/parakeet-tdt-0.6b-v2 (fast-gpu-asr)",
-          6.91
-        ],
-        [
-          "nvidia/parakeet-tdt-0.6b-v2",
-          6.93
-        ],
-        [
-          "nvidia/parakeet-tdt-0.6b-v3 (fast-gpu-asr)",
-          6.95
-        ],
-        [
-          "ibm-granite/granite-speech-5.0-470m-turboctc-nc",
-          6.98
-        ],
-        [
-          "meta/muse-voice-transcribe",
-          7.0
-        ],
-        [
-          "ibm-granite/granite-speech-4.1-2b",
-          7.03
-        ],
-        [
-          "nvidia/parakeet-tdt-0.6b-v3",
-          7.04
-        ],
-        [
-          "fonada/kapture-v3",
-          7.05
-        ],
-        [
-          "FermionResearch/Phonon-2.5-English",
-          7.05
-        ],
-        [
-          "Qwen/Qwen3-ASR-0.6B-hf",
-          7.07
-        ],
-        [
-          "speechmatics/enhanced",
-          7.12
-        ],
-        [
-          "ibm-granite/granite-speech-4.1-2b-nar",
-          7.16
-        ],
-        [
-          "FermionResearch/Phonon-2.5",
-          7.16
-        ],
-        [
-          "SpeedAudio261119/SpeedASR-v1-65M",
-          7.38
-        ],
-        [
-          "ibm-granite/granite-speech-5.0-470m-turboctc",
-          7.41
-        ],
-        [
-          "mistralai/Voxtral-Small-24B-2507",
-          7.44
-        ],
-        [
-          "ai-sage/GigaAM-Multilingual-v2",
-          7.44
-        ],
-        [
-          "nvidia/nemotron-speech-streaming-en-0.6b",
-          7.47
-        ],
-        [
-          "qvac/TranscribePsy2-250M-EU-sub",
-          7.85
-        ],
-        [
-          "qvac/TranscribePsy2-250M-EU-sub (fast-gpu-asr)",
-          7.86
-        ],
-        [
-          "soundsgoodai/Zipformer-cr-ctc-transducer-XL-290M (fast-gpu-asr, transducer_modified_beam_search)",
-          8.07
-        ],
-        [
-          "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
-          8.16
-        ],
-        [
-          "openai/whisper-large-v3",
-          8.24
-        ],
-        [
-          "mistralai/Voxtral-Mini-3B-2507",
-          8.32
-        ],
-        [
-          "voxnexusai/VoxNexus-ASR-en-24M-v1",
-          8.38
-        ],
-        [
-          "nvidia/canary-1b-v2",
-          8.43
-        ],
-        [
-          "OpenLLM-France/Luciole-8B-Audio-1.0",
-          8.73
-        ],
-        [
-          "openai/whisper-large-v3-turbo",
-          8.75
-        ],
-        [
-          "lokutor/conv-2.0",
-          9.22
-        ],
-        [
-          "espnet/owsm_ctc_v4_1B",
-          9.26
-        ],
-        [
-          "Trelis/streaming-transcription-1",
-          9.26
-        ],
-        [
-          "voxnexusai/VoxNexus-ASR-en-24M-v1-streaming",
-          9.41
-        ],
-        [
-          "hf-audio/omniasr-llm-7b-v2",
-          9.51
-        ],
-        [
-          "microsoft/VibeVoice-ASR-HF",
-          9.54
-        ],
-        [
-          "mistralai/Voxtral-Mini-4B-Realtime-2602",
-          9.72
-        ],
-        [
-          "nvidia/nemotron-3.5-asr-streaming-0.6b",
-          11.09
-        ],
-        [
-          "google/gemma-4-E4B-it",
-          13.2
-        ],
-        [
-          "TelegramMessenger/TinyASR",
-          15.07
-        ]
-      ]
-    },
-    "past_weeks": [
-      {
-        "as_of": "2026-12-23",
-        "edition": "v1.21.0",
-        "source": "archive",
-        "rows": [
-          [
-            "yoob/yoob-asr-pro-v1",
-            4.47
-          ],
-          [
-            "AISpeech/aispeech-ASR-pro-1212-hf",
-            4.7
-          ],
-          [
-            "kiefer/sophea-asr-k2",
-            4.8
-          ],
-          [
-            "oruk/oruk-flagship",
-            4.86
-          ],
-          [
-            "zoom/scribe_v2.1_pro",
-            4.87
-          ],
-          [
-            "SperoAI/odesa-1-pro",
-            4.96
-          ],
-          [
-            "CohereLabs/cohere-transcribe-2.0",
-            4.97
-          ],
-          [
-            "milk-labs/one-percent_cohere-transcribe-2.0",
-            4.98
-          ],
-          [
-            "ishiki-labs/ishiki-asr-1.0",
-            5.02
-          ],
-          [
-            "eesi-ai/nur-v1",
-            5.07
-          ],
-          [
-            "OtterAI/speech-v3.1",
-            5.21
-          ],
-          [
-            "AISpeech/aispeech-ASR-1206-hf",
-            5.3
-          ],
-          [
-            "p99lab/audrey-1",
-            5.37
-          ],
-          [
-            "Sonaflow/bessel-consensus3-r1",
-            5.4
-          ],
-          [
-            "assemblyai/assemblyai-stt-3-7",
-            5.41
-          ],
-          [
-            "Banafo/KrokoMusci",
-            5.49
-          ],
-          [
-            "microsoft/azure-speech-09-2026",
-            5.5
-          ],
-          [
-            "oruk/oruk-fourier-2b",
-            5.52
-          ],
-          [
-            "SperoAI/odesa-1-mini",
-            5.53
-          ],
-          [
-            "modulate/velma-2-stt-batch",
-            5.57
-          ],
-          [
-            "TheStageAI/thewhisper-large-v3-turbo",
-            5.65
-          ],
-          [
-            "milk-labs/skim-0.5_cohere-transcribe-2.0-nano",
-            5.67
-          ],
-          [
-            "opusclip/steno-v1-preview",
-            5.67
-          ],
-          [
-            "Musci-research/Musci-ASR-qwen-1019-hf",
-            5.7
-          ],
-          [
-            "CohereLabs/cohere-transcribe-2.0-nano",
-            5.77
-          ],
-          [
-            "SperoAI/odesa-1-fast",
-            5.83
-          ],
-          [
-            "qvac/TranscribePsy2-0.6B",
-            5.88
-          ],
-          [
-            "mistral/voxtral-small-transcribe-3",
-            5.89
-          ],
-          [
-            "OpenWhispr/ribbon-1",
-            5.92
-          ],
-          [
-            "mistral/voxtral-mini-transcribe-3",
-            5.93
-          ],
-          [
-            "elevenlabs/scribe_v2",
-            5.93
-          ],
-          [
-            "reson8/rumble-2",
-            5.95
-          ],
-          [
-            "salesforce-sovereign-intelligence/SOV-Transcribe-1",
-            5.96
-          ],
-          [
-            "HojoAI/Hojo-ASR-V1.5",
-            5.97
-          ],
-          [
-            "gabsy/gabsy-ear",
-            5.98
-          ],
-          [
-            "qvac/TranscribePsy2-0.6B (fast-gpu-asr)",
-            6.01
-          ],
-          [
-            "FluidVoice-Labs/fluid-speech-pro",
-            6.06
-          ],
-          [
-            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-            6.12
-          ],
-          [
-            "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-            6.13
-          ],
-          [
-            "Qwen/Qwen3-ASR-1.7B-hf",
-            6.15
-          ],
-          [
-            "omi-health/omi-medical-2",
-            6.24
-          ],
-          [
-            "moondream/parakeet-ultra",
-            6.56
-          ],
-          [
-            "smallestai/pulse",
-            6.57
-          ],
-          [
-            "Banafo/Kroko-ASR-XL-EN-Offline (fast-gpu-asr)",
-            6.59
-          ],
-          [
-            "gemini/gemini-transcribe-1",
-            6.59
-          ],
-          [
-            "Reson8/Rumble-2-Flash",
-            6.6
-          ],
-          [
-            "ibm-granite/granite-speech-5.0-2b",
-            6.68
-          ],
-          [
-            "Edge0/ARK-ASR-0.6B",
-            6.75
-          ],
-          [
-            "openai/gpt-transcribe",
-            6.8
-          ],
-          [
-            "sprag/symphony",
-            6.85
-          ],
-          [
-            "speechmatics/melia-1",
-            6.86
-          ],
-          [
-            "gladia/solaria-3",
-            6.86
-          ],
-          [
-            "OpenMOSS-Team/MOSS-Transcribe-Diarize",
-            6.91
-          ],
-          [
-            "nvidia/parakeet-tdt-0.6b-v2 (fast-gpu-asr)",
-            6.91
-          ],
-          [
-            "nvidia/parakeet-tdt-0.6b-v2",
-            6.93
-          ],
-          [
-            "nvidia/parakeet-tdt-0.6b-v3 (fast-gpu-asr)",
-            6.95
-          ],
-          [
-            "ibm-granite/granite-speech-5.0-470m-turboctc-nc",
-            6.98
-          ],
-          [
-            "meta/muse-voice-transcribe",
-            7.0
-          ],
-          [
-            "ibm-granite/granite-speech-4.1-2b",
-            7.03
-          ],
-          [
-            "nvidia/parakeet-tdt-0.6b-v3",
-            7.04
-          ],
-          [
-            "fonada/kapture-v3",
-            7.05
-          ],
-          [
-            "FermionResearch/Phonon-2.5-English",
-            7.05
-          ],
-          [
-            "Qwen/Qwen3-ASR-0.6B-hf",
-            7.07
-          ],
-          [
-            "speechmatics/enhanced",
-            7.12
-          ],
-          [
-            "ibm-granite/granite-speech-4.1-2b-nar",
-            7.16
-          ],
-          [
-            "FermionResearch/Phonon-2.5",
-            7.16
-          ],
-          [
-            "SpeedAudio261119/SpeedASR-v1-65M",
-            7.38
-          ],
-          [
-            "ibm-granite/granite-speech-5.0-470m-turboctc",
-            7.41
-          ],
-          [
-            "mistralai/Voxtral-Small-24B-2507",
-            7.44
-          ],
-          [
-            "ai-sage/GigaAM-Multilingual-v2",
-            7.44
-          ],
-          [
-            "nvidia/nemotron-speech-streaming-en-0.6b",
-            7.47
-          ],
-          [
-            "qvac/TranscribePsy2-250M-EU-sub",
-            7.85
-          ],
-          [
-            "qvac/TranscribePsy2-250M-EU-sub (fast-gpu-asr)",
-            7.86
-          ],
-          [
-            "soundsgoodai/Zipformer-cr-ctc-transducer-XL-290M (fast-gpu-asr, transducer_modified_beam_search)",
-            8.07
-          ],
-          [
-            "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
-            8.16
-          ],
-          [
-            "openai/whisper-large-v3",
-            8.24
-          ],
-          [
-            "mistralai/Voxtral-Mini-3B-2507",
-            8.32
-          ],
-          [
-            "voxnexusai/VoxNexus-ASR-en-24M-v1",
-            8.38
-          ],
-          [
-            "nvidia/canary-1b-v2",
-            8.43
-          ],
-          [
-            "OpenLLM-France/Luciole-8B-Audio-1.0",
-            8.73
-          ],
-          [
-            "openai/whisper-large-v3-turbo",
-            8.75
-          ],
-          [
-            "lokutor/conv-2.0",
-            9.22
-          ],
-          [
-            "espnet/owsm_ctc_v4_1B",
-            9.26
-          ],
-          [
-            "Trelis/streaming-transcription-1",
-            9.26
-          ],
-          [
-            "voxnexusai/VoxNexus-ASR-en-24M-v1-streaming",
-            9.41
-          ],
-          [
-            "hf-audio/omniasr-llm-7b-v2",
-            9.51
-          ],
-          [
-            "microsoft/VibeVoice-ASR-HF",
-            9.54
-          ],
-          [
-            "mistralai/Voxtral-Mini-4B-Realtime-2602",
-            9.72
-          ],
-          [
-            "nvidia/nemotron-3.5-asr-streaming-0.6b",
-            11.09
-          ],
-          [
-            "google/gemma-4-E4B-it",
-            13.2
-          ],
-          [
-            "TelegramMessenger/TinyASR",
-            15.07
-          ]
-        ]
-      }
-    ]
+    "checked": "2027-01-01",
+    "retained": false
   },
   "tts-en": {
     "as_of": "2026-12-30",
@@ -20584,7 +19705,7 @@
       }
     ],
     "datasets": 7,
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false,
     "previous": {
       "as_of": "2026-12-29",
@@ -20966,7 +20087,7 @@
       }
     ],
     "datasets": 7,
-    "checked": "2026-12-30",
+    "checked": "2027-01-01",
     "retained": false,
     "previous": {
       "as_of": "2026-12-29",

@@ -1,5 +1,5 @@
 {
-  "active_count": 3501,
+  "active_count": 3511,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25598,11 +25598,41 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261231-arxiv-from-mathcala-to-mathcala-mid-boldsymbols-state-co-0-8af4752009.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-arxiv-threat-protection-configuration-for-ai-assisted-pr-2-ab2b0aedd5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261231-arxiv-trojan-workers-in-decentralized-llm-inference-6-0df45fd703.md": {
       "reasons": [
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20261231-blogs_podcasts-ainews-alibaba-ships-the-3-image-model-and-the-1-t-0-c35b107a1e.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20261231-blogs_podcasts-amazon-sagemaker-optimized-generative-ai-inference-0-7383b16ce4.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
     },
     "posts/20261231-blogs_podcasts-how-senpex-built-a-logistics-mcp-server-on-amazon--0-6e70aac713.md": {
       "reasons": [
@@ -25610,7 +25640,46 @@
       ],
       "status": "source_brief"
     },
+    "posts/20261231-hacker_news-claude-sift-beacon-evidence-0-d6da1f75ce.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20261231-hacker_news-how-llms-work-an-intuitive-and-visual-guide-1-a780ffcf62.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-hacker_news-shroomsmd-recreational-drugs-for-your-agent-7-0c33e5b94b.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20261231-juejin-禁止-claude-的mit10-天就改版了17-万个仓库跟风的-mitnc其实挡不住下载还把自己踢-0-c542f884b3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20270101-arxiv-weight-space-3d-object-localization-on-real-world--2-d017934ad3.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270101-blogs_podcasts-508-ai-breaking-cryptography-encryption-security-h-0-6c6d806ed5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270101-hacker_news-honest-errors-or-fraud-ai-audits-of-scientific-pap-1-6503424f51.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25649,11 +25718,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2944,
-  "source_file_count": 3777,
-  "source_tree_sha256": "79ce6b1fa5c89655800fae14ac9236320fb6c615befc0c3ddd8d73031796a405",
-  "verified_provenance_count": 3501,
+  "source_brief_count": 2954,
+  "source_file_count": 3787,
+  "source_tree_sha256": "ef9c9c0eb4649bf8f4bc75ff1ecae8240b78a2335f353f2058cfc0423092d6e5",
+  "verified_provenance_count": 3511,
   "warning_counts": {
-    "source_excerpt_truncated": 861
+    "source_excerpt_truncated": 864
   }
 }
