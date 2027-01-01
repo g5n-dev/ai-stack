@@ -16,7 +16,7 @@ from lxml.etree import XMLSyntaxError
 
 from . import announcements, china, lifecycle, products, releases, seed, speech
 from .review import fingerprint, supports
-from .types import Feed, Observation, check_row
+from .types import Feed, Observation, check_row, text
 
 FILE = Path("data/model-events/feed.json")
 FEEDS = {
@@ -147,10 +147,14 @@ def collect(
                 except ValueError as exc:
                     LOG.warning("%s skipped one record (%s)", key, exc)
                     continue
-                if key in announcements.FEEDS and not supports(
-                    row["model"], row["proof"], row["kind"]
-                ):
-                    continue
+                if key in announcements.FEEDS:
+                    # The public excerpt is capped at 260 characters. A late
+                    # qualification must veto both initial and independent reads.
+                    full = text(item.proof)
+                    if not supports(row["model"], row["proof"], row["kind"]):
+                        continue
+                    if full != row["proof"] and not supports(row["model"], full, row["kind"]):
+                        continue
                 old = records.get(identity(row))
                 if old and old["source"] != source:
                     continue

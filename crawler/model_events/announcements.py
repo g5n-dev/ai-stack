@@ -13,7 +13,10 @@ from lxml import etree
 from .types import MONTH, Feed, Observation, day, sections, text
 
 GROK = "https://spacexsi.com/news"
-GROK_PATH = r"/news/grok-(?:voice-think-fast-|imagine-)?\d{1,3}(?:[-.]\d{1,3}){0,3}(?:-beta|-fast)?"
+GROK_PATH = (
+    r"/news/grok-(?:voice-(?:think-fast-)?|imagine-)?"
+    r"\d{1,3}(?:[-.]\d{1,3}){0,3}(?:-fast)?(?:-beta)?"
+)
 GROK_URL = r"https://spacexsi\.com" + GROK_PATH
 GEMMA = "https://gemma.ai/models/releases/"
 
@@ -52,6 +55,13 @@ def grok(body: str):
         return
     intro = text(lead.get_text(" ", strip=True))
     model = match[1]
+    # The publisher uses both "-4-7" for "4.7" and "voice-think-fast-2"
+    # for "Voice 2.0". Do not accept another product's headline or version.
+    slug = canonical["href"].removeprefix(GROK + "/").removesuffix("-beta")
+    slug = slug.replace("voice-think-fast-", "voice-").replace(".", "-")
+    expected = model.lower().replace(" ", "-").replace(".", "-")
+    if slug not in {expected, expected.removesuffix("-0")}:
+        return
     stamp = day(timestamp["datetime"][:10])
     # Reject a stale, cross-linked or repurposed page. A footer date is not a launch.
     for script in soup.select('script[type="application/ld+json"]'):
@@ -67,19 +77,30 @@ def grok(body: str):
             or not str(data.get("datePublished", "")).startswith(stamp + "T")
         ):
             return
-        if not title.startswith("Introducing ") and not re.search(r"\bnow available\b", intro):
+        launch = title.startswith("Introducing ") or bool(
+            re.search(rf"\b(?:introducing|launching|releasing) {re.escape(model)}\b", intro, re.I)
+        )
+        if not launch and not re.search(r"\bnow available\b", intro, re.I):
             return
         beta = bool(
-            match[2] or re.search(rf"\b{re.escape(model)}(?: in| into)? beta\b", intro, re.I)
+            match[2]
+            or re.search(
+                rf"\b{re.escape(model)}(?: is)?(?: now)?(?: available)?(?: in| into)? beta\b",
+                intro,
+                re.I,
+            )
         )
-        if not beta and re.search(r"\b(?:beta|preview|early access)\b", intro, re.I):
+        if not beta and (
+            canonical["href"].endswith("-beta")
+            or re.search(r"\b(?:beta|preview|early access)\b", intro, re.I)
+        ):
             return
         note = (
             "官方宣布推出测试版，开放范围以开发者说明为准。"
             if beta
             else "官方发布模型介绍，详见原始公告。"
         )
-        kind = "preview" if beta else "launch" if title.startswith("Introducing ") else "access"
+        kind = "preview" if beta else "launch" if launch else "access"
         if kind == "access":
             note = "官方宣布该版本已开放使用。"
         yield Observation(
