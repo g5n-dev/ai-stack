@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2027-01-01T00:33:20Z",
+  "generated_at": "2027-01-01T04:18:08Z",
   "items": [
     {
-      "article_count": 1018,
+      "article_count": 1020,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1706.2
+      "weighted_degree": 1708.2
     },
     {
-      "article_count": 905,
+      "article_count": 906,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 108,
@@ -38,7 +38,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1283.2
+      "weighted_degree": 1284.2
     },
     {
       "article_count": 161,
@@ -301,7 +301,7 @@
       "weighted_degree": 103
     },
     {
-      "article_count": 82,
+      "article_count": 83,
       "category": "模型",
       "community_id": "community:tag:AI 编程",
       "degree": 19,
@@ -587,6 +587,19 @@
       "weighted_degree": 39
     },
     {
+      "article_count": 19,
+      "category": "方法",
+      "community_id": "community:tag:AI 编程",
+      "degree": 13,
+      "description": "通过可复现的任务检查智能体能否完成目标，并记录中间步骤、成本和失败原因。",
+      "id": "tag:智能体评测",
+      "layer": "tag",
+      "legacy_id": "智能体评测",
+      "name": "智能体评测",
+      "rank": 45,
+      "weighted_degree": 37
+    },
+    {
       "article_count": 18,
       "category": "方法",
       "community_id": "community:tag:AI 编程",
@@ -596,19 +609,6 @@
       "layer": "tag",
       "legacy_id": "知识蒸馏",
       "name": "知识蒸馏",
-      "rank": 45,
-      "weighted_degree": 36
-    },
-    {
-      "article_count": 18,
-      "category": "方法",
-      "community_id": "community:tag:AI 编程",
-      "degree": 13,
-      "description": "通过可复现的任务检查智能体能否完成目标，并记录中间步骤、成本和失败原因。",
-      "id": "tag:智能体评测",
-      "layer": "tag",
-      "legacy_id": "智能体评测",
-      "name": "智能体评测",
       "rank": 46,
       "weighted_degree": 36
     },
@@ -1302,7 +1302,7 @@
       "weighted_degree": 8
     },
     {
-      "article_count": 905,
+      "article_count": 906,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1627,7 +1627,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1070,
+      "article_count": 1072,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1640,7 +1640,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1018,
+      "article_count": 1020,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -2303,7 +2303,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 905,
+      "article_count": 906,
       "category": "ai",
       "community_id": null,
       "degree": 3,

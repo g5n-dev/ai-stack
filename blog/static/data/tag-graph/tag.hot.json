@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T00:33:20Z",
+  "generated_at": "2027-01-01T04:18:08Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -757,7 +757,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 285
+      "weight": 286
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:工具调用",
@@ -821,7 +821,7 @@
       "strength": 1,
       "target": "tag:智能体评测",
       "type": "cooccurrence",
-      "weight": 17
+      "weight": 18
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:机器人操作",
@@ -9924,7 +9924,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1018,
+      "article_count": 1020,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -9938,7 +9938,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1706.2
+      "weighted_degree": 1708.2
     },
     {
       "article_count": 34,
@@ -10876,7 +10876,7 @@
       "weighted_degree": 3
     },
     {
-      "article_count": 82,
+      "article_count": 83,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12457,7 +12457,7 @@
       "weighted_degree": 245
     },
     {
-      "article_count": 905,
+      "article_count": 906,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12471,7 +12471,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1283.2
+      "weighted_degree": 1284.2
     },
     {
       "article_count": 53,
@@ -12610,7 +12610,7 @@
       "weighted_degree": 32
     },
     {
-      "article_count": 18,
+      "article_count": 19,
       "category": "方法",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12622,9 +12622,9 @@
       "legacy_id": "智能体评测",
       "level": 6,
       "name": "智能体评测",
-      "rank": 46,
+      "rank": 45,
       "related_count": 13,
-      "weighted_degree": 36
+      "weighted_degree": 37
     },
     {
       "article_count": 12,
@@ -12809,7 +12809,7 @@
       "legacy_id": "知识蒸馏",
       "level": 6,
       "name": "知识蒸馏",
-      "rank": 45,
+      "rank": 46,
       "related_count": 15,
       "weighted_degree": 36
     },

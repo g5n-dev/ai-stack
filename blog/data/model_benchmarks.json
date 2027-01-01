@@ -2631,7 +2631,7 @@
     "cost_unit": "task",
     "size": 437,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-24",
       "edition": "Text Arena",
@@ -19469,7 +19469,7 @@
     "cost_unit": "task",
     "size": 408,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-24",
       "edition": "Best LLM for Chinese",
@@ -34044,7 +34044,7 @@
     "cost_unit": "task",
     "size": 181,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-23",
       "edition": "Vision Arena",
@@ -37511,7 +37511,7 @@
     "cost_unit": "image",
     "size": 91,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-16",
       "edition": "Text-to-Image",
@@ -39309,7 +39309,7 @@
     "cost_unit": "image",
     "size": 68,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-16",
       "edition": "Best AI for Single-Image Editing",
@@ -40468,7 +40468,7 @@
     "cost_unit": "video",
     "size": 53,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-16",
       "edition": "Text-to-Video",
@@ -41394,7 +41394,7 @@
     "cost_unit": "video",
     "size": 53,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-16",
       "edition": "Image-to-Video",
@@ -42086,7 +42086,7 @@
     "cost_unit": "video",
     "size": 14,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-16",
       "edition": "Video Edit Arena",
@@ -43347,7 +43347,7 @@
     "cost_unit": "task",
     "size": 180,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "previous": {
       "as_of": "2026-12-28",
       "edition": "WebDev Arena",
@@ -46561,7 +46561,7 @@
     "cost_unit": "task",
     "size": 83,
     "checked": "2027-01-01",
-    "retained": false,
+    "retained": true,
     "breakdown": {
       "revision": "8226a72a031d8136aab7123fcb36842d9796a4ca",
       "as_of": "2026-12-28",

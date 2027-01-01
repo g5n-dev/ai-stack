@@ -1,5 +1,5 @@
 {
-  "active_count": 3511,
+  "active_count": 3514,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25667,6 +25667,12 @@
         "source_excerpt_truncated"
       ]
     },
+    "posts/20270101-arxiv-verifying-the-verifiers-a-calibrated-audit-of-15-a-2-4ed413093d.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20270101-arxiv-weight-space-3d-object-localization-on-real-world--2-d017934ad3.md": {
       "reasons": [
         "concise_source_card"
@@ -25674,6 +25680,21 @@
       "status": "source_brief"
     },
     "posts/20270101-blogs_podcasts-508-ai-breaking-cryptography-encryption-security-h-0-6c6d806ed5.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270101-blogs_podcasts-ainews-grok-5-beats-neon-puts-spacexsi-back-on-the-0-efc7735ea2.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
+    "posts/20270101-hacker_news-claude-shannon-scientific-aspects-of-juggling-1993-3-67cfbbb11d.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25718,11 +25739,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2954,
-  "source_file_count": 3787,
-  "source_tree_sha256": "ef9c9c0eb4649bf8f4bc75ff1ecae8240b78a2335f353f2058cfc0423092d6e5",
-  "verified_provenance_count": 3511,
+  "source_brief_count": 2957,
+  "source_file_count": 3790,
+  "source_tree_sha256": "b163fcc70869d6fd091023b70166e8d71351948630bcb575b2c2fd4f6e9e4e6a",
+  "verified_provenance_count": 3514,
   "warning_counts": {
-    "source_excerpt_truncated": 864
+    "source_excerpt_truncated": 865
   }
 }
