@@ -34,6 +34,10 @@
 - 首轮自动回放会按日期走完全部可用观测期。2026 年 Arena 首轮把 2 月 17 日、19 日两次反超放在一起，另选取卫冕、接力、产品发布和新功能等片段。到达最新一期后，队形保持 12 秒，星云和角色小动作继续。下一轮轮换演出。页面不可见或移出视口时绘制暂停。
 - 点「打 call」可让角色起跳。附近至多三位角色依次闪避、格挡或回应。这些是舞台动作。次数按型号留在本机。登录 GitHub 给[系列条目](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️ 则按账号记录，可撤回。两种互动都不会改变排名。
 
+## 如何回到同一条记录
+
+在「关键事件」中点一条有出处的记录，复制地址就能分享当时的画面。[2 月 24 日开放的三款千问 3.5 权重](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=power&event=2026-02-24.open.Qwen3.5#rank-movement)链接到项目公告。[2 月 11 日关于 GLM-5 的报道](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM&chapter=report&event=2026-02-11.report.GLM-5#rank-movement)链接到站内文章。两者都可以点事件卡上的头像重演，原文入口会标明是哪种来源。
+
 ## 新功能怎样演
 
 公告日期、原文链接和适用范围保存在[采集记录](../data/model-events/feed.json)与[人工核验表](../data/model-events/2026.json)中。同一期可以关联多条不同来源的公告。没有同日成绩时，卡片保留公告日期，时间轴对准随后的一期。下面几条可以直接打开。
@@ -43,9 +47,14 @@
 | [2 月 9 日 · Kimi Agent Swarm](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Kimi&chapter=feature&event=2026-02-09.swarm#rank-movement) | 三个小分身散开处理任务，再带着光点汇合 | 分身不占榜单名额 |
 | [6 月 11 日 · Codex 额度重置](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GPT&chapter=feature&event=2026-06-11.reset#rank-movement) | 充能环重新亮起 | 面向符合条件的 Plus、Pro 用户，需看公告适用范围 |
 | [6 月 23 日 · 豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement) | 镜头对焦，扫描光上下扫过 | 事件属于 Seed 2.1。榜单日期是 6 月 25 日 |
+| [7 月 6 日 · OmniVoice 0.2.0](https://ai-stack.site/models/?board=tts-zh&period=year&year=2026&watch=OmniVoice&chapter=feature&event=2026-07-06.fade#rank-movement) | 金色波峰扫过羽翼，尾音化作星点 | 可调整音频的淡入淡出和静音时长 |
+| [7 月 16 日 · OmniVoice 0.2.1](https://ai-stack.site/models/?board=tts-zh&period=year&year=2026&watch=OmniVoice&chapter=feature&event=2026-07-16.pronounce#rank-movement) | 金额符号和数字依次跳起，落回声波 | 金额用来示范数字的读法，与榜单分数和报价无关 |
+| [8 月 10 日 · IndexTTS-2.5](https://ai-stack.site/models/?board=tts-zh&period=year&year=2026&watch=IndexTTS&chapter=feature&event=2026-08-10.tempo#rank-movement) | 节拍器越摆越快，波形向中间收紧 | 朗读时长可调到原来的 0.5 至 2 倍 |
 | [9 月 21 日 · 千问实时语音](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Qwen&chapter=feature&event=2026-09-21.voice#rank-movement) | 一圈声波跟着角色起伏 | 仅演示功能，页面不会启用麦克风 |
 | [11 月 23 日 · GLM 运行中引导](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM&chapter=feature&event=2026-11-23.steer#rank-movement) | 接到新要求后，光点在半途改道 | 任务可追加要求，动效不会改变原榜名次 |
 | [12 月 14 日 · DeepSeek Computer Use](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=DeepSeek&chapter=feature&event=2026-12-14.guide#rank-movement) 和 [ChatGPT Skydive](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GPT&chapter=feature&event=2026-12-14.guide#rank-movement) | 小窗口展开，指针移动并点亮目标 | 两条原文各有自己的链接，均对应 12 月 15 日的快照 |
+
+语音合成榜的第一期快照在 12 月 29 日。7 月和 8 月的三次更新都与它对照。选「功能」之后，几轮回放会轮流展示同一期的不同公告。点卡片可以查原文。金色羽翼是 OmniVoice，粉色耳机是 IndexTTS。
 
 ## 哪些变化算退场
 

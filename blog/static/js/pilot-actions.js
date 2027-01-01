@@ -547,6 +547,57 @@
       c.restore();
     }
 
+    function spoken(kind) {
+      return kind === "tempo" || kind === "fade" || kind === "pronounce";
+    }
+    function speech(p, kind, t) {
+      const { x, y, size: s, color } = p;
+      const u = pulse(t);
+      if (kind === "tempo") {
+        // A metronome swings faster as the bars bunch together.
+        const beat = sin(tau * (t + 2.5 * t * t));
+        p.tilt = beat * .24;
+        p.y -= u * s * .26 * abs(beat);
+        const r = s * .98, a = beat * .75 - PI / 2;
+        ring(x, y, r, color, 1.6, 1, 0, -2.35, -.79);
+        for (let i = 0; i < 5; i++) {
+          const theta = -2.31 + i * .37;
+          star(x + r * cos(theta), y + r * sin(theta), 1.7, ice);
+        }
+        star(x + r * cos(a), y + r * sin(a), 5, gold);
+        waveform(x, y + s * .68, s * (1.38 - .78 * t), t * (1 + t), color, 11);
+      } else if (kind === "fade") {
+        // A crest travels along the feathers and dissolves into silence.
+        p.tilt = .26 * sin(tau * t);
+        c.save();
+        for (let i = 0; i < 19; ++i) {
+          const f = i / 18, amp = pulse(1.8 * t - .8 * f);
+          const px = x + (f - .5) * s * 2.35, py = y + s * .65;
+          const h = amp * s * (.09 + .19 * abs(sin(f * 9 + t * 14)));
+          c.globalAlpha = amp;
+          c.fillStyle = i % 3 ? color : ice;
+          c.fillRect(px, py - h, max(1.5, .068 * s), h * 2);
+          if (i % 3 === 0) star(px, py - h - amp * s * .35, 2.3 * amp, gold);
+        }
+        c.restore();
+      } else {
+        // The sample is a currency amount, never a score or a rank.
+        p.pose = t < .48 ? "cast" : "win";
+        p.tilt = .14 * sin(2 * tau * t);
+        const label = "¥12";
+        c.font = "bold " + Math.round(.47 * s) + "px monospace";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        for (let i = 0; i < label.length; ++i) {
+          const a = clamp(t * 1.45 - i * .16);
+          const px = x + s * .39 * (i - 1), py = y - s * (.54 + .38 * pulse(a));
+          c.fillStyle = i ? ice : gold;
+          if (a < .68) c.fillText(label[i], px, py);
+          else star(px, py, (1 - a) * 13, color);
+        }
+        waveform(x, y + s * .66, s * (.5 + .54 * t), t, ice, 9);
+      }
+    }
     function feature(p, kind, t, width, height) {
       const s = p.size, f = pulse(t);
       const r = s * .87;
@@ -563,6 +614,7 @@
       else if (kind === "memory") recall(p, t);
       else if (kind === "vision" || kind === "search") scan(p, t, kind === "search");
       else if (kind === "motion") film(p, t);
+      else if (spoken(kind)) speech(p, kind, t);
       else if (kind === "guide") {
         p.tilt = (x < width / 2 ? .17 : -.17) * sin(tau * t);
         guide(p, t, width, height);
@@ -1000,7 +1052,9 @@
           a.tilt = .32 * (a.x < p.x ? 1 : -1) * response;
           a.y -= 8 * response;
           if (!a.dot && arrive > .23 && arrive < .87) a.pose = kind === "portrait" ? "win" : "react";
-          if (!i && kind === "voice") waveform(a.x, a.y - a.size, a.size, arrive, a.color, 7);
+          if (!i && (kind === "voice" || spoken(kind))) {
+            waveform(a.x, a.y - a.size, a.size, arrive, a.color, 7);
+          }
           if (kind === "reset" && arrive > .26) star(a.x, a.y - a.size * .7, response * 4, "#81ffec");
         } else if (kind === "open" || kind === "price") {
           share(p, a, arrive, kind === "open");

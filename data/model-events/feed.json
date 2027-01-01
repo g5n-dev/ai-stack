@@ -1121,6 +1121,15 @@
       "source": "mimo-routing"
     },
     {
+      "date": "2026-07-06",
+      "family": "OmniVoice",
+      "kind": "fade",
+      "model": "OmniVoice 0.2.0",
+      "note": "一句话落下，尾音可以慢慢收住。OmniVoice 新增淡入淡出和静音时长的控制参数。",
+      "proof": "2026-07-06T09:41:37Z OmniVoice 0.2.0 Expose pad_duration and fade_duration to let users control fade-in/out and silence padding",
+      "source": "omnivoice:55aa9576b414c05c"
+    },
+    {
       "date": "2026-07-08",
       "kind": "launch",
       "model": "Seedream 5.0 Pro",
@@ -1135,6 +1144,15 @@
       "note": "月之暗面发布了该版本的技术介绍。",
       "proof": "Kimi K3",
       "source": "kimi"
+    },
+    {
+      "date": "2026-07-16",
+      "family": "OmniVoice",
+      "kind": "pronounce",
+      "model": "OmniVoice 0.2.1",
+      "note": "“12”怎么念？OmniVoice 可在朗读前按数字、日期和金额分别处理文本。",
+      "proof": "2026-07-16T04:47:24Z OmniVoice 0.2.1 Add opt-in text normalization (numbers, dates, currency) via generate(normalize_text=True)",
+      "source": "omnivoice:c3bf0ecb6874b1e5"
     },
     {
       "date": "2026-07-20",
@@ -1457,6 +1475,15 @@
       "note": "OpenAI 已关闭这个 API 标识，历史分数保留。",
       "proof": "| Aug 10, 2026 | gpt-5.3-chat-latest | gpt-5.6-sol | May 8, 2026 |",
       "source": "openai-endpoints"
+    },
+    {
+      "date": "2026-08-10",
+      "family": "IndexTTS",
+      "kind": "tempo",
+      "model": "IndexTTS-2.5",
+      "note": "同一句旁白，镜头只有三秒，怎么放得下？IndexTTS 可以调节朗读时长。这版可以把时长调到原来的 0.5 至 2 倍。",
+      "proof": "2026/08/10 🔥 We release IndexTTS-2.5 - Speaking speed control via duration_factor (0.5x–2.0x duration).",
+      "source": "indextts"
     },
     {
       "date": "2026-08-12",
@@ -2809,6 +2836,7 @@
     "gemini-routing": "https://aistudio.google.com/docs/deprecations",
     "glm": "https://docs.z.ai/release-notes/new-released",
     "grok-endpoints": "https://docs.grok.com/developers/release-notes",
+    "indextts": "https://github.com/index-tts/index-tts#-news",
     "kimi": "https://www.kimi.com/blog/",
     "kimi:73bb98d9b6466aca": "https://www.kimi.com/en/blog/agent-swarm",
     "kling": "https://kling.ai/release-note/release-history",
@@ -2818,6 +2846,8 @@
     "minicpm": "https://github.com/OpenBMB/MiniCPM-V",
     "minimax": "https://platform.minimax.cn/docs/release-notes/models",
     "moss-tts": "https://github.com/OpenMOSS/MOSS-TTS#news",
+    "omnivoice:55aa9576b414c05c": "https://github.com/k2-fsa/OmniVoice/releases/tag/0.2.0",
+    "omnivoice:c3bf0ecb6874b1e5": "https://github.com/k2-fsa/OmniVoice/releases/tag/0.2.1",
     "openai": "https://developers.openai.com/api/docs/changelog",
     "openai-endpoints": "https://developers.openai.com/api/docs/deprecations/",
     "qwen-image": "https://github.com/QwenLM/Qwen-Image#news",

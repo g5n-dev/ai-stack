@@ -311,11 +311,12 @@
   }
   // Chapters change only the commentary and choreography. No recomputation
   // of the benchmark, selection or scores when the viewer changes the reel.
+  const speech = ["tempo", "fade", "pronounce"];
   const chapters = {
     duel: ["pass", "lead", "defend", "record", "rise", "fall"],
     arrival: ["debut", "relay", "launch", "preview", "access"],
     power: ["boost", "open", "price"],
-    feature: ["guide", "reset", "voice", "portrait", "search", "swarm", "steer", "vision", "memory", "motion"],
+    feature: ["guide", "reset", "voice", ...speech, "portrait", "search", "swarm", "steer", "vision", "memory", "motion"],
     sunset: ["sunset", "transfer", "retire", "shutdown"],
     report: ["report"],
   };
@@ -334,7 +335,7 @@
     // for different series, first considering the least represented ones.
     const pair = clips.filter(e => e.kind === "pass");
     const after = pair.length === 2 && pair[1].tick < race.end / 3 ? pair[1].tick : -1;
-    for (const kind of ["defend", "vision", "voice", "search", "steer", "swarm", "guide", "motion",
+    for (const kind of ["defend", "vision", "voice", ...speech, "search", "steer", "swarm", "guide", "motion",
       "memory", "reset", "portrait"]) {
       if (clips.some(e => e.kind === kind)) continue;
       let best;
@@ -375,7 +376,11 @@
     if (!byFamily.size) return race.featured;
     const clips = [], used = new Set(), played = new Set();
     const buckets = [...byFamily.values()];
-    const turn = rotation * 8;
+    // On sparse boards several notices can share the first observation.
+    // Give those families a different starting slot after each full round.
+    // A fixed stride of eight can lock a two-family reel on one notice.
+    const pages = Math.ceil(buckets.length / 8);
+    const turn = rotation % pages * 8 + Math.floor(rotation / pages);
     let skipped = 0;
     for (let i = 0; clips.length < 8 && skipped < buckets.length; i++) {
       const group = buckets[(turn + i) % buckets.length];

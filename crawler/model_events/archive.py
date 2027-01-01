@@ -14,11 +14,18 @@ from pathlib import Path
 import requests
 from lxml.etree import XMLSyntaxError
 
-from . import china, lifecycle, products, releases, seed
+from . import china, lifecycle, products, releases, seed, speech
 from .types import Feed, Observation, check_row
 
 FILE = Path("data/model-events/feed.json")
-FEEDS = {**releases.FEEDS, **china.FEEDS, **lifecycle.FEEDS, **products.FEEDS, "seed": seed.FEED}
+FEEDS = {
+    **releases.FEEDS,
+    **china.FEEDS,
+    **lifecycle.FEEDS,
+    **products.FEEDS,
+    **speech.FEEDS,
+    "seed": seed.FEED,
+}
 SOURCES = {**FEEDS, **china.BACKFILL, **products.BACKFILL}
 LOG = logging.getLogger("model-events")
 MAX_BYTES = 3 * 1024 * 1024

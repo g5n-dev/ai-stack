@@ -288,8 +288,9 @@
 }
 #rank-pilot-play span {
   display: inline-block;
-  margin-top: 4px;
-  padding: 2px 8px;
+  margin: 4px -3px 0;
+  padding: 2px 3px;
+  text-wrap: balance;
   background: #07152687;
   border: 1px solid color-mix(in srgb, var(--pilot) 30%, transparent);
   border-radius: 13px;

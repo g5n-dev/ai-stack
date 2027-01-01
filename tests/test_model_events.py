@@ -11,7 +11,7 @@ import pytest
 import requests
 import yaml
 
-from crawler.model_events import china, lifecycle, products, releases, seed
+from crawler.model_events import china, lifecycle, products, releases, seed, speech
 from crawler.model_events.archive import FILE, canonical, collect, validate
 
 TODAY = date(2026, 12, 30)
@@ -419,6 +419,69 @@ def test_openbmb_and_skyreels_require_both_version_and_published_capability():
     assert pairs(china.skyreels(intro + weights)) == [("2026-01-29", "motion", "SkyReels-V3")]
 
 
+def test_index_speech_change_is_bound_to_the_dated_release_bullet():
+    # A tag for the same project was published several days later.
+    note = "- Speaking speed control via duration_factor (0.5x–2.0x duration)."
+    body = f"""
+- 2026/08/12 We release IndexTTS-3
+  - Other changes.
+- 2026/08/10 🔥 We release **IndexTTS-2.5**
+  - Five languages.
+  {note}
+- 2026/08 We release IndexTTS-2.4
+  {note}
+- 2026/02/30 We release IndexTTS-2.1
+  {note}
+"""
+    (event,) = speech.indextts(body)
+    assert (event.date, event.kind, event.model) == ("2026-08-10", "tempo", "IndexTTS-2.5")
+    assert event.family == "IndexTTS" and "0.5 至 2 倍" in event.note
+    assert not list(speech.indextts(body.replace("speed control", "examples")))
+
+
+def test_omnivoice_uses_public_tags_and_never_follows_links_from_change_text():
+    release = {
+        "tag_name": "0.2.1",
+        "published_at": "2026-07-16T04:47:24Z",
+        "draft": False,
+        "prerelease": False,
+        "html_url": speech.OMNI + "/releases/tag/0.2.1",
+        "body": (
+            "* [Expose pad_duration and fade_duration to let users control fade-in/out "
+            "and silence padding](https://untrusted.example/redirect)\n"
+            "* Add opt-in text normalization (numbers, dates, currency) "
+            "via generate(normalize_text=True) by @a"
+        ),
+    }
+    updates = [
+        release,
+        {**release, "draft": True},
+        {**release, "prerelease": True},
+        {**release, "html_url": "https://untrusted.example/0.2.1"},
+        {**release, "published_at": "2026-07"},
+        {**release, "published_at": "2026-07-17T00:00:00Z", "body": "Edit README"},
+        {**release, "tag_name": "../0.2.1"},
+        {**release, "body": None},
+        None,
+    ]
+    feed = speech.FEEDS["omnivoice"]
+    body = json.dumps(updates)
+    events = list(feed.parse(body))
+    assert pairs(events) == [
+        ("2026-07-16", "fade", "OmniVoice 0.2.1"),
+        ("2026-07-16", "pronounce", "OmniVoice 0.2.1"),
+    ]
+    assert all(e.url == release["html_url"] and e.family == "OmniVoice" for e in events)
+    assert not feed.allows(release["html_url"] + "/more")
+    assert not feed.allows(release["html_url"].replace("github.com", "github.example"))
+    saved = collect(EMPTY, TODAY, sources=["omnivoice"], read=lambda _: body)
+    assert list(saved["sources"].values()) == [release["html_url"]]
+    assert len(saved["events"]) == 2
+    assert "untrusted.example" not in json.dumps(saved)
+    for payload in (body, "{}", "not a release list", "[]"):
+        assert collect(saved, TODAY, sources=["omnivoice"], read=lambda _, s=payload: s) == saved
+
+
 def test_saved_evidence_and_ci_scope():
     data = json.loads(FILE.read_bytes())
     validate(data, date.max)
@@ -427,6 +490,9 @@ def test_saved_evidence_and_ci_scope():
         "reset",
         "guide",
         "voice",
+        "tempo",
+        "fade",
+        "pronounce",
         "portrait",
         "vision",
         "search",

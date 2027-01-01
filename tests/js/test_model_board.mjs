@@ -363,6 +363,31 @@ test("family events stay within compatible tasks even if other tasks contain the
   assert.deepEqual(features("image"), []);
 });
 
+test("speech notices rotate even when all map to the same first measured day", () => {
+  const board = {
+    names: ["IndexTeam/IndexTTS-2.5", "k2-fsa/OmniVoice"],
+    frames: [["2026-12-29", [0, 82, 1, 79]], ["2026-12-30", [1, 84, 0, 82]]],
+  };
+  const library = eventLibrary();
+  const spoken = key => compileEvents(board, library, [], key)
+    .filter(([d, kind]) => d <= "2026-08-10" && ["tempo", "fade", "pronounce"].includes(kind));
+  const news = spoken("tts-zh");
+  assert.deepEqual(spoken("tts-en"), news);
+  assert.deepEqual(news.map(e => [e[0], e[1], e[5]]), [
+    ["2026-07-06", "fade", "OmniVoice"], ["2026-07-16", "pronounce", "OmniVoice"],
+    ["2026-08-10", "tempo", "IndexTTS"],
+  ]);
+  for (const field of ["arena", "asr-zh", "video", "vision"]) assert.deepEqual(spoken(field), []);
+  const stats = seriesFor({ ...board, news }, "2026", true);
+  const race = raceFor(stats, {});
+  const laps = [1, 2, 3].map(lap => scenes(race, "feature", lap));
+  assert.ok(laps.every(clips => clips.length === 1 && clips[0].tick === 0));
+  assert.deepEqual(laps.map(([e]) => e.kind), ["fade", "tempo", "pronounce"]);
+  assert.deepEqual(stats.dates, board.frames.map(f => f[0]));
+  assert.deepEqual(race.frames.map(frame => frame.map(p => p.score)), [[82, 79], [84, 82]]);
+  assert.ok(!raceFor(stats, { query: "IndexTTS" }).events.some(e => e.product));
+});
+
 test("a product feature uses the family pilot and never adds a score or a dated sample", () => {
   const board = {
     names: ["GPT-6.3 Astra (Max)", "GLM-5.1"],

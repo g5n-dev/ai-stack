@@ -277,6 +277,7 @@ LLM 与推理页面还提供 [Artificial Analysis 智能指数](https://artifici
 - **选角色**可以追踪一个系列。试选 [GLM](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=GLM#rank-movement)，留意 8 月 19 日的接棒和其他对手。只想比较同一系列时，用「筛选」里的系列或[型号搜索](https://ai-stack.site/models/?board=arena&period=year&year=2026&track=GLM-5&unique=0#rank-movement)。追踪和筛选都保留原榜名次。
 - **分数爬坡**按日期向右延伸。同一条倾斜网格上的点代表相同分值。**名次曲线**把第 1 名放在顶部。两种图都按真实日期间隔排布，缺测、同名歧义、移出所选范围或间隔超过 45 天时断线。移动过程用来串起画面，读数取自原始快照。
 - **关键事件**支持分类、日期和关键词搜索。「筛选」里的「回放内容」可以只播追逐、登场、升级、功能、谢幕或报道。初登场表示本年首次观测到该型号，版本接力时分数也可能回落。反超要求两期都有双方成绩，分数优劣发生对调。SOTA 只看刷新过本任务年内最佳分数的型号，首期用来建立基准。
+- **分享事件**时，在「关键事件」里点一条带出处的记录，再复制地址栏链接。切到上一条或下一条，地址会跟着选中的记录变化。点角色头像能重演。拖动时间轴、改筛选条件或继续播放会解除定位，普通年榜链接仍从头自动播放。
 - **产品动态**保留原文链接和适用范围。比如[豆包视觉](https://ai-stack.site/models/?board=arena&period=year&year=2026&watch=Seed&chapter=feature&event=2026-06-23.vision#rank-movement)在 6 月 23 日公布，跟随 6 月 25 日的榜单展示。日期和分数仍属于各自记录。产品退场、服务交接、接口关闭分开处理，缺测不会触发停服。[查阅角色和事件依据](./model-avatars.md)。
 - **打 call**按型号记在浏览器里，周榜详情与年度回放共享，站内热度的系列另计。禁用存储时仅当前页有效。**GitHub 应援**按系列持久记录。登录后在[相应系列的固定评论](https://github.com/g5n-dev/ai-stack/issues/684)点 ❤️，每个账号每个系列计一次，公开可撤回，无须发言。返回站点或点人数旁的刷新图标可重新读数。两种互动都不影响评测。
 
@@ -375,6 +376,10 @@ python3 -m crawler.model_events --check
 ```
 
 人工复核历史时可给刷新命令加 `--backfill`。常规刷新只读近期列表和少量新文章。构建时合并[人工核验的公告](../data/model-events/2026.json)、[采集记录](../data/model-events/feed.json)和能对应到具体产品的本站文章，按任务和型号匹配。榜上未出现的型号、晚于最后一期的公告，以及不适用的产品线不会硬塞进时间轴。同一事件有人工校对版本时优先采用。反超、卫冕和年内纪录只由原榜成绩计算。
+
+[语音合成事件](../crawler/model_events/speech.py)只进入中文、英文语音合成榜。IndexTTS 读发布说明中的日期和功能，避免把事后补打的标签当成首次发布。OmniVoice 读取正式版本的公开变更记录，忽略草稿和预发布版。多条更新对应同一期成绩时，后续轮次会换一条演示。验收可以单独运行 `python3 -m crawler.model_events --refresh --source indextts --source omnivoice --dry-run`。
+
+事件链接把榜单、年份和筛选条件与 `event=日期.类别.型号` 一起保存。页面只从当前回放列表读取原文、日期和角色，忽略找不到的记录。已有的产品动态短链接仍可用。自动播放逐帧绘制时不改地址。
 
 [应援登记表](../blog/data/model_cheers.json)指向 [GitHub #684](https://github.com/g5n-dev/ai-stack/issues/684)。构建前可运行 `python3 scripts/model_cheers.py`，将公开的 ❤️ 数量写入忽略提交的 `blog/data/model_cheer_counts.json`。脚本只读取数量和登记信息。读数暂不可用时，页面仍提供前往 GitHub 的链接。直接浏览榜单不会向 GitHub 发送请求。
 
