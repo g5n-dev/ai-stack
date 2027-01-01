@@ -97,6 +97,16 @@
   archive: https://github.com/MMMU-Benchmark/MMMU-Benchmark.github.io/blob/d24e7bf13577b0858e45c9c24a721dc208577264/leaderboard_data.json
   hint: 看图读题，能答对多少？
   description: 取 MMMU-Pro 的 Overall 列，考查跨学科图文推理。排除人类、随机基线和明确标注使用工具或 Python 的成绩。作者提供的分数有单独标记。
+- key: mmmu-test
+  group: 多模态
+  title: MMMU
+  label: 六科测试集
+  metric: 综合准确率
+  unit: "%"
+  url: https://mmmu-benchmark.github.io/#leaderboard
+  method: https://mmmu-benchmark.github.io/leaderboard_data.json
+  hint: 六个学科各自表现如何？
+  description: 使用原版 MMMU 测试集的 Overall 和六大学科成绩。作者报分单独标注。排除基线和明确使用工具的记录，与 Pro 分开展示。
 - key: vision
   group: 多模态
   title: Arena
@@ -206,3 +216,194 @@
   method: https://arcprize.org/arc-agi/3
   hint: 能否边操作边学习陌生环境的规则？
   description: 取 ARC Prize 官方验证榜的 Standard 列。模型在交互环境中行动、观察反馈和记录经验。只比较标准运行环境下的成绩，排除厂商适配方案。
+- key: asr-long
+  group: 语音
+  title: Open ASR
+  label: 长音频识别
+  metric: 平均词错率 WER
+  unit: "%"
+  lower: true
+  url: https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  method: https://github.com/huggingface/open_asr_leaderboard
+  hint: 电话会议和长对话能听准多少？
+  description: 取英文长音频榜的平均词错率。分项来自 Earnings21、Earnings22 和 CORAAL，覆盖财报电话会及自然对话。
+- key: vbench
+  group: 视频
+  title: VBench 1.0
+  label: 文生质量
+  metric: 总分
+  unit: "%"
+  date: 最新参评
+  url: https://huggingface.co/spaces/Vchitect/VBench_Leaderboard
+  method: https://github.com/Vchitect/VBench
+  hint: 主体、动作与提示词能否保持一致？
+  description: 取 VBench 1.0 的 Total Score，只统计由 VBench 团队测评的系统。总分来自官方表，雷达展示其中七个分项。
+- key: vbench2
+  group: 视频
+  title: VBench 2.0
+  label: 物理与常识
+  metric: 总分
+  unit: "%"
+  date: 最新参评
+  url: https://huggingface.co/spaces/Vchitect/VBench_Leaderboard
+  method: https://github.com/Vchitect/VBench
+  hint: 生成的动作符合常识和物理规律吗？
+  description: 取 VBench 2.0 团队实测总分。可分别比较创意、常识、可控性、人体保真和物理表现。与 1.0 使用不同的评测协议。
+- key: vbench-i2v
+  group: 视频
+  title: VBench I2V
+  label: 首帧还原
+  metric: 总分
+  unit: "%"
+  date: 最新参评
+  url: https://huggingface.co/spaces/Vchitect/VBench_Leaderboard
+  method: https://github.com/Vchitect/VBench/tree/master/vbench2_beta_i2v
+  hint: 给一张图，镜头运动时还能认出主体吗？
+  description: 取 VBench-I2V 团队实测总分。分项覆盖镜头运动、参考图一致性与成像质量。未公布总分的型号不排名。
+- key: vbench-long
+  group: 视频
+  title: VBench Long
+  label: 长视频
+  metric: 总分
+  unit: "%"
+  date: 最新参评
+  url: https://huggingface.co/spaces/Vchitect/VBench_Leaderboard
+  method: https://github.com/Vchitect/VBench/tree/master/vbench2_beta_long
+  hint: 长镜头中的人物和场景能否持续稳定？
+  description: 只读取 VBench-Long 页签的团队实测总分，按官方长视频协议比较同一主体、背景和动作在时间上的一致性。
+- key: cmteb
+  group: 判别
+  title: C-MTEB
+  label: 中文文本分类
+  metric: 分类均分
+  unit: "%"
+  date: 采集快照
+  url: https://github.com/FlagOpen/FlagEmbedding/blob/master/research/C_MTEB/README.md#24-classification
+  method: https://github.com/FlagOpen/FlagEmbedding/tree/master/research/C_MTEB
+  hint: 文字属于哪个主题、情感或意图？
+  description: 取 C-MTEB 项目原表 Classification 的 Avg。九项任务覆盖新闻、应用描述、电商评论和用户意图。仅比较官方仓库该表列出的结果。
+- key: bert
+  group: 判别
+  title: Google BERT
+  label: 英文情感
+  metric: SST-2 准确率
+  unit: "%"
+  date: 发布日期
+  url: https://github.com/google-research/bert
+  method: https://gluebenchmark.com/tasks
+  hint: 能否分清英文影评的正向和负向情感？
+  description: Google 小型 BERT 发布表的 GLUE 测试集结果。按 SST-2 准确率排序，同时列出句对推理和问答匹配的准确率。
+- key: imagenet
+  group: 判别
+  title: TorchVision
+  label: 图像分类
+  metric: Top-1 准确率
+  unit: "%"
+  date: 文档更新
+  url: https://docs.pytorch.org/vision/stable/models.html#table-of-all-available-classification-weights
+  hint: 第一候选能识别图中的物体吗？
+  description: 按 TorchVision 非量化权重表的 ImageNet-1K Top-1 准确率排序。保留训练配方与权重版本，资源轴展示参数量和计算量。
+- key: detection
+  group: 判别
+  title: TorchVision
+  label: 目标检测
+  metric: 框 mAP
+  unit: ""
+  date: 文档更新
+  url: https://docs.pytorch.org/vision/stable/models.html#table-of-all-available-object-detection-weights
+  hint: 能否找对物体并框准位置？
+  description: 取 COCO 目标检测表的 Box mAP，衡量不同重叠阈值下检测框的平均精度。资源轴采用原表的百万参数量和 GFLOPS。
+- key: kinetics
+  group: 判别
+  title: TorchVision
+  label: 动作识别
+  metric: Top-1 准确率
+  unit: "%"
+  date: 文档更新
+  url: https://docs.pytorch.org/vision/stable/models.html#table-of-all-available-video-classification-weights
+  hint: 短视频里的人在做什么？
+  description: 取 Kinetics-400 动作分类的 Top-1 准确率。Top-5 表示五个候选中包含正确类别的比例。此项测试识别已有视频的能力。
+- key: hear
+  group: 判别
+  title: HEAR
+  label: 语音指令
+  metric: 指令准确率
+  unit: "%"
+  date: 最新提交
+  url: https://hearbenchmark.com/hear-leaderboard.html
+  method: https://hearbenchmark.com/hear-tasks.html
+  hint: 能否听出一句话中的指定口令？
+  description: 取 HEAR 发布的 Speech Commands Full 准确率。相同模型另列小样本指令、情感、语音与音乐区分、说话人数和语种分类结果。
+- key: superb
+  group: 判别
+  title: SUPERB
+  label: 说话人识别
+  metric: SID 准确率
+  unit: "%"
+  date: 论文版本
+  url: https://arxiv.org/pdf/2105.01051v4#page=4
+  method: https://arxiv.org/abs/2105.01051v4
+  hint: 这段话是谁说的？
+  description: SUPERB 原论文表 2，按说话人识别准确率排序。另列关键词、意图、情感、音素和说话人验证等指标，保留论文中的 FBANK 基线。
+- key: gemma4
+  group: Google
+  title: Gemma 4
+  label: 通用与推理
+  metric: MMLU Pro
+  unit: "%"
+  date: 模型卡更新
+  url: https://gemma.ai/models/gemma-4/model-card/
+  hint: 不同大小的 Gemma 在多种任务上差多少？
+  description: Google 官方模型卡对照表，按 MMLU Pro 排列。保留 Gemma 3 27B 无思考基线、MoE 激活量和 E 系列有效参数标识。分项采用该表的原始设置。
+- key: gemma3
+  group: Google
+  title: Gemma 3 IT
+  label: 指令微调
+  metric: MMLU Pro
+  unit: "%"
+  date: 模型卡更新
+  url: https://gemma.ai/models/gemma-3/
+  hint: 从 1B 到 27B，编程和数学能力有何变化？
+  description: 只读取 Google 发布的 Gemma 3 指令微调表。各尺寸按 MMLU Pro 排序，原表缺失的任务留空。
+- key: siglip
+  group: Google
+  title: SigLIP 2
+  label: 图文检索
+  metric: 零样本准确率
+  unit: "%"
+  date: 采集快照
+  url: https://github.com/google-research/big_vision/blob/main/big_vision/configs/proj/image_text/README_siglip2.md
+  hint: 用一段文字能找到对应图片吗？
+  description: 取 Google Research 发布的 ImageNet 零样本准确率和 COCO 双向检索成绩。分辨率、编码器和 NaFlex 的序列长度都保留在型号里。
+- key: facts
+  group: Google
+  title: DeepMind FACTS
+  label: 事实准确性
+  metric: 平均准确率
+  unit: "%"
+  date: 论文版本
+  url: https://storage.googleapis.com/deepmind-media/FACTS/FACTS_benchmark_suite_paper.pdf#page=2
+  hint: 模型能否依据资料和检索结果如实回答？
+  description: Google DeepMind 论文表 1 的固定版本。按官方 FACTS Score 排序。四项分别评估依据材料作答、图文事实、已有知识与搜索，显示均值，置信区间见原文。
+- key: reward
+  group: LLM 与推理
+  title: RewardBench 2
+  label: 奖励模型
+  metric: 综合分
+  unit: ""
+  date: 采集快照
+  url: https://huggingface.co/spaces/allenai/reward-bench
+  method: https://arxiv.org/abs/2506.01937
+  hint: 能否从多份回答里选出更准确的一份？
+  description: 取 AllenAI RewardBench 2 的分类式奖励模型。按官方综合分排序，剔除星号标明的未核验自报结果。Ties 考虑分差，可为负数。
+- key: judge
+  group: LLM 与推理
+  title: RewardBench 2
+  label: 生成式评审
+  metric: 综合分
+  unit: ""
+  date: 采集快照
+  url: https://huggingface.co/spaces/allenai/reward-bench
+  method: https://arxiv.org/abs/2506.01937
+  hint: 生成式裁判能否评出回答的优劣？
+  description: 只读取 AllenAI RewardBench 2 的 Generative 组。去除未核验自报结果，按原榜综合分排序。Ties 考虑分差，可为负数。

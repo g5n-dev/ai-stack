@@ -1,0 +1,333 @@
+# Ordered as in the publisher adapters. An optional fourth field means lower is better.
+# The short axis label, full metric name and unit are also used by the accessible table.
+arena:
+  - name: 综合能力
+    id: general
+    axes:
+      - ["难题", "高难提示", ""]
+      - ["指令", "遵循指令", ""]
+      - ["数学", "数学", ""]
+      - ["编程", "代码生成", ""]
+      - ["创作", "创意写作", ""]
+      - ["多轮", "多轮对话", ""]
+      - ["长问题", "长问题", ""]
+      - ["专家", "专家评测", ""]
+  - name: 语言
+    id: languages
+    axes:
+      - ["中文", "中文", ""]
+      - ["英语", "英语", ""]
+      - ["日语", "日语", ""]
+      - ["韩语", "韩语", ""]
+      - ["德语", "德语", ""]
+      - ["法语", "法语", ""]
+      - ["西语", "西班牙语", ""]
+      - ["俄语", "俄语", ""]
+      - ["波兰语", "波兰语", ""]
+  - name: 专业领域
+    id: industries
+    axes:
+      - ["软件", "软件与 IT 服务", ""]
+      - ["商业", "商业、管理与金融", ""]
+      - ["医疗", "医学与健康", ""]
+      - ["法律", "法律与政府", ""]
+      - ["文学", "写作、文学与语言", ""]
+      - ["文娱", "娱乐、体育与媒体", ""]
+      - ["科学", "生命、物理与社会科学", ""]
+      - ["数理", "数学行业", ""]
+vision:
+  - name: 图文能力
+    axes:
+      - ["图表", "图表解读", ""]
+      - ["文字", "文字识别 OCR", ""]
+      - ["实体", "实体识别", ""]
+      - ["作业", "作业解答", ""]
+      - ["创作", "看图创作", ""]
+      - ["幽默", "幽默", ""]
+      - ["英文", "英文图文", ""]
+      - ["中文", "中文图文", ""]
+image:
+  - name: 图像生成
+    axes:
+      - ["三维", "三维建模", ""]
+      - ["艺术", "艺术风格", ""]
+      - ["卡通", "卡通", ""]
+      - ["商业", "商业设计", ""]
+      - ["写实", "写实生成", ""]
+      - ["肖像", "人像", ""]
+      - ["文字", "文字渲染", ""]
+image-edit:
+  - name: 图像编辑
+    axes:
+      - ["综合", "整体偏好", ""]
+      - ["多图", "多图编辑", ""]
+      - ["智能体", "智能体编辑", ""]
+      - ["多图协作", "多图智能体编辑", ""]
+webdev:
+  - name: 网页开发
+    axes:
+      - ["综合", "网页开发总榜", ""]
+      - ["HTML", "HTML 子榜", ""]
+      - ["React", "React 子榜", ""]
+video:
+  - name: 视频生成
+    note: 只对照同日、同名且发布方一致的 Arena 视频榜。
+    axes:
+      - ["文生视频", "文生视频", ""]
+      - ["图生视频", "图生视频", ""]
+      - ["视频编辑", "视频编辑", ""]
+agent:
+  - name: 智能体
+    note: 使用 Agent Arena 单项指数，独立于上方的智能体总分。
+    axes:
+      - ["对话能力", "对话 · 能力指数", ""]
+      - ["代码能力", "代码 · 能力指数", ""]
+      - ["工作能力", "工作 · 能力指数", ""]
+      - ["对话结果", "对话 · 任务结果指数", ""]
+      - ["代码结果", "代码 · 任务结果指数", ""]
+      - ["工作结果", "工作 · 任务结果指数", ""]
+      - ["对话效率", "对话 · 工具效率指数", ""]
+      - ["代码效率", "代码 · 工具效率指数", ""]
+      - ["工作效率", "工作 · 工具效率指数", ""]
+helm:
+  - name: 理解与问答
+    id: comprehension
+    axes:
+      - ["叙事", "NarrativeQA - F1", "%"]
+      - ["开卷", "NaturalQuestions (open-book) - F1", "%"]
+      - ["闭卷", "NaturalQuestions (closed-book) - F1", "%"]
+      - ["常识", "OpenbookQA - EM", "%"]
+      - ["知识", "MMLU - EM", "%"]
+  - name: 推理与翻译
+    id: reasoning
+    note: 翻译为原榜 BLEU-4 × 100，其他为答对或等价比例。
+    axes:
+      - ["数学", "MATH - Equivalent (CoT)", "%"]
+      - ["应用题", "GSM8K - EM", "%"]
+      - ["法律", "LegalBench - EM", "%"]
+      - ["医学", "MedQA - EM", "%"]
+      - ["翻译", "WMT 2014 - BLEU-4", ""]
+mmmu:
+  - name: 跨集表现
+    note: Pro 的纯图与图文模式单列。另两轴为同一条记录中作者提交的原版 MMMU 验证集和测试集成绩。各轴独立比较，均不重算 Pro 总分。
+    axes:
+      - ["纯图", "MMMU-Pro · Vision", "%"]
+      - ["图文", "MMMU-Pro · Original", "%"]
+      - ["验证集", "MMMU 验证集 · 作者提交", "%"]
+      - ["测试集", "MMMU 测试集 · 作者提交", "%"]
+mmmu-test:
+  - name: 六科表现
+    axes:
+      - ["艺术", "测试集 · 艺术设计", "%"]
+      - ["商科", "测试集 · 商业", "%"]
+      - ["科学", "测试集 · 科学", "%"]
+      - ["医学", "测试集 · 医学健康", "%"]
+      - ["人文", "测试集 · 人文社科", "%"]
+      - ["工程", "测试集 · 技术工程", "%"]
+arc2:
+  - name: 抽象推理
+    note: 同一系统在各协议的最佳记录，不同协议可能采用不同运行设置。
+    axes:
+      - ["一代", "ARC-AGI-1", "%"]
+      - ["二代", "ARC-AGI-2", "%"]
+      - ["三代", "ARC-AGI-3 · Standard", "%"]
+      - ["适配器", "ARC-AGI-3 · Provider adapter", "%"]
+swe:
+  - name: 表现与消耗
+    note: 消耗轴越省越靠外，费用取评测记录中的实际运行口径。
+    axes:
+      - ["解决率", "问题解决率", "%"]
+      - ["调用数", "每题平均调用数", " 次", true]
+      - ["成本", "每题平均费用", " 美元", true]
+asr-en:
+  - name: 英文短音频
+    note: 各数据集为词错率 WER。
+    axes:
+      - ["会议", "AMI-Cleaned", "%", true]
+      - ["财报", "Earnings22-Cleaned-AA-chunked", "%", true]
+      - ["语料", "Gigaspeech-Cleaned", "%", true]
+      - ["专业", "SPGISpeech", "%", true]
+      - ["噪声", "URGENT24", "%", true]
+      - ["季风", "Voice Arena Monsoon", "%", true]
+      - ["议会", "Voxpopuli-AA-Cleaned", "%", true]
+      - ["朗读", "Private (scripted)", "%", true]
+      - ["对话", "Private (conversational)", "%", true]
+asr-long:
+  - name: 英文长音频
+    axes:
+      - ["财报21", "Earnings21", "%", true]
+      - ["财报22", "Earnings22", "%", true]
+      - ["自然对话", "CORAAL", "%", true]
+asr-zh:
+  - name: 语言一
+    id: speech-1
+    note: 原表中中文和韩语为字错率，其他为词错率。法语含电话语料。
+    axes:
+      - ["中文", "Chinese · CER", "%", true]
+      - ["德语", "German · WER", "%", true]
+      - ["意语", "Italian · WER", "%", true]
+      - ["西语", "Spanish · WER", "%", true]
+      - ["葡语", "Portuguese · WER", "%", true]
+      - ["印地语", "Hindi · WER", "%", true]
+      - ["韩语", "Korean · CER", "%", true]
+      - ["法语", "French* · WER", "%", true]
+  - name: 语言二
+    id: speech-2
+    note: 原表中中文和韩语为字错率，其他为词错率。法语含电话语料。
+    axes:
+      - ["荷兰语", "Dutch · WER", "%", true]
+      - ["亚美尼亚", "Armenian · WER", "%", true]
+      - ["乌尔都", "Urdu · WER", "%", true]
+      - ["越南语", "Vietnamese · WER", "%", true]
+      - ["土耳其", "Turkish · WER", "%", true]
+      - ["波兰语", "Polish · WER", "%", true]
+      - ["尼泊尔", "Nepali · WER", "%", true]
+      - ["菲律宾", "Filipino · WER", "%", true]
+tts-en:
+  - name: 合成表现
+    note: 速度与语种是运行和覆盖指标。UTMOS 是自然度预测。
+    axes:
+      - ["可懂度", "转写错误率 ER", "%", true]
+      - ["速度", "实时倍速 RTFx", "×"]
+      - ["听感", "听感预测 UTMOS", ""]
+      - ["语种", "支持语种", " 种"]
+tts-zh:
+  - name: 合成表现
+    note: 语种数为该模型声明的覆盖范围。
+    axes:
+      - ["可懂度", "转写错误率 ER", "%", true]
+      - ["速度", "实时倍速 RTFx", "×"]
+      - ["语种", "支持语种", " 种"]
+vbench:
+  - name: 视频质量
+    axes:
+      - ["主体", "主体一致性", "%"]
+      - ["背景", "背景一致性", "%"]
+      - ["流畅度", "运动平滑度", "%"]
+      - ["动态", "动态程度", "%"]
+      - ["美学", "美学质量", "%"]
+      - ["成像", "成像质量", "%"]
+      - ["一致性", "整体一致性", "%"]
+vbench2:
+  - name: 视频质量
+    axes:
+      - ["创意", "创意", "%"]
+      - ["常识", "常识", "%"]
+      - ["控制", "可控性", "%"]
+      - ["人体", "人体保真", "%"]
+      - ["物理", "物理表现", "%"]
+vbench-i2v:
+  - name: 图生视频
+    axes:
+      - ["镜头", "镜头运动", "%"]
+      - ["主体", "参考主体一致性", "%"]
+      - ["背景", "参考背景一致性", "%"]
+      - ["流畅度", "运动平滑度", "%"]
+      - ["动态", "动态程度", "%"]
+      - ["成像", "成像质量", "%"]
+cmteb:
+  - name: 文本分类
+    axes:
+      - ["新闻", "TNews", "%"]
+      - ["应用", "IFlyTek", "%"]
+      - ["情感", "MultilingualSentiment", "%"]
+      - ["京东", "JDReview", "%"]
+      - ["网购", "OnlineShopping", "%"]
+      - ["外卖", "Waimai", "%"]
+      - ["亚马逊", "AmazonReviewsClassification (zh)", "%"]
+      - ["意图", "MassiveIntentClassification (zh-CN)", "%"]
+      - ["场景", "MassiveScenarioClassification (zh-CN)", "%"]
+bert:
+  - name: 语言理解
+    axes:
+      - ["情感", "SST-2", "%"]
+      - ["同域", "MNLI-m", "%"]
+      - ["异域", "MNLI-mm", "%"]
+      - ["问答", "QNLI(v2)", "%"]
+      - ["蕴含", "RTE", "%"]
+      - ["指代", "WNLI", "%"]
+imagenet:
+  - name: 分类与资源
+    note: 资源轴越省越靠外，未纳入官方准确率。
+    axes:
+      - ["Top-1", "Top-1 准确率", "%"]
+      - ["Top-5", "Top-5 准确率", "%"]
+      - ["参数", "参数量", "M", true]
+      - ["计算量", "计算量", " GFLOPS", true]
+detection:
+  - name: 检测与资源
+    note: 资源轴越省越靠外。
+    axes:
+      - ["框精度", "Box mAP", ""]
+      - ["参数", "参数量", "M", true]
+      - ["计算量", "计算量", " GFLOPS", true]
+hear:
+  - name: 语音分类
+    axes:
+      - ["指令", "Speech commands full", "%"]
+      - ["小样本", "Speech commands 5h", "%"]
+      - ["情感", "CREMA-D", "%"]
+      - ["语音", "GTZAN Music/Speech", "%"]
+      - ["人数", "Libricount", "%"]
+      - ["语种", "VoxLingua107 top 10", "%"]
+superb:
+  - name: 语音识别
+    axes:
+      - ["身份", "身份识别 SID", "%"]
+      - ["关键词", "关键词 KS", "%"]
+      - ["意图", "意图 IC", "%"]
+      - ["情感", "情感 ER", "%"]
+      - ["音素", "音素错误率 PER", "%", true]
+      - ["验证", "验证等错误率 EER", "%", true]
+      - ["分离", "说话人分段 DER", "%", true]
+gemma4:
+  - name: 语言与多模态
+    axes:
+      - ["知识", "MMLU Pro", "%"]
+      - ["数学", "AIME 2026 no tools", "%"]
+      - ["编程", "LiveCodeBench v6", "%"]
+      - ["科学", "GPQA Diamond", "%"]
+      - ["难题", "BigBench Extra Hard", "%"]
+      - ["多语言", "MMMLU", "%"]
+      - ["图文", "MMMU Pro", "%"]
+      - ["视觉数学", "MATH-Vision", "%"]
+gemma3:
+  - name: 语言与推理
+    axes:
+      - ["知识", "MMLU (Pro)", "%"]
+      - ["编程", "LiveCodeBench", "%"]
+      - ["SQL", "Bird-SQL (dev)", "%"]
+      - ["数学", "Math", "%"]
+      - ["隐式数学", "HiddenMath", "%"]
+      - ["MBPP", "MBPP", "%"]
+      - ["代码生成", "HumanEval", "%"]
+      - ["应用题", "GSM8K", "%"]
+siglip:
+  - name: 图文匹配
+    axes:
+      - ["分类", "ImageNet 零样本", "%"]
+      - ["文搜图", "COCO T→I", "%"]
+      - ["图搜文", "COCO I→T", "%"]
+facts:
+  - name: 事实核验
+    axes:
+      - ["材料", "依据资料 Grounding", "%"]
+      - ["图文", "多模态 Multimodal", "%"]
+      - ["知识", "参数知识 Parametric", "%"]
+      - ["搜索", "检索 Search", "%"]
+reward:
+  - name: 评审能力
+    axes:
+      - ["事实", "Factuality", ""]
+      - ["指令", "Precise IF", ""]
+      - ["数学", "Math", ""]
+      - ["安全", "Safety", ""]
+      - ["专注", "Focus", ""]
+      - ["等价", "Ties", ""]
+arena-zh: arena
+arc3: arc2
+judge: reward
+i2v: video
+video-edit: video
+kinetics: imagenet
+vbench-long: vbench

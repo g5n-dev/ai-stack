@@ -276,7 +276,7 @@ def test_snapshot_and_validation_are_offline(monkeypatch, boards):
         ranks, "read", lambda *args, **kw: pytest.fail("offline test made HTTP request")
     )
     ranks.verify(boards, datetime.now(UTC).date())
-    assert len(boards) == 19
+    assert len(boards) == 38
     for key, board in boards.items():
         assert 3 <= len(board["rows"]) <= 3000
         if ranks.exported(board):
@@ -405,6 +405,9 @@ def test_refresh_guard_and_handoff_cover_only_the_single_score_file():
     )
     assert "github.event_name == 'schedule'" in step["if"]
     assert "github.event_name == 'workflow_dispatch' && inputs.refresh_data" in step["if"]
+    reader = next(s for s in validation["steps"] if "poppler-utils" in s.get("run", ""))
+    assert reader["if"] == step["if"]
+    assert validation["steps"].index(reader) < validation["steps"].index(step)
     assert "secrets." not in str(validation)
     assert text.count("--allowed-path 'blog/data/model_benchmarks.json'") == 1
     assert text.count("$root/blog/data/model_benchmarks.json") == 1
@@ -496,8 +499,8 @@ def test_mmmu_uses_pro_overall_excludes_human_and_tool_runs_and_marks_author():
         }
     )
     assert result["rows"] == [
-        dict(name="B", score=84.3, author=False),
-        dict(name="A w/o tools", score=80.1, author=True),
+        dict(name="B", score=84.3, author=False, license="open_source", facets=[None] * 4),
+        dict(name="A w/o tools", score=80.1, author=True, license="proprietary", facets=[None] * 4),
     ]
 
 
@@ -652,6 +655,8 @@ def test_version_rollback_recovery_and_tasks_agree_with_snapshot(boards):
         if task["key"] in ranks.ARENAS:
             assert task["url"] == ranks.arena_url(task["key"])
             assert not task["unit"]
+        elif task["key"] in {"detection", "reward", "judge"}:
+            assert task["unit"] == ""
         else:
             assert task["unit"] == "%"
     today = datetime.now(UTC).date() + timedelta(days=1)
@@ -830,3 +835,189 @@ def test_arena_cost_handles_unpriced_samples_and_display_precision():
     assert rate(120, 121, 0.125) == 0.13
     with pytest.raises(ValueError):
         rate(121, 120, 0.2)
+
+
+def test_radar_schema_follows_exact_publishers_and_directions(boards):
+    dims, arena = ranks.dims, ranks.arena_dimensions
+    spec = yaml.safe_load(Path("blog/data/model_radar.yaml").read_text())
+    assert set(spec) == set(boards) == set(dims.LENGTHS) | set(arena.AXES)
+    for name, item in spec.items():
+        groups = spec[item] if isinstance(item, str) else item
+        axes = [axis for group in groups for axis in group["axes"]]
+        if name in arena.AXES:
+            assert len(axes) == len(arena.AXES[name])
+        else:
+            assert len(axes) == dims.LENGTHS[name]
+        for labels in axes:
+            assert 3 <= len(labels) <= 4
+            assert all(isinstance(label, str) for label in labels[:3])
+            assert 1 <= len(labels[0]) <= 6 and labels[1]
+            if len(labels) == 4:
+                assert labels[3] is True
+        if name.startswith("asr-"):
+            assert all(x[3] is True for x in axes)
+        if name.startswith("tts-"):
+            assert axes[0][3] is True and len(axes[1]) == 3
+        if name == "superb":
+            assert [x[0] for x in axes if x[-1] is True] == ["音素", "验证", "分离"]
+    assert dict(zip(arena.LANGUAGES, (x[1] for x in spec["arena"][1]["axes"]), strict=True)) == {
+        "chinese": "中文",
+        "english": "英语",
+        "japanese": "日语",
+        "korean": "韩语",
+        "german": "德语",
+        "french": "法语",
+        "spanish": "西班牙语",
+        "russian": "俄语",
+        "polish": "波兰语",
+    }
+    industry = dict(zip(arena.INDUSTRIES, (x[0] for x in spec["arena"][2]["axes"]), strict=True))
+    assert industry["industry_entertainment_and_sports_and_media"] == "文娱"
+    assert industry["industry_life_and_physical_and_social_science"] == "科学"
+    assert [a[1] for panel in spec["helm"] for a in panel["axes"]] == list(dims.HELM)
+
+
+def test_arena_dimensions_match_the_exact_roster_and_voting_date():
+    arena = ranks.arena_dimensions
+    board = public_arena("video", stamp="2026-12-21")
+    rev = "c" * 40
+    today = datetime.fromisoformat("2026-12-31").date()
+    rows = [(r["name"], r["score"], "2026-12-22", "org", "MIT") for r in board["rows"]]
+    charts = {key: {"overall": rows[:]} for key in arena.VIDEO}
+    charts["image_to_video"]["overall"][1] = (*rows[1][:3], "different", "MIT")
+    charts["video_edit"]["overall"].append(rows[2])
+    charts["video_edit"]["overall"][3] = (*rows[3][:2], "2026-12-20", "org", "MIT")
+    published = arena.dated_board("video", board, rev, charts, today)
+    assert "arena_export" not in board
+    assert published["as_of"] == "2026-12-21"
+    assert published["arena_export"]["as_of"] == "2026-12-22"
+    assert published["checked"] == board["checked"]
+    data = arena.attach("video", published, rev, charts)
+    assert data["rows"] == [
+        ["org", "MIT", 1300, 1300, 1300],
+        ["org", "MIT", 1299, None, 1299],
+        ["org", "MIT", 1298, 1298, None],
+        ["org", "MIT", 1297, 1297, None],
+    ]
+    published["breakdown"] = data
+    ranks.validate_board("video", published, today)
+    damaged = deepcopy(published)
+    damaged["rows"][0]["score"] += 2
+    with pytest.raises(ValueError):
+        ranks.validate_board("video", damaged, today)
+    for bad in (damaged, dict(board, as_of="2026-12-20")):
+        with pytest.raises(ValueError):
+            arena.dated_board("video", bad, rev, charts, today)
+    with pytest.raises(ValueError):
+        arena.dated_board("video", board, rev, charts, today - timedelta(days=10))
+
+
+def test_refresh_reuses_unchanged_dimensions_after_web_costs_are_rechecked(boards, monkeypatch):
+    arena = ranks.arena_dimensions
+    today = datetime.now(UTC).date()
+    last = deepcopy(boards)
+    key = "video"
+    if "cost_unit" not in last[key] or "breakdown" not in last[key]:
+        pytest.skip("No matched video profile and cost data in this snapshot")
+    last[key]["arena_export"] = ranks.arena_export.publication(
+        key, last[key]["breakdown"]["revision"], last[key]["breakdown"]["as_of"], today.isoformat()
+    )
+    data = deepcopy(last)
+    del data[key]["arena_export"], data[key]["breakdown"]
+    data[key]["rows"][0]["p50_usd"] = 0.21
+    monkeypatch.setattr(
+        arena.source, "revision", lambda deadline: (_ for _ in ()).throw(TimeoutError())
+    )
+    arena.refresh(data, last, today)
+    assert data[key]["arena_export"] == last[key]["arena_export"]
+    assert data[key]["breakdown"] == last[key]["breakdown"]
+    assert data[key]["rows"][0]["p50_usd"] == 0.21
+    data[key]["rows"][0]["name"] += " (new)"
+    data[key].pop("arena_export")
+    arena.refresh(data, last, today)
+    assert "breakdown" not in data[key] and "arena_export" not in data[key]
+
+
+def test_mmmu_protocols_share_only_exact_records():
+    info = dict(name="Specific V2", date="2026-03-31", type="proprietary")
+    row = dict(info=info, pro=dict(overall="79", original="78", vision="80"))
+    data = {
+        "leaderboardData": [
+            dict(row, validation=dict(overall="82", source="author"), test=dict(overall="83")),
+            dict(row, info=dict(info, name="Specific V1"), test=dict(overall=0, source="author")),
+        ]
+    }
+    out = ranks.mmmu_scores(data)
+    assert [r["facets"] for r in out["rows"]] == [[80, 78, 82, None], [80, 78, None, 0]]
+    assert [r["score"] for r in out["rows"]] == [79, 79]
+
+
+def test_vbench_binds_the_requested_tab_and_column_names():
+    dims = ranks.dims
+    headings = [
+        "Model (alphabetical order)",
+        "Date",
+        "Evaluated by",
+        *reversed(dims.VIDEO["vbench"]),
+    ]
+    assert len(headings) == 11
+    good = [
+        "[Original](https://example.org)",
+        "2026-03-07",
+        "VBench Team",
+        *[f"{v}%" for v in range(10, 18)],
+    ]
+    other = ["User", "2026-03-09", "Community", *["99%"] * 8]
+    frame = {"headers": headings, "data": [other, good]}
+    config = {
+        "components": [
+            {"id": 1, "type": "tabitem", "props": {"label": "VBench-Long"}},
+            {"id": 2, "type": "dataframe", "props": {"value": {}}},
+            {"id": 3, "type": "tabitem", "props": {"label": "VBench 1.0"}},
+            {"id": 4, "type": "dataframe", "props": {"value": frame}},
+        ],
+        "layout": {
+            "id": 0,
+            "children": [
+                {"id": 1, "children": [{"id": 2}]},
+                {"id": 3, "children": [{"id": 4}]},
+            ],
+        },
+    }
+    assert dims.video("vbench", config) == (
+        "2026-03-07",
+        [{"name": "Original", "score": 17, "facets": [16, 15, 14, 13, 12, 11, 10]}],
+    )
+    good[-1] = "17 USD"
+    with pytest.raises(ValueError):
+        dims.video("vbench", config)
+    good[-1] = "17%"
+    headings[4] = headings[3]
+    with pytest.raises(ValueError):
+        dims.video("vbench", config)
+
+
+def test_reject_unverified_papers_and_inconsistent_dimensions(boards, monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("a changed document must not reach the PDF parser")
+
+    monkeypatch.setattr(ranks.dims.subprocess, "run", forbidden)
+    for key in ("facts", "superb"):
+        with pytest.raises(ValueError):
+            getattr(ranks.dims, key)(b"Changed report")
+    board = boards["gemma4"]
+    today = datetime.now(UTC).date()
+    for values in ([1], [None] * 8, [False] * 8, [101] * 8, [float("nan")] * 8):
+        altered = deepcopy(board)
+        altered["rows"][0]["facets"] = values
+        with pytest.raises(ValueError):
+            ranks.validate_board("gemma4", altered, today)
+
+
+def test_card_updates_do_not_create_an_extra_benchmark_observation():
+    before = {"rows": [{"name": "One", "score": 91, "facets": [80, 82, 92]}]}
+    after = deepcopy(before)
+    after["rows"][0].update(weights=["mit", "auto", "b" * 40], card_day="2026-12-30")
+    assert ranks.measurements(before) == ranks.measurements(after)
+    after["rows"][0]["facets"][1] = 90
+    assert ranks.measurements(before) != ranks.measurements(after)

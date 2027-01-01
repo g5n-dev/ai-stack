@@ -248,7 +248,7 @@ def test_catalog_cli_refresh_includes_requests_but_local_check_stays_offline(tmp
     dest = tmp_path / "model-catalog.json"
     dest.write_text(catalog.serialize(data))
     monkeypatch.setattr(catalog, "FILE", dest)
-    monkeypatch.setattr(catalog, "publisher", lambda name: data[name]["items"])
+    monkeypatch.setattr(catalog, "publisher", lambda name, details: (data[name]["items"], {}))
     monkeypatch.setattr(catalog, "router", lambda: data[catalog.CHANNEL]["items"])
     calls = []
     monkeypatch.setattr(submit, "read", lambda url: (calls.append(url) or "[]", None))
@@ -258,3 +258,89 @@ def test_catalog_cli_refresh_includes_requests_but_local_check_stays_offline(tmp
     monkeypatch.setattr(sys, "argv", ["model_catalog", "--refresh"])
     catalog.main()
     assert len(calls) == 1 and calls[0].startswith(submit.ISSUES + "?state=open")
+
+
+def test_license_needs_public_weight_files_and_matching_publisher_revision():
+    access = catalog.model_access
+    sha = "a" * 40
+    meta = {"id": "Example/V1", "sha": sha, "tags": ["license:apache-2.0"], "gated": False}
+    assert access.weight_card(meta) is None
+    for file in (
+        "config.json",
+        "tokenizer.bin",
+        "README.md",
+        "adapter_model.safetensors",
+        "mmproj.gguf",
+    ):
+        assert access.weight_card(dict(meta, siblings=[{"rfilename": file}])) is None
+    for file in ("model.safetensors", "pytorch_model-00001-of-00010.bin", "A-Q8.gguf"):
+        assert access.weight_card(dict(meta, siblings=[{"rfilename": file}])) == [
+            "apache-2.0",
+            False,
+            sha,
+        ]
+    for bad in ("main", "a" * 39, "latest", "../weights"):
+        assert access.weight_card(dict(meta, sha=bad, safetensors={"total": 24})) is None
+    assert access.weight_card(dict(meta, gated=0, safetensors={"total": 24})) is None
+    data = dict(
+        meta, safetensors={"total": 24}, gated="manual", tags=["license:mit", "license:gemma"]
+    )
+    assert access.weight_card(data) == ["", "manual", sha]
+    data["siblings"] = [{"rfilename": "adapter_config.json"}]
+    assert access.weight_card(data) is None
+    tensor_files = [{"rfilename": f"ckpt-0/tensor{n:05d}_000"} for n in range(770)]
+    assert not access.checkpoint(dict(meta, siblings=tensor_files))
+    assert access.checkpoint(dict(meta, id="xai-org/grok-1", siblings=tensor_files))
+    assert not access.checkpoint(dict(meta, id="xai-org/grok-1", siblings=tensor_files[:-1]))
+
+
+def test_rate_limited_exact_card_retains_proof_but_a_withdrawn_card_is_removed(
+    tmp_path, monkeypatch
+):
+    from scripts.model_benchmarks import SourceStatus
+
+    monkeypatch.chdir(tmp_path)
+    access = catalog.model_access
+    url = access.HOST + "sample-lab/Audio-v2"
+    prior = {"url": url, "weights": ["mit", False, "a" * 40], "card_day": "2026-11-20"}
+    day = datetime.fromisoformat("2026-12-29").date()
+    seen = []
+
+    def read(link):
+        seen.append(link)
+        raise SourceStatus(code)
+
+    for code in [429, 503, 401, 403, 404, 410]:
+        data = {"test": {"retained": False, "rows": [{"url": url}, {"url": url}]}}
+        access.lookup(data, {"old": {"rows": [prior]}}, day, read)
+        assert seen.pop() == access.HOST + "api/models/sample-lab/Audio-v2" + access.EXTRA
+        assert not seen
+        expected = prior if code in (429, 503) else {}
+        assert data["test"]["rows"] == [expected, expected]
+
+
+def test_platform_weight_flag_is_explicit_and_never_from_a_routing_alias(monkeypatch):
+    def route(name, flag):
+        return dict(
+            id=name,
+            context_length=8192,
+            is_open_weight=flag,
+            pricing={"prompt": "0", "completion": "0"},
+        )
+
+    data = [
+        route("studio/api", False),
+        route("studio/demo", True),
+        route("~studio/auto", True),
+        route("openrouter/auto", False),
+    ]
+    monkeypatch.setattr(catalog, "read", lambda url: (json.dumps({"data": data}), None))
+    rows = {v["id"]: v for v in catalog.router()}
+    assert rows["studio/api"]["open_weight"] is False
+    assert rows["studio/demo"]["open_weight"] is True
+    assert (
+        "open_weight" not in rows["~studio/auto"] and "open_weight" not in rows["openrouter/auto"]
+    )
+    data[0]["is_open_weight"] = "false"
+    with pytest.raises(ValueError):
+        catalog.router()

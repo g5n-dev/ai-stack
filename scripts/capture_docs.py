@@ -39,7 +39,12 @@ YEAR = "/models/?board=arena&period=year&year=2026"
 RELAY = YEAR + "&watch=GLM"
 HILL = YEAR + "&chart=score&unique=1"
 LOOKUP = "/models/?board=arena&q=opus5.6#rank-filter"
-SIZES = "/models/?board=catalog&org=DeepSeek&active=37B"
+RADAR = (
+    "/models/?board=arena-zh&q=Qwen&license=open&model=Qwen3.8-27B"
+    "&radar=languages&peer=DeepSeek-V3.2#rank-access"
+)
+BREAKOUT = "/models/?board=video&period=week#rank-movement"
+SIZES = "/models/?board=catalog&band=32&license=open"
 PRICES = "/models/?board=prices&kind=text&q=Qwen3.5&size=35B"
 BUDGET = "/models/?board=prices&kind=text&count=10000&output=2000&budget=0.01"
 SEARCH = "/search/"
@@ -66,7 +71,10 @@ SHOTS = {
     "design-qa/model-cast": Shot(YEAR, 1280, 920),
     "design-qa/model-year-phone": Shot(YEAR, 390, 844),
     "readme/model-lookup": Shot(LOOKUP, 1280, 932),
-    "readme/model-sizes": Shot(SIZES, 1280, 876),
+    "readme/model-radar": Shot(RADAR, 1392, 854),
+    "readme/model-breakout": Shot(BREAKOUT, 1240, 512, motion=True),
+    "readme/model-breakout-still": Shot(BREAKOUT, 1240, 512),
+    "readme/model-sizes": Shot(SIZES, 1280, 1056),
     "readme/model-prices": Shot(PRICES, 1280, 740),
     "readme/model-budget": Shot(BUDGET, 1280, 972),
     "readme/search-matrix": Shot(SEARCH, 1280, 1170),
@@ -159,6 +167,18 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
                 return art.getContext('2d').getImageData(0, 0, 152, 152).data.some(Boolean);
             }"""
         )
+    elif shot.route == RADAR:
+        expect(page.locator("#rank-radar .web-peer .web-dot")).to_have_count(9)
+        expect(page.locator("#rank-model")).to_have_text("Qwen3.8-27B")
+        expect(page.locator(".ability-legend .ability-peer")).to_have_text("DeepSeek-V3.2")
+        page.locator(".rank-layout").evaluate(
+            "el => window.scrollBy({top:el.getBoundingClientRect().top-6, behavior:'instant'})"
+        )
+    elif shot.route == BREAKOUT:
+        expect(page.locator("#rank-surprise")).to_contain_text("Seedance 2.6")
+        page.locator(".rank-intro").evaluate(
+            "el => window.scrollBy({top:el.getBoundingClientRect().top-5, behavior:'instant'})"
+        )
     elif shot.route == LOOKUP:
         expect(page.locator("#rank-filter")).to_have_value("opus5.6")
         expect(page.locator("#rank-model")).to_contain_text("Opus 5.6")
@@ -168,9 +188,12 @@ def prepare(page: Page, base: str, name: str, shot: Shot) -> None:
             "el => el.scrollIntoView({block: 'start', behavior: 'instant'})"
         )
     elif shot.route == SIZES:
-        expect(page.locator("#catalog-active")).to_have_value("37B")
-        expect(page.locator("#catalog-list")).to_contain_text("DeepSeek-R1")
-        expect(page.locator("#catalog-list")).to_contain_text("激活 37B")
+        selected = page.locator('#catalog-bands button[aria-pressed="true"]')
+        expect(selected).to_have_accessible_name(re.compile("32–70B.*开源许可"))
+        expect(page.locator("#catalog-list")).to_contain_text("开源许可")
+        page.locator("#catalog-title").evaluate(
+            "el => el.scrollIntoView({block:'start', behavior:'instant'})"
+        )
     elif shot.route == BUDGET:
         expect(page.locator("#price-budget")).to_be_visible()
         expect(page.locator('#price-rows a[aria-label$="官方价格"]').first).to_be_visible()
@@ -441,10 +464,11 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                 reading = name == "readme/reading-progress"
                 if loading or reading:
                     fps, frames = 15, 60
-                if shot.route in (RANKS, YEAR):
+                if shot.route in (RANKS, YEAR, BREAKOUT):
                     # Use the site's own replay. WAAPI uses the browser's
                     # document timeline independently of the JS frame clock.
-                    fps, frames = (15, 45) if shot.route == RANKS else (12, 144)
+                    if shot.route != BREAKOUT:
+                        fps, frames = (15, 45) if shot.route == RANKS else (12, 144)
                     page.evaluate("""() => {
                         document.querySelector('#rank-replay').click();
                         const groups = document.querySelectorAll('#rank-movement, #rank-podium');
@@ -464,7 +488,7 @@ def capture(browser: Browser, base: str, name: str, shot: Shot, directory: Path)
                     # replace the event log, rankings or animation positions.
                     # 144 frames include 18 scenes and the settled formation.
                     page.clock.run_for(345 if shot.route == YEAR else round(1000 / fps))
-                    if shot.route == RANKS:
+                    if shot.route in (RANKS, BREAKOUT):
                         page.evaluate(
                             """ms => {
                                 const groups = '#rank-movement, #rank-podium';

@@ -29,6 +29,7 @@ python-dotenv==1.2.2
 
 # Data processing
 pandas==3.0.0
+pyarrow==27.0.0
 
 # HTML parsing
 html2text==2025.4.15

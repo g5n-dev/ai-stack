@@ -60,7 +60,9 @@
       !(board.arena_export && !board.cost_unit && source.source === "snapshot"));
   }
   function sharedRanks(key) {
-    return !key || ["asr-zh", "mmmu", "arc2", "arc3", "swe"].includes(key);
+    return !key || ["asr-zh", "mmmu", "mmmu-test", "arc2", "arc3", "swe", "bert", "cmteb",
+      "imagenet", "detection", "kinetics", "hear", "superb", "gemma3", "gemma4", "siglip",
+      "facts", "reward", "judge", "vbench", "vbench-i2v", "vbench-long", "vbench2"].includes(key);
   }
   // Compute positions once, before filtering. Equal scores can have distinct
   // positions on publisher-ordered boards, even at the same displayed precision.
@@ -204,7 +206,8 @@
   const sources = { arxiv: "arXiv", hacker_news: "Hacker News", blogs_podcasts: "博客与播客",
     juejin: "掘金", github_trending: "GitHub" };
   const winners = [...byId("podium").querySelectorAll(".rank-winner")];
-  const directory = root.AIStackCatalog;
+  const directory = root.AIStackCatalog, insights = root.AIStackInsights;
+  let permission = "";
   const filter = byId("filter"), size = byId("size");
   const specs = new WeakMap();
   const indexes = new WeakMap();
@@ -344,7 +347,7 @@
   function displayScore(item, measure = task) {
     if (!measure) return item.count + " 篇";
     const digits = !measure.unit ? 0 : ["mmmu", "swe", "arc2", "arc3"].includes(measure.key) ? 1 : 2;
-    return format(item.score, digits) + measure.unit;
+    return format(item.score, digits, 4) + measure.unit;
   }
   function identity(item) {
     // A publisher can list several configurations with identical display names.
@@ -502,6 +505,20 @@
     }
     const period = byId("period"), quiet = byId("quiet"), lanes = byId("lanes");
     const hasSource = task ? Boolean(prev) : indexed.some(row => row.movement);
+    const surprise = byId("surprise");
+    const star = task && !annual && insights.breakout(indexed, prev);
+    surprise.hidden = !star;
+    surprise.textContent = "查看本期黑马";
+    surprise.onclick = null;
+    if (star) {
+      const origin = star.movement.from ? "上期第 " + star.movement.from + " 名" : "上期未上榜";
+      surprise.replaceChildren(byId("horse-template").content.cloneNode(true),
+        node("b", "", "本期黑马"), node("strong", "", star.item.name),
+        node("span", "", origin + " → 本期第 " + star.position + " 名"),
+        node("span", "surprise-more", "看分项 ↘"));
+      surprise.title = "两期均至少 10 项。上期未上榜、本期进入前三，或从前十以外上升至少 5 名进入前十。按本期名次展示首个符合项。";
+      surprise.onclick = () => focusModel(star.item);
+    }
     const changed = groups.up.length + groups.down.length + groups.new.length;
     const uncertain = indexed.length - changed - groups.same.length;
     section.hidden = !indexed.length;
@@ -553,14 +570,15 @@
 
   async function showDetails(item) {
     const token = ++generation;
-    const summary = byId("summary");
+    const summary = byId("summary"), primary = byId("primary");
     summary.replaceChildren();
     const label = task ? task.title + " · " + task.label : "近 " + days + " 天 · 模型系列";
     const score = node("div", "rank-score");
     score.append(node("strong", "", displayScore(item)));
-    summary.append(node("span", "rank-subtitle", label),
+    primary.replaceChildren(node("span", "rank-subtitle", label),
       node("h2", "site-section-title", item.name), score);
-    summary.querySelector("h2").id = "rank-model";
+    primary.querySelector("h2").id = "rank-model";
+    insights.draw(byId("radar"), task && boards[task.key], task, item, () => address(true));
     movementDetail(summary, currentRows.get(item));
     const support = node("div", "model-support");
     summary.append(root.AIStackCheers.bind(node("button"), item.name, null, task ? "model" : "series"), support);
@@ -577,6 +595,7 @@
     if (annotation(item)) summary.append(node("strong", "rank-subtitle", annotation(item)));
     const outbound = node("div", "rank-outbound");
     outbound.append(link("官方榜单 ↗", task.url));
+    outbound.append(link("官方动态 ↗", subpage(location.pathname, { board: "events", q: modelQuery(item.name) })));
     if (item.url) outbound.append(link("模型资料 ↗", item.url));
     summary.append(outbound);
     const spec = dimensions(item);
@@ -647,7 +666,7 @@
       entry.dataset.from = String(record.movement.from);
     }
     button.setAttribute("aria-controls", "rank-detail");
-    const value = task ? [task.metric + " " + displayScore(item), annotation(item), sizeLabel(item),
+    const value = task ? [task.metric + " " + displayScore(item), insights.accessOf(item).label, annotation(item), sizeLabel(item),
       item.record].filter(Boolean).join("，") :
       displayScore(item) + "，较上期 " + change(item);
     const note = movementText(record);
@@ -665,6 +684,7 @@
     if (annotation(item)) title.append(node("small", "", annotation(item)));
     if (task && sizeLabel(item)) title.append(node("span", "rank-size", sizeLabel(item)));
     if (item.record) title.append(node("span", "rank-size", "榜单编号 " + item.record.split("-").pop()));
+    if (task) title.append(insights.badge(insights.accessOf(item)));
     button.append(title);
     const chart = node("span", task ? "rank-meter" : "rank-spark");
     chart.setAttribute("aria-hidden", "true");
@@ -680,7 +700,9 @@
         chart.append(bar);
       }
     }
-    button.append(chart, node("span", "rank-value", displayScore(item)));
+    const displayed = node("span", "rank-value", displayScore(item));
+    if (task) displayed.title = String(item.score) + task.unit;
+    button.append(chart, displayed);
     if (!task) {
       const color = item.count > item.previous ? "up" : item.count < item.previous ? "down" : "";
       button.append(node("span", "rank-delta " + color, change(item)));
@@ -708,9 +730,11 @@
     if (movement) url.searchParams.set("move", movement);
     if (!task && days === 7) url.searchParams.set("days", "7");
     if (filter.value) url.searchParams.set("q", filter.value);
+    if (task && permission) url.searchParams.set("license", permission);
     if (task && size.value) url.searchParams.set(...size.value.split(":"));
     if (task && byId("sort").querySelector('[data-sort="price"][aria-pressed="true"]')) url.searchParams.set("sort", "price");
     if (selected) url.searchParams.set("model", selected);
+    if (selected && task) insights.share(url.searchParams);
     if (url.href !== location.href) history[replace ? "replaceState" : "pushState"](null, "", url);
   }
 
@@ -786,6 +810,23 @@
     }
   }
 
+  function focusModel(item) {
+    if (!list.querySelector('button[data-identity="' + CSS.escape(identity(item)) + '"]')) {
+      const params = new URLSearchParams({ board: task?.key || "heat", model: identity(item) });
+      if (!task) params.set("days", String(days));
+      if (featured) params.set("view", "featured");
+      if (task) params.set("period", cadence);
+      history.pushState(null, "", "?" + params);
+      render(params);
+    } else {
+      select(item, false);
+      address();
+    }
+    byId("model").tabIndex = -1;
+    byId("model").focus({ preventScroll: true });
+    detail.scrollIntoView({ block: "start" });
+  }
+
   function showPodium(rows, indexed) {
     byId("podium").hidden = rows.length === 0 || cadence === "year";
     winners.forEach((button, index) => {
@@ -822,22 +863,7 @@
       }
       button.setAttribute("aria-label", "第 " + place + " 名，" + item.name + "，" +
         displayScore(item) + "，" + note + (title ? "，" + title : "") + (signal ? "，" + signal : "") + "，查看资料和文章");
-      button.onclick = () => {
-        if (!list.querySelector('button[data-identity="' + CSS.escape(identity(item)) + '"]')) {
-          const params = new URLSearchParams({ board: task?.key || "heat", model: identity(item) });
-          if (!task) params.set("days", String(days));
-          if (featured) params.set("view", "featured");
-          if (task) params.set("period", cadence);
-          history.pushState(null, "", "?" + params);
-          render(params);
-        } else {
-          select(item, false);
-          address();
-        }
-        byId("model").tabIndex = -1;
-        byId("model").focus({ preventScroll: true });
-        detail.scrollIntoView({ block: "start" });
-      };
+      button.onclick = () => focusModel(item);
     });
   }
 
@@ -857,6 +883,7 @@
       if (!rows.length) continue;
       count += rows.length;
       const params = new URLSearchParams({ board: other.key, q: filter.value });
+      if (permission) params.set("license", permission);
       if (size.value) params.set(...size.value.split(":"));
       const group = node("div", "rank-group");
       group.dataset.group = other.group;
@@ -892,6 +919,7 @@
   }
 
   function filterBoard(indexed, max, hasCost, params) {
+    permission = task ? insights.licenseFilter(params) : "";
     const sort = byId("sort");
     const picks = byId("picks"), limit = 25;
     byId("query-label").textContent = task ? "跨评测查找模型" : "在热度榜中筛选系列";
@@ -972,18 +1000,56 @@
         filter.scrollIntoView({ block: "start" });
       }
     }
+    function measureMatrix(term, sizeMatches) {
+      const host = byId("access");
+      host.hidden = !task;
+      if (!task) return;
+      const choices = tasks.filter(t => featured ? t.feature : t.group === task.group);
+      const cells = choices.map(t => {
+        const source = indexFor(boards[t.key].rows, t.key);
+        const counts = insights.blank();
+        for (const r of source) {
+          if (movement && r.movement?.kind !== movement) continue;
+          if ((!term || r.match.includes(term)) && sizeMatches(r.item)) {
+            insights.add(counts, insights.accessOf(r.item).state);
+          }
+        }
+        return { counts, key: t.key, name: t.label, full: t.title + " · " + t.label };
+      });
+      insights.matrix(host, cells, task.key, permission, (key, code) => {
+        if (task.key === key) {
+          permission = permission === code ? "" : code;
+          page = 0;
+          expanded = false;
+          paint(false, true);
+          return;
+        }
+        const next = new URLSearchParams({ board: key });
+        if (code) next.set("license", code);
+        if (featured) next.set("view", "featured");
+        if (filter.value) next.set("q", filter.value);
+        if (size.value) next.set(...size.value.split(":"));
+        if (movement) next.set("move", movement);
+        carryPeriod(next);
+        history.pushState(null, "", "?" + next);
+        render(next);
+        byId("access").scrollIntoView({ block: "nearest" });
+      });
+    }
     let previousTerm = "";
     function paint(initial = false, push = false) {
       const term = compact(filter.value);
-      const accepts = item => !size.value || directory.accepts(dimensions(item), size.value);
+      const sizeMatches = item => !size.value || directory.accepts(dimensions(item), size.value);
+      const accepts = item => sizeMatches(item) && insights.matches(item, permission);
+      measureMatrix(term, sizeMatches);
       const base = movement ? groups[movement] : indexed;
       unpark();
       recent.clear();
-      matched = term || size.value ? matchingRows(base, term, accepts) : base;
+      matched = term || size.value || permission ? matchingRows(base, term, accepts) : base;
       priced = null;
       orderRows();
       otherResults(term, accepts);
-      byId("total").textContent = (movement || term || size.value ? shown.length + " / " : "共 ") + indexed.length + " 项";
+      byId("total").textContent = (movement || term || size.value || permission ? shown.length + " / " : "共 ") + indexed.length + " 项";
       for (const b of picks.children) b.setAttribute("aria-pressed", String(compact(b.textContent) === term));
       for (const el of [filters, lanes]) {
         for (const b of el.children) b.setAttribute("aria-pressed", String(b.dataset.move === movement));
@@ -991,6 +1057,7 @@
       byId("unmatched").hidden = !!shown.length || !indexed.length || !!movement;
       byId("filter-empty").hidden = !movement || !!shown.length;
       const lookup = new URLSearchParams({ board: "catalog", q: filter.value });
+      if (permission) lookup.set("license", permission);
       if (size.value === "size:unknown") lookup.set("band", "unknown");
       else if (size.value) lookup.set(...size.value.split(":"));
       byId("catalog-link").href = "?" + lookup;
@@ -1023,7 +1090,7 @@
       page = 0;
       expanded = false;
       if (jump) {
-        filter.value = size.value = "";
+        filter.value = size.value = permission = "";
         order = "score";
         selected = null;
       }
@@ -1073,7 +1140,7 @@
       paginate(true);
     };
     picks.replaceChildren();
-    const families = ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "Gemini", "Claude", "Opus", "Fable", "GPT", "Wan", "Kling", "Seedance", "Veo", "Whisper"];
+    const families = ["Qwen", "DeepSeek", "Kimi", "GLM", "MiniMax", "Grok", "Gemma", "Gemini", "Claude", "Opus", "Fable", "GPT", "Wan", "Kling", "Seedance", "Veo", "Whisper"];
     if (task) for (const family of families) {
       const fragment = compact(family);
       if (!indexed.some(r => r.match.includes(fragment))) continue;
@@ -1111,7 +1178,10 @@
     document.getElementById("model-catalog").hidden = requested !== "catalog";
     const isHeat = requested === "heat" || (!requested && params.has("days"));
     // Heat, prices and catalogue routes don't read full benchmark tables.
-    if (!view && !isHeat) boards ||= JSON.parse(panel.dataset.scores);
+    if (!view && !isHeat && !boards) {
+      boards = JSON.parse(panel.dataset.scores);
+      insights.register(tasks, boards);
+    }
     const matching = !view && !isHeat && tasks.find(t => t.key === requested && boards[t.key]);
     featured = !isHeat && (!matching || (matching.feature && params.get("view") === "featured"));
     task = isHeat ? null : matching || tasks.find(t => t.feature);
@@ -1160,7 +1230,11 @@
     }
     if (task) {
       const version = board.edition.startsWith("v") ? board.edition + " · " : "";
-      const dateType = { helm: "文件更新", mmmu: "最新参评", arc2: "最新模型", arc3: "最新模型", swe: "最新提交" };
+      const dateType = { helm: "文件更新", mmmu: "最新参评", "mmmu-test": "最新参评",
+        facts: "论文版本", superb: "论文版本", bert: "原表版本", hear: "文件更新",
+        siglip: "首次观测", cmteb: "首次观测", reward: "首次观测", judge: "首次观测",
+        imagenet: "文档更新", detection: "文档更新", kinetics: "文档更新",
+        gemma3: "模型卡更新", gemma4: "模型卡更新", arc2: "最新模型", arc3: "最新模型", swe: "最新提交" };
       const publication = board.arena_export;
       const scoresOnly = publication && !board.cost_unit;
       const date = (scoresOnly ? "数据集发布" : dateType[task.key] || (version ? "版本日期" : "榜单更新")) + " " + board.as_of;
