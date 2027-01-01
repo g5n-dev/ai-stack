@@ -59998,8 +59998,8 @@
     "retained": false
   },
   "asr-en": {
-    "as_of": "2026-12-31",
-    "edition": "v1.23.0",
+    "as_of": "2027-01-01",
+    "edition": "v1.24.0",
     "rows": [
       {
         "name": "yoob/yoob-asr-pro-v1",
@@ -61602,8 +61602,8 @@
     "retained": false
   },
   "asr-long": {
-    "as_of": "2026-12-31",
-    "edition": "v1.23.0",
+    "as_of": "2027-01-01",
+    "edition": "v1.24.0",
     "rows": [
       {
         "name": "OtterAI/speech-v3.1",
@@ -61866,8 +61866,8 @@
     "retained": false
   },
   "asr-zh": {
-    "as_of": "2026-12-31",
-    "edition": "v1.23.0",
+    "as_of": "2027-01-01",
+    "edition": "v1.24.0",
     "rows": [
       {
         "name": "microsoft/azure-speech-09-2026",

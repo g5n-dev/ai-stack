@@ -1,5 +1,5 @@
 {
-  "active_count": 3516,
+  "active_count": 3519,
   "archived_count": 276,
   "complete_count": 123,
   "interpreted_brief_count": 434,
@@ -25717,6 +25717,24 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20270102-arxiv-sapience-a-hybrid-architecture-for-long-context-re-2-2b345482ee.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270102-blogs_podcasts-ai-powered-approach-could-unlock-more-powerful-mag-1-50dd9c0c82.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270102-hacker_news-silicon-valleys-obsession-with-ai-looks-a-lot-like-0-76827ba187.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25751,10 +25769,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2959,
-  "source_file_count": 3792,
-  "source_tree_sha256": "897cb5254ede8cd9badf6d165016a323aab619d83bf1e274e4d22d74c798144a",
-  "verified_provenance_count": 3516,
+  "source_brief_count": 2962,
+  "source_file_count": 3795,
+  "source_tree_sha256": "4d98541cd4d2b366d6bba5cea80292c02e4e963c0b4d3ae0a4e2880a91f65939",
+  "verified_provenance_count": 3519,
   "warning_counts": {
     "source_excerpt_truncated": 865
   }

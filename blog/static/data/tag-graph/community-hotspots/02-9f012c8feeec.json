@@ -1,0 +1,443 @@
+{
+  "community_id": "community:tag:Google Cloud",
+  "generated_at": "2027-01-01T16:45:11Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Developer tools->tag:Gemini",
+      "source": "tag:Developer tools",
+      "strength": 1,
+      "target": "tag:Gemini",
+      "type": "cooccurrence",
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini->tag:Gemini App",
+      "source": "tag:Gemini",
+      "strength": 1,
+      "target": "tag:Gemini App",
+      "type": "cooccurrence",
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini->tag:Google DeepMind",
+      "source": "tag:Gemini",
+      "strength": 1,
+      "target": "tag:Google DeepMind",
+      "type": "cooccurrence",
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini->tag:Google Cloud",
+      "source": "tag:Gemini",
+      "strength": 1,
+      "target": "tag:Google Cloud",
+      "type": "cooccurrence",
+      "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini->tag:Search",
+      "source": "tag:Gemini",
+      "strength": 1,
+      "target": "tag:Search",
+      "type": "cooccurrence",
+      "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini App->tag:Google DeepMind",
+      "source": "tag:Gemini App",
+      "strength": 1,
+      "target": "tag:Google DeepMind",
+      "type": "cooccurrence",
+      "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google One->tag:Google Workspace",
+      "source": "tag:Google One",
+      "strength": 1,
+      "target": "tag:Google Workspace",
+      "type": "cooccurrence",
+      "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Gemini",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Gemini",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Gemini App",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Gemini App",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Gemini Notebook",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Gemini Notebook",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Google Cloud",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Google Cloud",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Google DeepMind",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Google DeepMind",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Google Workspace",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Google Workspace",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Android->tag:Search",
+      "source": "tag:Android",
+      "strength": 0.5,
+      "target": "tag:Search",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Developer tools->tag:Gemini App",
+      "source": "tag:Developer tools",
+      "strength": 0.5,
+      "target": "tag:Gemini App",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Developer tools->tag:Google Cloud",
+      "source": "tag:Developer tools",
+      "strength": 0.5,
+      "target": "tag:Google Cloud",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Developer tools->tag:Google DeepMind",
+      "source": "tag:Developer tools",
+      "strength": 0.5,
+      "target": "tag:Google DeepMind",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini->tag:Google Play",
+      "source": "tag:Gemini",
+      "strength": 0.5,
+      "target": "tag:Google Play",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini->tag:Google Workspace",
+      "source": "tag:Gemini",
+      "strength": 0.5,
+      "target": "tag:Google Workspace",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Gemini App->tag:Gemini Notebook",
+      "source": "tag:Gemini App",
+      "strength": 0.5,
+      "target": "tag:Gemini Notebook",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google Cloud->tag:Google DeepMind",
+      "source": "tag:Google Cloud",
+      "strength": 0.5,
+      "target": "tag:Google DeepMind",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google Cloud->tag:Google Workspace",
+      "source": "tag:Google Cloud",
+      "strength": 0.5,
+      "target": "tag:Google Workspace",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google Cloud->tag:Search",
+      "source": "tag:Google Cloud",
+      "strength": 0.5,
+      "target": "tag:Search",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google DeepMind->tag:Google Health",
+      "source": "tag:Google DeepMind",
+      "strength": 0.5,
+      "target": "tag:Google Health",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google DeepMind->tag:Google Workspace",
+      "source": "tag:Google DeepMind",
+      "strength": 0.5,
+      "target": "tag:Google Workspace",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google DeepMind->tag:Search",
+      "source": "tag:Google DeepMind",
+      "strength": 0.5,
+      "target": "tag:Search",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google Play->tag:Search",
+      "source": "tag:Google Play",
+      "strength": 0.5,
+      "target": "tag:Search",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Google Workspace->tag:Search",
+      "source": "tag:Google Workspace",
+      "strength": 0.5,
+      "target": "tag:Search",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 50,
+      "category": "模型",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 21,
+      "description": "谷歌的多模态模型系列，能结合文字、图像等输入完成理解和生成任务。",
+      "id": "tag:Gemini",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Gemini",
+      "level": 6,
+      "name": "Gemini",
+      "rank": 34,
+      "related_count": 21,
+      "weighted_degree": 51
+    },
+    {
+      "article_count": 10,
+      "category": "平台",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 15,
+      "description": "面向手机、平板等设备的操作系统和应用平台，涵盖应用开发、设备能力与端侧推理。",
+      "id": "tag:Android",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Android",
+      "level": 6,
+      "name": "Android",
+      "rank": 71,
+      "related_count": 15,
+      "weighted_degree": 19
+    },
+    {
+      "article_count": 5,
+      "category": "工具",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 12,
+      "description": "辅助软件开发的工具，包括代码编辑器、调试器、构建系统和自动化测试工具。",
+      "id": "tag:Developer tools",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Developer tools",
+      "level": 6,
+      "name": "Developer tools",
+      "rank": 74,
+      "related_count": 12,
+      "weighted_degree": 17
+    },
+    {
+      "article_count": 4,
+      "category": "机构",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 9,
+      "description": "谷歌的人工智能研究团队，研究方向包括基础模型、强化学习和科学计算。",
+      "id": "tag:Google DeepMind",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Google DeepMind",
+      "level": 6,
+      "name": "Google DeepMind",
+      "rank": 87,
+      "related_count": 9,
+      "weighted_degree": 12
+    },
+    {
+      "article_count": 2,
+      "category": "平台",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 9,
+      "description": "谷歌提供的云计算平台，涵盖算力、存储、数据分析和模型开发部署服务。",
+      "id": "tag:Google Cloud",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Google Cloud",
+      "level": 6,
+      "name": "Google Cloud",
+      "rank": 94,
+      "related_count": 8,
+      "weighted_degree": 9.6
+    },
+    {
+      "article_count": 4,
+      "category": "工具",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 6,
+      "description": "面向用户的 Gemini 助手应用，可以通过对话处理问题、文档和多媒体材料。",
+      "id": "tag:Gemini App",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Gemini App",
+      "level": 6,
+      "name": "Gemini App",
+      "rank": 96,
+      "related_count": 6,
+      "weighted_degree": 9
+    },
+    {
+      "article_count": 6,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 6,
+      "description": "信息检索根据查询找出候选文档，再按关键词匹配或语义相关性等信号排序。",
+      "id": "tag:Search",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Search",
+      "level": 6,
+      "name": "Search",
+      "rank": 109,
+      "related_count": 6,
+      "weighted_degree": 7
+    },
+    {
+      "article_count": 3,
+      "category": "平台",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 6,
+      "description": "谷歌的办公协作套件，支持团队共同编辑文档、处理邮件、管理日程和组织会议。",
+      "id": "tag:Google Workspace",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Google Workspace",
+      "level": 6,
+      "name": "Google Workspace",
+      "rank": 111,
+      "related_count": 6,
+      "weighted_degree": 7
+    },
+    {
+      "article_count": 2,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 1,
+      "description": "谷歌面向个人用户的订阅服务，本站收录与云存储和 AI 功能相关的产品动态。",
+      "id": "tag:Google One",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Google One",
+      "level": 6,
+      "name": "Google One",
+      "rank": 189,
+      "related_count": 1,
+      "weighted_degree": 2
+    },
+    {
+      "article_count": 1,
+      "category": "工具",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 2,
+      "description": "围绕用户提供的资料进行整理、摘要和问答的笔记应用，本站也收录与 NotebookLM 相关的报道。",
+      "id": "tag:Gemini Notebook",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Gemini Notebook",
+      "level": 6,
+      "name": "Gemini Notebook",
+      "rank": 199,
+      "related_count": 2,
+      "weighted_degree": 2
+    },
+    {
+      "article_count": 1,
+      "category": "平台",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 2,
+      "description": "谷歌的应用与数字内容分发平台，覆盖应用发现、安装、更新与开发者服务。",
+      "id": "tag:Google Play",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Google Play",
+      "level": 6,
+      "name": "Google Play",
+      "rank": 201,
+      "related_count": 2,
+      "weighted_degree": 2
+    },
+    {
+      "article_count": 1,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Google Cloud",
+      "degree": 1,
+      "description": "汇集谷歌在健康科技和医疗人工智能方向的研究、产品与合作项目。",
+      "id": "tag:Google Health",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Google Health",
+      "level": 6,
+      "name": "Google Health",
+      "rank": 226,
+      "related_count": 1,
+      "weighted_degree": 1
+    }
+  ],
+  "stats": {
+    "total_links": 28,
+    "total_nodes": 12
+  },
+  "version": 2
+}
