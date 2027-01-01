@@ -43,7 +43,7 @@ python3 scripts/build_lineage.py \
   --content-root blog/content \
   --internal-output data/lineage \
   --public-output blog/static/data/lineage \
-  --apply-post-metadata
+  --apply-post-metadata --new-posts-only
 python3 scripts/verify_lineage.py \
   --public-root blog/static/data/lineage \
   --internal-root data/lineage \
@@ -69,16 +69,10 @@ python3 scripts/verify_graph.py --assets-only --public-dir blog/static
 
 if [[ "$SKIP_BUILD" -eq 0 ]]; then
   python3 scripts/preflight.py --require-hugo
-  (
-    cd blog
-    hugo --minify --cleanDestinationDir
-  )
+  python3 scripts/render_posts.py hugo --minify --cleanDestinationDir
 fi
 
 if [[ "$SERVE" -eq 1 ]]; then
   python3 scripts/preflight.py --require-hugo
-  (
-    cd blog
-    hugo server -D
-  )
+  python3 scripts/render_posts.py hugo server -D
 fi

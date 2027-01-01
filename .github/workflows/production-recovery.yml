@@ -151,9 +151,12 @@ jobs:
             blog/static/data/tag-graph)"
           # Optional anonymous read. No CI job or site write for a visitor's reaction.
           python3 scripts/model_cheers.py
-          cd blog
-          hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
-          cd ..
+          # An earlier verified release may predate immutable publication inputs.
+          if [[ -f scripts/render_posts.py ]]; then
+            python3 scripts/render_posts.py hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
+          else
+            (cd blog && hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir)
+          fi
           ./node_modules/.bin/pagefind --site blog/public
           python3 -m ai_stack.pagefind_catalog --public-root blog/public
           mkdir -p blog/public/data

@@ -344,9 +344,9 @@
 
 ![每小时定时或手动刷新时采集整理，普通 main 推送沿用仓库快照。两条路径经过校验、保存、构建和发布。](./docs/assets/readme/pipeline.svg)
 
-[Build and Deploy](./.github/workflows/deploy.yml) 有两种入口。每小时第 17 分钟的计划任务和勾选 `refresh_data` 的手动任务会采集新数据。普通 `main` 推送和关闭刷新选项的手动任务使用仓库快照。
+[Build and Deploy](./.github/workflows/deploy.yml) 有两种入口。计划任务设在每小时第 17 分钟，实际开始时间取决于 GitHub 调度。勾选 `refresh_data` 也可以手动刷新。普通 `main` 推送和关闭刷新选项的手动任务使用仓库快照。
 
-1. **采集文章。** 从 arXiv、GitHub Trending、Hacker News、掘金和博客播客收录材料，按证据范围整理新稿。
+1. **采集文章。** 从 arXiv、GitHub Trending、Hacker News、掘金和博客播客收录材料，按证据范围整理新稿。已有文章连同文件头逐字节保留。后续观察写入溯源数据，[发布时单独计算当前规范链接](./docs/README.md#历史文章与本轮采集)。
 2. **同步公开数据。** 刷新时，在无模型密钥的校验任务中分别读取[评测成绩](./scripts/model_benchmarks.py)、[厂商报价](./scripts/model_prices.py)、[模型目录](./scripts/model_catalog.py)和[厂商公告](./crawler/model_events/)。若某个来源超时、字段变化或数据不完整，页面标明「沿用」及上次核验日期。没有合格快照时停止发布。[离线校验与手动刷新](./docs/README.md#评测同步)
 3. **构建与核对。** 校验内容、事件谱系、趋势和图谱。若有数据变化，先通过受保护的 CI 再合并数据提交。按实际发布的提交构建 Hugo 和 Pagefind。发布后可对照[版本标记](https://ai-stack.site/ai_stack_release_v1.json)、[文章归档](https://ai-stack.site/posts/)、[RSS](https://ai-stack.site/index.xml)、[图谱](https://ai-stack.site/scenarios/)和[站点地图](https://ai-stack.site/sitemap.xml)。
 4. **可选的搜索引擎通知。** 线上验证通过后，按[部署配置](./DEPLOYMENT.md#3-github-actions-secrets-与-variables)向 Google Search Console 提交站点地图、向百度和 IndexNow 提交网址。未配置的服务会跳过。提交成功也无法保证收录。
@@ -393,7 +393,7 @@ source venv/bin/activate
 python3 -m pip install -r requirements.txt
 npm ci --ignore-scripts
 npm run build:css
-hugo --source blog --minify --cleanDestinationDir
+python3 scripts/render_posts.py hugo --minify --cleanDestinationDir
 npm run build:search
 python3 -m http.server 8080 --bind 127.0.0.1 --directory blog/public
 ```

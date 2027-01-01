@@ -91,11 +91,10 @@ ANTHROPIC_MODEL=replace_with_your_model_id
 4. DNS 按 GitHub Pages 当前提示配置 A/AAAA 或 CNAME 记录。
 5. DNS 生效后开启 **Enforce HTTPS**。
 
-生产构建显式使用：
+在仓库根目录构建生产页面时指定公开域名。
 
 ```bash
-cd blog
-hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
+python3 scripts/render_posts.py hugo --baseURL "https://ai-stack.site/" --minify --cleanDestinationDir
 ```
 
 不建议在文档中复制固定 IP；以 GitHub Pages 设置页和官方文档为准，避免地址变化后留下陈旧配置。
@@ -115,17 +114,17 @@ push 路径不会执行采集和模型处理，因此代码/样式变更可以�
 
 ## 6. 定时完整刷新
 
-计划任务在 UTC 的每小时第 17 分钟触发。它会：
+计划任务设在 UTC 每小时第 17 分钟。GitHub 可能延迟或跳过调度。勾选 `refresh_data` 的手动运行走同一条流程。
 
 1. 采集已启用来源，并在模型调用前做全历史规范 URL 去重。
-2. 生成或修复 Markdown 文章，校验来源契约、正文结构、标签与历史质量固定点。
+2. 生成新文章并校验来源、结构和标签。采集与持久化交接分别比对原文件，发现旧文章被删除或改写时停止。
 3. 仅对有限来源证据计算指纹，标记本站最早观测、疑似源头、转载、衍生与同事件；不对生成正文做“原创性”判断。
 4. 依次重建谱系和 `content_quality.json`，离线校验导读和摘句，再生成趋势与 Graph JSON v2。
 5. 趋势按稳定 `event_id` 统计 `unique_events`，只合并 allowlist 认可的 `same_event`；重复观察记录为 `redundant_observations`，避免转载放大。
 6. 仅在白名单数据变化时提交 `[skip ci]`，CAS 冲突直接失败，不覆盖新的 `main`。
 7. 构建精确 SHA 的 Hugo、Pagefind 与结果 catalog，部署并完成生产验证。
 
-生成机器人提交不会再次触发完整 push 部署，避免递归工作流。
+[已发布文章](./docs/README.md#历史文章与本轮采集)保留首次写入的溯源字段。最新观测与来源关系进入溯源数据。构建时通过临时副本更新规范链接与收录标记。机器人提交不会再次触发完整 push 部署。
 
 ## 7. 手动触发
 
@@ -164,9 +163,7 @@ npm test
 python3 -m pytest -q --ignore=tests/e2e
 npm run build:css
 bash scripts/rebuild_release_data.sh
-cd blog
-hugo --minify --cleanDestinationDir
-cd ..
+python3 scripts/render_posts.py hugo --minify --cleanDestinationDir
 cp blog/data/content_quality.json blog/public/data/content-quality.json
 npm run build:search
 python3 -m playwright install chromium

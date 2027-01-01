@@ -81,6 +81,22 @@ def _git_first_seen(content_root: Path) -> dict[Path, str]:
     return first_seen
 
 
+def published_posts(content_root: Path) -> frozenset[str]:
+    """Resolve the immutable archive from the checkout, not dates or a crawler manifest."""
+    relative = content_root.resolve().relative_to(PROJECT_ROOT.resolve())
+    try:
+        tree = subprocess.run(
+            ["git", "ls-tree", "-rz", "--name-only", f"HEAD:{relative.as_posix()}", "--", "posts"],
+            cwd=PROJECT_ROOT,
+            check=True,
+            capture_output=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise LineageValidationError("cannot establish published Post baseline") from exc
+    return frozenset(path.decode("utf-8") for path in tree.stdout.split(b"\0") if path)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--content-root", type=Path, default=Path("blog/content"))
@@ -96,12 +112,20 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="explicitly backfill active Post lineage metadata after a successful build",
     )
+    parser.add_argument(
+        "--new-posts-only",
+        action="store_true",
+        help="apply metadata only to Posts not present in the checked-out commit",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.new_posts_only and not args.apply_post_metadata:
+            raise LineageValidationError("--new-posts-only requires --apply-post-metadata")
+        published = published_posts(args.content_root) if args.new_posts_only else frozenset()
         result = build_lineage_assets(
             content_root=args.content_root,
             internal_dir=args.internal_output,
@@ -115,6 +139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 content_root=args.content_root,
                 internal_dir=args.internal_output,
                 apply=True,
+                published=published,
             )
     except (OSError, ValueError, LineageValidationError) as exc:
         print(f"build_lineage: {exc}", file=sys.stderr)
