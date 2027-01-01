@@ -14,7 +14,7 @@ source_payload_sha256: "sha256:ded6ce1cc95ec41f1e83fa273c4a2e989ca20996d90fa21e9
 observation_id: obs_d6da1f75ced862066da878518053457c681dc6de384f8d984036be430637b678
 event_id: evt_353c94969263ed675389c5cf1a7b8cd55dfcbd285bde463123561f6bc257676d
 revision_id: rev_77271452e0f4336b0f44a33458385abc2bddaf6570adf73d6e5209f342ced34f
-source_published_at: 2026-12-31T08:50:46Z
+source_published_at: 2026-12-31T16:22:24Z
 first_seen_at: 2026-12-31T10:49:51.542504Z
 timestamp_confidence: platform
 lineage_relation: original
@@ -27,7 +27,7 @@ source_title_chars_original: 27
 description: "当前只保存了标题与来源元数据，未抓取外链全文。请以原始来源和 Hacker News 讨论为准。"
 external_url: https://github.com/DavidBellamy/claude-sift-beacon-evidence
 parent_observation_id: null
-last_seen_at: 2026-12-31T10:49:51.542504Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息

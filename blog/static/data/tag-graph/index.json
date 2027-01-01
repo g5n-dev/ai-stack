@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2026-12-31T10:50:50Z",
+  "generated_at": "2027-01-01T00:33:20Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.039473684210526,
+      "avg_tags_per_article": 2.0386697602474864,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1017,
+            "article_count": 1018,
             "category": "领域",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2584,
+      "total_articles": 2586,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1192,
       "total_tags": 186
     },
-    "total_articles": 2584,
+    "total_articles": 2586,
     "total_communities": 12,
     "total_links": 1302,
     "total_nodes": 255

@@ -29,7 +29,7 @@ external_url: http://arxiv.org/abs/2612.49152v1
 scenarios: ["AI 编程"]
 reading_hint: {"digest": "8163ab2008ed83b16f34ba6992aec64c08e5a1b8efc8efd07bebf89521ff57fd", "spans": [[525, 171]], "outline": {"method": [525, 171], "result": [1423, 169]}, "article": {"version": "source-article-v1", "spans": [[0, 199], [200, 178], [379, 145], [525, 171], [697, 259], [957, 222], [1180, 78], [1259, 163], [1423, 169]], "breaks": [2, 4, 6, 9], "relations": [[4, "method", 100, 12], [8, "method", 38, 7]], "perspective": {"key": "expert_consent", "rows": [4, 5], "digest": "5aad78697eab5052367f8704ede304df182a831c63265ec6a24ed6dc6aabff3f"}, "adapter": "105ea1038dd724636463545696d66e5c67001096ce485e90fd1467e1eeaefb18", "digest": "0552cad7eeee0f6c63a3889d6d99d34372b55bf4cf58f89c5fd7e8426f434fb2"}}
 parent_observation_id: null
-last_seen_at: 2026-12-31T10:49:54.426039Z
+last_seen_at: 2027-01-01T00:00:00Z
 ---
 
 ## 基本信息
