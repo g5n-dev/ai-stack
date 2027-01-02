@@ -1,5 +1,5 @@
 {
-  "active_count": 3520,
+  "active_count": 3523,
   "archived_count": 276,
   "complete_count": 124,
   "interpreted_brief_count": 434,
@@ -25718,6 +25718,12 @@
       ],
       "status": "source_brief"
     },
+    "posts/20270102-arxiv-lafree-world-model-label-free-pretraining-for-acti-2-602c1b67ca.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
     "posts/20270102-arxiv-sapience-a-hybrid-architecture-for-long-context-re-2-2b345482ee.md": {
       "reasons": [
         "concise_source_card"
@@ -25730,7 +25736,22 @@
       ],
       "status": "source_brief"
     },
+    "posts/20270102-blogs_podcasts-how-ai-agents-are-transforming-healthcare-dhruv-pa-1-6c6b4e4548.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief",
+      "warnings": [
+        "source_excerpt_truncated"
+      ]
+    },
     "posts/20270102-hacker_news-2026-in-llms-the-year-of-tools-in-a-loop-0-aafb8bd68d.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270102-hacker_news-detecting-speech-without-ai-in-just-18-kib-of-c-16-0869366599.md": {
       "reasons": [
         "concise_source_card"
       ],
@@ -25769,11 +25790,11 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2962,
-  "source_file_count": 3796,
-  "source_tree_sha256": "4169220411c4cc85f276230a5cdcfe43088b268df80a338c1cbe18e4d7b718f2",
-  "verified_provenance_count": 3520,
+  "source_brief_count": 2965,
+  "source_file_count": 3799,
+  "source_tree_sha256": "80c9b389514c237c8e6cbbf44849f638da49da713b5ef3c179b00d9e281b6e89",
+  "verified_provenance_count": 3523,
   "warning_counts": {
-    "source_excerpt_truncated": 865
+    "source_excerpt_truncated": 866
   }
 }
