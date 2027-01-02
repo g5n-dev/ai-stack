@@ -38,10 +38,10 @@
       "focus-shards/015-a246110afbc0.json",
       "focus-shards/016-966f7eaf54c0.json",
       "focus-shards/017-654af44c5c66.json",
-      "focus-shards/018-e3fe8caadc06.json",
+      "focus-shards/018-ab0e784e2ee4.json",
       "focus-shards/019-a3a6c7af6264.json",
       "focus-shards/020-24ef8ff71ff9.json",
-      "focus-shards/021-f23572093aca.json",
+      "focus-shards/021-d5e2f29d533e.json",
       "focus-shards/022-f03f00395ef3.json",
       "focus-shards/023-9d7fd4770f0b.json",
       "focus-shards/024-f9b15d46c361.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2027-01-02T03:30:44Z",
+  "generated_at": "2027-01-02T11:29:12Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -209,7 +209,7 @@
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.0408792903972235,
+      "avg_tags_per_article": 2.0408477842003854,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1022,
+            "article_count": 1024,
             "category": "领域",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -278,13 +278,13 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2593,
+      "total_articles": 2595,
       "total_concept_links": 0,
       "total_concepts": 0,
       "total_tag_links": 1213,
       "total_tags": 189
     },
-    "total_articles": 2593,
+    "total_articles": 2595,
     "total_communities": 12,
     "total_links": 1323,
     "total_nodes": 258

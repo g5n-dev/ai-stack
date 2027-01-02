@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2027-01-02T03:30:44Z",
+  "generated_at": "2027-01-02T11:29:12Z",
   "items": [
     {
-      "article_count": 1022,
+      "article_count": 1024,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,7 +25,7 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1713.2
+      "weighted_degree": 1715.2
     },
     {
       "article_count": 908,
@@ -171,7 +171,7 @@
       "weighted_degree": 164.6
     },
     {
-      "article_count": 106,
+      "article_count": 107,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 32,
@@ -181,7 +181,7 @@
       "legacy_id": "计算机视觉",
       "name": "计算机视觉",
       "rank": 13,
-      "weighted_degree": 160.2
+      "weighted_degree": 162.2
     },
     {
       "article_count": 53,
@@ -535,6 +535,19 @@
       "weighted_degree": 45
     },
     {
+      "article_count": 31,
+      "category": "模型",
+      "community_id": "community:tag:AI 编程",
+      "degree": 19,
+      "description": "学习环境随时间和动作发生的变化，用于预测后续状态或在模拟环境中评估计划。",
+      "id": "tag:世界模型",
+      "layer": "tag",
+      "legacy_id": "世界模型",
+      "name": "世界模型",
+      "rank": 41,
+      "weighted_degree": 43
+    },
+    {
       "article_count": 34,
       "category": "模型",
       "community_id": "community:tag:AI 编程",
@@ -544,21 +557,8 @@
       "layer": "tag",
       "legacy_id": "扩散模型",
       "name": "扩散模型",
-      "rank": 41,
-      "weighted_degree": 42.6
-    },
-    {
-      "article_count": 30,
-      "category": "模型",
-      "community_id": "community:tag:AI 编程",
-      "degree": 19,
-      "description": "学习环境随时间和动作发生的变化，用于预测后续状态或在模拟环境中评估计划。",
-      "id": "tag:世界模型",
-      "layer": "tag",
-      "legacy_id": "世界模型",
-      "name": "世界模型",
       "rank": 42,
-      "weighted_degree": 41
+      "weighted_degree": 42.6
     },
     {
       "article_count": 18,
@@ -1692,7 +1692,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1074,
+      "article_count": 1076,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1705,7 +1705,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1022,
+      "article_count": 1024,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -2056,7 +2056,7 @@
       "weighted_degree": 3.6
     },
     {
-      "article_count": 106,
+      "article_count": 107,
       "category": "vision",
       "community_id": null,
       "degree": 4,
@@ -3083,7 +3083,7 @@
       "weighted_degree": 1
     },
     {
-      "article_count": 106,
+      "article_count": 107,
       "category": "ai",
       "community_id": null,
       "degree": 1,

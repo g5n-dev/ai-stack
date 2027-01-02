@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T03:30:44Z",
+  "generated_at": "2027-01-02T11:29:12Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -701,7 +701,7 @@
       "strength": 1,
       "target": "tag:世界模型",
       "type": "cooccurrence",
-      "weight": 10
+      "weight": 11
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:代码审查",
@@ -957,7 +957,7 @@
       "strength": 1,
       "target": "tag:计算机视觉",
       "type": "cooccurrence",
-      "weight": 14
+      "weight": 15
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:语义缓存",
@@ -8413,7 +8413,7 @@
       "strength": 1,
       "target": "tag:计算机视觉",
       "type": "cooccurrence",
-      "weight": 6
+      "weight": 7
     },
     {
       "id": "edge:cooccurrence:tag:代码审查->tag:代码生成",
@@ -10092,7 +10092,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1022,
+      "article_count": 1024,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10106,7 +10106,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1713.2
+      "weighted_degree": 1715.2
     },
     {
       "article_count": 34,
@@ -12540,7 +12540,7 @@
       "weighted_degree": 36
     },
     {
-      "article_count": 30,
+      "article_count": 31,
       "category": "模型",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12552,9 +12552,9 @@
       "legacy_id": "世界模型",
       "level": 6,
       "name": "世界模型",
-      "rank": 42,
+      "rank": 41,
       "related_count": 19,
-      "weighted_degree": 41
+      "weighted_degree": 43
     },
     {
       "article_count": 25,
@@ -12739,7 +12739,7 @@
       "legacy_id": "扩散模型",
       "level": 6,
       "name": "扩散模型",
-      "rank": 41,
+      "rank": 42,
       "related_count": 16,
       "weighted_degree": 42.6
     },
@@ -13152,7 +13152,7 @@
       "weighted_degree": 5
     },
     {
-      "article_count": 106,
+      "article_count": 107,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -13166,7 +13166,7 @@
       "name": "计算机视觉",
       "rank": 13,
       "related_count": 30,
-      "weighted_degree": 160.2
+      "weighted_degree": 162.2
     },
     {
       "article_count": 3,
