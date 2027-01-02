@@ -1,5 +1,5 @@
 {
-  "Qwen":{"checked":"2027-01-01","retained":false,"cards":{
+  "Qwen":{"checked":"2027-01-02","retained":false,"cards":{
     "Qwen/CodeQwen1.5-7B":["other",false,"5ce5a1554e50a9e3bb236de7c0b8a2a1746186e4"],
     "Qwen/CodeQwen1.5-7B-AWQ":["other",false,"2d040d34b01dc102d5bd6d430efb3705b2d3de7f"],
     "Qwen/CodeQwen1.5-7B-Chat":["other",false,"7b0cc3380fe815e6f08fe2f80c03e05a8b1883d8"],
@@ -927,7 +927,7 @@
     "Qwen/WorldPM-72B-RLHFLow",
     "Qwen/WorldPM-72B-UltraFeedback"
   ]},
-  "deepseek-ai":{"checked":"2027-01-01","retained":false,"cards":{
+  "deepseek-ai":{"checked":"2027-01-02","retained":false,"cards":{
     "deepseek-ai/DeepSeek-Coder-V2-Base":["other",false,"37fd535b81922b9f67b37866899fdab3abde2390"],
     "deepseek-ai/DeepSeek-Coder-V2-Instruct":["other",false,"2453c79a2a0947968a054947b53daa598cb3be52"],
     "deepseek-ai/DeepSeek-Coder-V2-Instruct-0724":["other",false,"80378f79777fd4d713ecc3e387de5512d84f1b87"],
@@ -1144,7 +1144,7 @@
     "deepseek-ai/eagle3_qwen3_4b_ttt7",
     "deepseek-ai/eagle3_qwen3_8b_ttt7"
   ]},
-  "moonshotai":{"checked":"2027-01-01","retained":false,"cards":{
+  "moonshotai":{"checked":"2027-01-02","retained":false,"cards":{
     "moonshotai/Kimi-Audio-7B":["mit",false,"d90be7113cd5be6bcf54fae2aabcad060a23f6cf"],
     "moonshotai/Kimi-Audio-7B-Instruct":["mit",false,"9a82a84c37ad9eb1307fb6ed8d7b397862ef9e6b"],
     "moonshotai/Kimi-Dev-72B":["mit",false,"8791d7981945752a51f692d66f2bbfb3573c9722"],
@@ -1187,7 +1187,7 @@
     "moonshotai/Moonlight-16B-A3B",
     "moonshotai/Moonlight-16B-A3B-Instruct"
   ]},
-  "zai-org":{"checked":"2027-01-01","retained":false,"cards":{
+  "zai-org":{"checked":"2027-01-02","retained":false,"cards":{
     "zai-org/AutoGLM-Phone-9B":["mit",false,"66a46ea238158e5f71efc91928668e9c35b42247"],
     "zai-org/AutoGLM-Phone-9B-Multilingual":["mit",false,"832ab5e014b965268dafd944e64cbc8e4bade892"],
     "zai-org/BPO":["",false,"f7d01eb822d620d32aba78246f173619977b95ca"],
@@ -1482,7 +1482,7 @@
     "zai-org/webrl-llama-3.1-8b",
     "zai-org/webrl-orm-llama-3.1-8b"
   ]},
-  "MiniMaxAI":{"checked":"2027-01-01","retained":false,"cards":{
+  "MiniMaxAI":{"checked":"2027-01-02","retained":false,"cards":{
     "MiniMaxAI/MiniMax-H3":["other",false,"12253298adb81e36757eabebb81d2ba1c0cc70cc"],
     "MiniMaxAI/MiniMax-H3-Image-PE":["other",false,"35603d4b63949afa12cb098227fffefedf081afa"],
     "MiniMaxAI/MiniMax-M1-40k":["apache-2.0",false,"2d1d1c2f00c97fc1245bfce7648649b76e0a8e6e"],
@@ -1532,7 +1532,7 @@
     "MiniMaxAI/VTP-Large-f16d64",
     "MiniMaxAI/VTP-Small-f16d64"
   ]},
-  "tencent":{"checked":"2027-01-01","retained":false,"cards":{
+  "tencent":{"checked":"2027-01-02","retained":false,"cards":{
     "tencent/ContextPilot-14B":["other",false,"8eafd8356c5c5e713e92e623c8f1d346de6d0f95"],
     "tencent/ContextPilot-8B":["other",false,"595abeaed72e4a4d9da94d04917f0618989a5553"],
     "tencent/ContextPilot-E4B":["other",false,"a7ba41c18ddcd334f23f63ef7a608ca46bfe3aa4"],
@@ -1686,7 +1686,7 @@
     "tencent/WeDLM-7B-Instruct":["apache-2.0",false,"dc2980f8cc749f1589a494420d3dc97134cde2e5"],
     "tencent/WeDLM-8B-Base":["apache-2.0",false,"5b429a84b8277e85a39e98cc30aa6cf36771cbf2"],
     "tencent/WeDLM-8B-Instruct":["apache-2.0",false,"c1e0373ec7e11bc27321a548ea54ea9728b0d9c0"],
-    "tencent/WeMM-Decision-27B":["apache-2.0","manual","8186817e45a479c4d10e3933e35efdb7f12a3220"],
+    "tencent/WeMM-Decision-27B":["apache-2.0","manual","61ca249705f6430024c75ae3fb3d79e927b3bf0c"],
     "tencent/WeMM-Decision-35B-A3B":["apache-2.0","manual","0879af1a9aa4531d5c5cf6c54c6d5d0b27c8b783"],
     "tencent/WeMM-Decision-4B":["apache-2.0","manual","284215db44620a79bece52ef96b228d7a4d91497"],
     "tencent/WeMM-Decision-9B":["apache-2.0","manual","35baacf631a55c750fd425391c2ccd289643c308"],
@@ -2055,7 +2055,7 @@
     "tencent/Youtu-VL-4B-Instruct",
     "tencent/Youtu-VL-A4B-Base"
   ]},
-  "ByteDance-Seed":{"checked":"2027-01-01","retained":false,"cards":{
+  "ByteDance-Seed":{"checked":"2027-01-02","retained":false,"cards":{
     "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-14B":["apache-2.0",false,"acb9d12873df947eb9370008000e3a3df525304d"],
     "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-3B":["other",false,"ee0af65585aef7f55056e7abed1dd080b20d2822"],
     "ByteDance-Seed/AHN-DN-for-Qwen-2.5-Instruct-7B":["apache-2.0",false,"1bb03652e6a2331d9dbaa7710709fe2d6f88fcc5"],
@@ -2163,7 +2163,7 @@
     "ByteDance-Seed/cryofm-v2",
     "ByteDance-Seed/cudaLLM-8B"
   ]},
-  "XiaomiMiMo":{"checked":"2027-01-01","retained":false,"cards":{
+  "XiaomiMiMo":{"checked":"2027-01-02","retained":false,"cards":{
     "XiaomiMiMo/MiMo-7B-Base":["mit",false,"c47ff18753ada0c9e0c8c0dfe73233d75c4f77aa"],
     "XiaomiMiMo/MiMo-7B-MTPs":["mit",false,"6364c95d3455097dcd94f44c289190bf88f7c4a8"],
     "XiaomiMiMo/MiMo-7B-RL":["mit",false,"732bc55e9159c2f11dd049a700af0a3dbf916668"],
@@ -2226,7 +2226,7 @@
     "XiaomiMiMo/MiMo-VL-7B-SFT-2508",
     "XiaomiMiMo/MiMo-VL-7B-SFT-GGUF"
   ]},
-  "baidu":{"checked":"2027-01-01","retained":false,"cards":{
+  "baidu":{"checked":"2027-01-02","retained":false,"cards":{
     "baidu/ERNIE-4.5-0.3B-Base-PT":["apache-2.0",false,"2d64320bf1b5b97f19a7eccf221fedb57e7ec02a"],
     "baidu/ERNIE-4.5-0.3B-Base-Paddle":["apache-2.0",false,"5c530416acaea5a2f41d4adc738c825a77936fb2"],
     "baidu/ERNIE-4.5-0.3B-PT":["apache-2.0",false,"b565cf6caebdb7a1eadf00100857b1ed5e044f12"],
@@ -2311,7 +2311,7 @@
     "baidu/Unlimited-OCR-2",
     "baidu/Unlimited-SVG"
   ]},
-  "meta-llama":{"checked":"2027-01-01","retained":false,"cards":{
+  "meta-llama":{"checked":"2027-01-02","retained":false,"cards":{
     "meta-llama/CodeLlama-13b-Instruct-hf":["llama2","manual","c24689b733f841ab1a6cce35bccb729f3f7b23fd"],
     "meta-llama/CodeLlama-13b-Python-hf":["llama2","manual","c5d87c656d73f4be12d6e0886ce10661ad32669b"],
     "meta-llama/CodeLlama-13b-hf":["llama2","manual","bed8c603d9ad262851259de64609337fea3b620d"],
@@ -2438,7 +2438,7 @@
     "meta-llama/Meta-Llama-Guard-2-8B",
     "meta-llama/Prompt-Guard-86M"
   ]},
-  "mistralai":{"checked":"2027-01-01","retained":false,"cards":{
+  "mistralai":{"checked":"2027-01-02","retained":false,"cards":{
     "mistralai/Codestral-22B-v0.1":["other",false,"28b1c1a51dabe9d86ca8c41420ada1984632498f"],
     "mistralai/Devstral-2-123B-Instruct-2512":["other",false,"9e1ea36ef022e0eeee598f0edbd27a54b8e09334"],
     "mistralai/Devstral-Small-2-24B-Instruct-2512":["apache-2.0",false,"d9ff3a2e073c5593f4d4fef4513eb067e862839f"],
@@ -2594,7 +2594,7 @@
     "mistralai/Voxtral-Mini-4B-Realtime-Arabic",
     "mistralai/Voxtral-Small-24B-2507"
   ]},
-  "google":{"checked":"2027-01-01","retained":false,"cards":{
+  "google":{"checked":"2027-01-02","retained":false,"cards":{
     "google/DiarizationLM-13b-Fisher-v1":["llama2",false,"a39f66ac61a55526921de54e9e204ff983ea835d"],
     "google/DiarizationLM-8b-Fisher-v1":["llama3",false,"4315b6bdf038ab5440d52b9e9607b3e08b30cb34"],
     "google/DiarizationLM-8b-Fisher-v2":["llama3",false,"668ce4eda93af6333c69aaf65d5bb1f3ac1d1433"],
@@ -4648,7 +4648,7 @@
     "google/xtr-base-en",
     "google/xtr-base-multilingual"
   ]},
-  "microsoft":{"checked":"2027-01-01","retained":false,"cards":{
+  "microsoft":{"checked":"2027-01-02","retained":false,"cards":{
     "microsoft/AesCode-32B":["apache-2.0",false,"3f9157f331c574b470149ddd88e67d5bd13481f8"],
     "microsoft/AesCode-8B":["apache-2.0",false,"cfe1f698e09b8e7a009901ca700c765e25240af6"],
     "microsoft/Aion-1.0-Instruct-2.3B":["mit",false,"f0323e118c5b811e53e48601a887d40d00e4acf9"],
@@ -5681,9 +5681,10 @@
     "microsoft/xtremedistil-l6-h256-uncased",
     "microsoft/xtremedistil-l6-h384-uncased"
   ]},
-  "nvidia":{"checked":"2027-01-01","retained":false,"cards":{
+  "nvidia":{"checked":"2027-01-02","retained":false,"cards":{
     "nvidia/AMPLIFY_120M":["mit",false,"531b0494f17ef826780e9994587f5a7ec3795f4b"],
     "nvidia/AMPLIFY_350M":["mit",false,"039e602b1d61f7dea64eae3b25f35e497af6298c"],
+    "nvidia/ASTER":["openmdw-1.1",false,"e4c6fa77b57f2635a0601795de02d7bffb073e13"],
     "nvidia/AceInstruct-1.5B":["cc-by-nc-4.0",false,"1e3d02075fcf988407b436eb5c10a407be86c71f"],
     "nvidia/AceInstruct-72B":["cc-by-nc-4.0",false,"3c5c88ea8ab5d5067e23a482cc26014a0d23e848"],
     "nvidia/AceInstruct-7B":["cc-by-nc-4.0",false,"3bbb14f63afd2dc890c7932bfffb4f6dc3bfa1e8"],
@@ -7486,7 +7487,7 @@
     "nvidia/video-to-data-GR00T-N1.7-finetuned-tissue-box-lift",
     "nvidia/xmgn_drivaerml_surface"
   ]},
-  "openai":{"checked":"2027-01-01","retained":false,"cards":{
+  "openai":{"checked":"2027-01-02","retained":false,"cards":{
     "openai/circuit-sparsity":["apache-2.0",false,"ebf2603cfe24e5c09e31169d9e34a9fd3d15230c"],
     "openai/clip-vit-base-patch16":["",false,"57c216476eefef5ab752ec549e440a49ae4ae5f3"],
     "openai/clip-vit-base-patch32":["",false,"3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"],
@@ -7559,7 +7560,7 @@
     "openai/whisper-tiny",
     "openai/whisper-tiny.en"
   ]},
-  "apple":{"checked":"2027-01-01","retained":false,"cards":{
+  "apple":{"checked":"2027-01-02","retained":false,"cards":{
     "apple/AIM-1B":["apple-amlr",false,"96303dec7bc0cc7a529a91f564cbb4279e974161"],
     "apple/AIM-3B":["apple-amlr",false,"8bbe510d49588cea80bb657fd479850377e64eb6"],
     "apple/AIM-600M":["apple-amlr",false,"9831bd4c2e8072f2f8f0e89cc10564a33f74de9a"],
@@ -7801,7 +7802,7 @@
     "apple/simplefold2_confidence",
     "apple/starflow"
   ]},
-  "facebook":{"checked":"2027-01-01","retained":false,"cards":{
+  "facebook":{"checked":"2027-01-02","retained":false,"cards":{
     "facebook/3d-jepa":["cc-by-nc-4.0",false,"1963a028d85c40fff51dc390716f4cdcb9b08fa6"],
     "facebook/DepthLM":["other","manual","fbf3b975e47f6a2465ce723bcef71a35572d3084"],
     "facebook/FairBERTa":["mit",false,"c2f9b040497ef2ff2ed90ffb5daf01d1fe4a509e"],
@@ -12227,7 +12228,7 @@
     "facebook/xmod-large-prenorm",
     "facebook/zeyuan-test"
   ]},
-  "allenai":{"checked":"2027-01-01","retained":false,"cards":{
+  "allenai":{"checked":"2027-01-02","retained":false,"cards":{
     "allenai/AstaBrief_8B":["apache-2.0",false,"6a34f54dcd7887b790a570249b4a2a2fe81c6694"],
     "allenai/AstaBrief_8B_SFT":["apache-2.0",false,"d2d57580d2255422a4c1e4ca4efb6b169a134351"],
     "allenai/BAR-2x7B-Base":["apache-2.0",false,"80987e28715dd704a52e308225e12142d749dae1"],
@@ -14144,7 +14145,7 @@
     "allenai/wmt19-de-en-6-6-base",
     "allenai/wmt19-de-en-6-6-big"
   ]},
-  "ibm-granite":{"checked":"2027-01-01","retained":false,"cards":{
+  "ibm-granite":{"checked":"2027-01-02","retained":false,"cards":{
     "ibm-granite/GneissWeb.7B_ablation_model_on_350B_FineWeb.Edu.seed1":["apache-2.0",false,"3b2b258a02a6af57062ac4461901cb4a9d76cd16"],
     "ibm-granite/GneissWeb.7B_ablation_model_on_350B_FineWeb.Edu.seed2":["apache-2.0",false,"3f00ad4ed2bd6077ff9bebcb31f3e491b40f2818"],
     "ibm-granite/GneissWeb.7B_ablation_model_on_350B_FineWeb.Edu.seed3":["apache-2.0",false,"97dbca36e6262a8b2d7160ecdc7c656704551f0c"],
@@ -14632,7 +14633,7 @@
     "ibm-granite/granitelib-rag-r1.0",
     "ibm-granite/rag-intrinsics-lib"
   ]},
-  "CohereLabs":{"checked":"2027-01-01","retained":false,"cards":{
+  "CohereLabs":{"checked":"2027-01-02","retained":false,"cards":{
     "CohereLabs/North-Micro-Vision-Instruct":["apache-2.0",false,"fa548d9aa62c1220bfd21fc6cfc465f1bd2a1a40"],
     "CohereLabs/North-Mini-Code-1.0":["apache-2.0",false,"d11e61a842617a22dc328552fa5bb86231ee4f37"],
     "CohereLabs/North-Mini-Code-1.0-dspark":["apache-2.0",false,"a6a62fff9be9ba5b28e9ec5f21c3266d25330550"],
@@ -14744,7 +14745,7 @@
     "CohereLabs/tiny-aya-water",
     "CohereLabs/tiny-aya-water-GGUF"
   ]},
-  "internlm":{"checked":"2027-01-01","retained":false,"cards":{
+  "internlm":{"checked":"2027-01-02","retained":false,"cards":{
     "internlm/AdvancedMathBench-AutoVerifier":["",false,"7fc819b608f1ba6abf26c9e4d3831e744e3dc7cd"],
     "internlm/Agent-FLAN-7b":["apache-2.0",false,"4d0524c6cb142e18ec6d12156e85f5908e005db4"],
     "internlm/AlchemistCoder-CL-7B":["apache-2.0",false,"b94fa64b45503c7870ce1228adb1866738f13eb5"],
@@ -15064,7 +15065,7 @@
     "internlm/internlm3-8b-instruct-smoothquant-fp8",
     "internlm/internlm3-8b-instruct-smoothquant-int8"
   ]},
-  "01-ai":{"checked":"2027-01-01","retained":false,"cards":{
+  "01-ai":{"checked":"2027-01-02","retained":false,"cards":{
     "01-ai/Yi-1.5-34B":["apache-2.0",false,"58a29f6dca2a4eda38821c086c29c1906114aabb"],
     "01-ai/Yi-1.5-34B-32K":["apache-2.0",false,"05a747585797c119aca9c49965003e99e9490b60"],
     "01-ai/Yi-1.5-34B-Chat":["apache-2.0",false,"fa4ffba162f20948bf77c2a30eca952bf0812b7f"],
@@ -15123,7 +15124,7 @@
     "01-ai/Yi-VL-34B",
     "01-ai/Yi-VL-6B"
   ]},
-  "baichuan-inc":{"checked":"2027-01-01","retained":false,"cards":{
+  "baichuan-inc":{"checked":"2027-01-02","retained":false,"cards":{
     "baichuan-inc/Baichuan-13B-Base":["",false,"0ef0739c7bdd34df954003ef76d80f3dabca2ff9"],
     "baichuan-inc/Baichuan-13B-Chat":["",false,"e3e1498bb6b7fb0bcb5a65679c09b862d7c29301"],
     "baichuan-inc/Baichuan-7B":["",false,"5d86e56a58fe4a5b3292cd9bb7468afef6f93eab"],
@@ -15175,7 +15176,7 @@
     "baichuan-inc/BaichuanMed-OCR-72B",
     "baichuan-inc/BaichuanMed-OCR-7B"
   ]},
-  "stepfun-ai":{"checked":"2027-01-01","retained":false,"cards":{
+  "stepfun-ai":{"checked":"2027-01-02","retained":false,"cards":{
     "stepfun-ai/GELab-Zero-4B-preview":["apache-2.0",false,"838a527e40fe9c49f76f4e7d483d75de48de23e7"],
     "stepfun-ai/GOT-OCR-2.0-hf":["apache-2.0",false,"d3017ef2c2c1395888c8d635c5e0508bcb0ac78d"],
     "stepfun-ai/GOT-OCR2_0":["apache-2.0",false,"979938bf89ccdc949c0131ddd3841e24578a4742"],
@@ -15280,7 +15281,7 @@
     "stepfun-ai/stepvideo-t2v-turbo",
     "stepfun-ai/stepvideo-ti2v"
   ]},
-  "OpenGVLab":{"checked":"2027-01-01","retained":false,"cards":{
+  "OpenGVLab":{"checked":"2027-01-02","retained":false,"cards":{
     "OpenGVLab/ASM-FT":["apache-2.0",false,"283e92c0bc4286bf49ff51a00de0b2f5a0fc282a"],
     "OpenGVLab/ASM-Pretrain":["apache-2.0",false,"fe6ffed4d0aabdd38ea9a6243526f527739f4dad"],
     "OpenGVLab/ASMv2":["apache-2.0",false,"dc06175574bb8a3bc33f2441e760437f88be1113"],
@@ -15812,7 +15813,7 @@
     "OpenGVLab/stage2-UMT-Qwen2_5_7B_1m-tome16_mlp",
     "OpenGVLab/videochat2"
   ]},
-  "Wan-AI":{"checked":"2027-01-01","retained":false,"cards":{
+  "Wan-AI":{"checked":"2027-01-02","retained":false,"cards":{
     "Wan-AI/Wan2.1-FLF2V-14B-720P":["apache-2.0",false,"c8db168d95d3ebeb63430b3b6d264885cb8a0df3"],
     "Wan-AI/Wan2.1-FLF2V-14B-720P-diffusers":["apache-2.0",false,"17c30769b1e0b5dcaa1799b117bf20a9c31f59d7"],
     "Wan-AI/Wan2.1-I2V-14B-480P":["apache-2.0",false,"6b73f84e66371cdfe870c72acd6826e1d61cf279"],
@@ -15864,7 +15865,7 @@
     "Wan-AI/Wan2.2-TI2V-5B",
     "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
   ]},
-  "FunAudioLLM":{"checked":"2027-01-01","retained":false,"cards":{
+  "FunAudioLLM":{"checked":"2027-01-02","retained":false,"cards":{
     "FunAudioLLM/Fun-ASR-Nano-2512-GGUF":["other",false,"7e2d2983037df4c666c513b4cc58f833a767b6f1"],
     "FunAudioLLM/Fun-ASR-Nano-2512-hf":["apache-2.0",false,"418ca82f6ae519ef4d16e0510252dfb65923c5e2"],
     "FunAudioLLM/Fun-ASR-Nano-2512-vllm":["apache-2.0",false,"b96813cc2739b9715dfdd9ec7f79f486d3c682dd"],
@@ -15912,7 +15913,7 @@
     "FunAudioLLM/ThinkSound",
     "FunAudioLLM/fsmn-vad-GGUF"
   ]},
-  "fishaudio":{"checked":"2027-01-01","retained":false,"cards":{
+  "fishaudio":{"checked":"2027-01-02","retained":false,"cards":{
     "fishaudio/drama-3":["other",false,"9718202c34c295af2c12a665b715f2669797a2c3"],
     "fishaudio/drama-3-int4":["other",false,"a6f588691a13b6607cb09f9800556487ab7aa0fe"],
     "fishaudio/realtime1-mini-atd":["other",false,"b7cab5a63786c04922603a924af77d9888cb0bed"],
@@ -15933,7 +15934,7 @@
     "fishaudio/s2-pro",
     "fishaudio/speech-lm-v1"
   ]},
-  "nari-labs":{"checked":"2027-01-01","retained":false,"cards":{
+  "nari-labs":{"checked":"2027-01-02","retained":false,"cards":{
     "nari-labs/Dia-1.6B":["apache-2.0",false,"257bc72f9b78182ccc6fa07675a9ae4c1a44e2cd"],
     "nari-labs/Dia-1.6B-0626":["apache-2.0",false,"ef2795fcc29c5abe6ffc91fd33808588b49bbc66"],
     "nari-labs/Dia2-1B":["apache-2.0",false,"00042629c61c3268a6473552c911966ec7a5a450"],
@@ -15948,7 +15949,7 @@
     "nari-labs/Qwen3.8-27B-NariQ-GGUF",
     "nari-labs/Qwen4-35B-A3B-NariQ-GGUF"
   ]},
-  "stabilityai":{"checked":"2027-01-01","retained":false,"cards":{
+  "stabilityai":{"checked":"2027-01-02","retained":false,"cards":{
     "stabilityai/SAME-L":["other",false,"54b0fe9c9fc27aa1d5eac36402788efea15f73eb"],
     "stabilityai/SAME-S":["other",false,"63a63b7193ee9b6ee9836776c5f3c52a2f9600df"],
     "stabilityai/StableBeluga-13B":["",false,"36017a6c6bc47d41cc0572aeba36ad840f0237f8"],
@@ -16154,7 +16155,7 @@
     "stabilityai/sv4d2.0",
     "stabilityai/tiny-random-stablelm-2"
   ]},
-  "black-forest-labs":{"checked":"2027-01-01","retained":false,"cards":{
+  "black-forest-labs":{"checked":"2027-01-02","retained":false,"cards":{
     "black-forest-labs/FLUX.1-Canny-dev":["other","auto","bb3be1ece3394e7e5aefb4639a1f05860b050f6c"],
     "black-forest-labs/FLUX.1-Depth-dev":["other","auto","2bac885524b51f94bb794a31d9fba21d4c64e409"],
     "black-forest-labs/FLUX.1-Fill-dev":["other","auto","7326a96224b2513681b5d97281c83af967926bb6"],
@@ -16221,7 +16222,7 @@
     "black-forest-labs/flux-3-image-klein-pup",
     "black-forest-labs/hf-spaces-moderation-client"
   ]},
-  "Lightricks":{"checked":"2027-01-01","retained":false,"cards":{
+  "Lightricks":{"checked":"2027-01-02","retained":false,"cards":{
     "Lightricks/LTX-2":["other",false,"64f65d09e0b76c96202b5bc09997673184cf9b5d"],
     "Lightricks/LTX-2.5-Diffusers":["other","auto","6c8059af7e66620e0c6bab3237cd591e2fdf61b7"],
     "Lightricks/LTX-Video":["other",false,"8984fa25007f376c1a299016d0957a37a2f797bb"],
@@ -16306,7 +16307,7 @@
     "Lightricks/gemma-3-12b-it-qat-q4_0-unquantized",
     "Lightricks/ltxv-spatial-upscaler-0.9.7"
   ]},
-  "HuggingFaceTB":{"checked":"2027-01-01","retained":false,"cards":{
+  "HuggingFaceTB":{"checked":"2027-01-02","retained":false,"cards":{
     "HuggingFaceTB/FineMath-Llama-3B":["apache-2.0",false,"00337b07f25b82ff07eb264cddc45fb7a6a7c02c"],
     "HuggingFaceTB/SmolLM-1.7B":["apache-2.0",false,"d7449ff7241c863f3e8accc475155f0f97afa011"],
     "HuggingFaceTB/SmolLM-1.7B-Instruct":["apache-2.0",false,"e2384271b5d41e07894985d994ff4c24e8e2d106"],
@@ -16464,7 +16465,7 @@
     "HuggingFaceTB/stack-edu-classifier-swift",
     "HuggingFaceTB/stack-edu-classifier-typescript"
   ]},
-  "BAAI":{"checked":"2027-01-01","retained":false,"cards":{
+  "BAAI":{"checked":"2027-01-02","retained":false,"cards":{
     "BAAI/AREX-2":["apache-2.0",false,"d4e3502f92d9e889031c2d04e387ab2eb3520268"],
     "BAAI/AREX-Base":["apache-2.0",false,"970a327905790affc6153b3012b7b04ccf1ac540"],
     "BAAI/AREX-Turbo":["apache-2.0",false,"e455a798e6780f7a1e815c16d6041e495fa2f9e8"],
@@ -16821,7 +16822,7 @@
     "BAAI/seggpt-vit-large",
     "BAAI/tokenize-anything"
   ]},
-  "ByteDance":{"checked":"2027-01-01","retained":false,"cards":{
+  "ByteDance":{"checked":"2027-01-02","retained":false,"cards":{
     "ByteDance/Bernini-R-1.3B-Diffusers":["apache-2.0",false,"ff4c5d4d2d31365c2ffeb30e9753065ee18f58ce"],
     "ByteDance/Bernini-R-Diffusers":["apache-2.0",false,"de8c4621d3ac75cc33efe3db8deaed2023e9ac8c"],
     "ByteDance/ContentV-8B":["apache-2.0",false,"40c0e022a2b997448a6a7f89c67df735b540e3e6"],
@@ -16909,13 +16910,13 @@
     "ByteDance/sd2.1-base-zsnr-laionaes6-perceptual",
     "ByteDance/shot2story"
   ]},
-  "hexgrad":{"checked":"2027-01-01","retained":false,"items":[
+  "hexgrad":{"checked":"2027-01-02","retained":false,"items":[
     "hexgrad/Kokoro-82M",
     "hexgrad/Kokoro-82M-v1.1-zh",
     "hexgrad/kLegacy",
     "hexgrad/styletts2"
   ]},
-  "IndexTeam":{"checked":"2027-01-01","retained":false,"cards":{
+  "IndexTeam":{"checked":"2027-01-02","retained":false,"cards":{
     "IndexTeam/Index-1.9B":["other",false,"d4739c4b02af9df25eb6ef077df81e3e4df91eae"],
     "IndexTeam/Index-1.9B-32K":["other",false,"be973da24f146c6afbb502ef72655d8983f4b9f5"],
     "IndexTeam/Index-1.9B-Character":["other",false,"5d9e9b693781ead815b4099471c31b67ae78722b"],
@@ -17038,7 +17039,7 @@
     "IndexTeam/IndexTTS-2.5",
     "IndexTeam/MEDEA"
   ]},
-  "inclusionAI":{"checked":"2027-01-01","retained":false,"cards":{
+  "inclusionAI":{"checked":"2027-01-02","retained":false,"cards":{
     "inclusionAI/ARGenSeg-8B":["mit",false,"2b3ed4f441e6cb22527ab4c3a68558c841555bb2"],
     "inclusionAI/AReaL-1.5B-Preview-Stage-1":["apache-2.0","auto","e181031e810b3206779d54020d14aef6511a54c8"],
     "inclusionAI/AReaL-1.5B-Preview-Stage-2":["apache-2.0",false,"d2891a8b7ac6c9bb1925a91c458f9a9b3dd4706e"],
@@ -17272,13 +17273,13 @@
     "inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1":["apache-2.0",false,"9ac77592db76ca1e07099183fea1820a9a2367b7"],
     "inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1":["apache-2.0",false,"783a2e09be443d3c1979e21b666231f3fae9beb6"],
     "inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1":["apache-2.0",false,"15745be557218342e925395200c48ee39b5e259f"],
-    "inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1":["other",false,"4daa1875255fea66a713e01956c96be894805769"],
-    "inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1":["other",false,"4a22c8c76a981751ef3ceb3e7531321d3a0744f2"],
+    "inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1":["other",false,"b2eef7f8365836e406c727d3497809f32606ede7"],
+    "inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1":["other",false,"c6c2164a0a9d90fa4400b723308405d50d5d4128"],
     "inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1":["apache-2.0",false,"a2b2072492233a459be65f279351bd1110470a0f"],
-    "inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1":["apache-2.0",false,"851571d29b613d009429e1a3a25fcab59dac11f1"],
+    "inclusionAI/Uni-Merge-Qwen3.5-9B-Embodied-9in1":["apache-2.0",false,"28daf64d762b15cc402a33f307be86cfac0aca01"],
     "inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1":["apache-2.0",false,"4333adf66573d4010a9ef2e5d5f164a947b1a7d5"],
     "inclusionAI/Uni-Merge-Qwen3.8-27B-General-10in1":["apache-2.0",false,"0503bfca9f43710273b894d70b075db6393f03f7"],
-    "inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1":["apache-2.0",false,"9b5786bb4c5edfbf982b7cab5d3e2f7ae086ff9e"],
+    "inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1":["apache-2.0",false,"e6520339dac515fc99004f803bed948eb39b83e6"],
     "inclusionAI/V2P-7B":["apache-2.0",false,"bbb453a571bd9279efc01a3d87023565d4f1a194"],
     "inclusionAI/VISTA-4B":["apache-2.0",false,"5cccfeaec3d11cfcfdac4358ac007d0c72715053"],
     "inclusionAI/VISTA-9B":["apache-2.0",false,"a4e30d1aaea578a8afdfa987b2b92aec6fa8d633"],
@@ -17606,7 +17607,7 @@
     "inclusionAI/gpt-oss-20b-singprobe",
     "inclusionAI/invoker-render-1.0"
   ]},
-  "TencentARC":{"checked":"2027-01-01","retained":false,"cards":{
+  "TencentARC":{"checked":"2027-01-02","retained":false,"cards":{
     "TencentARC/ARC-Hunyuan-Video-7B":["",false,"bd69a21469878a3b9491635524b65075ed7b532d"],
     "TencentARC/ARC-Qwen-Video-7B":["apache-2.0",false,"57cc8c8e4f8f1b277149136f3930c4d58a2e7d84"],
     "TencentARC/ARC-Qwen-Video-7B-Narrator":["apache-2.0",false,"1b14d12fac795617d51cd972496c08d0a1d44133"],
@@ -17740,7 +17741,7 @@
     "TencentARC/t2iadapter_sketch_sd15v2",
     "TencentARC/t2iadapter_zoedepth_sd15v1"
   ]},
-  "openbmb":{"checked":"2027-01-01","retained":false,"cards":{
+  "openbmb":{"checked":"2027-01-02","retained":false,"cards":{
     "openbmb/AgentCPM-Explore":["apache-2.0",false,"f528bbb55317bd291387ba3347551dd3414e698e"],
     "openbmb/AgentCPM-Explore-GGUF":["apache-2.0",false,"c26ad80fe03b93ff43c4d54f7d5710b4ccd24190"],
     "openbmb/AgentCPM-GUI":["apache-2.0",false,"433b33feda9fed1e13b509cfd65d73f0a3fc4dff"],
@@ -18168,7 +18169,7 @@
     "openbmb/cpm-bee-5b",
     "openbmb/minicpm-dpo-bf16-ggml-model-q4_0"
   ]},
-  "perplexity-ai":{"checked":"2027-01-01","retained":false,"cards":{
+  "perplexity-ai":{"checked":"2027-01-02","retained":false,"cards":{
     "perplexity-ai/PII-Tracer":["mit",false,"d25c16f2e57e321f6d2527715c01df9112f956f5"],
     "perplexity-ai/PII-Tracer-GGUF":["mit",false,"79277a185c6d0a93ab29448e6981ebc722839c2c"],
     "perplexity-ai/PII-Tracer-vLLM":["mit",false,"9f34cd1f5010a1de5a7b464eaf3c3a39db01b15a"],
@@ -18232,7 +18233,7 @@
     "perplexity-ai/pplx-pii-masking-vllm",
     "perplexity-ai/pplx-qwen-3-8-27b-dflash2-20260819"
   ]},
-  "NousResearch":{"checked":"2027-01-01","retained":false,"cards":{
+  "NousResearch":{"checked":"2027-01-02","retained":false,"cards":{
     "NousResearch/Arete-27B":["apache-2.0",false,"108f0afbdcfaa1ceeda4a635004304dfff6d4da2"],
     "NousResearch/CodeLlama-13b-Instruct-hf-flash":["",false,"2464f1cab8e3ccf34bb0983d48a0855a137f86d5"],
     "NousResearch/CodeLlama-13b-hf":["",false,"b7cfbbce945b966607d15ae275704922a6d04afc"],
@@ -18477,7 +18478,7 @@
     "NousResearch/moe-10b-a1b-8k-wsd-lr3e4-1t",
     "NousResearch/nomos-1"
   ]},
-  "Skywork":{"checked":"2027-01-01","retained":false,"cards":{
+  "Skywork":{"checked":"2027-01-02","retained":false,"cards":{
     "Skywork/MindLink-32B-0801":["apache-2.0",false,"1c102e4027b8f9788bec9587c4a78da8150639ba"],
     "Skywork/MindLink-72B-0801":["apache-2.0",false,"d7d8b63c5e98d338af55e47f1c62d28a2ed19d51"],
     "Skywork/SkyCaptioner-V1":["apache-2.0",false,"7a3e487b2fc160ba9abf8f9133be039e5da52b7f"],
@@ -18625,14 +18626,14 @@
     "Skywork/Unipic3-DMD",
     "Skywork/Unipic3_cm"
   ]},
-  "xai-org":{"checked":"2027-01-01","retained":false,"cards":{
+  "xai-org":{"checked":"2027-01-02","retained":false,"cards":{
     "xai-org/grok-1":["apache-2.0",false,"5de83eb225f49624b424f1c8aa74f96983b5885c"],
     "xai-org/grok-2":["",false,"daf4395a80ad177386cfe39641b64fc12b1d70ed"]
   },"items":[
     "xai-org/grok-1",
     "xai-org/grok-2"
   ]},
-  "OpenRouter":{"checked":"2027-01-01","retained":false,"items":[
+  "OpenRouter":{"checked":"2027-01-02","retained":false,"items":[
     {"id":"aion-labs/aion-2.0","context":131072,"input":0.8,"output":1.6,"open_weight":false},
     {"id":"aion-labs/aion-3.0","context":131072,"input":3.0,"output":6.0,"open_weight":false},
     {"id":"aion-labs/aion-3.0-mini","context":131072,"input":0.7,"output":1.4,"open_weight":false},
@@ -18709,11 +18710,11 @@
     {"id":"deepseek/deepseek-v4-flash-vision-exp","context":1048576,"input":0.2156,"output":0.6468,"open_weight":true},
     {"id":"deepseek/deepseek-v4-pro","context":1048576,"input":1.3,"output":2.6,"open_weight":true},
     {"id":"deepseek/deepseek-v4-pro-0813","context":1048576,"input":1.32,"output":3.96,"open_weight":true},
-    {"id":"deepseek/deepseek-v4.1-flash","context":1048576,"input":0.13,"output":0.59,"open_weight":true},
+    {"id":"deepseek/deepseek-v4.1-flash","context":1048576,"input":0.05,"output":0.24,"open_weight":true},
     {"id":"deepseek/deepseek-v4.1-flash-1017","context":1048576,"input":0.04,"output":0.3,"open_weight":true},
     {"id":"deepseek/deepseek-v4.1-flash-1017:batch","context":1048576,"input":0.035,"output":0.149,"open_weight":true},
     {"id":"deepseek/deepseek-v4.1-flash-1017:tee","context":1048576,"input":0.3,"output":1.2,"open_weight":true},
-    {"id":"deepseek/deepseek-v4.1-flash-1214","context":1048576,"input":0.03,"output":0.12,"open_weight":true},
+    {"id":"deepseek/deepseek-v4.1-flash-1214","context":1048576,"input":0.15,"output":0.6,"tiered":true,"open_weight":true},
     {"id":"deepseek/deepseek-v4.1-flash-1214:batch","context":1048576,"input":0.05,"output":0.15,"open_weight":true},
     {"id":"deepseek/deepseek-v4.1-flash-1214:tee","context":1048576,"input":0.21,"output":1.1,"open_weight":true},
     {"id":"deepseek/deepseek-v4.1-flash:batch","context":1048576,"input":0.05,"output":0.15,"open_weight":true},
@@ -18762,7 +18763,7 @@
     {"id":"google/gemma-3-12b-it","context":131072,"input":0.05,"output":0.15,"open_weight":true},
     {"id":"google/gemma-3-27b-it","context":131072,"input":0.08,"output":0.45,"open_weight":true},
     {"id":"google/gemma-3-4b-it","context":131072,"input":0.04,"output":0.05,"open_weight":true},
-    {"id":"google/gemma-4-26b-a4b-it","context":262144,"input":0.0455,"output":0.221,"open_weight":true},
+    {"id":"google/gemma-4-26b-a4b-it","context":262144,"input":0.032878,"output":0.120553,"open_weight":true},
     {"id":"google/gemma-4-26b-a4b-it:free","context":262144,"input":0.0,"output":0.0,"open_weight":true},
     {"id":"google/gemma-4-26b-a4b-it:tee","context":262144,"input":0.032,"output":0.117,"open_weight":true},
     {"id":"google/gemma-4-31b-it","context":262144,"input":0.059,"output":0.098,"open_weight":true},
@@ -18812,8 +18813,8 @@
     {"id":"mistralai/ministral-3b-2512","context":131072,"input":0.1,"output":0.1,"open_weight":true},
     {"id":"mistralai/ministral-8b-2512","context":262144,"input":0.15,"output":0.15,"open_weight":true},
     {"id":"mistralai/ministral-8b-2512:batch","context":262144,"input":0.075,"output":0.075,"open_weight":true},
-    {"id":"mistralai/mistral-5-flash","context":1048576,"input":0.084,"output":0.24,"open_weight":true},
-    {"id":"mistralai/mistral-5-nano","context":1048576,"input":0.042,"output":0.12,"open_weight":true},
+    {"id":"mistralai/mistral-5-flash","context":1048576,"input":0.168,"output":0.48,"open_weight":true},
+    {"id":"mistralai/mistral-5-nano","context":1048576,"input":0.084,"output":0.24,"open_weight":true},
     {"id":"mistralai/mistral-large-2512","context":262144,"input":0.5,"output":1.5,"open_weight":true},
     {"id":"mistralai/mistral-large-2512:batch","context":262144,"input":0.25,"output":0.75,"open_weight":true},
     {"id":"mistralai/mistral-large-4-0","context":1048576,"input":0.7,"output":2.1,"open_weight":true},
@@ -18976,7 +18977,7 @@
     {"id":"qwen/qwen3-30b-a3b-instruct-2507:tee","context":262144,"input":0.1,"output":0.32,"open_weight":true},
     {"id":"qwen/qwen3-32b","context":131072,"input":0.08,"output":0.28,"open_weight":true},
     {"id":"qwen/qwen3-coder","context":262144,"input":0.3,"output":1.0,"open_weight":true},
-    {"id":"qwen/qwen3-coder-30b-a3b-instruct","context":262144,"input":0.07,"output":0.28,"open_weight":true},
+    {"id":"qwen/qwen3-coder-30b-a3b-instruct","context":262144,"input":0.15,"output":0.6,"open_weight":true},
     {"id":"qwen/qwen3-coder-flash","context":1000000,"input":0.195,"output":0.975,"tiered":true,"open_weight":false},
     {"id":"qwen/qwen3-coder-next","context":262144,"input":0.12,"output":0.8,"open_weight":true},
     {"id":"qwen/qwen3-coder-next:tee","context":262144,"input":0.11,"output":0.8,"open_weight":true},
@@ -19024,6 +19025,7 @@
     {"id":"relace/relace-apply-3","context":256000,"input":0.85,"output":1.25,"open_weight":false},
     {"id":"relace/relace-search","context":256000,"input":1.0,"output":3.0,"open_weight":false},
     {"id":"ricursiveai/ripple-65b-preview","context":131072,"input":0.2,"output":0.6,"open_weight":true},
+    {"id":"river/river-1-base","context":1048576,"input":0.5,"output":2.5,"open_weight":true},
     {"id":"sakana/fugu-max","context":1000000,"input":2.0,"output":6.0,"open_weight":false},
     {"id":"sakana/fugu-ultra","context":1000000,"input":5.0,"output":30.0,"tiered":true,"open_weight":false},
     {"id":"sakana/fugu-ultra-v2","context":1000000,"input":5.0,"output":30.0,"tiered":true,"open_weight":false},
@@ -19077,7 +19079,7 @@
     {"id":"z-ai/glm-4.7","context":202752,"input":0.4,"output":1.75,"open_weight":true},
     {"id":"z-ai/glm-4.7-flash","context":131072,"input":0.0605,"output":0.4,"open_weight":true},
     {"id":"z-ai/glm-5","context":204800,"input":0.6,"output":1.92,"open_weight":true},
-    {"id":"z-ai/glm-5.1","context":204800,"input":1.95,"output":6.2,"open_weight":true},
+    {"id":"z-ai/glm-5.1","context":204800,"input":1.19,"output":3.74,"open_weight":true},
     {"id":"z-ai/glm-5.1:tee","context":202752,"input":1.95,"output":6.2,"open_weight":true},
     {"id":"z-ai/glm-5.2","context":1048576,"input":0.065,"output":5.2,"open_weight":true},
     {"id":"z-ai/glm-5.3","context":1048576,"input":0.0774,"output":1.554,"open_weight":true},
@@ -19097,7 +19099,7 @@
     {"id":"~anthropic/claude-haiku-latest","context":1000000,"input":0.1,"output":0.5,"tiered":true},
     {"id":"~anthropic/claude-opus-latest","context":1000000,"input":4.0,"output":20.0},
     {"id":"~anthropic/claude-sonnet-latest","context":1000000,"input":2.0,"output":10.0},
-    {"id":"~deepseek/deepseek-flash-latest","context":1048576,"input":0.03,"output":0.12},
+    {"id":"~deepseek/deepseek-flash-latest","context":1048576,"input":0.15,"output":0.6,"tiered":true},
     {"id":"~deepseek/deepseek-flash-latest:tee","context":1048576,"input":0.21,"output":1.1},
     {"id":"~deepseek/deepseek-pro-latest","context":1048576,"input":1.32,"output":3.96},
     {"id":"~deepseek/deepseek-v4-flash-latest","context":1048576,"input":0.06,"output":0.18},

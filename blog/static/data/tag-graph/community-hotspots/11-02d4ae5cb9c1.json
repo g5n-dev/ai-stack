@@ -1,0 +1,57 @@
+{
+  "community_id": "community:tag:语义缓存",
+  "generated_at": "2027-01-02T03:30:44Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Text-to-SQL->tag:语义缓存",
+      "source": "tag:Text-to-SQL",
+      "strength": 0.5,
+      "target": "tag:语义缓存",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 3,
+      "category": "方法",
+      "color": "#f59e0b",
+      "community_id": "community:tag:语义缓存",
+      "degree": 6,
+      "description": "按问题含义查找可复用的结果。命中后能少跑一次模型，但要防止不同时间、权限或筛选条件的请求误用同一答案。",
+      "id": "tag:语义缓存",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "语义缓存",
+      "level": 6,
+      "name": "语义缓存",
+      "rank": 97,
+      "related_count": 6,
+      "weighted_degree": 9
+    },
+    {
+      "article_count": 2,
+      "category": "场景",
+      "color": "#f59e0b",
+      "community_id": "community:tag:语义缓存",
+      "degree": 6,
+      "description": "结合数据库的表和字段，把自然语言问题转换为可检查、可执行的 SQL 查询。",
+      "id": "tag:Text-to-SQL",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Text-to-SQL",
+      "level": 6,
+      "name": "Text-to-SQL",
+      "rank": 121,
+      "related_count": 6,
+      "weighted_degree": 6
+    }
+  ],
+  "stats": {
+    "total_links": 1,
+    "total_nodes": 2
+  },
+  "version": 2
+}

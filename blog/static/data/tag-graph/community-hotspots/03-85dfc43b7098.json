@@ -1,0 +1,361 @@
+{
+  "community_id": "community:tag:Amazon EventBridge",
+  "generated_at": "2027-01-02T03:30:44Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Amazon DynamoDB->tag:AWS Lambda",
+      "source": "tag:Amazon DynamoDB",
+      "strength": 1,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Quick Suite->tag:Amazon Simple Storage Service (S3)",
+      "source": "tag:Amazon Quick Suite",
+      "strength": 1,
+      "target": "tag:Amazon Simple Storage Service (S3)",
+      "type": "cooccurrence",
+      "weight": 2
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon CloudWatch->tag:AWS Lambda",
+      "source": "tag:Amazon CloudWatch",
+      "strength": 0.5,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon CloudWatch->tag:Amazon DynamoDB",
+      "source": "tag:Amazon CloudWatch",
+      "strength": 0.5,
+      "target": "tag:Amazon DynamoDB",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon CloudWatch->tag:Amazon EventBridge",
+      "source": "tag:Amazon CloudWatch",
+      "strength": 0.5,
+      "target": "tag:Amazon EventBridge",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon CloudWatch->tag:Amazon SageMaker",
+      "source": "tag:Amazon CloudWatch",
+      "strength": 0.5,
+      "target": "tag:Amazon SageMaker",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon DynamoDB->tag:Amazon EventBridge",
+      "source": "tag:Amazon DynamoDB",
+      "strength": 0.5,
+      "target": "tag:Amazon EventBridge",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon DynamoDB->tag:Amazon Nova",
+      "source": "tag:Amazon DynamoDB",
+      "strength": 0.5,
+      "target": "tag:Amazon Nova",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon DynamoDB->tag:Amazon Quick Sight",
+      "source": "tag:Amazon DynamoDB",
+      "strength": 0.5,
+      "target": "tag:Amazon Quick Sight",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon DynamoDB->tag:Amazon SageMaker",
+      "source": "tag:Amazon DynamoDB",
+      "strength": 0.5,
+      "target": "tag:Amazon SageMaker",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon DynamoDB->tag:Amazon Simple Storage Service (S3)",
+      "source": "tag:Amazon DynamoDB",
+      "strength": 0.5,
+      "target": "tag:Amazon Simple Storage Service (S3)",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon EventBridge->tag:AWS Lambda",
+      "source": "tag:Amazon EventBridge",
+      "strength": 0.5,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon EventBridge->tag:Amazon SageMaker",
+      "source": "tag:Amazon EventBridge",
+      "strength": 0.5,
+      "target": "tag:Amazon SageMaker",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon FSx for NetApp ONTAP->tag:Amazon Quick Suite",
+      "source": "tag:Amazon FSx for NetApp ONTAP",
+      "strength": 0.5,
+      "target": "tag:Amazon Quick Suite",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Nova->tag:AWS Lambda",
+      "source": "tag:Amazon Nova",
+      "strength": 0.5,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Nova->tag:Amazon Quick Sight",
+      "source": "tag:Amazon Nova",
+      "strength": 0.5,
+      "target": "tag:Amazon Quick Sight",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Nova->tag:Amazon Simple Storage Service (S3)",
+      "source": "tag:Amazon Nova",
+      "strength": 0.5,
+      "target": "tag:Amazon Simple Storage Service (S3)",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Quick Sight->tag:AWS Lambda",
+      "source": "tag:Amazon Quick Sight",
+      "strength": 0.5,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Quick Sight->tag:Amazon Quick Suite",
+      "source": "tag:Amazon Quick Sight",
+      "strength": 0.5,
+      "target": "tag:Amazon Quick Suite",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Quick Sight->tag:Amazon Simple Storage Service (S3)",
+      "source": "tag:Amazon Quick Sight",
+      "strength": 0.5,
+      "target": "tag:Amazon Simple Storage Service (S3)",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon SageMaker->tag:AWS Lambda",
+      "source": "tag:Amazon SageMaker",
+      "strength": 0.5,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Amazon Simple Storage Service (S3)->tag:AWS Lambda",
+      "source": "tag:Amazon Simple Storage Service (S3)",
+      "strength": 0.5,
+      "target": "tag:AWS Lambda",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 15,
+      "category": "平台",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 11,
+      "description": "面向企业的工作平台，把内部信息检索、数据分析与工作流程自动化结合起来。",
+      "id": "tag:Amazon Quick Suite",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon Quick Suite",
+      "level": 6,
+      "name": "Amazon Quick Suite",
+      "rank": 59,
+      "related_count": 11,
+      "weighted_degree": 25
+    },
+    {
+      "article_count": 4,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 16,
+      "description": "按事件运行函数的云服务，开发者可以用它处理上传文件、消息队列或 API 请求。",
+      "id": "tag:AWS Lambda",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "AWS Lambda",
+      "level": 6,
+      "name": "AWS Lambda",
+      "rank": 68,
+      "related_count": 16,
+      "weighted_degree": 20
+    },
+    {
+      "article_count": 4,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 11,
+      "description": "对象存储服务，用存储桶和对象键组织文件、数据集、备份和模型权重。",
+      "id": "tag:Amazon Simple Storage Service (S3)",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon Simple Storage Service (S3)",
+      "level": 6,
+      "name": "Amazon Simple Storage Service (S3)",
+      "rank": 79,
+      "related_count": 11,
+      "weighted_degree": 15
+    },
+    {
+      "article_count": 3,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 13,
+      "description": "托管的键值与文档数据库，适合按键快速读写用户状态、会话和应用数据。",
+      "id": "tag:Amazon DynamoDB",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon DynamoDB",
+      "level": 6,
+      "name": "Amazon DynamoDB",
+      "rank": 80,
+      "related_count": 13,
+      "weighted_degree": 15
+    },
+    {
+      "article_count": 5,
+      "category": "平台",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 11,
+      "description": "AWS 的数据与机器学习平台，连接数据准备、模型开发和部署等工作环节。",
+      "id": "tag:Amazon SageMaker",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon SageMaker",
+      "level": 6,
+      "name": "Amazon SageMaker",
+      "rank": 82,
+      "related_count": 11,
+      "weighted_degree": 14
+    },
+    {
+      "article_count": 4,
+      "category": "工具",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 8,
+      "description": "用于探索数据和制作交互式仪表盘的商业智能工具，方便团队跟踪业务指标。",
+      "id": "tag:Amazon Quick Sight",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon Quick Sight",
+      "level": 6,
+      "name": "Amazon Quick Sight",
+      "rank": 99,
+      "related_count": 8,
+      "weighted_degree": 8
+    },
+    {
+      "article_count": 3,
+      "category": "模型",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 8,
+      "description": "亚马逊的基础模型系列，覆盖文本与图像理解、内容生成等任务。",
+      "id": "tag:Amazon Nova",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon Nova",
+      "level": 6,
+      "name": "Amazon Nova",
+      "rank": 100,
+      "related_count": 8,
+      "weighted_degree": 8
+    },
+    {
+      "article_count": 1,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 4,
+      "description": "收集应用与云资源的指标、日志和告警，帮助定位性能异常和运行故障。",
+      "id": "tag:Amazon CloudWatch",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon CloudWatch",
+      "level": 6,
+      "name": "Amazon CloudWatch",
+      "rank": 145,
+      "related_count": 4,
+      "weighted_degree": 4
+    },
+    {
+      "article_count": 1,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 4,
+      "description": "根据规则把来自应用或云服务的事件路由给对应的处理程序。",
+      "id": "tag:Amazon EventBridge",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon EventBridge",
+      "level": 6,
+      "name": "Amazon EventBridge",
+      "rank": 147,
+      "related_count": 4,
+      "weighted_degree": 4
+    },
+    {
+      "article_count": 1,
+      "category": "服务",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Amazon EventBridge",
+      "degree": 2,
+      "description": "基于 NetApp ONTAP 的托管文件存储服务，支持多种应用共享和管理文件数据。",
+      "id": "tag:Amazon FSx for NetApp ONTAP",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Amazon FSx for NetApp ONTAP",
+      "level": 6,
+      "name": "Amazon FSx for NetApp ONTAP",
+      "rank": 190,
+      "related_count": 2,
+      "weighted_degree": 2
+    }
+  ],
+  "stats": {
+    "total_links": 22,
+    "total_nodes": 10
+  },
+  "version": 2
+}
