@@ -12,10 +12,10 @@
     "community_id",
     "rank"
   ],
-  "generated_at": "2027-01-02T11:29:12Z",
+  "generated_at": "2027-01-02T18:23:19Z",
   "items": [
     {
-      "article_count": 1024,
+      "article_count": 1025,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 115,
@@ -25,10 +25,10 @@
       "legacy_id": "AI Agent",
       "name": "AI Agent",
       "rank": 1,
-      "weighted_degree": 1715.2
+      "weighted_degree": 1716.2
     },
     {
-      "article_count": 908,
+      "article_count": 909,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 108,
@@ -38,7 +38,7 @@
       "legacy_id": "大语言模型",
       "name": "大语言模型",
       "rank": 2,
-      "weighted_degree": 1285.2
+      "weighted_degree": 1286.2
     },
     {
       "article_count": 162,
@@ -106,7 +106,7 @@
       "weighted_degree": 261
     },
     {
-      "article_count": 128,
+      "article_count": 129,
       "category": "领域",
       "community_id": "community:tag:AI 编程",
       "degree": 54,
@@ -116,7 +116,7 @@
       "legacy_id": "多模态",
       "name": "多模态",
       "rank": 8,
-      "weighted_degree": 245
+      "weighted_degree": 246
     },
     {
       "article_count": 89,
@@ -1289,6 +1289,19 @@
       "weighted_degree": 9
     },
     {
+      "article_count": 9,
+      "category": "工具",
+      "community_id": "community:tag:AI 编程",
+      "degree": 3,
+      "description": "面向企业的 AI 协作与分析工具，相关案例涉及数据看板、信息检索与工作流程自动化。",
+      "id": "tag:AWS Quick",
+      "layer": "tag",
+      "legacy_id": "AWS Quick",
+      "name": "AWS Quick",
+      "rank": 99,
+      "weighted_degree": 8
+    },
+    {
       "article_count": 4,
       "category": "工具",
       "community_id": "community:tag:Amazon EventBridge",
@@ -1298,7 +1311,7 @@
       "layer": "tag",
       "legacy_id": "Amazon Quick Sight",
       "name": "Amazon Quick Sight",
-      "rank": 99,
+      "rank": 100,
       "weighted_degree": 8
     },
     {
@@ -1311,7 +1324,7 @@
       "layer": "tag",
       "legacy_id": "Amazon Nova",
       "name": "Amazon Nova",
-      "rank": 100,
+      "rank": 101,
       "weighted_degree": 8
     },
     {
@@ -1324,11 +1337,11 @@
       "layer": "tag",
       "legacy_id": "Networking & Traffic",
       "name": "Networking & Traffic",
-      "rank": 101,
+      "rank": 102,
       "weighted_degree": 8
     },
     {
-      "article_count": 908,
+      "article_count": 909,
       "category": "nlp",
       "community_id": null,
       "degree": 8,
@@ -1337,7 +1350,7 @@
       "layer": "model",
       "legacy_id": "llm",
       "name": "大语言模型",
-      "rank": 102,
+      "rank": 103,
       "weighted_degree": 7.6
     },
     {
@@ -1350,7 +1363,7 @@
       "layer": "language",
       "legacy_id": "python",
       "name": "Python",
-      "rank": 103,
+      "rank": 104,
       "weighted_degree": 7.6
     },
     {
@@ -1363,7 +1376,7 @@
       "layer": "framework",
       "legacy_id": "pytorch",
       "name": "PyTorch",
-      "rank": 104,
+      "rank": 105,
       "weighted_degree": 7.6
     },
     {
@@ -1376,7 +1389,7 @@
       "layer": "tag",
       "legacy_id": "llama.cpp",
       "name": "llama.cpp",
-      "rank": 105,
+      "rank": 106,
       "weighted_degree": 7.6
     },
     {
@@ -1389,7 +1402,7 @@
       "layer": "tag",
       "legacy_id": "Materials science and engineering",
       "name": "Materials science and engineering",
-      "rank": 106,
+      "rank": 107,
       "weighted_degree": 7.6
     },
     {
@@ -1402,19 +1415,6 @@
       "layer": "tag",
       "legacy_id": "模型量化",
       "name": "模型量化",
-      "rank": 107,
-      "weighted_degree": 7
-    },
-    {
-      "article_count": 8,
-      "category": "工具",
-      "community_id": "community:tag:AI 编程",
-      "degree": 3,
-      "description": "面向企业的 AI 协作与分析工具，相关案例涉及数据看板、信息检索与工作流程自动化。",
-      "id": "tag:AWS Quick",
-      "layer": "tag",
-      "legacy_id": "AWS Quick",
-      "name": "AWS Quick",
       "rank": 108,
       "weighted_degree": 7
     },
@@ -1692,7 +1692,7 @@
       "weighted_degree": 5.6
     },
     {
-      "article_count": 1076,
+      "article_count": 1077,
       "category": "ai",
       "community_id": null,
       "degree": 7,
@@ -1705,7 +1705,7 @@
       "weighted_degree": 5.4
     },
     {
-      "article_count": 1024,
+      "article_count": 1025,
       "category": "ai",
       "community_id": null,
       "degree": 6,
@@ -2355,7 +2355,7 @@
       "weighted_degree": 2.8
     },
     {
-      "article_count": 908,
+      "article_count": 909,
       "category": "ai",
       "community_id": null,
       "degree": 3,

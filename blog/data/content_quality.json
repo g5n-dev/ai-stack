@@ -1,5 +1,5 @@
 {
-  "active_count": 3523,
+  "active_count": 3526,
   "archived_count": 276,
   "complete_count": 124,
   "interpreted_brief_count": 434,
@@ -25756,6 +25756,24 @@
         "concise_source_card"
       ],
       "status": "source_brief"
+    },
+    "posts/20270103-arxiv-understanding-state-tracking-in-multimodal-llms-a--2-bb8366decc.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270103-blogs_podcasts-dropbox-transforms-product-launch-process-with-aws-1-79d711bb4a.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
+    },
+    "posts/20270103-hacker_news-ai-doesnt-seem-to-have-lifted-productivity-12-8758e5adc9.md": {
+      "reasons": [
+        "concise_source_card"
+      ],
+      "status": "source_brief"
     }
   },
   "quarantined_count": 0,
@@ -25790,10 +25808,10 @@
   },
   "rehydration_terminal_count": 276,
   "schema_version": "content_quality_manifest_v4",
-  "source_brief_count": 2965,
-  "source_file_count": 3799,
-  "source_tree_sha256": "80c9b389514c237c8e6cbbf44849f638da49da713b5ef3c179b00d9e281b6e89",
-  "verified_provenance_count": 3523,
+  "source_brief_count": 2968,
+  "source_file_count": 3802,
+  "source_tree_sha256": "cbf4bd9c528ff54740bc41e717d15da481eb0fa06acc3d4ed923f6b51fcea11d",
+  "verified_provenance_count": 3526,
   "warning_counts": {
     "source_excerpt_truncated": 866
   }

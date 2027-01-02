@@ -60068,8 +60068,8 @@
     "retained": false
   },
   "asr-en": {
-    "as_of": "2027-01-01",
-    "edition": "v1.24.0",
+    "as_of": "2027-01-02",
+    "edition": "v1.24.1",
     "rows": [
       {
         "name": "yoob/yoob-asr-pro-v1",
@@ -60217,6 +60217,23 @@
         ]
       },
       {
+        "name": "Nondual-Observer/Cohere-Transcribe-2.0-DOT-Cuckoo",
+        "score": 5.0,
+        "facets": [
+          6.57,
+          4.25,
+          7.11,
+          1.98,
+          6.91,
+          2.73,
+          1.34,
+          2.41,
+          11.68
+        ],
+        "url": "https://huggingface.co/Nondual-Observer/Cohere-Transcribe-2.0-DOT-Cuckoo",
+        "card_day": "2027-01-02"
+      },
+      {
         "name": "ishiki-labs/ishiki-asr-1.0",
         "score": 5.02,
         "facets": [
@@ -60254,6 +60271,28 @@
         ]
       },
       {
+        "name": "argonrobotics-ai/corvo",
+        "score": 5.1,
+        "facets": [
+          6.54,
+          4.42,
+          7.13,
+          2.04,
+          7.23,
+          2.88,
+          1.41,
+          2.36,
+          11.86
+        ],
+        "url": "https://huggingface.co/argonrobotics-ai/corvo",
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "df075ab1317789011d03018ccc716f9d6badcdcb"
+        ]
+      },
+      {
         "name": "OtterAI/speech-v3.1",
         "score": 5.21,
         "facets": [
@@ -60266,6 +60305,28 @@
           1.55,
           3.08,
           11.79
+        ]
+      },
+      {
+        "name": "mortenfc/cohere-transcribe-2-nordic",
+        "score": 5.23,
+        "facets": [
+          7.46,
+          4.37,
+          7.16,
+          2.0,
+          7.32,
+          2.81,
+          1.34,
+          2.46,
+          12.13
+        ],
+        "url": "https://huggingface.co/mortenfc/cohere-transcribe-2-nordic",
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "3e371ed43185783c74381d7474eb1421abacfd7b"
         ]
       },
       {
@@ -60416,6 +60477,23 @@
         ]
       },
       {
+        "name": "HojoAI/Hojo-ASR-V2",
+        "score": 5.54,
+        "facets": [
+          6.79,
+          5.26,
+          6.96,
+          1.78,
+          8.81,
+          3.34,
+          1.76,
+          2.96,
+          12.22
+        ],
+        "url": "https://huggingface.co/HojoAI/Hojo-ASR-V2",
+        "card_day": "2027-01-02"
+      },
+      {
         "name": "modulate/velma-2-stt-batch",
         "score": 5.57,
         "facets": [
@@ -60428,6 +60506,28 @@
           3.07,
           2.5,
           12.02
+        ]
+      },
+      {
+        "name": "createpjf/ThisThat-VDM-Nano-1226",
+        "score": 5.62,
+        "facets": [
+          7.65,
+          4.92,
+          7.29,
+          2.19,
+          8.9,
+          2.93,
+          1.42,
+          3.1,
+          12.21
+        ],
+        "url": "https://huggingface.co/createpjf/ThisThat-VDM-Nano-1226",
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "a971b90c8e1db8c3cdebe297a150ce8294ef30a0"
         ]
       },
       {
@@ -60488,6 +60588,23 @@
           2.8,
           12.61
         ]
+      },
+      {
+        "name": "Nondual-Observer/Cohere-Transcribe-2.0-Nano-DOT-Cuckoo",
+        "score": 5.68,
+        "facets": [
+          7.8,
+          5.09,
+          7.33,
+          2.17,
+          8.84,
+          2.86,
+          1.61,
+          3.09,
+          12.37
+        ],
+        "url": "https://huggingface.co/Nondual-Observer/Cohere-Transcribe-2.0-Nano-DOT-Cuckoo",
+        "card_day": "2027-01-02"
       },
       {
         "name": "Musci-research/Musci-ASR-qwen-1019-hf",
@@ -60672,23 +60789,6 @@
         ]
       },
       {
-        "name": "HojoAI/Hojo-ASR-V1.5",
-        "score": 5.97,
-        "facets": [
-          7.26,
-          5.9,
-          7.34,
-          1.7,
-          9.93,
-          3.46,
-          2.01,
-          3.07,
-          13.09
-        ],
-        "url": "https://huggingface.co/HojoAI/Hojo-ASR-V1.5",
-        "card_day": "2027-01-02"
-      },
-      {
         "name": "gabsy/gabsy-ear",
         "score": 5.98,
         "facets": [
@@ -60821,6 +60921,28 @@
           2.08,
           3.03,
           12.68
+        ]
+      },
+      {
+        "name": "FeanorLabs/Kirinki-Global",
+        "score": 6.55,
+        "facets": [
+          8.79,
+          5.91,
+          7.7,
+          2.39,
+          11.35,
+          3.37,
+          1.88,
+          3.99,
+          13.55
+        ],
+        "url": "https://huggingface.co/FeanorLabs/Kirinki-Global",
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "89ee3f888432076d31830bc5373405cdd62b317a"
         ]
       },
       {
@@ -61091,6 +61213,23 @@
         ]
       },
       {
+        "name": "desert-ant-labs/voz",
+        "score": 6.96,
+        "facets": [
+          9.26,
+          6.98,
+          7.85,
+          3.47,
+          10.59,
+          3.89,
+          3.07,
+          4.13,
+          13.43
+        ],
+        "url": "https://huggingface.co/desert-ant-labs/voz",
+        "card_day": "2027-01-02"
+      },
+      {
         "name": "ibm-granite/granite-speech-5.0-470m-turboctc-nc",
         "score": 6.98,
         "facets": [
@@ -61204,6 +61343,23 @@
         "card_day": "2027-01-02"
       },
       {
+        "name": "BananaPeelLabs/peel-listen-1",
+        "score": 7.05,
+        "facets": [
+          8.05,
+          7.09,
+          7.82,
+          3.56,
+          11.21,
+          4.35,
+          3.55,
+          4.15,
+          13.65
+        ],
+        "url": "https://huggingface.co/BananaPeelLabs/peel-listen-1",
+        "card_day": "2027-01-02"
+      },
+      {
         "name": "Qwen/Qwen3-ASR-0.6B-hf",
         "score": 7.07,
         "facets": [
@@ -61263,38 +61419,26 @@
         ]
       },
       {
-        "name": "FermionResearch/Phonon-2.5",
-        "score": 7.16,
+        "name": "yoob-ai/Yoob-ASR-Lite-v1",
+        "score": 7.35,
         "facets": [
-          9.0,
-          6.74,
-          8.01,
-          3.3,
-          11.87,
-          4.3,
-          2.98,
-          4.45,
-          13.77
+          8.31,
+          7.46,
+          7.76,
+          2.43,
+          14.39,
+          4.41,
+          2.06,
+          4.97,
+          14.34
         ],
-        "url": "https://huggingface.co/FermionResearch/Phonon-2.5",
-        "card_day": "2027-01-02"
-      },
-      {
-        "name": "SpeedAudio261119/SpeedASR-v1-65M",
-        "score": 7.38,
-        "facets": [
-          9.48,
-          6.78,
-          8.07,
-          3.89,
-          12.34,
-          4.46,
-          3.27,
-          4.51,
-          13.61
-        ],
-        "url": "https://huggingface.co/SpeedAudio261119/SpeedASR-v1-65M",
-        "card_day": "2027-01-02"
+        "url": "https://huggingface.co/yoob-ai/Yoob-ASR-Lite-v1",
+        "card_day": "2027-01-02",
+        "weights": [
+          "cc-by-4.0",
+          false,
+          "d84bb6ae7b434323ec477709f87f76f06ce82761"
+        ]
       },
       {
         "name": "mistralai/Voxtral-Small-24B-2507",
@@ -61341,21 +61485,26 @@
         ]
       },
       {
-        "name": "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
-        "score": 8.16,
+        "name": "argonrobotics-ai/corvo-mini",
+        "score": 7.85,
         "facets": [
-          13.69,
-          8.55,
-          8.26,
-          2.91,
-          13.89,
-          4.0,
-          2.7,
-          3.73,
-          15.68
+          8.27,
+          10.72,
+          8.22,
+          3.03,
+          12.7,
+          4.27,
+          2.86,
+          4.46,
+          16.08
         ],
-        "url": "https://huggingface.co/Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
-        "card_day": "2027-01-02"
+        "url": "https://huggingface.co/argonrobotics-ai/corvo-mini",
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "b7b2753b9befd6e027eb07cc44bcec2a067ba538"
+        ]
       },
       {
         "name": "openai/whisper-large-v3",
@@ -61419,26 +61568,21 @@
         "card_day": "2027-01-02"
       },
       {
-        "name": "nvidia/canary-1b-v2",
-        "score": 8.43,
+        "name": "FeanorLabs/Kirinki-110M",
+        "score": 8.46,
         "facets": [
-          13.03,
-          7.28,
-          9.12,
-          2.03,
-          14.56,
-          4.97,
-          4.39,
-          4.66,
-          15.84
+          10.28,
+          8.9,
+          8.56,
+          3.05,
+          14.52,
+          5.52,
+          4.03,
+          5.26,
+          16.01
         ],
-        "url": "https://huggingface.co/nvidia/canary-1b-v2",
-        "card_day": "2027-01-02",
-        "weights": [
-          "cc-by-4.0",
-          false,
-          "d455706339a6b32e1aa40f82c713a482a0c938e2"
-        ]
+        "url": "https://huggingface.co/FeanorLabs/Kirinki-110M",
+        "card_day": "2027-01-02"
       },
       {
         "name": "OpenLLM-France/Luciole-8B-Audio-1.0",
@@ -61485,6 +61629,23 @@
         ]
       },
       {
+        "name": "TelegramMessenger/TinyASR",
+        "score": 8.84,
+        "facets": [
+          12.47,
+          9.57,
+          9.37,
+          4.93,
+          14.29,
+          5.94,
+          2.71,
+          4.69,
+          15.58
+        ],
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR",
+        "card_day": "2027-01-02"
+      },
+      {
         "name": "espnet/owsm_ctc_v4_1B",
         "score": 9.26,
         "facets": [
@@ -61524,23 +61685,6 @@
         ]
       },
       {
-        "name": "voxnexusai/VoxNexus-ASR-en-24M-v1-streaming",
-        "score": 9.41,
-        "facets": [
-          11.53,
-          12.59,
-          8.76,
-          4.0,
-          16.75,
-          5.5,
-          3.86,
-          6.7,
-          14.99
-        ],
-        "url": "https://huggingface.co/voxnexusai/VoxNexus-ASR-en-24M-v1",
-        "card_day": "2027-01-02"
-      },
-      {
         "name": "hf-audio/omniasr-llm-7b-v2",
         "score": 9.51,
         "facets": [
@@ -61560,28 +61704,6 @@
           "apache-2.0",
           false,
           "fb443900ac5b6eb2596459d3499657eb28690801"
-        ]
-      },
-      {
-        "name": "microsoft/VibeVoice-ASR-HF",
-        "score": 9.54,
-        "facets": [
-          12.02,
-          7.97,
-          7.87,
-          3.47,
-          19.5,
-          4.74,
-          2.02,
-          11.09,
-          17.17
-        ],
-        "url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF",
-        "card_day": "2027-01-02",
-        "weights": [
-          "mit",
-          false,
-          "f22241c2062b3b25272bf117397e03d73381037a"
         ]
       },
       {
@@ -61629,6 +61751,40 @@
         ]
       },
       {
+        "name": "freyavoice/miskal-en",
+        "score": 11.6,
+        "facets": [
+          11.5,
+          12.61,
+          10.72,
+          5.29,
+          20.27,
+          9.41,
+          4.79,
+          8.51,
+          21.31
+        ],
+        "url": "https://huggingface.co/freyavoice/miskal-en",
+        "card_day": "2027-01-02"
+      },
+      {
+        "name": "n4ze3m/tiny-eco-v1",
+        "score": 12.38,
+        "facets": [
+          12.14,
+          13.72,
+          11.45,
+          5.23,
+          21.84,
+          10.46,
+          4.68,
+          9.22,
+          22.66
+        ],
+        "url": "https://huggingface.co/n4ze3m/tiny-eco-v1",
+        "card_day": "2027-01-02"
+      },
+      {
         "name": "google/gemma-4-E4B-it",
         "score": 13.2,
         "facets": [
@@ -61649,31 +61805,361 @@
           false,
           "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
         ]
-      },
-      {
-        "name": "TelegramMessenger/TinyASR",
-        "score": 15.07,
-        "facets": [
-          24.89,
-          18.1,
-          13.08,
-          5.64,
-          24.66,
-          12.0,
-          4.65,
-          7.82,
-          24.78
-        ],
-        "url": "https://huggingface.co/TelegramMessenger/TinyASR",
-        "card_day": "2027-01-02"
       }
     ],
     "checked": "2027-01-02",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2027-01-01",
+      "edition": "v1.24.0",
+      "source": "snapshot",
+      "rows": [
+        [
+          "yoob/yoob-asr-pro-v1",
+          4.47
+        ],
+        [
+          "AISpeech/aispeech-ASR-pro-1212-hf",
+          4.7
+        ],
+        [
+          "kiefer/sophea-asr-k2",
+          4.8
+        ],
+        [
+          "oruk/oruk-flagship",
+          4.86
+        ],
+        [
+          "zoom/scribe_v2.1_pro",
+          4.87
+        ],
+        [
+          "SperoAI/odesa-1-pro",
+          4.96
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0",
+          4.97
+        ],
+        [
+          "milk-labs/one-percent_cohere-transcribe-2.0",
+          4.98
+        ],
+        [
+          "ishiki-labs/ishiki-asr-1.0",
+          5.02
+        ],
+        [
+          "eesi-ai/nur-v1",
+          5.07
+        ],
+        [
+          "OtterAI/speech-v3.1",
+          5.21
+        ],
+        [
+          "AISpeech/aispeech-ASR-1206-hf",
+          5.3
+        ],
+        [
+          "p99lab/audrey-1",
+          5.37
+        ],
+        [
+          "Sonaflow/bessel-consensus3-r1",
+          5.4
+        ],
+        [
+          "assemblyai/assemblyai-stt-3-7",
+          5.41
+        ],
+        [
+          "Banafo/KrokoMusci",
+          5.49
+        ],
+        [
+          "microsoft/azure-speech-09-2026",
+          5.5
+        ],
+        [
+          "oruk/oruk-fourier-2b",
+          5.52
+        ],
+        [
+          "SperoAI/odesa-1-mini",
+          5.53
+        ],
+        [
+          "modulate/velma-2-stt-batch",
+          5.57
+        ],
+        [
+          "TheStageAI/thewhisper-large-v3-turbo",
+          5.65
+        ],
+        [
+          "milk-labs/skim-0.5_cohere-transcribe-2.0-nano",
+          5.67
+        ],
+        [
+          "opusclip/steno-v1-preview",
+          5.67
+        ],
+        [
+          "Musci-research/Musci-ASR-qwen-1019-hf",
+          5.7
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0-nano",
+          5.77
+        ],
+        [
+          "SperoAI/odesa-1-fast",
+          5.83
+        ],
+        [
+          "qvac/TranscribePsy2-0.6B",
+          5.88
+        ],
+        [
+          "mistral/voxtral-small-transcribe-3",
+          5.89
+        ],
+        [
+          "OpenWhispr/ribbon-1",
+          5.92
+        ],
+        [
+          "mistral/voxtral-mini-transcribe-3",
+          5.93
+        ],
+        [
+          "elevenlabs/scribe_v2",
+          5.93
+        ],
+        [
+          "reson8/rumble-2",
+          5.95
+        ],
+        [
+          "salesforce-sovereign-intelligence/SOV-Transcribe-1",
+          5.96
+        ],
+        [
+          "HojoAI/Hojo-ASR-V1.5",
+          5.97
+        ],
+        [
+          "gabsy/gabsy-ear",
+          5.98
+        ],
+        [
+          "qvac/TranscribePsy2-0.6B (fast-gpu-asr)",
+          6.01
+        ],
+        [
+          "FluidVoice-Labs/fluid-speech-pro",
+          6.06
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+          6.12
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+          6.13
+        ],
+        [
+          "Qwen/Qwen3-ASR-1.7B-hf",
+          6.15
+        ],
+        [
+          "omi-health/omi-medical-2",
+          6.24
+        ],
+        [
+          "moondream/parakeet-ultra",
+          6.56
+        ],
+        [
+          "smallestai/pulse",
+          6.57
+        ],
+        [
+          "Banafo/Kroko-ASR-XL-EN-Offline (fast-gpu-asr)",
+          6.59
+        ],
+        [
+          "gemini/gemini-transcribe-1",
+          6.59
+        ],
+        [
+          "Reson8/Rumble-2-Flash",
+          6.6
+        ],
+        [
+          "ibm-granite/granite-speech-5.0-2b",
+          6.68
+        ],
+        [
+          "Edge0/ARK-ASR-0.6B",
+          6.75
+        ],
+        [
+          "openai/gpt-transcribe",
+          6.8
+        ],
+        [
+          "sprag/symphony",
+          6.85
+        ],
+        [
+          "speechmatics/melia-1",
+          6.86
+        ],
+        [
+          "gladia/solaria-3",
+          6.86
+        ],
+        [
+          "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+          6.91
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v2 (fast-gpu-asr)",
+          6.91
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v2",
+          6.93
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v3 (fast-gpu-asr)",
+          6.95
+        ],
+        [
+          "ibm-granite/granite-speech-5.0-470m-turboctc-nc",
+          6.98
+        ],
+        [
+          "meta/muse-voice-transcribe",
+          7.0
+        ],
+        [
+          "ibm-granite/granite-speech-4.1-2b",
+          7.03
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v3",
+          7.04
+        ],
+        [
+          "fonada/kapture-v3",
+          7.05
+        ],
+        [
+          "FermionResearch/Phonon-2.5-English",
+          7.05
+        ],
+        [
+          "Qwen/Qwen3-ASR-0.6B-hf",
+          7.07
+        ],
+        [
+          "speechmatics/enhanced",
+          7.12
+        ],
+        [
+          "ibm-granite/granite-speech-4.1-2b-nar",
+          7.16
+        ],
+        [
+          "FermionResearch/Phonon-2.5",
+          7.16
+        ],
+        [
+          "SpeedAudio261119/SpeedASR-v1-65M",
+          7.38
+        ],
+        [
+          "mistralai/Voxtral-Small-24B-2507",
+          7.44
+        ],
+        [
+          "ai-sage/GigaAM-Multilingual-v2",
+          7.44
+        ],
+        [
+          "Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
+          8.16
+        ],
+        [
+          "openai/whisper-large-v3",
+          8.24
+        ],
+        [
+          "mistralai/Voxtral-Mini-3B-2507",
+          8.32
+        ],
+        [
+          "voxnexusai/VoxNexus-ASR-en-24M-v1",
+          8.38
+        ],
+        [
+          "nvidia/canary-1b-v2",
+          8.43
+        ],
+        [
+          "OpenLLM-France/Luciole-8B-Audio-1.0",
+          8.73
+        ],
+        [
+          "openai/whisper-large-v3-turbo",
+          8.75
+        ],
+        [
+          "espnet/owsm_ctc_v4_1B",
+          9.26
+        ],
+        [
+          "Trelis/streaming-transcription-1",
+          9.26
+        ],
+        [
+          "voxnexusai/VoxNexus-ASR-en-24M-v1-streaming",
+          9.41
+        ],
+        [
+          "hf-audio/omniasr-llm-7b-v2",
+          9.51
+        ],
+        [
+          "microsoft/VibeVoice-ASR-HF",
+          9.54
+        ],
+        [
+          "mistralai/Voxtral-Mini-4B-Realtime-2602",
+          9.72
+        ],
+        [
+          "nvidia/nemotron-3.5-asr-streaming-0.6b",
+          11.09
+        ],
+        [
+          "google/gemma-4-E4B-it",
+          13.2
+        ],
+        [
+          "TelegramMessenger/TinyASR",
+          15.07
+        ]
+      ]
+    }
   },
   "asr-long": {
-    "as_of": "2027-01-01",
-    "edition": "v1.24.0",
+    "as_of": "2027-01-02",
+    "edition": "v1.24.1",
     "rows": [
       {
         "name": "OtterAI/speech-v3.1",
@@ -61933,11 +62419,94 @@
       }
     ],
     "checked": "2027-01-02",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2027-01-01",
+      "edition": "v1.24.0",
+      "source": "snapshot",
+      "rows": [
+        [
+          "OtterAI/speech-v3.1",
+          8.19
+        ],
+        [
+          "elevenlabs/scribe_v2",
+          8.45
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0",
+          9.0
+        ],
+        [
+          "assemblyai/assemblyai-stt-3-7",
+          9.4
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0-nano",
+          9.48
+        ],
+        [
+          "SperoAI/odesa-1-pro",
+          9.59
+        ],
+        [
+          "reson8/resonant-1",
+          9.74
+        ],
+        [
+          "freetranscribe/parakeet-ft-v1",
+          9.81
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+          10.52
+        ],
+        [
+          "TheStageAI/thewhisper-large-v3-turbo",
+          10.68
+        ],
+        [
+          "oruk/oruk-fourier-2b",
+          10.92
+        ],
+        [
+          "OpenWhispr/ribbon-1",
+          11.05
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+          11.6
+        ],
+        [
+          "openai/gpt-transcribe",
+          12.1
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v3",
+          12.6
+        ],
+        [
+          "openai/whisper-large-v3-turbo",
+          12.82
+        ],
+        [
+          "nvidia/parakeet-tdt-0.6b-v2",
+          13.08
+        ],
+        [
+          "openai/whisper-large-v3",
+          13.1
+        ],
+        [
+          "distil-whisper/distil-large-v3.5",
+          13.31
+        ]
+      ]
+    }
   },
   "asr-zh": {
-    "as_of": "2027-01-01",
-    "edition": "v1.24.0",
+    "as_of": "2027-01-02",
+    "edition": "v1.24.1",
     "rows": [
       {
         "name": "microsoft/azure-speech-09-2026",
@@ -62369,35 +62938,6 @@
         ]
       },
       {
-        "name": "microsoft/Phi-4-multimodal-instruct",
-        "score": 3.7,
-        "facets": [
-          3.7,
-          3.92,
-          4.27,
-          3.66,
-          4.93,
-          null,
-          null,
-          17.97,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null
-        ],
-        "url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct",
-        "card_day": "2027-01-02",
-        "weights": [
-          "mit",
-          false,
-          "93f923e1a7727d1c4f446756212d9d3e8fcc5d81"
-        ]
-      },
-      {
         "name": "soniox/stt-async-v5",
         "score": 3.74,
         "facets": [
@@ -62720,32 +63260,32 @@
         ]
       },
       {
-        "name": "microsoft/VibeVoice-ASR-HF",
-        "score": 7.12,
+        "name": "FeanorLabs/Kirinki-Global",
+        "score": 7.56,
         "facets": [
-          7.12,
-          14.12,
-          12.23,
-          6.59,
-          7.78,
-          41.91,
-          8.66,
-          32.6,
-          16.37,
+          7.56,
+          4.8,
+          4.28,
+          3.72,
+          4.66,
           null,
           null,
-          43.37,
-          15.05,
-          14.8,
-          115.39,
-          19.79
+          12.89,
+          7.04,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ],
-        "url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF",
+        "url": "https://huggingface.co/FeanorLabs/Kirinki-Global",
         "card_day": "2027-01-02",
         "weights": [
-          "mit",
+          "apache-2.0",
           false,
-          "f22241c2062b3b25272bf117397e03d73381037a"
+          "89ee3f888432076d31830bc5373405cdd62b317a"
         ]
       },
       {
@@ -63040,7 +63580,178 @@
       }
     ],
     "checked": "2027-01-02",
-    "retained": false
+    "retained": false,
+    "previous": {
+      "as_of": "2027-01-01",
+      "edition": "v1.24.0",
+      "source": "snapshot",
+      "rows": [
+        [
+          "microsoft/azure-speech-09-2026",
+          1.89
+        ],
+        [
+          "sprag/symphony",
+          1.94
+        ],
+        [
+          "eesi-ai/nur-v1",
+          2.12
+        ],
+        [
+          "Qwen/Qwen3-ASR-1.7B-hf",
+          2.12
+        ],
+        [
+          "yoob/yoob-asr-pro-v1",
+          2.16
+        ],
+        [
+          "assemblyai/assemblyai-stt-3-7",
+          2.27
+        ],
+        [
+          "SperoAI/odesa-1-pro",
+          2.54
+        ],
+        [
+          "modulate/multilingual",
+          2.6
+        ],
+        [
+          "Qwen/Qwen3-ASR-0.6B-hf",
+          2.66
+        ],
+        [
+          "speechmatics/melia-1",
+          2.98
+        ],
+        [
+          "openai/gpt-transcribe",
+          3.04
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0",
+          3.16
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+          3.16
+        ],
+        [
+          "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+          3.16
+        ],
+        [
+          "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+          3.18
+        ],
+        [
+          "speechmatics/enhanced",
+          3.66
+        ],
+        [
+          "reson8/rumble-2",
+          3.69
+        ],
+        [
+          "microsoft/Phi-4-multimodal-instruct",
+          3.7
+        ],
+        [
+          "soniox/stt-async-v5",
+          3.74
+        ],
+        [
+          "Trelis/streaming-transcription-1",
+          3.77
+        ],
+        [
+          "gemini/gemini-transcribe-1",
+          3.92
+        ],
+        [
+          "TheStageAI/thewhisper-large-v3-turbo",
+          4.27
+        ],
+        [
+          "facebook/seamless-m4t-v2-large",
+          4.68
+        ],
+        [
+          "openai/whisper-large-v3",
+          4.78
+        ],
+        [
+          "CohereLabs/cohere-transcribe-2.0-nano",
+          5.49
+        ],
+        [
+          "openai/whisper-large-v3-turbo",
+          5.5
+        ],
+        [
+          "TelegramMessenger/TinyASR",
+          5.55
+        ],
+        [
+          "meta/muse-voice-transcribe",
+          5.72
+        ],
+        [
+          "hf-audio/omniasr-llm-7b-v2",
+          6.18
+        ],
+        [
+          "Reson8/Rumble-2-Flash",
+          6.56
+        ],
+        [
+          "microsoft/VibeVoice-ASR-HF",
+          7.12
+        ],
+        [
+          "hf-audio/omniasr-llm-300m-v2",
+          7.66
+        ],
+        [
+          "hf-audio/omniasr-llm-1b-v2",
+          8.4
+        ],
+        [
+          "mistralai/Voxtral-Mini-4B-Realtime-2602",
+          10.47
+        ],
+        [
+          "hf-audio/omniasr-llm-3b-v2",
+          10.66
+        ],
+        [
+          "hf-audio/omniasr-ctc-3b-v2",
+          11.32
+        ],
+        [
+          "hf-audio/omniasr-ctc-7b-v2",
+          11.73
+        ],
+        [
+          "google/gemma-4-E4B-it",
+          13.96
+        ],
+        [
+          "hf-audio/omniasr-ctc-1b-v2",
+          15.42
+        ],
+        [
+          "nvidia/nemotron-3.5-asr-streaming-0.6b",
+          17.67
+        ],
+        [
+          "hf-audio/omniasr-ctc-300m-v2",
+          19.77
+        ]
+      ]
+    }
   },
   "tts-en": {
     "as_of": "2026-12-30",

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T11:29:12Z",
+  "generated_at": "2027-01-02T18:23:19Z",
   "layer": "tag",
   "layers": {
     "application": {
@@ -157,7 +157,7 @@
       "strength": 1,
       "target": "tag:AWS Quick",
       "type": "cooccurrence",
-      "weight": 5
+      "weight": 6
     },
     {
       "id": "edge:cooccurrence:tag:AI Agent->tag:AWS Secrets Manager",
@@ -8781,7 +8781,7 @@
       "strength": 1,
       "target": "tag:大语言模型",
       "type": "cooccurrence",
-      "weight": 50
+      "weight": 51
     },
     {
       "id": "edge:cooccurrence:tag:多模态->tag:工具调用",
@@ -10092,7 +10092,7 @@
       "weighted_degree": 4.6
     },
     {
-      "article_count": 1024,
+      "article_count": 1025,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10106,7 +10106,7 @@
       "name": "AI Agent",
       "rank": 1,
       "related_count": 113,
-      "weighted_degree": 1715.2
+      "weighted_degree": 1716.2
     },
     {
       "article_count": 34,
@@ -10444,7 +10444,7 @@
       "legacy_id": "Amazon Nova",
       "level": 6,
       "name": "Amazon Nova",
-      "rank": 100,
+      "rank": 101,
       "related_count": 8,
       "weighted_degree": 8
     },
@@ -10478,7 +10478,7 @@
       "legacy_id": "Amazon Quick Sight",
       "level": 6,
       "name": "Amazon Quick Sight",
-      "rank": 99,
+      "rank": 100,
       "related_count": 8,
       "weighted_degree": 8
     },
@@ -10908,7 +10908,7 @@
       "weighted_degree": 2
     },
     {
-      "article_count": 8,
+      "article_count": 9,
       "category": "工具",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -10920,9 +10920,9 @@
       "legacy_id": "AWS Quick",
       "level": 6,
       "name": "AWS Quick",
-      "rank": 108,
+      "rank": 99,
       "related_count": 3,
-      "weighted_degree": 7
+      "weighted_degree": 8
     },
     {
       "article_count": 1,
@@ -11804,7 +11804,7 @@
       "legacy_id": "llama.cpp",
       "level": 6,
       "name": "llama.cpp",
-      "rank": 105,
+      "rank": 106,
       "related_count": 4,
       "weighted_degree": 7.6
     },
@@ -11838,7 +11838,7 @@
       "legacy_id": "Materials science and engineering",
       "level": 6,
       "name": "Materials science and engineering",
-      "rank": 106,
+      "rank": 107,
       "related_count": 7,
       "weighted_degree": 7.6
     },
@@ -11991,7 +11991,7 @@
       "legacy_id": "Networking & Traffic",
       "level": 6,
       "name": "Networking & Traffic",
-      "rank": 101,
+      "rank": 102,
       "related_count": 7,
       "weighted_degree": 8
     },
@@ -12659,7 +12659,7 @@
       "weighted_degree": 1
     },
     {
-      "article_count": 128,
+      "article_count": 129,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12673,10 +12673,10 @@
       "name": "多模态",
       "rank": 8,
       "related_count": 54,
-      "weighted_degree": 245
+      "weighted_degree": 246
     },
     {
-      "article_count": 908,
+      "article_count": 909,
       "category": "领域",
       "color": "#f59e0b",
       "community_id": "community:tag:AI 编程",
@@ -12690,7 +12690,7 @@
       "name": "大语言模型",
       "rank": 2,
       "related_count": 106,
-      "weighted_degree": 1285.2
+      "weighted_degree": 1286.2
     },
     {
       "article_count": 53,
@@ -12960,7 +12960,7 @@
       "legacy_id": "模型量化",
       "level": 6,
       "name": "模型量化",
-      "rank": 107,
+      "rank": 108,
       "related_count": 3,
       "weighted_degree": 7
     },
