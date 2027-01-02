@@ -31,7 +31,7 @@
       "focus-shards/008-3cc1ebe50d8b.json",
       "focus-shards/009-ec51061d70a4.json",
       "focus-shards/010-82102f585f91.json",
-      "focus-shards/011-9e39c6a7c5e6.json",
+      "focus-shards/011-a35adc65cc4d.json",
       "focus-shards/012-92c92ad767cc.json",
       "focus-shards/013-f7805ac866f9.json",
       "focus-shards/014-6cd215e65c3d.json",
@@ -46,7 +46,7 @@
       "focus-shards/023-9d7fd4770f0b.json",
       "focus-shards/024-f9b15d46c361.json",
       "focus-shards/025-e28b24837e5d.json",
-      "focus-shards/026-40369c7d87bc.json",
+      "focus-shards/026-1ee13a0d5a62.json",
       "focus-shards/027-cd2ecef2a9e7.json",
       "focus-shards/028-51d77ecdb206.json",
       "focus-shards/029-2420a24439a6.json",
@@ -70,7 +70,7 @@
       "focus-shards/047-def410eb3495.json",
       "focus-shards/048-4042d8840b91.json",
       "focus-shards/049-3c7c4b5c9b15.json",
-      "focus-shards/050-81fbc63b2333.json",
+      "focus-shards/050-0f95ae99e91e.json",
       "focus-shards/051-5c2cad84852f.json",
       "focus-shards/052-ec4a7c2ee3a2.json",
       "focus-shards/053-be818c10c34b.json",
@@ -82,8 +82,8 @@
       "focus-shards/059-9f3738661aa9.json",
       "focus-shards/060-64e3b3a224bf.json",
       "focus-shards/061-0d585b5b3ff9.json",
-      "focus-shards/062-562eb24632e8.json",
-      "focus-shards/063-89e5adf3c7b5.json",
+      "focus-shards/062-cd9cbd62e963.json",
+      "focus-shards/063-056e04e1edb1.json",
       "focus-shards/064-d7d70387e29c.json",
       "focus-shards/065-ec8837379f8c.json",
       "focus-shards/066-9ada7b0a052b.json",
@@ -93,7 +93,7 @@
       "focus-shards/070-15ddcc8d7884.json",
       "focus-shards/071-da3ff754c598.json",
       "focus-shards/072-e58ea9c49ea0.json",
-      "focus-shards/073-fb2836c65fbf.json",
+      "focus-shards/073-9284bbf0455a.json",
       "focus-shards/074-2f5ff3249a04.json",
       "focus-shards/075-33bf9ce423f5.json",
       "focus-shards/076-588491ad1bc9.json",
@@ -103,10 +103,10 @@
       "focus-shards/080-dfc3049871af.json",
       "focus-shards/081-b4fdf693b26e.json",
       "focus-shards/082-7af6e98f7777.json",
-      "focus-shards/083-8be09ecda047.json",
-      "focus-shards/084-f196f80f79d8.json",
+      "focus-shards/083-d45a05bea26a.json",
+      "focus-shards/084-0ff005bcf369.json",
       "focus-shards/085-6778924751f3.json",
-      "focus-shards/086-f5fbf337787a.json",
+      "focus-shards/086-fe11b5fc3fa9.json",
       "focus-shards/087-cf30e9190d1e.json",
       "focus-shards/088-3a2852377f0a.json",
       "focus-shards/089-90af6f506e33.json",
@@ -121,7 +121,7 @@
       "focus-shards/098-c6835be33794.json",
       "focus-shards/099-ae114546cbf7.json",
       "focus-shards/100-dc435e687b51.json",
-      "focus-shards/101-991c0f11f142.json",
+      "focus-shards/101-3ef2b0c2d618.json",
       "focus-shards/102-6ee983bac409.json",
       "focus-shards/103-4ca8e4e852bb.json",
       "focus-shards/104-5525ced03328.json",
@@ -139,7 +139,7 @@
       "focus-shards/116-73bae8fd5fba.json",
       "focus-shards/117-4b20595c316e.json",
       "focus-shards/118-377a65195f2c.json",
-      "focus-shards/119-b06bdc2e0617.json",
+      "focus-shards/119-428edba3df2f.json",
       "focus-shards/120-db6601bac6e1.json",
       "focus-shards/121-f7f2234bd017.json",
       "focus-shards/122-4712ab584c44.json",
@@ -153,7 +153,7 @@
     "tag": "tag.json",
     "tagHot": "tag.hot.json"
   },
-  "generated_at": "2027-01-01T08:16:10Z",
+  "generated_at": "2027-01-02T03:30:44Z",
   "layers": {
     "application": {
       "color": "#7aa6b8",
@@ -193,7 +193,7 @@
   },
   "stats": {
     "links_by_type": {
-      "cooccurrence": 1192,
+      "cooccurrence": 1213,
       "relation": 71,
       "semantic": 39
     },
@@ -203,13 +203,13 @@
       "language": 8,
       "model": 6,
       "scenario": 31,
-      "tag": 186
+      "tag": 189
     },
     "tag_stats": {
       "archived_article_files_skipped": 276,
       "archived_article_groups_skipped": 276,
       "avg_concepts_per_article": 0,
-      "avg_tags_per_article": 2.0386249517188104,
+      "avg_tags_per_article": 2.0408792903972235,
       "canonical_duplicate_files_skipped": 0,
       "incomplete_article_files_skipped": 0,
       "incomplete_article_groups_skipped": 0,
@@ -218,7 +218,7 @@
         [
           "AI Agent",
           {
-            "article_count": 1021,
+            "article_count": 1022,
             "category": "领域",
             "description": "智能体能围绕一个目标拆解任务、调用工具，并根据执行结果调整下一步。",
             "id": "AI Agent",
@@ -230,7 +230,7 @@
         [
           "大语言模型",
           {
-            "article_count": 907,
+            "article_count": 908,
             "category": "领域",
             "description": "大语言模型（LLM）从大量文本中学习语言规律，可以根据上下文生成文本、回答问题或编写代码。",
             "id": "大语言模型",
@@ -242,7 +242,7 @@
         [
           "AI 编程",
           {
-            "article_count": 179,
+            "article_count": 180,
             "category": "场景",
             "description": "用模型或智能体辅助理解代码、实现需求、运行测试和修复问题。",
             "id": "AI 编程",
@@ -254,7 +254,7 @@
         [
           "MCP",
           {
-            "article_count": 161,
+            "article_count": 162,
             "category": "协议",
             "description": "模型上下文协议（Model Context Protocol）规定了 AI 应用如何发现和调用外部工具、读取资源。",
             "id": "MCP",
@@ -266,7 +266,7 @@
         [
           "Claude Code",
           {
-            "article_count": 151,
+            "article_count": 152,
             "category": "工具",
             "description": "Anthropic 的编程智能体，可阅读代码库、修改文件、运行命令并根据测试结果继续调整。",
             "id": "Claude Code",
@@ -278,16 +278,16 @@
       ],
       "synthetic_article_files_skipped": 0,
       "synthetic_article_groups_skipped": 0,
-      "total_articles": 2589,
+      "total_articles": 2593,
       "total_concept_links": 0,
       "total_concepts": 0,
-      "total_tag_links": 1192,
-      "total_tags": 186
+      "total_tag_links": 1213,
+      "total_tags": 189
     },
-    "total_articles": 2589,
+    "total_articles": 2593,
     "total_communities": 12,
-    "total_links": 1302,
-    "total_nodes": 255
+    "total_links": 1323,
+    "total_nodes": 258
   },
   "version": 2
 }

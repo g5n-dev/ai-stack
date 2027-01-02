@@ -1,0 +1,320 @@
+{
+  "community_id": "community:tag:Magnets",
+  "generated_at": "2027-01-02T03:30:44Z",
+  "hotspot_limit": 24,
+  "link_limit": 32,
+  "links": [
+    {
+      "id": "edge:cooccurrence:tag:Algorithms->tag:Computer modeling",
+      "source": "tag:Algorithms",
+      "strength": 1,
+      "target": "tag:Computer modeling",
+      "type": "cooccurrence",
+      "weight": 3
+    },
+    {
+      "id": "edge:cooccurrence:tag:Algorithms->tag:Systems design",
+      "source": "tag:Algorithms",
+      "strength": 0.5,
+      "target": "tag:Systems design",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Energy",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Energy",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Fusion",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Fusion",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Magnets",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Magnets",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Materials science and engineering",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Superconductivity",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Computer modeling->tag:Systems design",
+      "source": "tag:Computer modeling",
+      "strength": 0.5,
+      "target": "tag:Systems design",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Fusion",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Fusion",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Magnets",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Magnets",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Materials science and engineering",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Mobile devices",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Mobile devices",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Energy->tag:Superconductivity",
+      "source": "tag:Energy",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:Magnets",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:Magnets",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:Materials science and engineering",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Fusion->tag:Superconductivity",
+      "source": "tag:Fusion",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Magnets->tag:Materials science and engineering",
+      "source": "tag:Magnets",
+      "strength": 0.5,
+      "target": "tag:Materials science and engineering",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Magnets->tag:Superconductivity",
+      "source": "tag:Magnets",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    },
+    {
+      "id": "edge:cooccurrence:tag:Materials science and engineering->tag:Superconductivity",
+      "source": "tag:Materials science and engineering",
+      "strength": 0.5,
+      "target": "tag:Superconductivity",
+      "type": "cooccurrence",
+      "weight": 1
+    }
+  ],
+  "nodes": [
+    {
+      "article_count": 4,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 11,
+      "description": "用数学关系和计算程序描述现实系统，模拟不同条件下的结构或行为。",
+      "id": "tag:Computer modeling",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Computer modeling",
+      "level": 6,
+      "name": "Computer modeling",
+      "rank": 83,
+      "related_count": 11,
+      "weighted_degree": 13
+    },
+    {
+      "article_count": 6,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 8,
+      "description": "算法是一组明确的求解步骤，常用正确性、运行时间和内存开销衡量不同方案。",
+      "id": "tag:Algorithms",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Algorithms",
+      "level": 6,
+      "name": "Algorithms",
+      "rank": 92,
+      "related_count": 8,
+      "weighted_degree": 10
+    },
+    {
+      "article_count": 2,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 9,
+      "description": "关注模型训练与推理的能耗、设备能效，以及 AI 在能源系统中的应用。",
+      "id": "tag:Energy",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Energy",
+      "level": 6,
+      "name": "Energy",
+      "rank": 98,
+      "related_count": 9,
+      "weighted_degree": 9
+    },
+    {
+      "article_count": 2,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 8,
+      "description": "研究材料结构与性能的关系，利用模拟和机器学习筛选符合设计要求的候选材料。",
+      "id": "tag:Materials science and engineering",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Materials science and engineering",
+      "level": 6,
+      "name": "Materials science and engineering",
+      "rank": 106,
+      "related_count": 7,
+      "weighted_degree": 7.6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 6,
+      "description": "文章标签: Fusion",
+      "id": "tag:Fusion",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Fusion",
+      "level": 6,
+      "name": "Fusion",
+      "rank": 123,
+      "related_count": 6,
+      "weighted_degree": 6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 6,
+      "description": "文章标签: Magnets",
+      "id": "tag:Magnets",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Magnets",
+      "level": 6,
+      "name": "Magnets",
+      "rank": 126,
+      "related_count": 6,
+      "weighted_degree": 6
+    },
+    {
+      "article_count": 1,
+      "category": "article_tag",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 6,
+      "description": "文章标签: Superconductivity",
+      "id": "tag:Superconductivity",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Superconductivity",
+      "level": 6,
+      "name": "Superconductivity",
+      "rank": 128,
+      "related_count": 6,
+      "weighted_degree": 6
+    },
+    {
+      "article_count": 1,
+      "category": "硬件",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 4,
+      "description": "关注手机、平板等移动设备在算力、内存和能耗约束下如何运行 AI 模型。",
+      "id": "tag:Mobile devices",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Mobile devices",
+      "level": 6,
+      "name": "Mobile devices",
+      "rank": 156,
+      "related_count": 3,
+      "weighted_degree": 3.6
+    },
+    {
+      "article_count": 1,
+      "category": "领域",
+      "color": "#f59e0b",
+      "community_id": "community:tag:Magnets",
+      "degree": 4,
+      "description": "根据业务约束设计模块、数据流和接口，在延迟、可靠性、扩展性与成本之间取舍。",
+      "id": "tag:Systems design",
+      "layer": "tag",
+      "layer_name": "标签层",
+      "legacy_id": "Systems design",
+      "level": 6,
+      "name": "Systems design",
+      "rank": 157,
+      "related_count": 3,
+      "weighted_degree": 3.6
+    }
+  ],
+  "stats": {
+    "total_links": 19,
+    "total_nodes": 9
+  },
+  "version": 2
+}

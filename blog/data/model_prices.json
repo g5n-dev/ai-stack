@@ -27,7 +27,7 @@
         "output": 3.96
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "Z.ai": {
@@ -172,7 +172,7 @@
         "output": 0
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "MiniMax": {
@@ -233,7 +233,7 @@
         "output": 0.025
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "OpenAI": {
@@ -291,7 +291,7 @@
         "output": 0.017
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "Anthropic": {
@@ -316,7 +316,7 @@
         "output": 10.0
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "Google": {
@@ -354,7 +354,7 @@
         "output": 12.0
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "Grok API": {
@@ -537,7 +537,7 @@
         "output": 5.0
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "Grok": {
@@ -549,7 +549,7 @@
         "output": 0.08
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "Alibaba Cloud": {
@@ -1297,7 +1297,7 @@
         "output": 0.2
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   }
 }

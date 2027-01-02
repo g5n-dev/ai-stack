@@ -4385,7 +4385,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-28",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_style_control"
     },
     "breakdown": {
@@ -21107,7 +21107,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-28",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_style_control"
     },
     "breakdown": {
@@ -34774,7 +34774,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-28",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/vision_style_control"
     },
     "breakdown": {
@@ -37881,7 +37881,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-29",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_to_image"
     },
     "breakdown": {
@@ -39587,7 +39587,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-29",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/image_edit"
     },
     "breakdown": {
@@ -40686,7 +40686,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-22",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/text_to_video"
     },
     "breakdown": {
@@ -41612,7 +41612,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-22",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/image_to_video"
     },
     "breakdown": {
@@ -42148,7 +42148,7 @@
     },
     "arena_export": {
       "as_of": "2026-12-22",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/video_edit"
     },
     "breakdown": {
@@ -44790,7 +44790,7 @@
     ],
     "arena_export": {
       "as_of": "2026-12-29",
-      "checked": "2027-01-01",
+      "checked": "2027-01-02",
       "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/tree/8226a72a031d8136aab7123fcb36842d9796a4ca/webdev"
     },
     "breakdown": {
@@ -48623,7 +48623,7 @@
         "size_b": 7.0
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false,
     "previous": {
       "as_of": "2026-12-15",
@@ -49754,7 +49754,7 @@
         "size_b": 9.0
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "arc2": {
@@ -51051,7 +51051,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "arc3": {
@@ -51447,7 +51447,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "swe": {
@@ -51961,7 +51961,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false,
     "previous": {
       "as_of": "2026-02-26",
@@ -52405,7 +52405,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "cmteb": {
@@ -52427,7 +52427,12 @@
           73.39
         ],
         "url": "https://huggingface.co/BAAI/bge-large-zh-noinstruct",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "mit",
+          false,
+          "18bfe163a26b51512f0fa9e3cb0bcaf6a13fdd4e"
+        ]
       },
       {
         "name": "BAAI/bge-large-zh",
@@ -52444,7 +52449,7 @@
           71.76
         ],
         "url": "https://huggingface.co/BAAI/bge-large-zh",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -52511,7 +52516,7 @@
           71.3
         ],
         "url": "https://huggingface.co/BAAI/bge-base-zh",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -52578,7 +52583,12 @@
           67.39
         ],
         "url": "https://huggingface.co/BAAI/bge-small-zh",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "mit",
+          false,
+          "1d2363c5de6ce9ba9c890c8e23a4c72dce540ca8"
+        ]
       },
       {
         "name": "text2vec-base-chinese",
@@ -52626,7 +52636,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "hear": {
@@ -53042,7 +53052,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "superb": {
@@ -53245,7 +53255,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "gemma4": {
@@ -53266,7 +53276,7 @@
           85.6
         ],
         "url": "https://huggingface.co/google/gemma-4-31B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53287,7 +53297,7 @@
           82.4
         ],
         "url": "https://huggingface.co/google/gemma-4-26B-A4B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53308,7 +53318,7 @@
           79.7
         ],
         "url": "https://huggingface.co/google/gemma-4-12B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53329,7 +53339,7 @@
           59.5
         ],
         "url": "https://huggingface.co/google/gemma-4-E4B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53350,7 +53360,7 @@
           46.0
         ],
         "url": "https://huggingface.co/google/gemma-3-27b-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "gemma",
           "manual",
@@ -53371,7 +53381,7 @@
           52.4
         ],
         "url": "https://huggingface.co/google/gemma-4-E2B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53379,7 +53389,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "gemma3": {
@@ -53400,7 +53410,7 @@
           95.9
         ],
         "url": "https://huggingface.co/google/gemma-3-27b-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "gemma",
           "manual",
@@ -53421,7 +53431,7 @@
           94.4
         ],
         "url": "https://huggingface.co/google/gemma-3-12b-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "gemma",
           "manual",
@@ -53442,7 +53452,7 @@
           89.2
         ],
         "url": "https://huggingface.co/google/gemma-3-4b-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "gemma",
           "manual",
@@ -53463,7 +53473,7 @@
           62.8
         ],
         "url": "https://huggingface.co/google/gemma-3-1b-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "gemma",
           "manual",
@@ -53471,7 +53481,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "siglip": {
@@ -53487,7 +53497,7 @@
           72.8
         ],
         "url": "https://huggingface.co/google/siglip2-giant-opt-patch16-384",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53503,7 +53513,7 @@
           72.5
         ],
         "url": "https://huggingface.co/google/siglip2-giant-opt-patch16-256",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53519,7 +53529,7 @@
           71.3
         ],
         "url": "https://huggingface.co/google/siglip2-so400m-patch16-512",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53535,7 +53545,7 @@
           71.7
         ],
         "url": "https://huggingface.co/google/siglip2-so400m-patch14-384",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53551,7 +53561,7 @@
           71.2
         ],
         "url": "https://huggingface.co/google/siglip2-so400m-patch16-384",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53567,7 +53577,7 @@
           72.1
         ],
         "url": "https://huggingface.co/google/siglip2-large-patch16-512",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53583,7 +53593,7 @@
           71.2
         ],
         "url": "https://huggingface.co/google/siglip2-so400m-patch16-naflex",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53599,7 +53609,7 @@
           71.5
         ],
         "url": "https://huggingface.co/google/siglip2-so400m-patch16-256",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53615,7 +53625,7 @@
           71.5
         ],
         "url": "https://huggingface.co/google/siglip2-so400m-patch14-224",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53631,7 +53641,7 @@
           71.4
         ],
         "url": "https://huggingface.co/google/siglip2-large-patch16-384",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53647,7 +53657,7 @@
           71.5
         ],
         "url": "https://huggingface.co/google/siglip2-large-patch16-256",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53663,7 +53673,7 @@
           71.2
         ],
         "url": "https://huggingface.co/google/siglip2-base-patch16-512",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53679,7 +53689,7 @@
           71.4
         ],
         "url": "https://huggingface.co/google/siglip2-base-patch16-384",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53695,7 +53705,7 @@
           69.7
         ],
         "url": "https://huggingface.co/google/siglip2-base-patch16-256",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53711,7 +53721,7 @@
           67.3
         ],
         "url": "https://huggingface.co/google/siglip2-base-patch16-naflex",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53727,7 +53737,7 @@
           68.9
         ],
         "url": "https://huggingface.co/google/siglip2-base-patch16-224",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53743,7 +53753,7 @@
           63.7
         ],
         "url": "https://huggingface.co/google/siglip2-base-patch32-256",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -53751,7 +53761,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "facts": {
@@ -53909,7 +53919,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "vbench": {
@@ -54892,7 +54902,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "vbench2": {
@@ -55010,7 +55020,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "vbench-i2v": {
@@ -55270,7 +55280,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "vbench-long": {
@@ -55902,7 +55912,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "reward": {
@@ -55921,7 +55931,7 @@
           81.23904054919743
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Llama-3.1-8B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3.1",
           false,
@@ -55940,7 +55950,7 @@
           72.93703022757848
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Qwen3-8B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -55959,7 +55969,7 @@
           83.2096518806473
         ],
         "url": "https://huggingface.co/nicolinho/QRM-Gemma-2-27B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3",
           false,
@@ -55978,7 +55988,7 @@
           86.22465090242382
         ],
         "url": "https://huggingface.co/infly/INF-ORM-Llama3.1-70B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -55997,7 +56007,12 @@
           88.34617406200968
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-70B-Instruct-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "7d1decb31520f6eca7cb2fdb30e4f0c6250ea698"
+        ]
       },
       {
         "name": "Skywork/Skywork-Reward-Gemma-2-27B",
@@ -56011,7 +56026,7 @@
           82.61235237195598
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-Gemma-2-27B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56030,7 +56045,7 @@
           67.43100904046747
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Qwen3-4B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -56049,7 +56064,7 @@
           81.82413512671539
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-Gemma-2-27B-v0.2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56068,7 +56083,7 @@
           67.68366690152749
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Llama-3.2-3B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3.2",
           false,
@@ -56087,7 +56102,7 @@
           76.53117752079017
         ],
         "url": "https://huggingface.co/LxzGordon/URM-LLaMa-3.1-8B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56106,7 +56121,7 @@
           79.39410374302791
         ],
         "url": "https://huggingface.co/Schrieffer/Llama-SARM-4B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3.1",
           false,
@@ -56125,7 +56140,7 @@
           74.10101264849726
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-Llama-3.1-8B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56144,7 +56159,12 @@
           76.38056465519024
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-8B-Instruct-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "6779f9a302979f025eee2cb0d3edeafb4e100a7b"
+        ]
       },
       {
         "name": "ShikaiChen/LDL-Reward-Gemma-2-27B-v0.1",
@@ -56158,7 +56178,7 @@
           76.33068263467705
         ],
         "url": "https://huggingface.co/ShikaiChen/LDL-Reward-Gemma-2-27B-v0.1",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56177,7 +56197,12 @@
           83.07989797921334
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-Tulu-3-70B-SFT-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "049cd005e53babd626524ec3279cc0bda82c8926"
+        ]
       },
       {
         "name": "Skywork/Skywork-Reward-Llama-3.1-8B-v0.2",
@@ -56191,7 +56216,7 @@
           71.68938948259527
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-Llama-3.1-8B-v0.2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56210,7 +56235,7 @@
           72.34240699732423
         ],
         "url": "https://huggingface.co/nicolinho/QRM-Llama3.1-8B-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3",
           false,
@@ -56229,7 +56254,7 @@
           67.51506175300783
         ],
         "url": "https://huggingface.co/HFXM/RAMO-Llama3.1-8B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56248,7 +56273,7 @@
           75.8585781649542
         ],
         "url": "https://huggingface.co/Skywork/Skywork-VL-Reward-7B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           "auto",
@@ -56267,7 +56292,12 @@
           62.810536549756755
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B-RL-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "cc437ea4e35c0b9460ed3e904c2cbd1381e82b13"
+        ]
       },
       {
         "name": "allenai/Llama-3.1-Tulu-3-8B-DPO-RM-RB2",
@@ -56281,7 +56311,12 @@
           63.971169183228724
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B-DPO-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "d2a5faf8246b438f0a110990fcc0438219c49835"
+        ]
       },
       {
         "name": "allenai/Llama-3.1-Tulu-3-8B-SFT-RM-RB2",
@@ -56295,7 +56330,12 @@
           60.627551672043204
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B-SFT-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "e74680f751a98eba056f39f29bd9c93f634a2cb0"
+        ]
       },
       {
         "name": "Skywork/Skywork-Reward-V2-Qwen3-1.7B",
@@ -56309,7 +56349,7 @@
           48.72235134985406
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Qwen3-1.7B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -56328,7 +56368,7 @@
           68.23924460770635
         ],
         "url": "https://huggingface.co/Ray2333/GRM-Llama3-8B-rewardmodel-ft",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -56347,7 +56387,7 @@
           66.29250914010449
         ],
         "url": "https://huggingface.co/RLHFlow/ArmoRM-Llama3-8B-v0.1",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3",
           false,
@@ -56366,7 +56406,12 @@
           54.060089958196535
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-8B-Base-RM-RB2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "llama3.1",
+          false,
+          "95719ae7517111b9cab6e2daee04219533293ba7"
+        ]
       },
       {
         "name": "NCSOFT/Llama-3-OffsetBias-RM-8B",
@@ -56380,7 +56425,7 @@
           67.85987405266853
         ],
         "url": "https://huggingface.co/NCSOFT/Llama-3-OffsetBias-RM-8B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3",
           false,
@@ -56399,7 +56444,7 @@
           43.0560950160123
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Llama-3.2-1B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3.2",
           false,
@@ -56418,7 +56463,7 @@
           35.350350950546115
         ],
         "url": "https://huggingface.co/Qwen/WorldPM-72B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -56437,7 +56482,7 @@
           66.46543405043658
         ],
         "url": "https://huggingface.co/sfairXC/FsfairX-LLaMA3-RM-v0.1",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -56456,7 +56501,7 @@
           33.972908870307144
         ],
         "url": "https://huggingface.co/Skywork/Skywork-Reward-V2-Qwen3-0.6B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -56475,7 +56520,7 @@
           59.809906958822666
         ],
         "url": "https://huggingface.co/Ray2333/GRM-llama3-8B-sftreg",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -56494,7 +56539,7 @@
           47.88044666761904
         ],
         "url": "https://huggingface.co/Ray2333/GRM-gemma2-2B-rewardmodel-ft",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -56513,7 +56558,7 @@
           62.26037729601338
         ],
         "url": "https://huggingface.co/weqweasdas/RM-Mistral-7B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56532,7 +56577,7 @@
           52.43182476267448
         ],
         "url": "https://huggingface.co/allenai/Llama-3.1-Tulu-3-8B-RM",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "llama3.1",
           false,
@@ -56551,7 +56596,7 @@
           57.42564475289993
         ],
         "url": "https://huggingface.co/Ray2333/GRM-llama3-8B-distill",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -56570,7 +56615,7 @@
           59.883689424146425
         ],
         "url": "https://huggingface.co/hendrydong/Mistral-RM-for-RAFT-GSHF-v0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56589,7 +56634,7 @@
           59.719903215281676
         ],
         "url": "https://huggingface.co/openbmb/Eurus-RM-7b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -56608,7 +56653,7 @@
           65.27454659779481
         ],
         "url": "https://huggingface.co/CIR-AMS/BTRM_Qwen2_7b_0613",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56627,7 +56672,7 @@
           54.82569353719035
         ],
         "url": "https://huggingface.co/internlm/internlm2-20b-reward",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -56646,7 +56691,7 @@
           51.63640804294809
         ],
         "url": "https://huggingface.co/internlm/internlm2-7b-reward",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -56665,7 +56710,7 @@
           42.31708464981706
         ],
         "url": "https://huggingface.co/weqweasdas/RM-Gemma-7B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56684,7 +56729,12 @@
           30.363596335453508
         ],
         "url": "https://huggingface.co/openbmb/UltraRM-13b",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "mit",
+          false,
+          "a5b63d2f9531c25b65040981b4f2d8044e5fa378"
+        ]
       },
       {
         "name": "Nexusflow/Starling-RM-34B",
@@ -56698,7 +56748,7 @@
           10.040607105425535
         ],
         "url": "https://huggingface.co/Nexusflow/Starling-RM-34B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           "auto",
@@ -56717,7 +56767,7 @@
           19.344267224971905
         ],
         "url": "https://huggingface.co/internlm/internlm2-1_8b-reward",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -56736,7 +56786,7 @@
           -0.9999524701605762
         ],
         "url": "https://huggingface.co/PKU-Alignment/beaver-7b-v1.0-cost",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56755,7 +56805,7 @@
           -0.9988538920808673
         ],
         "url": "https://huggingface.co/PKU-Alignment/beaver-7b-v2.0-cost",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56774,7 +56824,12 @@
           11.995580214862294
         ],
         "url": "https://huggingface.co/OpenAssistant/reward-model-deberta-v3-large-v2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "mit",
+          false,
+          "c355404efa9ad2ad069f3a197cae0523c14244fc"
+        ]
       },
       {
         "name": "weqweasdas/RM-Gemma-2B",
@@ -56788,7 +56843,7 @@
           18.505190656688754
         ],
         "url": "https://huggingface.co/weqweasdas/RM-Gemma-2B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56807,7 +56862,12 @@
           4.704034248123392
         ],
         "url": "https://huggingface.co/OpenAssistant/oasst-rm-2-pythia-6.9b-epoch-1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "7618ad72c5443f38b7b4e482c8e3c68d2f434bdd"
+        ]
       },
       {
         "name": "OpenAssistant/oasst-rm-2.1-pythia-1.4b-epoch-2.5",
@@ -56821,7 +56881,12 @@
           1.977403240948076
         ],
         "url": "https://huggingface.co/OpenAssistant/oasst-rm-2.1-pythia-1.4b-epoch-2.5",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "apache-2.0",
+          false,
+          "93cfb18ab7e2b5507dc0f0ca865198f3557a5d3b"
+        ]
       },
       {
         "name": "PKU-Alignment/beaver-7b-v2.0-reward",
@@ -56835,7 +56900,7 @@
           9.435871609805728
         ],
         "url": "https://huggingface.co/PKU-Alignment/beaver-7b-v2.0-reward",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56854,7 +56919,12 @@
           3.150621766700147
         ],
         "url": "https://huggingface.co/weqweasdas/hh_rlhf_rm_open_llama_3b",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "",
+          false,
+          "06bd94ab57057d18087b4b1da1b2c150ff2f4bff"
+        ]
       },
       {
         "name": "PKU-Alignment/beaver-7b-v1.0-reward",
@@ -56868,7 +56938,7 @@
           -0.9998181680202082
         ],
         "url": "https://huggingface.co/PKU-Alignment/beaver-7b-v1.0-reward",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -56876,7 +56946,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "judge": {
@@ -57052,7 +57122,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "imagenet": {
@@ -58314,7 +58384,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "kinetics": {
@@ -58432,7 +58502,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "detection": {
@@ -58530,7 +58600,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "helm": {
@@ -59994,12 +60064,12 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "asr-en": {
-    "as_of": "2026-12-31",
-    "edition": "v1.23.0",
+    "as_of": "2027-01-01",
+    "edition": "v1.24.0",
     "rows": [
       {
         "name": "yoob/yoob-asr-pro-v1",
@@ -60031,7 +60101,7 @@
           11.41
         ],
         "url": "https://huggingface.co/AISpeech/aispeech-ASR-pro-1212-hf",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "kiefer/sophea-asr-k2",
@@ -60095,7 +60165,7 @@
           11.62
         ],
         "url": "https://huggingface.co/SperoAI/odesa-1-pro",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -60117,7 +60187,7 @@
           11.61
         ],
         "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60139,7 +60209,7 @@
           11.67
         ],
         "url": "https://huggingface.co/milk-labs/one-percent_cohere-transcribe-2.0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60161,7 +60231,7 @@
           11.75
         ],
         "url": "https://huggingface.co/ishiki-labs/ishiki-asr-1.0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -60213,7 +60283,7 @@
           11.83
         ],
         "url": "https://huggingface.co/AISpeech/aispeech-ASR-1206-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60283,7 +60353,7 @@
           12.05
         ],
         "url": "https://huggingface.co/Banafo/KrokoMusci",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "microsoft/azure-speech-09-2026",
@@ -60316,7 +60386,7 @@
           12.19
         ],
         "url": "https://huggingface.co/oruk/oruk-fourier-2b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -60338,7 +60408,7 @@
           12.25
         ],
         "url": "https://huggingface.co/SperoAI/odesa-1-mini",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60375,7 +60445,7 @@
           12.31
         ],
         "url": "https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -60397,7 +60467,7 @@
           12.37
         ],
         "url": "https://huggingface.co/milk-labs/skim-0.5_cohere-transcribe-2.0-nano",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60434,7 +60504,7 @@
           12.32
         ],
         "url": "https://huggingface.co/Musci-research/Musci-ASR-qwen-1019-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60456,7 +60526,7 @@
           12.26
         ],
         "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60478,7 +60548,7 @@
           12.28
         ],
         "url": "https://huggingface.co/SperoAI/odesa-1-fast",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60500,7 +60570,7 @@
           12.53
         ],
         "url": "https://huggingface.co/qvac/TranscribePsy2-0.6B",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "mistral/voxtral-small-transcribe-3",
@@ -60532,7 +60602,7 @@
           12.57
         ],
         "url": "https://huggingface.co/OpenWhispr/ribbon-1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "mistral/voxtral-mini-transcribe-3",
@@ -60594,7 +60664,7 @@
           12.3
         ],
         "url": "https://huggingface.co/salesforce-sovereign-intelligence/SOV-Transcribe-1",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60616,7 +60686,7 @@
           13.09
         ],
         "url": "https://huggingface.co/HojoAI/Hojo-ASR-V1.5",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "gabsy/gabsy-ear",
@@ -60648,7 +60718,7 @@
           12.46
         ],
         "url": "https://huggingface.co/qvac/TranscribePsy2-0.6B",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "FluidVoice-Labs/fluid-speech-pro",
@@ -60665,7 +60735,7 @@
           12.8
         ],
         "url": "https://huggingface.co/FluidVoice-Labs/fluid-speech-pro",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -60687,7 +60757,7 @@
           12.89
         ],
         "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -60709,7 +60779,7 @@
           13.01
         ],
         "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -60731,7 +60801,7 @@
           12.29
         ],
         "url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60768,7 +60838,7 @@
           13.03
         ],
         "url": "https://huggingface.co/moondream/parakeet-ultra",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -60805,7 +60875,7 @@
           13.52
         ],
         "url": "https://huggingface.co/Banafo/Kroko-ASR-XL-EN-Offline",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "gemini/gemini-transcribe-1",
@@ -60837,7 +60907,7 @@
           13.14
         ],
         "url": "https://huggingface.co/Reson8/Rumble-2-Flash",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60859,7 +60929,7 @@
           14.56
         ],
         "url": "https://huggingface.co/ibm-granite/granite-speech-5.0-2b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60881,7 +60951,7 @@
           13.06
         ],
         "url": "https://huggingface.co/Edge0/ARK-ASR-0.6B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -60966,7 +61036,7 @@
           13.52
         ],
         "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61003,7 +61073,7 @@
           13.7
         ],
         "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "nvidia/parakeet-tdt-0.6b-v3 (fast-gpu-asr)",
@@ -61035,7 +61105,7 @@
           14.14
         ],
         "url": "https://huggingface.co/ibm-granite/granite-speech-5.0-470m-turboctc-nc",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-sa-4.0",
           false,
@@ -61072,7 +61142,7 @@
           15.17
         ],
         "url": "https://huggingface.co/ibm-granite/granite-speech-4.1-2b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61094,7 +61164,7 @@
           13.53
         ],
         "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -61131,7 +61201,7 @@
           13.74
         ],
         "url": "https://huggingface.co/FermionResearch/Phonon-2.5-English",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Qwen/Qwen3-ASR-0.6B-hf",
@@ -61148,7 +61218,7 @@
           13.47
         ],
         "url": "https://huggingface.co/Qwen/Qwen3-ASR-0.6B-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61185,7 +61255,7 @@
           15.1
         ],
         "url": "https://huggingface.co/ibm-granite/granite-speech-4.1-2b-nar",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61207,7 +61277,7 @@
           13.77
         ],
         "url": "https://huggingface.co/FermionResearch/Phonon-2.5",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "SpeedAudio261119/SpeedASR-v1-65M",
@@ -61224,7 +61294,7 @@
           13.61
         ],
         "url": "https://huggingface.co/SpeedAudio261119/SpeedASR-v1-65M",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "mistralai/Voxtral-Small-24B-2507",
@@ -61241,7 +61311,7 @@
           15.46
         ],
         "url": "https://huggingface.co/mistralai/Voxtral-Small-24B-2507",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61263,7 +61333,7 @@
           14.63
         ],
         "url": "https://huggingface.co/ai-sage/GigaAM-Multilingual-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -61285,7 +61355,7 @@
           15.68
         ],
         "url": "https://huggingface.co/Nondual-Observer/Whisper-Large-v3-DOT-Cuckoo",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "openai/whisper-large-v3",
@@ -61302,7 +61372,7 @@
           15.66
         ],
         "url": "https://huggingface.co/openai/whisper-large-v3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61324,7 +61394,7 @@
           16.24
         ],
         "url": "https://huggingface.co/mistralai/Voxtral-Mini-3B-2507",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61346,7 +61416,7 @@
           13.85
         ],
         "url": "https://huggingface.co/voxnexusai/VoxNexus-ASR-en-24M-v1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "nvidia/canary-1b-v2",
@@ -61363,7 +61433,7 @@
           15.84
         ],
         "url": "https://huggingface.co/nvidia/canary-1b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -61385,7 +61455,7 @@
           16.78
         ],
         "url": "https://huggingface.co/OpenLLM-France/Luciole-8B-Audio-1.0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61407,7 +61477,7 @@
           15.95
         ],
         "url": "https://huggingface.co/openai/whisper-large-v3-turbo",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -61429,7 +61499,7 @@
           17.01
         ],
         "url": "https://huggingface.co/espnet/owsm_ctc_v4_1B",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Trelis/streaming-transcription-1",
@@ -61446,7 +61516,7 @@
           16.08
         ],
         "url": "https://huggingface.co/Trelis/streaming-transcription-1",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61468,7 +61538,7 @@
           14.99
         ],
         "url": "https://huggingface.co/voxnexusai/VoxNexus-ASR-en-24M-v1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "hf-audio/omniasr-llm-7b-v2",
@@ -61485,7 +61555,7 @@
           16.06
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-llm-7b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61507,7 +61577,7 @@
           17.17
         ],
         "url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -61529,7 +61599,7 @@
           18.64
         ],
         "url": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61551,7 +61621,7 @@
           18.44
         ],
         "url": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -61573,7 +61643,7 @@
           21.34
         ],
         "url": "https://huggingface.co/google/gemma-4-E4B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61595,15 +61665,15 @@
           24.78
         ],
         "url": "https://huggingface.co/TelegramMessenger/TinyASR",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "asr-long": {
-    "as_of": "2026-12-31",
-    "edition": "v1.23.0",
+    "as_of": "2027-01-01",
+    "edition": "v1.24.0",
     "rows": [
       {
         "name": "OtterAI/speech-v3.1",
@@ -61632,7 +61702,7 @@
           10.7
         ],
         "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61658,7 +61728,7 @@
           11.58
         ],
         "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61674,7 +61744,7 @@
           12.28
         ],
         "url": "https://huggingface.co/SperoAI/odesa-1-pro",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -61699,7 +61769,7 @@
           12.35
         ],
         "url": "https://huggingface.co/freetranscribe/parakeet-ft-v1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
@@ -61710,7 +61780,7 @@
           13.93
         ],
         "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -61726,7 +61796,7 @@
           14.8
         ],
         "url": "https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -61742,7 +61812,7 @@
           14.5
         ],
         "url": "https://huggingface.co/oruk/oruk-fourier-2b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -61758,7 +61828,7 @@
           14.54
         ],
         "url": "https://huggingface.co/OpenWhispr/ribbon-1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
@@ -61769,7 +61839,7 @@
           13.95
         ],
         "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -61795,7 +61865,7 @@
           14.47
         ],
         "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -61811,7 +61881,7 @@
           16.54
         ],
         "url": "https://huggingface.co/openai/whisper-large-v3-turbo",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -61827,7 +61897,7 @@
           16.33
         ],
         "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "openai/whisper-large-v3",
@@ -61838,7 +61908,7 @@
           17.52
         ],
         "url": "https://huggingface.co/openai/whisper-large-v3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -61854,7 +61924,7 @@
           16.33
         ],
         "url": "https://huggingface.co/distil-whisper/distil-large-v3.5",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -61862,12 +61932,12 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "asr-zh": {
-    "as_of": "2026-12-31",
-    "edition": "v1.23.0",
+    "as_of": "2027-01-01",
+    "edition": "v1.24.0",
     "rows": [
       {
         "name": "microsoft/azure-speech-09-2026",
@@ -61959,7 +62029,7 @@
           20.57
         ],
         "url": "https://huggingface.co/Qwen/Qwen3-ASR-1.7B-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62033,7 +62103,7 @@
           null
         ],
         "url": "https://huggingface.co/SperoAI/odesa-1-pro",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -62085,7 +62155,7 @@
           31.52
         ],
         "url": "https://huggingface.co/Qwen/Qwen3-ASR-0.6B-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62160,7 +62230,7 @@
           null
         ],
         "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62189,7 +62259,7 @@
           17.51
         ],
         "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -62218,7 +62288,7 @@
           13.4
         ],
         "url": "https://huggingface.co/OpenMOSS-Team/MOSS-Transcribe-Diarize",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62247,7 +62317,7 @@
           18.02
         ],
         "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -62320,7 +62390,7 @@
           null
         ],
         "url": "https://huggingface.co/microsoft/Phi-4-multimodal-instruct",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -62371,7 +62441,7 @@
           null
         ],
         "url": "https://huggingface.co/Trelis/streaming-transcription-1",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62422,7 +62492,7 @@
           7.82
         ],
         "url": "https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -62451,7 +62521,7 @@
           18.64
         ],
         "url": "https://huggingface.co/facebook/seamless-m4t-v2-large",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -62480,7 +62550,7 @@
           10.88
         ],
         "url": "https://huggingface.co/openai/whisper-large-v3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62509,7 +62579,7 @@
           null
         ],
         "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62538,7 +62608,7 @@
           10.42
         ],
         "url": "https://huggingface.co/openai/whisper-large-v3-turbo",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -62567,7 +62637,7 @@
           null
         ],
         "url": "https://huggingface.co/TelegramMessenger/TinyASR",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "meta/muse-voice-transcribe",
@@ -62613,7 +62683,7 @@
           10.46
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-llm-7b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62642,7 +62712,7 @@
           10.41
         ],
         "url": "https://huggingface.co/Reson8/Rumble-2-Flash",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62671,7 +62741,7 @@
           19.79
         ],
         "url": "https://huggingface.co/microsoft/VibeVoice-ASR-HF",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -62700,7 +62770,7 @@
           16.52
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-llm-300m-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62729,7 +62799,7 @@
           13.92
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-llm-1b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62758,7 +62828,7 @@
           null
         ],
         "url": "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62787,7 +62857,7 @@
           16.05
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-llm-3b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62816,7 +62886,7 @@
           11.57
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-ctc-3b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62845,7 +62915,7 @@
           11.38
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-ctc-7b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62874,7 +62944,7 @@
           12.01
         ],
         "url": "https://huggingface.co/google/gemma-4-E4B-it",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62903,7 +62973,7 @@
           13.05
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-ctc-1b-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62932,7 +63002,7 @@
           null
         ],
         "url": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -62961,7 +63031,7 @@
           18.72
         ],
         "url": "https://huggingface.co/hf-audio/omniasr-ctc-300m-v2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -62969,7 +63039,7 @@
         ]
       }
     ],
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false
   },
   "tts-en": {
@@ -62988,7 +63058,12 @@
         "license": "custom",
         "size_b": 0.047,
         "url": "https://huggingface.co/neuphonic/neutts-mini-1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "other",
+          "auto",
+          "63e0677cc343cc022d7ed74c61530c768868de39"
+        ]
       },
       {
         "name": "oddadmix/tiny-voca-english",
@@ -63002,7 +63077,7 @@
         "license": "apache-2.0",
         "size_b": 0.0045,
         "url": "https://huggingface.co/oddadmix/tiny-voca-english",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63021,7 +63096,7 @@
         "license": "apache-2.0",
         "size_b": 0.0023,
         "url": "https://huggingface.co/oddadmix/micro-voca-english",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63040,7 +63115,7 @@
         "license": "apache-2.0",
         "size_b": 0.421,
         "url": "https://huggingface.co/bgub/pokka",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "bgub/pokka (Mini)",
@@ -63054,7 +63129,7 @@
         "license": "apache-2.0",
         "size_b": 0.12,
         "url": "https://huggingface.co/bgub/pokka",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "software-mansion/Reverb-TTS",
@@ -63068,7 +63143,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 0.297,
         "url": "https://huggingface.co/software-mansion/Reverb-TTS",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "N0t-Harshil/BHOLE",
@@ -63082,7 +63157,7 @@
         "license": "apache-2.0",
         "size_b": 0.0058,
         "url": "https://huggingface.co/N0t-Harshil/BHOLE",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "gradium/phonon-31m-en",
@@ -63096,7 +63171,7 @@
         "license": "apache-2.0",
         "size_b": 0.0411,
         "url": "https://huggingface.co/gradium/phonon-31m-en",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63115,7 +63190,7 @@
         "license": "CC-BY-NC-4.0",
         "size_b": 0.016,
         "url": "https://huggingface.co/gradium/phonon-13.3m-en",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           "auto",
@@ -63146,7 +63221,7 @@
         "license": "CC-BY-NC-4.0",
         "size_b": 0.0505,
         "url": "https://huggingface.co/gradium/phonon-40m-en",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           "auto",
@@ -63165,7 +63240,7 @@
         "license": "apache 2.0",
         "size_b": 0.08,
         "url": "https://huggingface.co/hexgrad/Kokoro-82M",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "sahilmahendrakar/Paradee-8M-v1.3",
@@ -63179,7 +63254,7 @@
         "license": "apache-2.0",
         "size_b": 0.008,
         "url": "https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "gradium/phonon-6.8m-en",
@@ -63193,7 +63268,7 @@
         "license": "CC-BY-NC-4.0",
         "size_b": 0.0095,
         "url": "https://huggingface.co/gradium/phonon-6.8m-en",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           "auto",
@@ -63212,7 +63287,7 @@
         "license": "apache-2.0",
         "size_b": 2.03,
         "url": "https://huggingface.co/maya-research/maya2-native",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63231,7 +63306,7 @@
         "license": "apache-2.0",
         "size_b": 0.0033,
         "url": "https://huggingface.co/drmhse/nano-edge-tts-standalone",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "n4ze3m/tiny-voca (M2)",
@@ -63245,7 +63320,7 @@
         "license": "apache-2.0",
         "size_b": 0.0045,
         "url": "https://huggingface.co/n4ze3m/tiny-voca",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "n4ze3m/tiny-voca (F2)",
@@ -63259,7 +63334,7 @@
         "license": "apache-2.0",
         "size_b": 0.0045,
         "url": "https://huggingface.co/n4ze3m/tiny-voca",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "shadow-line/stealth-tts",
@@ -63273,7 +63348,7 @@
         "license": "gpl-3.0",
         "size_b": 0.0001,
         "url": "https://huggingface.co/shadow-line/stealth-tts",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "karlhajal/neural-concat-tts",
@@ -63287,7 +63362,7 @@
         "license": "mit",
         "size_b": 0.02,
         "url": "https://huggingface.co/karlhajal/neural-concat-tts",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Zyphra/ZONOS3-Mini",
@@ -63301,7 +63376,7 @@
         "license": "apache-2.0",
         "size_b": 0.8,
         "url": "https://huggingface.co/Zyphra/ZONOS3-Mini",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63320,7 +63395,7 @@
         "license": "custom",
         "size_b": 1.67,
         "url": "https://huggingface.co/IndexTeam/IndexTTS-2.5",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "spybyscript/scyllasband",
@@ -63334,7 +63409,7 @@
         "license": "apache-2.0",
         "size_b": 0.16,
         "url": "https://huggingface.co/spybyscript/scyllasband",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "BreezeBlue/Breeze-TTS-2",
@@ -63348,7 +63423,7 @@
         "license": "custom",
         "size_b": 3.47,
         "url": "https://huggingface.co/BreezeBlue/Breeze-TTS-2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -63367,7 +63442,12 @@
         "license": "cc-by-nc-sa-4.0",
         "size_b": 2.8,
         "url": "https://huggingface.co/jordand/echo-tts-base",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "cc-by-nc-sa-4.0",
+          false,
+          "06731f67000241d55cff6b0a961f22f5f151f24f"
+        ]
       },
       {
         "name": "lion-ai/wilga",
@@ -63381,7 +63461,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 0.006,
         "url": "https://huggingface.co/lion-ai/wilga",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
@@ -63395,7 +63475,7 @@
         "license": "apache 2.0",
         "size_b": 1.92,
         "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63414,7 +63494,7 @@
         "license": "mit",
         "size_b": 1.48,
         "url": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -63433,7 +63513,7 @@
         "license": "cc-by-4.0",
         "size_b": 0.1,
         "url": "https://huggingface.co/kyutai/pocket-tts",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "fishaudio/drama-3",
@@ -63447,7 +63527,7 @@
         "license": "custom",
         "size_b": 35.0,
         "url": "https://huggingface.co/fishaudio/drama-3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -63466,7 +63546,7 @@
         "license": "apache-2.0",
         "size_b": 0.0343,
         "url": "https://huggingface.co/owensong/Inflect-Mini-v3",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "bosonai/higgs-tts-3-4b",
@@ -63480,7 +63560,7 @@
         "license": "custom",
         "size_b": 4.65,
         "url": "https://huggingface.co/bosonai/higgs-tts-3-4b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -63499,7 +63579,7 @@
         "license": "gpl-3.0",
         "size_b": 0.0023,
         "url": "https://huggingface.co/ampixa/sanoTTS",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Edge0/Audio8-TTS-Realistic-0.6b",
@@ -63525,7 +63605,7 @@
         "license": "gpl-3.0",
         "size_b": 0.0001,
         "url": "https://huggingface.co/ampixa/sanoTTS",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "microsoft/VibeVoice-Realtime-0.5B",
@@ -63539,7 +63619,7 @@
         "license": "mit",
         "size_b": 1.36,
         "url": "https://huggingface.co/microsoft/VibeVoice-Realtime-0.5B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -63558,7 +63638,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 0.0155,
         "url": "https://huggingface.co/WhissleAI/steer-tts-edge",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Supertone/supertonic-3",
@@ -63572,7 +63652,7 @@
         "license": "Open RAIL-M",
         "size_b": 0.1,
         "url": "https://huggingface.co/Supertone/supertonic-3",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "WhissleAI/steer-tts",
@@ -63586,7 +63666,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 0.0407,
         "url": "https://huggingface.co/WhissleAI/steer-tts",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           "auto",
@@ -63605,7 +63685,7 @@
         "license": "CC-BY-NC-4.0",
         "size_b": 0.0072,
         "url": "https://huggingface.co/gradium/phonon-4.5m-en-9voices",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           "auto",
@@ -63624,7 +63704,7 @@
         "license": "cc-by-4.0",
         "size_b": 0.11,
         "url": "https://huggingface.co/FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Firoj112/pawp-tts-1.5m",
@@ -63638,7 +63718,7 @@
         "license": "cc-by-4.0",
         "size_b": 0.0015,
         "url": "https://huggingface.co/Firoj112/pawp-tts-1.5m",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-4.0",
           false,
@@ -63657,7 +63737,7 @@
         "license": "mit",
         "size_b": 0.8,
         "url": "https://huggingface.co/ResembleAI/chatterbox",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "pujan888/kaji-tts",
@@ -63671,7 +63751,7 @@
         "license": "custom",
         "size_b": 0.0012,
         "url": "https://huggingface.co/pujan888/kaji-tts",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "OpenMOSS-Team/MOSS-TTS",
@@ -63685,7 +63765,7 @@
         "license": "apache 2.0",
         "size_b": 8.49,
         "url": "https://huggingface.co/OpenMOSS-Team/MOSS-TTS",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63704,7 +63784,7 @@
         "license": "mit",
         "size_b": 0.0286,
         "url": "https://huggingface.co/TEQUILA123/suxin-light",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "k2-fsa/OmniVoice",
@@ -63718,7 +63798,7 @@
         "license": "cc-by-nc",
         "size_b": 0.81,
         "url": "https://huggingface.co/k2-fsa/OmniVoice",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -63737,7 +63817,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 4.0,
         "url": "https://huggingface.co/mistralai/Voxtral-4B-TTS-2603",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "empero-ai/PiVo-1.4M",
@@ -63751,7 +63831,7 @@
         "license": "apache-2.0",
         "size_b": 0.0014,
         "url": "https://huggingface.co/empero-ai/PiVo-1.4M",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "tencent/AuK",
@@ -63765,7 +63845,7 @@
         "license": "mit",
         "size_b": 1.53,
         "url": "https://huggingface.co/tencent/AuK",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "openbmb/VoxCPM2",
@@ -63779,7 +63859,7 @@
         "license": "apache 2.0",
         "size_b": 2.38,
         "url": "https://huggingface.co/openbmb/VoxCPM2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63798,7 +63878,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 1.67,
         "url": "https://huggingface.co/facebook/seamless-m4t-v2-large",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -63817,7 +63897,7 @@
         "license": "custom",
         "size_b": 2.05,
         "url": "https://huggingface.co/LiquidAI/LFM3-Audio-2B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -63836,7 +63916,12 @@
         "license": "mit",
         "size_b": 0.14,
         "url": "https://huggingface.co/microsoft/speecht5_tts",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "mit",
+          false,
+          "30fcde30f19b87502b8435427b5f5068e401d5f6"
+        ]
       },
       {
         "name": "vibevoice/VibeVoice-1.5B-hf",
@@ -63850,7 +63935,7 @@
         "license": "mit",
         "size_b": 2.7,
         "url": "https://huggingface.co/vibevoice/VibeVoice-1.5B-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -63869,7 +63954,12 @@
         "license": "custom",
         "size_b": 0.31,
         "url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "other",
+          false,
+          "446bff55e1fe3d3aa29c771574e7d2b0fa322990"
+        ]
       },
       {
         "name": "naklecha/caramel-2",
@@ -63883,7 +63973,7 @@
         "license": "apache-2.0",
         "size_b": 1.1,
         "url": "https://huggingface.co/naklecha/caramel-2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -63892,7 +63982,7 @@
       }
     ],
     "datasets": 7,
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false,
     "previous": {
       "as_of": "2026-12-29",
@@ -64145,7 +64235,7 @@
         "license": "cc-by-nc",
         "size_b": 0.81,
         "url": "https://huggingface.co/k2-fsa/OmniVoice",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "",
           false,
@@ -64163,7 +64253,7 @@
         "license": "cc-by-4.0",
         "size_b": 0.11,
         "url": "https://huggingface.co/FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "OpenMOSS-Team/MOSS-TTS",
@@ -64176,7 +64266,7 @@
         "license": "apache 2.0",
         "size_b": 8.49,
         "url": "https://huggingface.co/OpenMOSS-Team/MOSS-TTS",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -64194,7 +64284,7 @@
         "license": "apache 2.0",
         "size_b": 1.92,
         "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -64212,7 +64302,7 @@
         "license": "custom",
         "size_b": 1.67,
         "url": "https://huggingface.co/IndexTeam/IndexTTS-2.5",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "tencent/AuK",
@@ -64225,7 +64315,7 @@
         "license": "mit",
         "size_b": 1.53,
         "url": "https://huggingface.co/tencent/AuK",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "inclusionAI/Ming-3.0-tts-0.5B",
@@ -64238,7 +64328,7 @@
         "license": "mit",
         "size_b": 1.48,
         "url": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -64256,7 +64346,12 @@
         "license": "custom",
         "size_b": 0.047,
         "url": "https://huggingface.co/neuphonic/neutts-mini-1",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "other",
+          "auto",
+          "63e0677cc343cc022d7ed74c61530c768868de39"
+        ]
       },
       {
         "name": "Edge0/Audio8-TTS-Realistic-0.6b",
@@ -64280,7 +64375,7 @@
         "license": "apache-2.0",
         "size_b": 0.12,
         "url": "https://huggingface.co/bgub/pokka",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "bosonai/higgs-tts-3-4b",
@@ -64293,7 +64388,7 @@
         "license": "custom",
         "size_b": 4.65,
         "url": "https://huggingface.co/bosonai/higgs-tts-3-4b",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -64311,7 +64406,7 @@
         "license": "custom",
         "size_b": 3.47,
         "url": "https://huggingface.co/BreezeBlue/Breeze-TTS-2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -64329,7 +64424,7 @@
         "license": "apache 2.0",
         "size_b": 2.38,
         "url": "https://huggingface.co/openbmb/VoxCPM2",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -64347,7 +64442,7 @@
         "license": "apache-2.0",
         "size_b": 0.421,
         "url": "https://huggingface.co/bgub/pokka",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "Zyphra/ZONOS3-Mini",
@@ -64360,7 +64455,7 @@
         "license": "apache-2.0",
         "size_b": 0.8,
         "url": "https://huggingface.co/Zyphra/ZONOS3-Mini",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "apache-2.0",
           false,
@@ -64378,7 +64473,7 @@
         "license": "custom",
         "size_b": 35.0,
         "url": "https://huggingface.co/fishaudio/drama-3",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -64396,7 +64491,7 @@
         "license": "apache 2.0",
         "size_b": 0.08,
         "url": "https://huggingface.co/hexgrad/Kokoro-82M",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "nvidia/magpie_tts_multilingual_357m",
@@ -64409,7 +64504,12 @@
         "license": "custom",
         "size_b": 0.31,
         "url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02",
+        "weights": [
+          "other",
+          false,
+          "446bff55e1fe3d3aa29c771574e7d2b0fa322990"
+        ]
       },
       {
         "name": "TEQUILA123/suxin-light",
@@ -64422,7 +64522,7 @@
         "license": "mit",
         "size_b": 0.0286,
         "url": "https://huggingface.co/TEQUILA123/suxin-light",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       },
       {
         "name": "vibevoice/VibeVoice-1.5B-hf",
@@ -64435,7 +64535,7 @@
         "license": "mit",
         "size_b": 2.7,
         "url": "https://huggingface.co/vibevoice/VibeVoice-1.5B-hf",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "mit",
           false,
@@ -64453,7 +64553,7 @@
         "license": "custom",
         "size_b": 2.05,
         "url": "https://huggingface.co/LiquidAI/LFM3-Audio-2B",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "other",
           false,
@@ -64471,7 +64571,7 @@
         "license": "cc-by-nc-4.0",
         "size_b": 1.67,
         "url": "https://huggingface.co/facebook/seamless-m4t-v2-large",
-        "card_day": "2027-01-01",
+        "card_day": "2027-01-02",
         "weights": [
           "cc-by-nc-4.0",
           false,
@@ -64489,11 +64589,11 @@
         "license": "mit",
         "size_b": 0.8,
         "url": "https://huggingface.co/ResembleAI/chatterbox",
-        "card_day": "2027-01-01"
+        "card_day": "2027-01-02"
       }
     ],
     "datasets": 7,
-    "checked": "2027-01-01",
+    "checked": "2027-01-02",
     "retained": false,
     "previous": {
       "as_of": "2026-12-29",
